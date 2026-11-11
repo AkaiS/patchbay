@@ -1,0 +1,258 @@
+# Patchbay — Specification (rev 2)
+
+## 1. Purpose
+
+Patchbay is a local CLI + web UI that shows the structure of a TypeScript repository as cards on a canvas, keeps those cards accurate by recomputing them from source on every change, and lets agents change the repository only through staged diffs that the user accepts or reverts.
+
+The primary goal is that the user does not lose track of the codebase's structure as it grows, and that agents can navigate a large codebase by reading `.topology/` files instead of grepping source.
+
+### 1.1 Problems this replaces (from linear chat)
+
+| # | Problem in chat | Patchbay mechanism |
+|---|---|---|
+| 1 | Module boundaries, state machines and invariants are not visible unless asked for. | `patchbay init` generates Contract Nodes; canvas shows them collapsed by directory. |
+| 2 | Asking a follow-up scrolls the artifact out of view. | Discussions attach to nodes; the card stays on the canvas during the discussion. |
+| 3 | Summaries in scrollback go stale after the next edit. | Derived fields (§3.1) are recomputed by the extractor on every file change. |
+| 4 | A multi-part answer cannot be drilled into one part at a time. | Agents emit one staged diff per node; each diff is accepted, reverted or discussed on its own. |
+| 5 | The user relays conclusions between side chats by hand. | Resolve writes a discussion's outcome as staged diffs onto its nodes; Async Workers write results to nodes. |
+| 6 | Decisions are not recorded; the harness writes hidden memory. | ADRs are Intent Nodes changed only via accepted diffs; the Agent SDK is configured to load no memory or settings files. |
+
+### 1.2 Non-goals for v1
+
+- Languages other than TypeScript.
+- Replacing code review of behavior. Behavior is checked by tests; Patchbay shows which tests enforce which invariants (§6).
+- Workspace Switcher. One server process serves one target directory.
+- Subsystem Clusters layout mode.
+- Final visual design. Dark theme is the default; exact colors are not fixed by this spec.
+
+## 2. Glossary
+
+- **Node** — one card on the canvas, backed by one file in `.topology/`.
+- **Layer** — one of `intent`, `contract`, `data`. Every node belongs to exactly one layer.
+- **Derived field** — a field the extractor recomputes from source on every file change. Never edited by hand or by an agent.
+- **Authored field** — a field written by the user or an agent, changed only through an accepted staged diff.
+- **Staged diff** — a proposed `+` / `−` change to one authored field of one node. Stored in `.topology/.streams/` until accepted or reverted.
+- **Drift** — a state where an authored field contradicts a derived field (e.g. `side_effects_declared` lacks `net_out` but the derived `side_effects` includes it).
+- **Discussion** — a multi-turn agent conversation bound to a set of nodes. Ends with Resolve or Clear.
+- **Async Worker** — a background agent task that writes its result to a new or existing node.
+- **Collapse level** — the directory depth at which Contract Nodes are grouped on the canvas.
+
+## 3. Node layers and schemas
+
+All node files are human-readable and committed to git. Layout and edges are stored in `.topology/graph.json`.
+
+### 3.1 Contract Nodes (layer `contract`)
+
+One Contract Node per source file. A directory node aggregates the Contract Nodes beneath it (§4.2).
+
+File: `.topology/contracts/<path-with-dashes>.contract.toml`
+
+```toml
+id = "src-billing-invoice"
+source = "src/billing/invoice.ts"
+
+# ---- authored fields ----
+title = "Invoice builder"
+purpose = "Builds an Invoice from a Cart and a TaxTable. Does not persist."
+side_effects_declared = []           # what the module is allowed to do
+invariants = ["inv-invoice-total-nonneg"]   # ids of Intent invariants this module must satisfy
+
+# ---- derived fields (written by extractor; do not edit) ----
+[derived]
+imports = ["src/billing/tax.ts", "src/cart/cart.ts"]   # project files only
+external_imports = ["node:fs", "semver"]                # packages and Node builtins
+side_effects = []                    # union over every function in the file, direct + transitive, see §5.3
+state_types = []                     # exported string-literal unions and enums
+tests = ["test/billing/invoice.test.ts > buildInvoice > rejects negative totals"]
+source_hash = "sha256:…"
+
+[[derived.exports]]
+name = "buildInvoice"
+kind = "function"
+signature = "(cart: Cart, tax: TaxTable): Invoice"
+# side_effects = [...] per export, omitted when empty
+
+[[derived.exports]]
+name = "Invoice"
+kind = "type"
+```
+
+There is no extraction timestamp: re-running `patchbay init` on unchanged source produces byte-identical files, so `.topology/` only shows git diffs when code changed.
+
+Side-effect vocabulary (v1): `db_read`, `db_write`, `net_out`, `fs_read`, `fs_write`, `env_read`, `process_spawn`, `clock`, `random`.
+
+### 3.2 Intent Nodes (layer `intent`)
+
+File: `.topology/intent/<id>.adr.md` or `.prd.md`. YAML frontmatter plus a Markdown body. All fields are authored.
+
+```yaml
+---
+id: adr-0003-invoice-is-pure
+kind: adr            # adr | prd | invariant
+title: Invoice building is pure
+purpose: Keep invoice math testable without a DB.
+chosen: buildInvoice takes all inputs as arguments and returns a value.
+rejected:
+  - Fetch tax rates inside buildInvoice.
+invariants:
+  - id: inv-invoice-total-nonneg
+    rule: Invoice.total is never negative.
+    enforced_by:
+      - "test/billing/invoice.test.ts > buildInvoice > rejects negative totals"
+drop_dead: Revisit if tax rates must be fetched per line item at runtime.
+---
+Free-form notes.
+```
+
+### 3.3 Data Nodes (layer `data`)
+
+File: `.topology/manifests/<id>.manifest.toml`, pointing at a `.csv`, `.json` or `.evidence.md` file. `schema`, `stats` and `sample` are derived fields computed from the backing file. `title`, `purpose` and `proposed_constraint` are authored. Data Nodes are built last (§9).
+
+### 3.4 Edges
+
+Stored in `.topology/graph.json`. Edge kinds: `imports` (derived), `constrains` (Intent → Contract, from a Contract's `invariants` list), `verifies` (test → invariant, from `enforced_by`), `evidences` (Data → Intent or Contract, authored).
+
+## 4. UI
+
+### 4.1 Layer tabs
+
+The canvas shows one layer at a time, chosen by tabs: **Intent**, **Contract**, **Data**. Each tab has its own layout (dagre, left-to-right).
+
+Edges that cross layers are not drawn. They appear as badges on the card, e.g. "constrained by 2 ADRs" on a Contract Node. Clicking a badge switches tab and centers the linked node.
+
+A combined view is deferred until the tabs have been used on a real repository.
+
+### 4.2 Collapse
+
+- Contract Nodes are grouped by directory. Default collapse level: top-level directories under the source root.
+- A collapsed directory node shows: file count, union of `side_effects`, count of nodes with drift, count of unenforced invariants beneath it.
+- Clicking expand replaces the directory node with its child directories and files. Nested collapse (directory → subdirectory → file) is supported from v1.
+- Edges between collapsed nodes are aggregated into one edge labelled with a count.
+
+### 4.3 Card interactions
+
+- 1-hop spotlight on hover: highlight direct upstream/downstream nodes, dim the rest.
+- Multi-select with no limit; "select neighbors" button on each card.
+- Click-to-edit on authored fields. Derived fields are read-only and visually distinct.
+- Raw file drawer: opens the backing `.toml` / `.md` / `.csv` and, for Contract Nodes, the source file.
+- Minimap in the bottom-left.
+
+### 4.4 Staged diffs
+
+- Additions: green left border and tint. Removals: red left border, tint, strikethrough.
+- Each diff line has Accept (`✓`) and Revert (`↺`). Card header has Accept All.
+- Drift is shown as a staged diff on the authored field, proposed by the extractor (source `extractor`), so the user resolves it with the same Accept/Revert controls.
+
+### 4.5 Streams dock (right sidebar)
+
+Lists Discussions and Async Workers with state `running`, `awaiting_review`, or `idle`. Clicking an entry selects its bound nodes and pans/zooms to frame them.
+
+## 5. Extractor (bottom-up)
+
+### 5.1 Trigger
+
+`chokidar` watches the target directory (excluding `node_modules`, `.git`, `.topology`). On change, the extractor re-runs for the changed file and every file whose transitive `side_effects` depend on it.
+
+### 5.2 Parsing
+
+Uses the TypeScript compiler API (`ts.createProgram` with the repo's `tsconfig.json`) so imports and types resolve. tree-sitter is not used in v1.
+
+### 5.3 Side-effect detection
+
+1. **Direct effects**: match call sites against a table of known APIs (`fetch`, `axios.*`, `node:fs` / `fs/promises`, `process.env`, `child_process`, `Date.now`, `Math.random`, and DB clients: `pg`, `prisma`, `drizzle`, `mongoose`). The table is a config file in Patchbay, extendable per repo via `.topology/effects.toml`.
+2. **Transitive effects**: a function's effects = its direct effects ∪ effects of every function it references, resolved through the type checker. "References" includes calls, functions passed as arguments (`paths.map(load)`), inline callbacks, and `this.method()`. A file's `side_effects` = union over every function and initializer in the file.
+3. **Value units**: a non-function variable or class-field initializer is analyzed as its own unit. Code that references the variable inherits what the initializer references. Example: `const loader = new DataLoader(batchLoad)`; any function calling `loader.load()` inherits `batchLoad`'s `net_out`.
+4. **Unresolvable calls** (dynamic dispatch through interfaces, `any`) are not yet reported. Deferred: without installed dependencies most external values are `any`, so a naive `unknown` report is mostly noise.
+5. **Type-based matching**: DB and cache clients are called as methods on instances (`prisma.user.create(...)`, `redis.set(...)`). The effect table matches, in order: the module that declares the called symbol; the module the call's root identifier is imported from; the module that declares the root value's type; the module whose constructor or factory built the root value (`const prisma = new PrismaClient()`, traced through local variables and default exports). The last two rules let extraction work on a repo whose dependencies are not installed.
+6. **Workspace packages**: in a monorepo, imports of workspace package names (e.g. `@changesets/git`) resolve to that package's source files, not its built `dist/`, so transitive effects cross package boundaries.
+
+### 5.4 Drift detection
+
+After extraction, compare derived fields to authored fields and stage a diff for each mismatch:
+- `side_effects` contains an effect not in `side_effects_declared`.
+- An export's signature changed since the last accepted extraction.
+- A test listed in an `enforced_by` no longer exists.
+
+## 6. Invariants and enforcement
+
+- Every invariant has an `enforced_by` list of test IDs (`<file> > <describe> > <it>`).
+- The extractor discovers test IDs from vitest/jest files statically.
+- `patchbay test` (or a watch mode) runs the test runner with JSON output and stores results in `.topology/.streams/test-results.json`.
+- Invariant cards show pass/fail per linked test. An invariant with empty `enforced_by` shows as **unenforced**.
+
+## 7. Agents
+
+### 7.1 Runtime
+
+Claude Agent SDK (TypeScript). Configured with `settingSources: []` so no CLAUDE.md, memory or user settings are loaded. The only context an agent receives is its prompt, the bound nodes, and what it reads through tools.
+
+### 7.2 Patchbay MCP server
+
+Patchbay runs an in-process MCP server exposing:
+
+- `read_node(id)`, `search_nodes(query, layer?)`, `list_neighbors(id, edge_kind?)`
+- `read_source(path, range?)`
+- `stage_diff(node_id, field, op, value, rationale)` — the only way an agent changes an authored field.
+- `run_tests(filter?)`, `typecheck()`
+
+Agents are not limited to 1-hop context; they pull more nodes with these tools as needed.
+
+### 7.3 Discussion
+
+- Started from the command bar with one or more selected nodes.
+- Multi-turn. The agent can read anything; it can call `stage_diff` only after Resolve.
+- **Resolve**: the agent converts the discussion's outcome into staged diffs on the bound nodes (and may propose a new Intent Node, e.g. an ADR). The transcript is then deleted.
+- **Clear**: the transcript is deleted; nothing is staged.
+
+### 7.4 Async Worker
+
+Background task with a goal and target nodes. Writes results only through `stage_diff` or by creating a new node with staged content. Never posts into a Discussion.
+
+### 7.5 Code changes (top-down)
+
+Accepting a staged diff on a Contract Node's authored field may start a code-change task. Context: the module source, the bound and neighbor Contract Nodes, imported type definitions. The task is complete only when:
+
+1. `typecheck()` passes,
+2. linked tests pass,
+3. the extractor's re-run shows no drift for that node.
+
+If the agent cannot satisfy the contract (e.g. needs an undeclared side effect), it stages a diff proposing either a change to `side_effects_declared` or a split into two modules.
+
+## 8. CLI and on-disk footprint
+
+- `patchbay [dir]` — start server for `dir` (default `cwd`), print URL, open browser.
+- `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes with empty authored fields, list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
+- `patchbay test [dir]` — run tests and record results.
+
+```
+<target>/.topology/
+  graph.json
+  effects.toml            # optional per-repo effect table additions
+  contracts/*.contract.toml
+  intent/*.adr.md | *.prd.md
+  manifests/*.manifest.toml
+  .streams/               # gitignored: staged diffs, transcripts, test results
+```
+
+Patchbay writes nothing inside the target directory except `.topology/`. The ignore rule for `.streams/` is in `.topology/.gitignore`, so the target's own `.gitignore` is not edited.
+
+Files excluded from Contract Nodes: `node_modules`, `dist`, `build`, `out`, `coverage`, `fixtures`, `__fixtures__`, dot-directories, `*.d.ts`, `*.config.ts`. Test files (`*.test.ts`, `*.spec.ts`, anything under `test/`, `tests/`, `__tests__/`) are scanned for test IDs but do not become Contract Nodes.
+
+## 9. Build order
+
+1. **(Done 2026-11-11)** **Extractor + `patchbay init`** on one TypeScript repo: exports, imports, direct and transitive side effects, test discovery. No LLM. Output: `.topology/contracts/*.contract.toml` and `graph.json`.
+2. **Read-only canvas**: Contract tab, nested directory collapse, spotlight, raw file drawer.
+3. **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert.
+4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards.
+5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.
+6. **Top-down code changes** gated by §7.5.
+7. **Async Workers, Data tab.**
+
+Steps 1–3 answer the question "do these cards help the user understand a repo?" before any agent work is built.
+
+## 10. Open questions
+
+- **Test repository.** Needs a TypeScript repo of 50–300 files with real side effects (DB, network, fs) and some tests. Proposed: `changesets/changesets` as the primary repo (117 source files, 20 packages, vitest, no external services needed for tests), with `gothinkster/node-express-realworld-example-app` (29 source files, Prisma, jest) as a small smoke-test fixture. Not yet confirmed by the user.
+- **Default collapse level** for repos with a flat `src/`.
+- **Whether a combined (all layers) view is needed** after using the tabs.
+- **Authored-field bootstrap**: `patchbay init` leaves `purpose` empty. Whether to offer an opt-in Async Worker that drafts `purpose` for every node as staged diffs.
