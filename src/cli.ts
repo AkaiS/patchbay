@@ -1,11 +1,17 @@
+import { spawn } from "node:child_process";
+import fs from "node:fs";
 import path from "node:path";
 import { extract } from "./extract/index.ts";
+import { createServer, listen } from "./server/server.ts";
 import { TOPOLOGY_DIR, writeTopology } from "./topology/write.ts";
 import { EFFECTS } from "./types.ts";
 
+const UI_DIR = path.resolve(import.meta.dirname, "../dist/ui");
+const DEFAULT_PORT = 4870;
+
 const USAGE = `Usage:
-  patchbay init [dir]   Extract Contract Nodes from a TypeScript repo into <dir>/${TOPOLOGY_DIR}/
-  patchbay [dir]        Start the canvas server (not built yet)`;
+  patchbay init [dir]                       Extract Contract Nodes into <dir>/${TOPOLOGY_DIR}/
+  patchbay [dir] [--port N] [--no-open]     Start the canvas for <dir> (runs init first if needed)`;
 
 function init(dir: string) {
   const started = performance.now();
@@ -32,13 +38,43 @@ function init(dir: string) {
   }
 }
 
-const [command, arg] = process.argv.slice(2);
-if (command === "init") {
-  init(path.resolve(arg ?? process.cwd()));
-} else if (command === "--help" || command === "-h") {
+async function serve(dir: string, port: number, open: boolean) {
+  if (!fs.existsSync(path.join(dir, TOPOLOGY_DIR, "graph.json"))) init(dir);
+  if (!fs.existsSync(path.join(UI_DIR, "index.html"))) {
+    console.error(`UI is not built (${UI_DIR} is missing). Run: npm run build:ui`);
+    process.exitCode = 1;
+    return;
+  }
+  const server = createServer({ root: dir, uiDir: UI_DIR, port });
+  const bound = await listen(server, port);
+  const url = `http://127.0.0.1:${bound}`;
+  console.log(`patchbay serving ${dir}\n  ${url}`);
+  if (open) {
+    const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "start" : "xdg-open";
+    spawn(opener, [url], { stdio: "ignore", detached: true }).on("error", () => {}).unref();
+  }
+}
+
+const args = process.argv.slice(2);
+const flag = (name: string) => {
+  const i = args.indexOf(name);
+  if (i === -1) return undefined;
+  args.splice(i, 1);
+  return true;
+};
+const option = (name: string) => {
+  const i = args.indexOf(name);
+  if (i === -1) return undefined;
+  const [, value] = args.splice(i, 2);
+  return value;
+};
+
+if (flag("--help") || flag("-h")) {
   console.log(USAGE);
+} else if (args[0] === "init") {
+  init(path.resolve(args[1] ?? process.cwd()));
 } else {
-  console.error("The canvas server is build step 2 and does not exist yet.\n");
-  console.error(USAGE);
-  process.exitCode = 1;
+  const noOpen = flag("--no-open");
+  const port = Number(option("--port") ?? DEFAULT_PORT);
+  await serve(path.resolve(args[0] ?? process.cwd()), port, !noOpen);
 }

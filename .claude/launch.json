@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "patchbay-changesets",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "patchbay",
+        "--",
+        "/private/tmp/claude-501/-Users-akaisenghor--claude-spares-spare-uOqXM5/562c0b43-b195-4feb-a9c4-beeaa10a033c/scratchpad/repos/changesets",
+        "--no-open"
+      ],
+      "port": 4870
+    }
+  ]
+}

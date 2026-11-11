@@ -124,7 +124,8 @@ A combined view is deferred until the tabs have been used on a real repository.
 
 ### 4.2 Collapse
 
-- Contract Nodes are grouped by directory. Default collapse level: top-level directories under the source root.
+- Contract Nodes are grouped by directory. A directory with no Contract Nodes and exactly one subdirectory is merged into it (`packages/git` + `packages/git/src` show as one `git/src` node).
+- Default collapse: expand directories breadth-first, shallowest first, while at most 30 cards are visible.
 - A collapsed directory node shows: file count, union of `side_effects`, count of nodes with drift, count of unenforced invariants beneath it.
 - Clicking expand replaces the directory node with its child directories and files. Nested collapse (directory → subdirectory → file) is supported from v1.
 - Edges between collapsed nodes are aggregated into one edge labelled with a count.
@@ -220,7 +221,7 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
 
 ## 8. CLI and on-disk footprint
 
-- `patchbay [dir]` — start server for `dir` (default `cwd`), print URL, open browser.
+- `patchbay [dir] [--port N] [--no-open]` — start the read-only server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser. Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes + edges), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node).
 - `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes with empty authored fields, list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
 - `patchbay test [dir]` — run tests and record results.
 
@@ -243,7 +244,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 ## 9. Build order
 
 1. **(Done 2026-11-11)** **Extractor + `patchbay init`** on one TypeScript repo: exports, imports, direct and transitive side effects, test discovery. No LLM. Output: `.topology/contracts/*.contract.toml` and `graph.json`.
-2. **Read-only canvas**: Contract tab, nested directory collapse, spotlight, raw file drawer.
+2. **(Done 2026-11-11)** **Read-only canvas**: Contract tab, nested directory collapse, spotlight, raw file drawer. Run with `npm run build:ui` once, then `npm run patchbay -- <dir>`. Known issues: every expand/collapse re-runs the dagre layout, so cards not involved also move; there is no search or filter yet.
 3. **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert.
 4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards.
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.
