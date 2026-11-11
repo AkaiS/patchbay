@@ -244,7 +244,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 ## 9. Build order
 
 1. **(Done 2026-11-11)** **Extractor + `patchbay init`** on one TypeScript repo: exports, imports, direct and transitive side effects, test discovery. No LLM. Output: `.topology/contracts/*.contract.toml` and `graph.json`.
-2. **(Done 2026-11-11)** **Read-only canvas**: Contract tab, nested directory collapse, spotlight, raw file drawer. Run with `npm run build:ui` once, then `npm run patchbay -- <dir>`. Known issues: every expand/collapse re-runs the dagre layout, so cards not involved also move; there is no search or filter yet.
+2. **(Done 2026-11-11)** **Read-only canvas**: Contract tab, nested directory collapse, spotlight, raw file drawer. Run with `npm run build:ui` once, then `npm run patchbay -- <dir>`. Expanding a folder lays out its contents as a block where the folder card was; cards to the right shift right and cards below it in its column shift down, by the block's extra size. Collapsing reverses that shift exactly. "Tidy layout" re-runs dagre for the folders currently open. Known issues: no search or filter yet; repeated expands leave wide gaps until "Tidy layout".
 3. **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert.
 4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards.
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.

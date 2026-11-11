@@ -1,6 +1,8 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
+import { memo, type MouseEvent } from "react";
 import type { ContractDoc } from "../../src/server/api.ts";
 import type { ExportKind } from "../../src/types.ts";
+import { useCanvas } from "./canvas-context.ts";
 import { EffectChips } from "./effects.tsx";
 import type { DirStats } from "./graph.ts";
 
@@ -9,19 +11,6 @@ const MAX_EXPORTS = 5;
 
 // Type aliases, not interfaces: React Flow requires node data to be assignable
 // to Record<string, unknown>, which interfaces are not.
-export type CardActions = {
-  onExpand?: () => void;
-  onCollapseParent?: () => void;
-  onNeighbors: () => void;
-  onRaw?: () => void;
-};
-
-type CardState = {
-  dimmed: boolean;
-  selected: boolean;
-  spotlit: boolean;
-};
-
 export type FileNode = Node<
   {
     contract: ContractDoc;
@@ -29,14 +18,12 @@ export type FileNode = Node<
     dirLabel: string;
     /** Label of the (merged) folder, e.g. `git/src`; used to title `index.ts` cards. */
     folderLabel: string;
-    actions: CardActions;
-  } & CardState,
+    /** Folder this card collapses into, or null at the top level. */
+    parent: string | null;
+  },
   "file"
 >;
-export type DirNode = Node<
-  { label: string; path: string; stats: DirStats; actions: CardActions } & CardState,
-  "dir"
->;
+export type DirNode = Node<{ label: string; path: string; stats: DirStats; parent: string | null }, "dir">;
 
 const KIND_GLYPH: Record<ExportKind, string> = {
   function: "ƒ",
@@ -55,37 +42,45 @@ export function fileCardHeight(c: ContractDoc): number {
 }
 export const DIR_CARD_HEIGHT = 150;
 
-function cardClass(kind: string, s: CardState) {
-  return ["card", `card-${kind}`, s.dimmed && "is-dimmed", s.selected && "is-selected", s.spotlit && "is-spotlit"]
+function useCardClass(id: string, kind: string): string {
+  const { spot, selected } = useCanvas();
+  return [
+    "card",
+    `card-${kind}`,
+    spot && !spot.nodes.has(id) && "is-dimmed",
+    spot && spot.nodes.has(id) && "is-spotlit",
+    selected.has(id) && "is-selected",
+  ]
     .filter(Boolean)
     .join(" ");
 }
 
-function stop(fn?: () => void) {
-  return (e: React.MouseEvent) => {
+function stop(fn: () => void) {
+  return (e: MouseEvent) => {
     e.stopPropagation();
-    fn?.();
+    fn();
   };
 }
 
-function Actions({ actions, expandLabel }: { actions: CardActions; expandLabel?: string }) {
+function Actions({ id, parent, expand, raw }: { id: string; parent: string | null; expand?: { path: string; files: number }; raw?: { contractId: string; source: string } }) {
+  const ctx = useCanvas();
   return (
     <div className="card-actions nodrag">
-      {actions.onExpand && (
-        <button onClick={stop(actions.onExpand)} title="Show the files and folders inside">
-          {expandLabel ?? "Expand"}
+      {expand && (
+        <button onClick={stop(() => ctx.expand(expand.path))} title="Show the files and folders inside">
+          Expand ({expand.files})
         </button>
       )}
-      {actions.onRaw && (
-        <button onClick={stop(actions.onRaw)} title="View the contract file and source">
+      {raw && (
+        <button onClick={stop(() => ctx.raw(raw.contractId, raw.source))} title="View the contract file and source">
           Raw
         </button>
       )}
-      <button onClick={stop(actions.onNeighbors)} title="Add every node one edge away to the selection">
+      <button onClick={stop(() => ctx.neighbors(id))} title="Add every node one edge away to the selection">
         Neighbors
       </button>
-      {actions.onCollapseParent && (
-        <button onClick={stop(actions.onCollapseParent)} title="Collapse the folder this card is in">
+      {parent && (
+        <button onClick={stop(() => ctx.collapse(parent))} title="Collapse the folder this card is in">
           Collapse ↑
         </button>
       )}
@@ -93,7 +88,7 @@ function Actions({ actions, expandLabel }: { actions: CardActions; expandLabel?:
   );
 }
 
-export function FileCard({ data }: NodeProps<FileNode>) {
+export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>) {
   const { contract: c, dirLabel, folderLabel } = data;
   const d = c.derived;
   const base = c.source.slice(c.source.lastIndexOf("/") + 1);
@@ -101,7 +96,7 @@ export function FileCard({ data }: NodeProps<FileNode>) {
   const name = /^index\.[cm]?tsx?$/.test(base) && folderLabel ? `${folderLabel}/${base}` : base;
   const shown = d.exports.slice(0, MAX_EXPORTS);
   return (
-    <div className={cardClass("file", data)}>
+    <div className={useCardClass(id, "file")}>
       <Handle type="target" position={Position.Left} />
       <div className="card-head">
         <span className="card-title">{c.title || name}</span>
@@ -128,16 +123,16 @@ export function FileCard({ data }: NodeProps<FileNode>) {
         <span className={d.tests.length ? "" : "warn"}>{d.tests.length ? `${d.tests.length} tests` : "no tests"}</span>
         {d.state_types.length > 0 && <span>{d.state_types.length} state types</span>}
       </div>
-      <Actions actions={data.actions} />
+      <Actions id={id} parent={data.parent} raw={{ contractId: c.id, source: c.source }} />
       <Handle type="source" position={Position.Right} />
     </div>
   );
-}
+});
 
-export function DirCard({ data }: NodeProps<DirNode>) {
+export const DirCard = memo(function DirCard({ id, data }: NodeProps<DirNode>) {
   const { stats } = data;
   return (
-    <div className={cardClass("dir", data)}>
+    <div className={useCardClass(id, "dir")}>
       <Handle type="target" position={Position.Left} />
       <div className="card-head">
         <span className="card-title">
@@ -155,8 +150,8 @@ export function DirCard({ data }: NodeProps<DirNode>) {
         <span>{stats.tests} tests</span>
         {stats.untested > 0 && <span className="warn">{stats.untested} files untested</span>}
       </div>
-      <Actions actions={data.actions} expandLabel={`Expand (${stats.files})`} />
+      <Actions id={id} parent={data.parent} expand={{ path: data.path, files: stats.files }} />
       <Handle type="source" position={Position.Right} />
     </div>
   );
-}
+});

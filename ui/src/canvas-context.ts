@@ -1,0 +1,26 @@
+import { createContext, useContext } from "react";
+
+/**
+ * Hover, selection and card actions. Cards read these from context instead of from
+ * node data, so hovering never creates new node objects. React Flow treats a new node
+ * object without stored measurements as unmeasured and hides it until it is measured
+ * again, which showed up as flicker on every hover.
+ */
+export interface CanvasCtx {
+  /** Keys lit by the 1-hop spotlight, or null when nothing is hovered. */
+  spot: { nodes: Set<string>; edges: Set<string> } | null;
+  selected: Set<string>;
+  expand(path: string): void;
+  /** Collapse the folder at `path` (the folder a card is in). */
+  collapse(path: string): void;
+  neighbors(key: string): void;
+  raw(id: string, source: string): void;
+}
+
+export const CanvasContext = createContext<CanvasCtx | null>(null);
+
+export function useCanvas(): CanvasCtx {
+  const ctx = useContext(CanvasContext);
+  if (!ctx) throw new Error("useCanvas outside CanvasContext");
+  return ctx;
+}
