@@ -163,7 +163,7 @@ File: `.topology/manifests/<id>.manifest.toml`, pointing at a `.csv`, `.json` or
 
 ### 3.4 Edges
 
-Stored in `.topology/graph.json`. Edge kinds: `imports` (derived), `constrains` (Intent → Contract, from a Contract's `invariants` list), `verifies` (test → invariant, from `enforced_by`), `evidences` (Data → Intent or Contract, authored).
+Stored in `.topology/graph.json`. Edge kinds: `imports` (derived; kept on disk, not drawn), `calls` (derived from function contracts; drawn on the Contract tab), `constrains` (Intent → Contract, from a Contract's `invariants` list), `verifies` (test → invariant, from `enforced_by`), `evidences` (Data → Intent or Contract, authored).
 
 ## 4. UI
 
@@ -182,7 +182,7 @@ A combined view is deferred until the tabs have been used on a real repository.
 - A collapsed directory node is a module card. It shows the module contract: the module interface (each entry with its inputs, output and side effects), then the count of internal functions and files behind it. It also shows the union of `side_effects`, count of nodes with drift, and count of unenforced invariants beneath it.
 - Clicking expand replaces the directory node with its child directories and files, drawn inside a frame. The frame's header names the module and lists its interface, so an expanded module still shows what crosses its boundary. Nested collapse (directory → subdirectory → file) is supported from v1; frames nest.
 - A file card lists its functions. Each row shows inputs → output and the function's own side effects, and marks whether the function is in its module's interface, exported but used only inside its module, or not exported. Clicking a row opens its function contract.
-- Edges between collapsed nodes are aggregated into one edge labelled with a count.
+- Canvas edges are function calls, not imports: an edge A → B means a function in file A calls a function in file B (from `calls` in §3.1.1). Each (caller function, callee function) pair counts once; edges between collapsed nodes are aggregated into one edge labelled with the number of pairs. Calls within one file draw no edge.
 
 ### 4.3 Card interactions
 

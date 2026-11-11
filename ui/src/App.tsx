@@ -32,6 +32,7 @@ import { EFFECT_LEGEND } from "./effects.tsx";
 import {
   aggregateEdges,
   buildTree,
+  callEdges,
   defaultExpanded,
   dirKey,
   dirStats,
@@ -138,6 +139,8 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
 
   // Contracts: every function, every folder's module contract, and every card's content.
   const fns = useMemo(() => functionIndex(tree), [tree]);
+  // Edges are function calls between files, not imports.
+  const calls = useMemo(() => callEdges(tree), [tree]);
   const modules = useMemo(() => {
     const m = new Map<string, ModuleContract>();
     for (const path of tree.dirs.keys()) m.set(path, moduleContract(tree, fns, path));
@@ -197,7 +200,7 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
           return undefined;
         };
         const edges = new Map<string, { from: string; to: string }>();
-        for (const e of graph.edges) {
+        for (const e of calls) {
           const from = itemOf(e.from);
           const to = itemOf(e.to);
           if (from && to && from !== to) edges.set(`${from}->${to}`, { from, to });
@@ -213,7 +216,7 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
       };
       return { expanded, positions: layoutNested(level(ROOT)) };
     },
-    [tree, graph.edges, sizeOf],
+    [tree, calls, sizeOf],
   );
 
   const [view, setView] = useState<View>(() => fullLayout(defaultExpanded(tree)));
@@ -230,7 +233,7 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
   }, [fullLayout, tree]);
 
   const visible = useMemo(() => visibleNodes(tree, view.expanded), [tree, view.expanded]);
-  const edges = useMemo(() => aggregateEdges(tree, view.expanded, graph.edges), [tree, view.expanded, graph.edges]);
+  const edges = useMemo(() => aggregateEdges(tree, view.expanded, calls), [tree, view.expanded, calls]);
 
   // Frames around open folders, from card positions.
   const frames = useMemo(() => {
@@ -257,7 +260,7 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
     let positions: Map<string, Pos> | undefined;
     if (mode === "expand" && view.positions.has(dirKey(path))) {
       const addedSet = new Set(added);
-      const internal = aggregateEdges(tree, expanded, graph.edges).filter(
+      const internal = aggregateEdges(tree, expanded, calls).filter(
         (e) => addedSet.has(e.from) && addedSet.has(e.to),
       );
       positions = expandInPlace(view.positions, sizeOf, dirKey(path), added, internal, kept);
@@ -468,8 +471,8 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
               <span className="swatch is-private" /> not exported
             </span>
             <span className="legend-note">
-              Arrows are file imports. Hover a card to highlight what it imports and what imports it. Click a function for
-              its contract.
+              Arrows are function calls: A → B means a function in A calls a function in B. The number is how many
+              caller → callee function pairs the arrow stands for. Hover a card to highlight its callers and callees.
             </span>
           </Panel>
           <Panel position="top-left" className="toolbar">

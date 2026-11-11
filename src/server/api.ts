@@ -14,7 +14,7 @@ export interface ContractDoc {
 }
 
 export interface GraphEdge {
-  kind: "imports";
+  kind: "imports" | "calls";
   from: string;
   to: string;
   type_only: boolean;

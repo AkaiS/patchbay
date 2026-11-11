@@ -157,7 +157,7 @@ button.ghost:hover, .toolbar button:hover, .selection-bar button:hover, .card-ac
 
 .card-foot { display: flex; gap: 10px; font-size: 11px; color: var(--muted); margin-bottom: 8px; }
 .card-actions { display: flex; gap: 4px; flex-wrap: nowrap; overflow: hidden; border-top: 1px solid var(--border); padding-top: 8px; }
-.card-actions button { padding: 2px 8px; font-size: 11px; }
+.card-actions button { padding: 2px 6px; font-size: 11px; white-space: nowrap; flex: none; }
 
 /* Raw file drawer */
 .drawer {

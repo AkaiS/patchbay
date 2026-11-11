@@ -3,6 +3,7 @@ import type { ContractDoc, GraphEdge } from "../src/server/api.ts";
 import {
   aggregateEdges,
   buildTree,
+  callEdges,
   defaultExpanded,
   dirKey,
   dirStats,
@@ -149,5 +150,37 @@ describe("moduleContract", () => {
 
   it("gives the root an empty interface", () => {
     expect(moduleContract(tree, fns, "").interface).toEqual([]);
+  });
+});
+
+describe("callEdges", () => {
+  const call = (name: string, calls: string[]) => ({
+    name,
+    exported: true,
+    line: 1,
+    signature: "",
+    params: [],
+    returns: "void",
+    side_effects: [],
+    effect_paths: [],
+    calls,
+    called_by: [],
+  });
+  const a = contract("packages/cli/src/index.ts");
+  a.derived.functions = [
+    call("run", ["packages/git/src/index.ts#head", "packages/git/src/index.ts#tag", "packages/cli/src/index.ts#local"]),
+    call("local", ["packages/git/src/index.ts#head"]),
+  ];
+  const b = contract("packages/git/src/index.ts");
+  const tree = buildTree([a, b]);
+
+  it("makes one edge per cross-file caller -> callee pair and skips same-file calls", () => {
+    expect(callEdges(tree)).toHaveLength(3);
+    expect(callEdges(tree).every((e) => e.from === "packages-cli-src-index" && e.to === "packages-git-src-index")).toBe(true);
+  });
+
+  it("counts the pairs on the aggregated edge", () => {
+    const [edge] = aggregateEdges(tree, new Set(["", "packages", "packages/cli/src", "packages/git/src"]), callEdges(tree));
+    expect(edge.count).toBe(3);
   });
 });

@@ -318,3 +318,23 @@ export function functionStatus(contract: ModuleContract, ref: FunctionRef): Func
   if (!ref.fn.exported) return "private";
   return contract.internal.some((r) => r.id === ref.id) ? "exported" : "interface";
 }
+
+/**
+ * File-level call edges: one edge per (caller function, callee function) pair whose
+ * functions are in different files. `aggregateEdges` then counts pairs per visible edge.
+ */
+export function callEdges(tree: Tree): GraphEdge[] {
+  const idBySource = new Map([...tree.contracts.values()].map((c) => [c.source, c.id]));
+  const out: GraphEdge[] = [];
+  for (const c of tree.contracts.values()) {
+    for (const fn of c.derived.functions) {
+      for (const callee of fn.calls) {
+        const [file] = splitId(callee);
+        const to = idBySource.get(file);
+        if (!to || file === c.source) continue;
+        out.push({ kind: "calls", from: c.id, to, type_only: false });
+      }
+    }
+  }
+  return out;
+}
