@@ -236,7 +236,9 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
 
 Patchbay writes nothing inside the target directory except `.topology/`. The ignore rule for `.streams/` is in `.topology/.gitignore`, so the target's own `.gitignore` is not edited.
 
-Files excluded from Contract Nodes: `node_modules`, `dist`, `build`, `out`, `coverage`, `fixtures`, `__fixtures__`, dot-directories, `*.d.ts`, `*.config.ts`. Test files (`*.test.ts`, `*.spec.ts`, anything under `test/`, `tests/`, `__tests__/`) are scanned for test IDs but do not become Contract Nodes.
+Files excluded from Contract Nodes: `node_modules`, `dist`, `build`, `out`, `coverage`, `fixtures`, `__fixtures__`, dot-directories, `*.d.ts`, `*.config.ts`. Test files (`*.test.ts`, `*.spec.ts`, `test-utils.ts`, `test-helpers.ts`, `testing.ts`, anything under `test/`, `tests/`, `__tests__/`, `__mocks__/`, `testing/`, `test-utils/`, `test-helpers/`) are scanned for test IDs but do not become Contract Nodes.
+
+A test ID is linked to a Contract Node's `tests` when the test file (a) imports that file, (b) imports a symbol declared in that file, even through a barrel, or (c) imports a file that the node re-exports from. A file that tests reach only through calls (a helper called by a tested function) has `tests = []`.
 
 ## 9. Build order
 

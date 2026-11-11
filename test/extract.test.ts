@@ -24,8 +24,9 @@ function exportNamed(f: FileExtraction, name: string) {
 describe("extract: basic fixture", () => {
   const ex = extract(path.join(FIXTURES, "basic"));
 
-  it("creates one contract per source file and excludes tests and .d.ts files", () => {
+  it("creates one contract per source file and excludes tests, test helpers and .d.ts files", () => {
     expect(ex.files.map((f) => f.source)).toEqual([
+      "src/api.ts",
       "src/batch.ts",
       "src/index.ts",
       "src/net.ts",
@@ -103,7 +104,18 @@ describe("extract: basic fixture", () => {
       "src/store.test.ts > store > load > reads it back",
       "src/store.test.ts > store > saves a value",
     ]);
-    expect(ex.testCount).toBe(3);
+    expect(ex.testCount).toBe(4);
+  });
+
+  it("credits a test that imports through a barrel to both the barrel and the declaring file", () => {
+    const id = "src/service.test.ts > persists through the barrel";
+    expect(file(ex, "src/index.ts").derived.tests).toEqual([id]);
+    expect(file(ex, "src/service.ts").derived.tests).toEqual([id]);
+  });
+
+  it("credits a barrel that no test imports with the tests of the files it re-exports from", () => {
+    // api.ts only re-exports `load` from store.ts.
+    expect(file(ex, "src/api.ts").derived.tests).toEqual(file(ex, "src/store.ts").derived.tests);
   });
 });
 
@@ -143,7 +155,7 @@ describe("writeTopology", () => {
     expect(second.created).toBe(0);
 
     const graph = JSON.parse(fs.readFileSync(path.join(tmp, ".topology/graph.json"), "utf8"));
-    expect(graph.nodes).toHaveLength(9);
+    expect(graph.nodes).toHaveLength(10);
     expect(graph.edges).toContainEqual({ kind: "imports", from: "src-service", to: "src-store", type_only: false });
     expect(fs.readFileSync(path.join(tmp, ".topology/.gitignore"), "utf8")).toBe(".streams/\n");
   });

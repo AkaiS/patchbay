@@ -17,7 +17,18 @@ const TS_FILE = /\.(c|m)?tsx?$/;
 const DECL_FILE = /\.d\.(c|m)?ts$/;
 const CONFIG_FILE = /\.config\.(c|m)?ts$/;
 const TEST_FILE = /\.(test|spec)\.(c|m)?tsx?$/;
-const TEST_DIRS = new Set(["__tests__", "test", "tests"]);
+const TEST_DIRS = new Set([
+  "__tests__",
+  "__mocks__",
+  "test",
+  "tests",
+  "testing",
+  "test-utils",
+  "test-helpers",
+  "testutils",
+]);
+/** Helper files that only tests import: `test-utils.ts`, `testUtils.ts`, `test-helpers.ts`, `testing.ts`. */
+const TEST_HELPER_FILE = /^(test[-_]?utils?|test[-_]?helpers?|testing)\.(c|m)?tsx?$/i;
 
 export interface RepoFiles {
   /** Absolute paths of files that become Contract Nodes. */
@@ -38,8 +49,9 @@ export function relPath(root: string, abs: string): string {
 
 export function isTestPath(rel: string): boolean {
   if (TEST_FILE.test(rel)) return true;
-  const dirs = rel.split("/").slice(0, -1);
-  return dirs.some((d) => TEST_DIRS.has(d));
+  const parts = rel.split("/");
+  if (TEST_HELPER_FILE.test(parts[parts.length - 1])) return true;
+  return parts.slice(0, -1).some((d) => TEST_DIRS.has(d));
 }
 
 export function walkRepo(root: string): RepoFiles {
