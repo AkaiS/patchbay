@@ -23,6 +23,7 @@ function contract(source: string, extra: Partial<ContractDoc["derived"]> = {}): 
     title: "",
     purpose: "",
     side_effects_declared: [],
+    exports_declared: [],
     invariants: [],
     contract_file: `.topology/contracts/${id}.contract.toml`,
     derived: {

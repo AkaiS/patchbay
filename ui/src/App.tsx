@@ -11,8 +11,9 @@ import {
   type Edge,
   type NodeChange,
 } from "@xyflow/react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from "react";
-import type { GraphPayload } from "../../src/server/api.ts";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { Drift } from "../../src/drift.ts";
+import type { GraphPayload, ServerEvent } from "../../src/server/api.ts";
 import { CanvasContext, type CanvasCtx } from "./canvas-context.ts";
 import {
   CARD_WIDTH,
@@ -21,6 +22,7 @@ import {
   FileCard,
   fileCardModel,
   FrameCard,
+  type CardDrift,
   type DirCardModel,
   type DirNode,
   type FileCardModel,
@@ -29,6 +31,7 @@ import {
 } from "./cards.tsx";
 import { Drawer, type DrawerTarget } from "./Drawer.tsx";
 import { EFFECT_LEGEND } from "./effects.tsx";
+import { StagedPanel } from "./StagedPanel.tsx";
 import {
   aggregateEdges,
   buildTree,
@@ -51,6 +54,7 @@ import {
   computeFrames,
   expandInPlace,
   layoutNested,
+  resizeInPlace,
   type LayoutLevel,
   type Pos,
   type Rect,
@@ -61,6 +65,38 @@ type Layer = "intent" | "contract" | "data";
 type CanvasNode = FileNode | DirNode | FrameNode;
 const nodeTypes = { file: FileCard, dir: DirCard, frame: FrameCard };
 const CARD_Z = 1000;
+
+/** What the watcher last reported over `/api/events`. */
+type WatchStatus =
+  | { state: "connecting" }
+  | { state: "extracting" }
+  | { state: "idle"; at?: string; ms?: number }
+  | { state: "error"; message: string }
+  | { state: "offline" };
+
+function WatchBadge({ status }: { status: WatchStatus }) {
+  switch (status.state) {
+    case "extracting":
+      return <span className="watch-status is-busy">extracting…</span>;
+    case "error":
+      return (
+        <span className="watch-status is-error" title={status.message}>
+          extraction failed
+        </span>
+      );
+    case "offline":
+      return <span className="watch-status is-error">not watching (server stopped)</span>;
+    case "idle":
+      return (
+        <span className="watch-status muted" title="The server re-extracts on every source change">
+          watching{status.at ? ` · updated ${new Date(status.at).toLocaleTimeString()}` : ""}
+          {status.ms ? ` (${status.ms} ms)` : ""}
+        </span>
+      );
+    default:
+      return <span className="watch-status muted">connecting…</span>;
+  }
+}
 
 /** Remove a directory and everything below it from the expanded set. */
 function collapseSet(tree: Tree, expanded: Set<string>, path: string): Set<string> {
@@ -77,14 +113,53 @@ export function App() {
   const [graph, setGraph] = useState<GraphPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [layer, setLayer] = useState<Layer>("contract");
+  const [status, setStatus] = useState<WatchStatus>({ state: "connecting" });
+  const lastText = useRef("");
 
   const load = useCallback(() => {
     fetch("/api/graph")
-      .then((r) => (r.ok ? r.json() : r.json().then((b) => Promise.reject(new Error(b.error)))))
-      .then((g: GraphPayload) => setGraph(g))
+      .then((r) => (r.ok ? r.text() : r.json().then((b) => Promise.reject(new Error(b.error)))))
+      .then((text: string) => {
+        // Unchanged data keeps the same graph object, so nothing re-renders.
+        if (text === lastText.current) return;
+        lastText.current = text;
+        setGraph(JSON.parse(text) as GraphPayload);
+        setError(null);
+      })
       .catch((e: Error) => setError(e.message));
   }, []);
   useEffect(load, [load]);
+
+  // The server re-extracts on every source change and announces it here.
+  useEffect(() => {
+    const es = new EventSource("/api/events");
+    es.onopen = () => setStatus((s) => (s.state === "connecting" || s.state === "offline" ? { state: "idle" } : s));
+    es.onmessage = (m) => {
+      const ev = JSON.parse(m.data) as ServerEvent;
+      if (ev.type === "extracting") setStatus({ state: "extracting" });
+      else if (ev.type === "error") setStatus({ state: "error", message: ev.message });
+      else {
+        setStatus({ state: "idle", at: ev.at, ms: ev.ms || undefined });
+        load();
+      }
+    };
+    es.onerror = () => setStatus({ state: "offline" });
+    return () => es.close();
+  }, [load]);
+
+  const act = useCallback(
+    (action: "accept" | "revert", ids: string[]) => {
+      fetch(`/api/diffs/${action}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ ids }),
+      })
+        .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+        .then(load)
+        .catch((e: Error) => setError(e.message));
+    },
+    [load],
+  );
 
   if (error) return <div className="empty">Could not load /api/graph: {error}</div>;
   if (!graph) return <div className="empty">Loading…</div>;
@@ -104,10 +179,16 @@ export function App() {
           ))}
         </nav>
         <div className="topbar-right">
+          <WatchBadge status={status} />
           <span className="muted">
             {graph.contracts.reduce((n, c) => n + c.derived.functions.length, 0)} functions ·{" "}
             {new Set(graph.contracts.flatMap((c) => c.derived.tests)).size} tests
           </span>
+          {graph.stale.length > 0 && (
+            <span className="warn" title={`Contract files whose source was deleted:\n${graph.stale.join("\n")}`}>
+              {graph.stale.length} stale
+            </span>
+          )}
           <button className="ghost" onClick={load} title="Re-read .topology/ from disk">
             Reload
           </button>
@@ -115,7 +196,7 @@ export function App() {
       </header>
       {/* Kept mounted while hidden so expanded folders and the camera survive tab switches. */}
       <div className="layer" hidden={layer !== "contract"}>
-        <ContractCanvas graph={graph} />
+        <ContractCanvas graph={graph} act={act} />
       </div>
       {layer !== "contract" && (
         <div className="empty">
@@ -129,13 +210,53 @@ export function App() {
 
 /** Which folders are open, and where every visible card is. Changed together. */
 interface View {
+  /** The tree the positions were computed for. A new tree (live update) is reconciled. */
+  tree: Tree;
   expanded: Set<string>;
   positions: Map<string, Pos>;
+  /** Card heights when the positions were computed, to move cards when heights change. */
+  heights: Map<string, number>;
 }
 
-function ContractCanvas({ graph }: { graph: GraphPayload }) {
+/** Frames of the open folders of `tree`, from card positions. */
+function framesOf(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>, sizeOf: (key: string) => Size) {
+  const open = [...expanded].filter((p) => p !== ROOT && tree.dirs.has(p));
+  const children = (path: string) => {
+    const dir = tree.dirs.get(path)!;
+    return {
+      cards: [...dir.files.map(fileKey), ...dir.childDirs.filter((c) => !expanded.has(c)).map(dirKey)],
+      folders: dir.childDirs.filter((c) => expanded.has(c)),
+    };
+  };
+  return computeFrames(open, children, positions, sizeOf);
+}
+
+/** Open folders from the outermost down to the one holding the card `key`. */
+function ancestorsOf(tree: Tree, key: string): string[] {
+  let p: string | null | undefined = key.startsWith("f:") ? tree.fileDir.get(key.slice(2)) : tree.dirs.get(key.slice(2))?.parent;
+  const out: string[] = [];
+  while (p !== undefined && p !== null && p !== ROOT) {
+    out.unshift(p);
+    p = tree.dirs.get(p)?.parent;
+  }
+  return out;
+}
+
+function ContractCanvas({ graph, act }: { graph: GraphPayload; act: (action: "accept" | "revert", ids: string[]) => void }) {
   const tree = useMemo(() => buildTree(graph.contracts), [graph]);
   const flow = useReactFlow();
+
+  // Staged and broken diffs per contract id, and counts per folder.
+  const driftByNode = useMemo(() => {
+    const m = new Map<string, CardDrift>();
+    const add = (d: Drift["staged"][number], kind: keyof CardDrift) => {
+      if (!m.has(d.node)) m.set(d.node, { staged: [], broken: [] });
+      m.get(d.node)![kind].push(d);
+    };
+    graph.drift.staged.forEach((d) => add(d, "staged"));
+    graph.drift.broken.forEach((d) => add(d, "broken"));
+    return m;
+  }, [graph]);
 
   // Contracts: every function, every folder's module contract, and every card's content.
   const fns = useMemo(() => functionIndex(tree), [tree]);
@@ -159,22 +280,31 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
           dirPath === ROOT ? null : dirPath,
           fns,
           modules.get(dirPath)!,
+          driftByNode.get(c.id),
         ),
       );
     }
     return m;
-  }, [tree, fns, modules]);
+  }, [tree, fns, modules, driftByNode]);
   const dirModels = useMemo(() => {
     const m = new Map<string, DirCardModel>();
     for (const dir of tree.dirs.values()) {
       if (dir.path === ROOT) continue;
+      const count = { staged: 0, broken: 0, files: 0 };
+      for (const id of filesUnder(tree, dir.path)) {
+        const d = driftByNode.get(id);
+        if (!d) continue;
+        count.staged += d.staged.length;
+        count.broken += d.broken.length;
+        count.files++;
+      }
       m.set(
         dir.path,
-        dirCardModel(dir.label, dir.path, dir.parent === ROOT ? null : dir.parent, dirStats(tree, dir.path), modules.get(dir.path)!),
+        dirCardModel(dir.label, dir.path, dir.parent === ROOT ? null : dir.parent, dirStats(tree, dir.path), modules.get(dir.path)!, count),
       );
     }
     return m;
-  }, [tree, modules]);
+  }, [tree, modules, driftByNode]);
 
   const sizeOf = useCallback(
     (key: string): Size => ({
@@ -182,6 +312,16 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
       height: key.startsWith("f:") ? fileModels.get(key.slice(2))!.height : dirModels.get(key.slice(2))!.height,
     }),
     [fileModels, dirModels],
+  );
+
+  const makeView = useCallback(
+    (expanded: Set<string>, positions: Map<string, Pos>): View => ({
+      tree,
+      expanded,
+      positions,
+      heights: new Map([...positions.keys()].map((k) => [k, sizeOf(k).height])),
+    }),
+    [tree, sizeOf],
   );
 
   /** Every open folder is laid out as its own block, so its cards stay inside its frame. */
@@ -214,64 +354,93 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
           edges: [...edges.values()],
         };
       };
-      return { expanded, positions: layoutNested(level(ROOT)) };
+      return makeView(expanded, layoutNested(level(ROOT)));
     },
-    [tree, calls, sizeOf],
+    [tree, calls, sizeOf, makeView],
   );
 
-  const [view, setView] = useState<View>(() => fullLayout(defaultExpanded(tree)));
+  const [rawView, setView] = useState<View>(() => fullLayout(defaultExpanded(tree)));
+  // New data from disk (the watcher, or Accept/Revert): keep open folders and card
+  // positions. Cards whose height changed push the cards below them; a card that did
+  // not exist before (new file or folder) triggers a full layout of the open folders.
+  const view = useMemo((): View => {
+    if (rawView.tree === tree) return rawView;
+    const expanded = new Set([...rawView.expanded].filter((p) => p === ROOT || tree.dirs.has(p)));
+    const keys = visibleNodes(tree, expanded).map((n) => n.key);
+    if (!keys.every((k) => rawView.positions.has(k))) return fullLayout(expanded);
+    const positions = new Map(keys.map((k) => [k, rawView.positions.get(k)!]));
+    const oldSize = (k: string): Size => ({ width: CARD_WIDTH, height: rawView.heights.get(k) ?? sizeOf(k).height });
+    const oldFrames = framesOf(rawView.tree, rawView.expanded, rawView.positions, oldSize);
+    const columnOf = (k: string) => {
+      const outer = ancestorsOf(rawView.tree, k).find((p) => oldFrames.has(p));
+      return outer ? oldFrames.get(outer)! : { x: positions.get(k)!.x, width: CARD_WIDTH };
+    };
+    return makeView(expanded, resizeInPlace(positions, (k) => oldSize(k).height, sizeOf, columnOf));
+  }, [rawView, tree, fullLayout, makeView, sizeOf]);
+  useLayoutEffect(() => {
+    if (view !== rawView) setView(view);
+  }, [view, rawView]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [drawer, setDrawer] = useState<DrawerTarget | null>(null);
+  const [drawer, setDrawer] = useState<DrawerTarget | { kind: "staged" } | null>(null);
   /** Node keys to frame after the next layout; "all" frames every visible node. */
   const [focus, setFocus] = useState<string[] | "all" | null>("all");
-
-  // New data from disk: lay out from scratch.
-  useEffect(() => {
-    setView(fullLayout(defaultExpanded(tree)));
-    setFocus("all");
-  }, [fullLayout, tree]);
 
   const visible = useMemo(() => visibleNodes(tree, view.expanded), [tree, view.expanded]);
   const edges = useMemo(() => aggregateEdges(tree, view.expanded, calls), [tree, view.expanded, calls]);
 
   // Frames around open folders, from card positions.
-  const frames = useMemo(() => {
-    const open = [...view.expanded].filter((p) => p !== ROOT && tree.dirs.has(p));
-    const children = (path: string) => {
-      const dir = tree.dirs.get(path)!;
-      return {
-        cards: [
-          ...dir.files.map(fileKey),
-          ...dir.childDirs.filter((c) => !view.expanded.has(c)).map(dirKey),
-        ],
-        folders: dir.childDirs.filter((c) => view.expanded.has(c)),
-      };
-    };
-    return computeFrames(open, children, view.positions, sizeOf);
-  }, [view, tree, sizeOf]);
+  const frames = useMemo(() => framesOf(tree, view.expanded, view.positions, sizeOf), [view, tree, sizeOf]);
 
-  /** Apply a new expanded set, keeping cards in place where possible. */
-  const changeExpanded = (expanded: Set<string>, mode: "expand" | "collapse", path: string) => {
-    const before = new Set(visible.map((n) => n.key));
+  /** Open one folder in `v`, laying its contents out where its card was. */
+  const expandStep = (v: View, path: string): { view: View; added: string[] } => {
+    const expanded = new Set(v.expanded).add(path);
+    const before = new Set(visibleNodes(tree, v.expanded).map((n) => n.key));
     const after = visibleNodes(tree, expanded).map((n) => n.key);
     const added = after.filter((k) => !before.has(k));
     const kept = after.filter((k) => before.has(k));
-    let positions: Map<string, Pos> | undefined;
-    if (mode === "expand" && view.positions.has(dirKey(path))) {
+    if (v.positions.has(dirKey(path))) {
       const addedSet = new Set(added);
-      const internal = aggregateEdges(tree, expanded, calls).filter(
-        (e) => addedSet.has(e.from) && addedSet.has(e.to),
-      );
-      positions = expandInPlace(view.positions, sizeOf, dirKey(path), added, internal, kept);
-    } else if (mode === "collapse" && frames.has(path)) {
-      positions = collapseInPlace(view.positions, sizeOf, frames.get(path)!, dirKey(path), kept);
+      const internal = aggregateEdges(tree, expanded, calls).filter((e) => addedSet.has(e.from) && addedSet.has(e.to));
+      const positions = expandInPlace(v.positions, sizeOf, dirKey(path), added, internal, kept);
+      if (after.every((k) => positions.has(k))) return { view: makeView(expanded, positions), added };
     }
     // Fall back to a full layout if any visible card ended up without a position.
-    const next = positions && after.every((k) => positions!.has(k)) ? { expanded, positions } : fullLayout(expanded);
+    return { view: fullLayout(expanded), added };
+  };
+
+  /** Apply a new expanded set, keeping cards in place where possible. */
+  const changeExpanded = (expanded: Set<string>, mode: "expand" | "collapse", path: string) => {
+    let next: View;
+    let focusKeys: string[];
+    if (mode === "expand") {
+      const step = expandStep(view, path);
+      next = step.view;
+      focusKeys = step.added;
+    } else {
+      const after = visibleNodes(tree, expanded).map((n) => n.key);
+      const before = new Set(visible.map((n) => n.key));
+      const kept = after.filter((k) => before.has(k));
+      const positions = frames.has(path)
+        ? collapseInPlace(view.positions, sizeOf, frames.get(path)!, dirKey(path), kept)
+        : undefined;
+      next = positions && after.every((k) => positions.has(k)) ? makeView(expanded, positions) : fullLayout(expanded);
+      focusKeys = [dirKey(path)];
+    }
     setHovered(null);
     setView(next);
-    setFocus(mode === "expand" ? added : [dirKey(path)]);
+    setFocus(focusKeys);
+  };
+
+  /** Open every folder down to a contract's card, then select and frame it. */
+  const reveal = (contractId: string) => {
+    const key = fileKey(contractId);
+    let v = view;
+    for (const p of ancestorsOf(tree, key)) if (!v.expanded.has(p)) v = expandStep(v, p).view;
+    setHovered(null);
+    setView(v);
+    setSelected(new Set([key]));
+    setFocus([key]);
   };
 
   const ctx: CanvasCtx = {
@@ -287,6 +456,9 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
     raw: (id, source) => setDrawer({ kind: "file", id, source }),
     openFunction: (id) => setDrawer({ kind: "function", id }),
     openModule: (path) => setDrawer({ kind: "module", path }),
+    accept: (ids) => act("accept", ids),
+    revert: (ids) => act("revert", ids),
+    showStaged: () => setDrawer({ kind: "staged" }),
   };
 
   // Node objects depend only on layout and data, never on hover or selection.
@@ -315,12 +487,13 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
         },
       };
     });
-    const cardNodes = visible.map((n): FileNode | DirNode => {
-      const position = view.positions.get(n.key)!;
+    const cardNodes = visible.flatMap((n): (FileNode | DirNode)[] => {
+      const position = view.positions.get(n.key);
+      if (!position) return [];
       if (n.kind === "file") {
-        return { id: n.key, type: "file", position, zIndex: CARD_Z, data: fileModels.get(n.id)! };
+        return [{ id: n.key, type: "file", position, zIndex: CARD_Z, data: fileModels.get(n.id)! }];
       }
-      return { id: n.key, type: "dir", position, zIndex: CARD_Z, data: dirModels.get(n.path)! };
+      return [{ id: n.key, type: "dir", position, zIndex: CARD_Z, data: dirModels.get(n.path)! }];
     });
     return [...frameNodes, ...cardNodes];
   }, [frames, visible, view.positions, tree, modules, fileModels, dirModels]);
@@ -482,6 +655,14 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
             </button>
             <button onClick={() => relayout(new Set([ROOT]))}>Collapse all</button>
             <button onClick={() => relayout(new Set(tree.dirs.keys()))}>Expand all</button>
+            <button
+              className={graph.drift.staged.length > 0 ? "staged-button has-staged" : "staged-button"}
+              onClick={() => setDrawer({ kind: "staged" })}
+              title="Every staged diff in the repo, including inside collapsed folders"
+            >
+              {graph.drift.staged.length} staged
+              {graph.drift.broken.length > 0 && <span className="diff-broken-label"> · {graph.drift.broken.length} ✕</span>}
+            </button>
             <span className="muted">
               {visible.length} cards · {edges.length} edges
             </span>
@@ -495,7 +676,17 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
             </Panel>
           )}
         </ReactFlow>
-        {drawer && (
+        {drawer?.kind === "staged" && (
+          <StagedPanel
+            drift={graph.drift}
+            contracts={tree.contracts}
+            accept={(ids) => act("accept", ids)}
+            revert={(ids) => act("revert", ids)}
+            reveal={reveal}
+            onClose={() => setDrawer(null)}
+          />
+        )}
+        {drawer && drawer.kind !== "staged" && (
           <Drawer
             target={drawer}
             fns={fns}

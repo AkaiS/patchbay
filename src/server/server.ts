@@ -2,8 +2,11 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { parse as parseToml } from "smol-toml";
-import { TOPOLOGY_DIR } from "../topology/write.ts";
-import type { ContractDoc, GraphEdge, GraphPayload, RawPayload } from "./api.ts";
+import { computeDrift, contractDrift } from "../drift.ts";
+import { readReverted, writeReverted } from "../topology/streams.ts";
+import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
+import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, RawPayload } from "./api.ts";
+import type { EventHub } from "./events.ts";
 
 const MIME: Record<string, string> = {
   ".html": "text/html; charset=utf-8",
@@ -17,13 +20,51 @@ export function readGraph(root: string): GraphPayload {
   const dir = path.join(root, TOPOLOGY_DIR);
   const contractsDir = path.join(dir, "contracts");
   const contracts: ContractDoc[] = [];
+  const stale: string[] = [];
   for (const name of fs.readdirSync(contractsDir).sort()) {
     if (!name.endsWith(".contract.toml")) continue;
     const doc = parseToml(fs.readFileSync(path.join(contractsDir, name), "utf8")) as unknown as ContractDoc;
-    contracts.push({ ...doc, contract_file: `${TOPOLOGY_DIR}/contracts/${name}` });
+    if (!fs.existsSync(path.join(root, doc.source))) {
+      stale.push(doc.source);
+      continue;
+    }
+    contracts.push({
+      ...doc,
+      side_effects_declared: doc.side_effects_declared ?? [],
+      exports_declared: doc.exports_declared ?? [],
+      contract_file: `${TOPOLOGY_DIR}/contracts/${name}`,
+    });
   }
   const graph = JSON.parse(fs.readFileSync(path.join(dir, "graph.json"), "utf8")) as { edges: GraphEdge[] };
-  return { root, name: path.basename(root), contracts, edges: graph.edges };
+  return { root, name: path.basename(root), contracts, edges: graph.edges, drift: readDrift(root, contracts), stale };
+}
+
+/** Drift for `contracts`. Forgets reverted ids whose drift is gone, so a recurrence is staged again. */
+function readDrift(root: string, contracts: ContractDoc[]) {
+  const reverted = readReverted(root);
+  const current = new Set(contracts.flatMap((c) => contractDrift(c).map((d) => d.id)));
+  const kept = new Set([...reverted].filter((id) => current.has(id)));
+  if (kept.size !== reverted.size) writeReverted(root, kept);
+  return computeDrift(contracts, kept);
+}
+
+/** Accept or revert staged diffs by id. Unknown ids are ignored. Returns contract ids touched. */
+export function actOnDiffs(root: string, action: "accept" | "revert", ids: string[]): string[] {
+  const wanted = new Set(ids);
+  const { drift } = readGraph(root);
+  // A reverted diff that breaks the contract can still be accepted later.
+  const diffs = [...drift.staged, ...drift.broken].filter((d) => wanted.has(d.id));
+  if (action === "accept") {
+    const written = acceptDiffs(root, diffs);
+    const reverted = readReverted(root);
+    diffs.forEach((d) => reverted.delete(d.id));
+    writeReverted(root, reverted);
+    return written;
+  }
+  const reverted = readReverted(root);
+  diffs.forEach((d) => reverted.add(d.id));
+  writeReverted(root, reverted);
+  return [...new Set(diffs.map((d) => d.node))].sort();
 }
 
 export interface ServerOptions {
@@ -32,12 +73,15 @@ export interface ServerOptions {
   uiDir: string;
   port: number;
   host?: string;
+  /** Server-sent events for `/api/events`. Without it, the endpoint returns 404. */
+  events?: EventHub;
 }
 
 /**
- * Read-only HTTP server for one target directory.
+ * HTTP server for one target directory.
  * `/api/raw` serves only files named by a Contract Node (its contract file or its source),
- * so the server never reads arbitrary paths.
+ * so the server never reads arbitrary paths. The only writes are `POST /api/diffs/accept`
+ * (authored fields in contract files) and `POST /api/diffs/revert` (`.streams/reverted.json`).
  */
 export function createServer(opts: ServerOptions): http.Server {
   const root = path.resolve(opts.root);
@@ -54,6 +98,38 @@ export function createServer(opts: ServerOptions): http.Server {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {
       if (url.pathname === "/api/graph") return json(res, 200, readGraph(root));
+
+      if (url.pathname === "/api/events" && opts.events) {
+        opts.events.attach(res);
+        return;
+      }
+
+      const diffAction = url.pathname.match(/^\/api\/diffs\/(accept|revert)$/)?.[1] as "accept" | "revert" | undefined;
+      if (diffAction) {
+        // JSON-only and same-origin: a page on another site cannot send this request
+        // without a CORS preflight, which this server never answers.
+        const origin = req.headers.origin;
+        if (req.method !== "POST" || !req.headers["content-type"]?.startsWith("application/json")) {
+          return json(res, 405, { error: "POST application/json only" });
+        }
+        if (origin && origin !== `http://${req.headers.host}`) return json(res, 403, { error: "cross-origin request" });
+        let body = "";
+        req.on("data", (chunk) => (body += chunk));
+        req.on("end", () => {
+          try {
+            const { ids } = JSON.parse(body) as DiffAction;
+            if (!Array.isArray(ids) || !ids.every((i) => typeof i === "string")) {
+              return json(res, 400, { error: "expected { ids: string[] }" });
+            }
+            const touched = actOnDiffs(root, diffAction, ids);
+            opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: touched });
+            json(res, 200, { touched });
+          } catch (err) {
+            json(res, 500, { error: err instanceof Error ? err.message : String(err) });
+          }
+        });
+        return;
+      }
 
       if (url.pathname === "/api/raw") {
         const id = url.searchParams.get("id");

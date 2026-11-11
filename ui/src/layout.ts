@@ -237,3 +237,35 @@ export function collapseInPlace(
   out.set(replacement, { x: frame.x, y: frame.y });
   return out;
 }
+
+/**
+ * Keep cards in place when card heights change (a live update added diff lines or
+ * functions). For each card whose height changed by `dy`, every other card that starts
+ * at or below the card's old bottom and overlaps `columnOf(card)` horizontally moves by
+ * `dy`. `columnOf` is the x-range to clear: the card itself, or the outermost open
+ * folder frame around it, so content below a growing frame moves too.
+ */
+export function resizeInPlace(
+  prev: Map<string, Pos>,
+  oldHeight: (key: string) => number,
+  sizeOf: (key: string) => Size,
+  columnOf: (key: string) => { x: number; width: number },
+): Map<string, Pos> {
+  const out = new Map(prev);
+  const changed = [...prev.keys()]
+    .filter((k) => sizeOf(k).height !== oldHeight(k))
+    .sort((a, b) => prev.get(a)!.y - prev.get(b)!.y);
+  for (const key of changed) {
+    const p = out.get(key)!;
+    const dy = sizeOf(key).height - oldHeight(key);
+    const oldBottom = p.y + oldHeight(key);
+    const col = columnOf(key);
+    for (const [other, q] of out) {
+      if (other === key) continue;
+      const w = sizeOf(other).width;
+      const overlaps = q.x < col.x + col.width && q.x + w > col.x;
+      if (overlaps && q.y >= oldBottom - 0.5) out.set(other, { x: q.x, y: q.y + dy });
+    }
+  }
+  return out;
+}

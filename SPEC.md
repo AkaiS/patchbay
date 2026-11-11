@@ -31,7 +31,7 @@ The primary goal is that the user does not lose track of the codebase's structur
 - **Layer** — one of `intent`, `contract`, `data`. Every node belongs to exactly one layer.
 - **Derived field** — a field the extractor recomputes from source on every file change. Never edited by hand or by an agent.
 - **Authored field** — a field written by the user or an agent, changed only through an accepted staged diff.
-- **Staged diff** — a proposed `+` / `−` change to one authored field of one node. Stored in `.topology/.streams/` until accepted or reverted.
+- **Staged diff** — a proposed `+` / `−` change to one authored field of one node. Stored in `.topology/.streams/` until accepted or reverted. Drift diffs are not stored: they are recomputed from the contract files on every read, and only the ids of reverted ones are stored (`.streams/reverted.json`).
 - **Drift** — a state where an authored field contradicts a derived field (e.g. `side_effects_declared` lacks `net_out` but the derived `side_effects` includes it).
 - **Discussion** — a multi-turn agent conversation bound to a set of nodes. Ends with Resolve or Clear.
 - **Async Worker** — a background agent task that writes its result to a new or existing node.
@@ -60,6 +60,7 @@ source = "src/billing/invoice.ts"
 title = "Invoice builder"
 purpose = "Builds an Invoice from a Cart and a TaxTable. Does not persist."
 side_effects_declared = []           # what the module is allowed to do
+exports_declared = ["buildInvoice(cart: Cart, tax: TaxTable): Invoice", "type Invoice"]  # accepted export lines
 invariants = ["inv-invoice-total-nonneg"]   # ids of Intent invariants this module must satisfy
 
 # ---- derived fields (written by extractor; do not edit) ----
@@ -197,6 +198,10 @@ A combined view is deferred until the tabs have been used on a real repository.
 - Additions: green left border and tint. Removals: red left border, tint, strikethrough.
 - Each diff line has Accept (`✓`) and Revert (`↺`). Card header has Accept All.
 - Drift is shown as a staged diff on the authored field, proposed by the extractor (source `extractor`), so the user resolves it with the same Accept/Revert controls.
+- Accept writes the change into the authored field of the contract file; `[derived]` is not touched. Revert keeps the authored field. If keeping it leaves the code contradicting the contract (an effect the code has but the contract does not declare, an export the code added, or a declared export the code no longer has), the line stays on the card as `✕ breaks contract` with Accept only, until the code changes back or the user accepts. A reverted removal of an effect (the code stopped doing something the contract allows) breaks nothing and disappears.
+- An added effect's diff carries its cause: the shortest `effect_paths` entry from a function in the file to the call site (for a barrel, from the file it re-exports). Because `side_effects` is transitive, one new call adds the same effect to every file that reaches it (one `Date.now()` in `should-skip-package` staged 16 diffs in changesets).
+- The Staged list (toolbar button, right drawer) lists every staged diff in the repo, including inside collapsed folders. It groups added effects by call site and removed effects by effect, each group with Accept all / Revert all. "Show" opens the folders down to a card, selects it and frames it.
+- A collapsed folder card shows how many staged and contract-breaking diffs are on files beneath it.
 
 ### 4.5 Streams dock (right sidebar)
 
@@ -206,7 +211,7 @@ Lists Discussions and Async Workers with state `running`, `awaiting_review`, or 
 
 ### 5.1 Trigger
 
-`chokidar` watches the target directory (excluding `node_modules`, `.git`, `.topology`). On change, the extractor re-runs for the changed file and every file whose transitive `side_effects` depend on it.
+`fs.watch(root, { recursive: true })` (Node ≥ 22, no `chokidar` dependency) watches the target directory. Changes count when they are to `.ts`/`.tsx`/`.mts`/`.cts` files, `tsconfig.json`, `package.json`, `pnpm-workspace.yaml`, or `.topology/effects.toml`, outside `node_modules`, `.git`, `dist`, `build`, `out`, `coverage` and `.topology/`. After 200 ms without further changes, the extractor re-runs over the whole repo (about 1 s for changesets' 90 files, 1.8 s for bullmq's 122) and rewrites only the contract files whose content changed. At most one run is in progress; changes during a run trigger one more. Per-file incremental extraction is deferred until a full run is too slow. `patchbay [dir]` also runs one refresh at startup, since code may have changed while nothing was watching. The server announces each run over `GET /api/events` (server-sent events: `extracting`, `updated`, `error`), and the UI reloads the graph while keeping open folders and card positions: cards below a card that got taller move down; a new file or folder triggers "Tidy layout" for the open folders.
 
 ### 5.2 Parsing
 
@@ -224,9 +229,11 @@ Uses the TypeScript compiler API (`ts.createProgram` with the repo's `tsconfig.j
 ### 5.4 Drift detection
 
 After extraction, compare derived fields to authored fields and stage a diff for each mismatch:
-- `side_effects` contains an effect not in `side_effects_declared`.
-- An export's signature changed since the last accepted extraction.
-- A test listed in an `enforced_by` no longer exists.
+- `side_effects` contains an effect not in `side_effects_declared` (`+`), or `side_effects_declared` lists an effect `side_effects` no longer has (`−`).
+- An export was added, removed, or its signature changed: `exports_declared` is compared to the derived `exports`, one line per export (`name(params): T` for functions, `<kind> name: T` for consts, `<kind> name` for types). A changed signature is a `−` of the old line and a `+` of the new one. Signatures longer than the extractor's truncation limit are compared truncated. A type's body is not compared, only its name.
+- A test listed in an `enforced_by` no longer exists. (Step 4: invariants do not exist yet.)
+
+`patchbay init` seeds `side_effects_declared` and `exports_declared` from the derived fields for contracts that have never had them, so the first run shows no drift: init means "the code as it is now is the accepted contract". The watcher never seeds, so a file created while it runs has every effect and export staged as `+`. A contract whose source file was deleted is left on disk, left out of `/api/graph`, and counted as "stale" in the top bar.
 
 ## 6. Invariants and enforcement
 
@@ -275,8 +282,8 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
 
 ## 8. CLI and on-disk footprint
 
-- `patchbay [dir] [--port N] [--no-open]` — start the read-only server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser. Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes + edges), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node).
-- `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes with empty authored fields, list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
+- `patchbay [dir] [--port N] [--no-open]` — start the server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser, and watch `dir` (§5.1). Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes, edges, drift, stale contracts), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node), `GET /api/events` (server-sent events), `POST /api/diffs/accept` and `POST /api/diffs/revert` with `{ "ids": [...] }`. The POST endpoints accept only `application/json` and reject a request whose `Origin` is not the server's own, so another web page cannot accept diffs.
+- `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes (authored fields empty, except `side_effects_declared` and `exports_declared`, seeded from the derived fields, §5.4), list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
 - `patchbay test [dir]` — run tests and record results.
 
 ```
@@ -286,7 +293,7 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
   contracts/*.contract.toml
   intent/*.adr.md | *.prd.md
   manifests/*.manifest.toml
-  .streams/               # gitignored: staged diffs, transcripts, test results
+  .streams/               # gitignored: reverted diff ids (reverted.json), transcripts, test results
 ```
 
 Patchbay writes nothing inside the target directory except `.topology/`. The ignore rule for `.streams/` is in `.topology/.gitignore`, so the target's own `.gitignore` is not edited.
@@ -300,7 +307,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 1. **(Done 2026-11-11)** **Extractor + `patchbay init`** on one TypeScript repo: exports, imports, direct and transitive side effects, test discovery. No LLM. Output: `.topology/contracts/*.contract.toml` and `graph.json`.
 2. **(Done 2026-11-11)** **Read-only canvas**: Contract tab, nested directory collapse, spotlight, raw file drawer. Run with `npm run build:ui` once, then `npm run patchbay -- <dir>`. Expanding a folder lays out its contents as a block where the folder card was; cards to the right shift right and cards below it in its column shift down, by the block's extra size. Collapsing reverses that shift exactly. "Tidy layout" re-runs dagre for the folders currently open. Known issues: no search or filter yet; repeated expands leave wide gaps until "Tidy layout".
 2b. **(Done 2026-11-11)** **Contract display**: function contracts (§3.1.1) in the extractor; module contracts, frames for expanded modules, and the function contract panel in the canvas. No LLM.
-3. **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert.
+3. **(Done 2026-11-11)** **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert (§4.4, §5.1, §5.4). Known issues: a new file re-runs the layout for open folders, so cards move; after many height changes the layout has gaps until "Tidy layout"; `enforced_by` drift waits for step 4; signature drift does not see changes inside type bodies.
 4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards.
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.
 6. **Top-down code changes** gated by §7.5.

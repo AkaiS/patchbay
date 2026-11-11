@@ -20,6 +20,12 @@ export interface CanvasCtx {
   openFunction(id: string): void;
   /** Open a folder's module contract. */
   openModule(path: string): void;
+  /** Accept staged diffs by id: write them into their authored fields. */
+  accept(ids: string[]): void;
+  /** Revert staged diffs by id: keep the authored fields as they are. */
+  revert(ids: string[]): void;
+  /** Open the list of every staged diff. */
+  showStaged(): void;
 }
 
 export const CanvasContext = createContext<CanvasCtx | null>(null);

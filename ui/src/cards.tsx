@@ -1,5 +1,6 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { memo, type MouseEvent } from "react";
+import type { StagedDiff } from "../../src/drift.ts";
 import type { ContractDoc } from "../../src/server/api.ts";
 import type { Effect, FunctionContract } from "../../src/types.ts";
 import { useCanvas } from "./canvas-context.ts";
@@ -17,6 +18,22 @@ export const CARD_WIDTH = 320;
 const MAX_ROWS = 6;
 const ROW_H = 22;
 const EXTRA_LINE_H = 18;
+/** Diff lines shown on a card; the rest are listed in the Staged drawer. */
+const MAX_DIFF_LINES = 5;
+const DIFF_HEAD_H = 30;
+const DIFF_LINE_H = 22;
+
+/** Staged and broken diffs of one card, as the card shows them. */
+export type CardDrift = {
+  staged: StagedDiff[];
+  broken: StagedDiff[];
+};
+
+function driftHeight(d: CardDrift): number {
+  const lines = d.staged.length + d.broken.length;
+  if (lines === 0) return 0;
+  return DIFF_HEAD_H + Math.min(lines, MAX_DIFF_LINES) * DIFF_LINE_H + (lines > MAX_DIFF_LINES ? EXTRA_LINE_H : 0);
+}
 
 /** One function on a card: `name(params) → returns` plus its own effects. */
 export type FnRow = {
@@ -38,6 +55,7 @@ export type FileCardModel = {
   hiddenRows: number;
   privateCount: number;
   typeNames: string[];
+  drift: CardDrift;
   height: number;
 };
 
@@ -51,6 +69,8 @@ export type DirCardModel = {
   /** Entries imported from outside the folder. When 0, `rows` are the index file's exports. */
   interfaceCount: number;
   internalCount: number;
+  /** Staged and broken diffs on files under the folder. */
+  driftCount: { staged: number; broken: number; files: number };
   height: number;
 };
 
@@ -90,6 +110,7 @@ export function fileCardModel(
   parent: string | null,
   fns: Map<string, FunctionRef>,
   module: ModuleContract,
+  drift: CardDrift = { staged: [], broken: [] },
 ): FileCardModel {
   const all = contract.derived.functions
     .map((fn) => {
@@ -105,8 +126,12 @@ export function fileCardModel(
     .map((e) => e.name);
   const hiddenRows = all.length - rows.length;
   const height =
-    150 + Math.max(rows.length, 1) * ROW_H + (hiddenRows > 0 ? EXTRA_LINE_H : 0) + (typeNames.length > 0 ? EXTRA_LINE_H : 0);
-  return { contract, dirLabel, folderLabel, parent, rows, hiddenRows, privateCount, typeNames, height };
+    150 +
+    Math.max(rows.length, 1) * ROW_H +
+    (hiddenRows > 0 ? EXTRA_LINE_H : 0) +
+    (typeNames.length > 0 ? EXTRA_LINE_H : 0) +
+    driftHeight(drift);
+  return { contract, dirLabel, folderLabel, parent, rows, hiddenRows, privateCount, typeNames, drift, height };
 }
 
 export function dirCardModel(
@@ -115,6 +140,7 @@ export function dirCardModel(
   parent: string | null,
   stats: DirStats,
   module: ModuleContract,
+  driftCount: DirCardModel["driftCount"] = { staged: 0, broken: 0, files: 0 },
 ): DirCardModel {
   const all =
     module.interface.length > 0
@@ -127,7 +153,11 @@ export function dirCardModel(
   const rows = all.slice(0, MAX_ROWS);
   const hiddenRows = all.length - rows.length;
   const height =
-    178 + Math.max(rows.length, 1) * ROW_H + (hiddenRows > 0 ? EXTRA_LINE_H : 0) + (module.interface.length === 0 && rows.length > 0 ? EXTRA_LINE_H : 0);
+    178 +
+    Math.max(rows.length, 1) * ROW_H +
+    (hiddenRows > 0 ? EXTRA_LINE_H : 0) +
+    (module.interface.length === 0 && rows.length > 0 ? EXTRA_LINE_H : 0) +
+    (driftCount.files > 0 ? EXTRA_LINE_H : 0);
   return {
     label,
     path,
@@ -137,6 +167,7 @@ export function dirCardModel(
     hiddenRows,
     interfaceCount: module.interface.length,
     internalCount: module.internal.length - module.entryExports.length,
+    driftCount,
     height,
   };
 }
@@ -224,6 +255,71 @@ function Actions({ id, parent, expand, raw }: { id: string; parent: string | nul
   );
 }
 
+const FIELD_LABEL: Record<StagedDiff["field"], string> = {
+  side_effects_declared: "effect",
+  exports_declared: "export",
+};
+
+function diffTitle(d: StagedDiff, broken: boolean): string {
+  const what = d.field === "side_effects_declared" ? "side_effects_declared" : "exports_declared";
+  if (broken) {
+    return d.op === "add"
+      ? `Reverted. The code has ${d.value}, which ${what} does not allow, so the code breaks its contract. Accept to allow it.`
+      : `Reverted. ${what} lists ${d.value}, which the code no longer has. Accept to remove it.`;
+  }
+  return d.op === "add"
+    ? `The code now has ${d.value}. Accept adds it to ${what}; Revert keeps ${what} as it is.`
+    : `The code no longer has ${d.value}. Accept removes it from ${what}; Revert keeps it.`;
+}
+
+/** Staged diffs on a card: + / − lines with Accept (✓) and Revert (↺), and Accept all. */
+function DiffBlock({ drift }: { drift: CardDrift }) {
+  const ctx = useCanvas();
+  const lines = [...drift.staged.map((d) => ({ d, broken: false })), ...drift.broken.map((d) => ({ d, broken: true }))];
+  if (lines.length === 0) return null;
+  const shown = lines.slice(0, MAX_DIFF_LINES);
+  return (
+    <div className="diffs nodrag">
+      <div className="diffs-head">
+        <span>
+          {drift.staged.length > 0 && <>{drift.staged.length} staged</>}
+          {drift.staged.length > 0 && drift.broken.length > 0 && " · "}
+          {drift.broken.length > 0 && <span className="diff-broken-label">{drift.broken.length} breaks contract</span>}
+        </span>
+        {drift.staged.length > 1 && (
+          <button onClick={stop(() => ctx.accept(drift.staged.map((d) => d.id)))} title="Accept every staged diff on this card">
+            Accept all
+          </button>
+        )}
+      </div>
+      {shown.map(({ d, broken }) => (
+        <div
+          key={d.id}
+          className={`diff-line is-${d.op}${broken ? " is-broken" : ""}`}
+          title={diffTitle(d, broken) + (d.cause ? `\nCaused by: ${d.cause.path.join(" → ")}` : "")}
+        >
+          <span className="diff-sign">{broken ? "✕" : d.op === "add" ? "+" : "−"}</span>
+          <span className="diff-field">{FIELD_LABEL[d.field]}</span>
+          <span className="diff-value">{d.value}</span>
+          <button className="diff-btn" onClick={stop(() => ctx.accept([d.id]))} title="Accept: write this change into the contract">
+            ✓
+          </button>
+          {!broken && (
+            <button className="diff-btn" onClick={stop(() => ctx.revert([d.id]))} title="Revert: keep the contract as it is">
+              ↺
+            </button>
+          )}
+        </div>
+      ))}
+      {lines.length > shown.length && (
+        <button className="more link-more" onClick={stop(() => ctx.showStaged())}>
+          +{lines.length - shown.length} more in Staged
+        </button>
+      )}
+    </div>
+  );
+}
+
 export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>) {
   const { contract: c, dirLabel, folderLabel } = data;
   const d = c.derived;
@@ -254,6 +350,7 @@ export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>
           types: {data.typeNames.join(", ")}
         </div>
       )}
+      <DiffBlock drift={data.drift} />
       <div className="card-chips">
         <EffectChips effects={d.side_effects} />
       </div>
@@ -293,6 +390,14 @@ export const DirCard = memo(function DirCard({ id, data }: NodeProps<DirNode>) {
         <div className="more">No interface: nothing outside this folder imports from it.</div>
       )}
       {data.hiddenRows > 0 && <div className="more">+{data.hiddenRows} more in the interface</div>}
+      {data.driftCount.files > 0 && (
+        <div className="more drift-count" title="Staged diffs on files in this folder. Expand to review them.">
+          {data.driftCount.staged > 0 && `${data.driftCount.staged} staged`}
+          {data.driftCount.staged > 0 && data.driftCount.broken > 0 && " · "}
+          {data.driftCount.broken > 0 && `${data.driftCount.broken} breaks contract`} in {data.driftCount.files}{" "}
+          {data.driftCount.files === 1 ? "file" : "files"}
+        </div>
+      )}
       <div className="card-chips">
         <EffectChips effects={stats.sideEffects} />
       </div>

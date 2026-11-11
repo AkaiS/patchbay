@@ -5,6 +5,7 @@ import {
   expandInPlace,
   FRAME_INSET,
   layoutNested,
+  resizeInPlace,
   type Pos,
   type Rect,
 } from "../ui/src/layout.ts";
@@ -79,5 +80,26 @@ describe("layoutNested", () => {
     };
     expect(inside("m1") && inside("m2")).toBe(true);
     expect(inside("top")).toBe(false);
+  });
+});
+
+describe("resizeInPlace", () => {
+  it("moves cards below a taller card in its column down by the extra height", () => {
+    const heights = new Map([["dir", 80]]);
+    const sizeOf = (k: string) => ({ width: 100, height: heights.get(k) ?? 50 });
+    const out = resizeInPlace(prev, () => 50, sizeOf, (k) => ({ x: prev.get(k)!.x, width: 100 }));
+    expect(out.get("below")).toEqual({ x: 0, y: 230 });
+    expect(out.get("above")).toEqual(prev.get("above"));
+    expect(out.get("right")).toEqual(prev.get("right"));
+    expect(out.get("dir")).toEqual(prev.get("dir"));
+  });
+
+  it("clears the whole x-range it is given, e.g. an enclosing frame", () => {
+    const sizeOf = (k: string) => ({ width: 100, height: k === "above" ? 70 : 50 });
+    const out = resizeInPlace(prev, () => 50, sizeOf, () => ({ x: 0, width: 400 }));
+    expect(out.get("dir")).toEqual({ x: 0, y: 120 });
+    expect(out.get("below")).toEqual({ x: 0, y: 220 });
+    // `right` starts at y = 0, above `above`'s old bottom, so it stays.
+    expect(out.get("right")).toEqual(prev.get("right"));
   });
 });

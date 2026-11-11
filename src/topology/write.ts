@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
+import { applyDiffs, declaredExports, type StagedDiff } from "../drift.ts";
 import type { Extraction } from "../types.ts";
 
 export const TOPOLOGY_DIR = ".topology";
@@ -15,6 +16,7 @@ const AUTHORED_DEFAULTS = {
   title: "",
   purpose: "",
   side_effects_declared: [] as string[],
+  exports_declared: [] as string[],
   invariants: [] as string[],
 };
 
@@ -36,15 +38,38 @@ export interface WriteSummary {
   created: number;
   /** Contract files whose source file no longer exists. Left in place. */
   stale: string[];
+  /** Contract ids whose file content changed in this write. */
+  changed: string[];
 }
 
-export function writeTopology(extraction: Extraction): WriteSummary {
+export interface WriteOptions {
+  /**
+   * Fill `side_effects_declared` and `exports_declared` from the derived fields when a
+   * contract has never had them. `patchbay init` seeds, so the first run shows no drift;
+   * the watcher does not, so a file created while watching shows its effects and exports
+   * as staged diffs.
+   */
+  seed: boolean;
+}
+
+/** Write `text` to `file` unless the file already holds exactly that. Returns true when written. */
+function writeIfChanged(file: string, text: string): boolean {
+  if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === text) return false;
+  fs.writeFileSync(file, text);
+  return true;
+}
+
+export function renderContract(doc: Record<string, unknown>): string {
+  return HEADER + stringifyToml(clean(doc)) + "\n";
+}
+
+export function writeTopology(extraction: Extraction, opts: WriteOptions = { seed: true }): WriteSummary {
   const dir = path.join(extraction.root, TOPOLOGY_DIR);
   const contractsDir = path.join(dir, "contracts");
   fs.mkdirSync(contractsDir, { recursive: true });
   fs.mkdirSync(path.join(dir, "intent"), { recursive: true });
   fs.mkdirSync(path.join(dir, "manifests"), { recursive: true });
-  fs.writeFileSync(path.join(dir, ".gitignore"), ".streams/\n");
+  writeIfChanged(path.join(dir, ".gitignore"), ".streams/\n");
 
   // Existing contracts, keyed by source path, so authored fields survive re-runs.
   const existing = new Map<string, { file: string; doc: Record<string, unknown> }>();
@@ -74,6 +99,7 @@ export function writeTopology(extraction: Extraction): WriteSummary {
   }
 
   let created = 0;
+  const changed: string[] = [];
   for (const f of extraction.files) {
     const id = idFor.get(f.source)!;
     const prior = existing.get(f.source);
@@ -85,9 +111,14 @@ export function writeTopology(extraction: Extraction): WriteSummary {
     } else {
       created++;
     }
-    const doc = clean({ id, source: f.source, ...authored, derived: f.derived });
+    if (opts.seed) {
+      if (!prior || !("side_effects_declared" in prior.doc)) authored.side_effects_declared = [...f.derived.side_effects];
+      if (!prior || !("exports_declared" in prior.doc)) authored.exports_declared = declaredExports(f.derived.exports);
+    }
     const target = prior?.file ?? path.join(contractsDir, id + CONTRACT_SUFFIX);
-    fs.writeFileSync(target, HEADER + stringifyToml(doc) + "\n");
+    if (writeIfChanged(target, renderContract({ id, source: f.source, ...authored, derived: f.derived }))) {
+      changed.push(id);
+    }
   }
 
   const sources = new Set(extraction.files.map((f) => f.source));
@@ -109,7 +140,40 @@ export function writeTopology(extraction: Extraction): WriteSummary {
     })),
     ...(layout !== undefined ? { layout } : {}),
   };
-  fs.writeFileSync(graphPath, JSON.stringify(graph, null, 2) + "\n");
+  writeIfChanged(graphPath, JSON.stringify(graph, null, 2) + "\n");
 
-  return { written: extraction.files.length, created, stale };
+  return { written: extraction.files.length, created, stale, changed: changed.sort() };
+}
+
+/** Contract file path for a contract id, or undefined. */
+export function contractFile(root: string, id: string): string | undefined {
+  const contractsDir = path.join(root, TOPOLOGY_DIR, "contracts");
+  for (const name of fs.readdirSync(contractsDir)) {
+    if (!name.endsWith(CONTRACT_SUFFIX)) continue;
+    const file = path.join(contractsDir, name);
+    const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+    if (doc.id === id) return file;
+  }
+  return undefined;
+}
+
+/**
+ * Accept staged diffs: write each one into its authored field. Only the authored field
+ * changes; `[derived]` is left as the extractor wrote it. Returns the contract ids written.
+ */
+export function acceptDiffs(root: string, diffs: StagedDiff[]): string[] {
+  const byNode = new Map<string, StagedDiff[]>();
+  for (const d of diffs) byNode.set(d.node, [...(byNode.get(d.node) ?? []), d]);
+  const written: string[] = [];
+  for (const [node, list] of byNode) {
+    const file = contractFile(root, node);
+    if (!file) continue;
+    const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+    for (const field of new Set(list.map((d) => d.field))) {
+      const current = Array.isArray(doc[field]) ? (doc[field] as string[]) : [];
+      doc[field] = applyDiffs(current, field, list.filter((d) => d.field === field));
+    }
+    if (writeIfChanged(file, renderContract(doc))) written.push(node);
+  }
+  return written.sort();
 }
