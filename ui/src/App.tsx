@@ -16,12 +16,16 @@ import type { GraphPayload } from "../../src/server/api.ts";
 import { CanvasContext, type CanvasCtx } from "./canvas-context.ts";
 import {
   CARD_WIDTH,
-  DIR_CARD_HEIGHT,
   DirCard,
+  dirCardModel,
   FileCard,
-  fileCardHeight,
+  fileCardModel,
+  FrameCard,
+  type DirCardModel,
   type DirNode,
+  type FileCardModel,
   type FileNode,
+  type FrameNode,
 } from "./cards.tsx";
 import { Drawer, type DrawerTarget } from "./Drawer.tsx";
 import { EFFECT_LEGEND } from "./effects.tsx";
@@ -31,17 +35,31 @@ import {
   defaultExpanded,
   dirKey,
   dirStats,
+  fileKey,
   filesUnder,
+  functionIndex,
+  moduleContract,
   oneHop,
   ROOT,
   visibleNodes,
+  type ModuleContract,
   type Tree,
 } from "./graph.ts";
-import { collapseInPlace, expandInPlace, layoutLR, type Pos, type Size } from "./layout.ts";
+import {
+  collapseInPlace,
+  computeFrames,
+  expandInPlace,
+  layoutNested,
+  type LayoutLevel,
+  type Pos,
+  type Rect,
+  type Size,
+} from "./layout.ts";
 
 type Layer = "intent" | "contract" | "data";
-type CanvasNode = FileNode | DirNode;
-const nodeTypes = { file: FileCard, dir: DirCard };
+type CanvasNode = FileNode | DirNode | FrameNode;
+const nodeTypes = { file: FileCard, dir: DirCard, frame: FrameCard };
+const CARD_Z = 1000;
 
 /** Remove a directory and everything below it from the expanded set. */
 function collapseSet(tree: Tree, expanded: Set<string>, path: string): Set<string> {
@@ -86,7 +104,8 @@ export function App() {
         </nav>
         <div className="topbar-right">
           <span className="muted">
-            {graph.edges.length} imports · {new Set(graph.contracts.flatMap((c) => c.derived.tests)).size} tests
+            {graph.contracts.reduce((n, c) => n + c.derived.functions.length, 0)} functions ·{" "}
+            {new Set(graph.contracts.flatMap((c) => c.derived.tests)).size} tests
           </span>
           <button className="ghost" onClick={load} title="Re-read .topology/ from disk">
             Reload
@@ -99,7 +118,7 @@ export function App() {
       </div>
       {layer !== "contract" && (
         <div className="empty">
-          No {layer === "intent" ? "Intent Nodes (ADRs, PRDs, invariants)" : "Data Nodes"} yet.
+          No {layer === "intent" ? "Intent Nodes (PRDs, tickets, ADRs, invariants)" : "Data Nodes"} yet.
           <span className="muted">This tab is filled in build step {layer === "intent" ? 4 : 7}.</span>
         </div>
       )}
@@ -117,17 +136,82 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
   const tree = useMemo(() => buildTree(graph.contracts), [graph]);
   const flow = useReactFlow();
 
+  // Contracts: every function, every folder's module contract, and every card's content.
+  const fns = useMemo(() => functionIndex(tree), [tree]);
+  const modules = useMemo(() => {
+    const m = new Map<string, ModuleContract>();
+    for (const path of tree.dirs.keys()) m.set(path, moduleContract(tree, fns, path));
+    return m;
+  }, [tree, fns]);
+  const fileModels = useMemo(() => {
+    const m = new Map<string, FileCardModel>();
+    for (const c of tree.contracts.values()) {
+      const dirPath = tree.fileDir.get(c.id)!;
+      m.set(
+        c.id,
+        fileCardModel(
+          c,
+          dirPath === ROOT ? "/" : dirPath,
+          tree.dirs.get(dirPath)!.label,
+          dirPath === ROOT ? null : dirPath,
+          fns,
+          modules.get(dirPath)!,
+        ),
+      );
+    }
+    return m;
+  }, [tree, fns, modules]);
+  const dirModels = useMemo(() => {
+    const m = new Map<string, DirCardModel>();
+    for (const dir of tree.dirs.values()) {
+      if (dir.path === ROOT) continue;
+      m.set(
+        dir.path,
+        dirCardModel(dir.label, dir.path, dir.parent === ROOT ? null : dir.parent, dirStats(tree, dir.path), modules.get(dir.path)!),
+      );
+    }
+    return m;
+  }, [tree, modules]);
+
   const sizeOf = useCallback(
     (key: string): Size => ({
       width: CARD_WIDTH,
-      height: key.startsWith("f:") ? fileCardHeight(tree.contracts.get(key.slice(2))!) : DIR_CARD_HEIGHT,
+      height: key.startsWith("f:") ? fileModels.get(key.slice(2))!.height : dirModels.get(key.slice(2))!.height,
     }),
-    [tree],
+    [fileModels, dirModels],
   );
+
+  /** Every open folder is laid out as its own block, so its cards stay inside its frame. */
   const fullLayout = useCallback(
     (expanded: Set<string>): View => {
-      const boxes = visibleNodes(tree, expanded).map((n) => ({ key: n.key, ...sizeOf(n.key) }));
-      return { expanded, positions: layoutLR(boxes, aggregateEdges(tree, expanded, graph.edges)) };
+      const level = (path: string): LayoutLevel => {
+        const dir = tree.dirs.get(path)!;
+        const itemOf = (contractId: string): string | undefined => {
+          let p = tree.fileDir.get(contractId)!;
+          if (p === path) return fileKey(contractId);
+          while (p !== ROOT) {
+            const d = tree.dirs.get(p)!;
+            if (d.parent === path) return dirKey(p);
+            p = d.parent!;
+          }
+          return undefined;
+        };
+        const edges = new Map<string, { from: string; to: string }>();
+        for (const e of graph.edges) {
+          const from = itemOf(e.from);
+          const to = itemOf(e.to);
+          if (from && to && from !== to) edges.set(`${from}->${to}`, { from, to });
+        }
+        return {
+          cards: [
+            ...dir.files.map((id) => ({ key: fileKey(id), ...sizeOf(fileKey(id)) })),
+            ...dir.childDirs.filter((c) => !expanded.has(c)).map((c) => ({ key: dirKey(c), ...sizeOf(dirKey(c)) })),
+          ],
+          blocks: dir.childDirs.filter((c) => expanded.has(c)).map((c) => ({ key: dirKey(c), level: level(c) })),
+          edges: [...edges.values()],
+        };
+      };
+      return { expanded, positions: layoutNested(level(ROOT)) };
     },
     [tree, graph.edges, sizeOf],
   );
@@ -148,26 +232,40 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
   const visible = useMemo(() => visibleNodes(tree, view.expanded), [tree, view.expanded]);
   const edges = useMemo(() => aggregateEdges(tree, view.expanded, graph.edges), [tree, view.expanded, graph.edges]);
 
+  // Frames around open folders, from card positions.
+  const frames = useMemo(() => {
+    const open = [...view.expanded].filter((p) => p !== ROOT && tree.dirs.has(p));
+    const children = (path: string) => {
+      const dir = tree.dirs.get(path)!;
+      return {
+        cards: [
+          ...dir.files.map(fileKey),
+          ...dir.childDirs.filter((c) => !view.expanded.has(c)).map(dirKey),
+        ],
+        folders: dir.childDirs.filter((c) => view.expanded.has(c)),
+      };
+    };
+    return computeFrames(open, children, view.positions, sizeOf);
+  }, [view, tree, sizeOf]);
+
   /** Apply a new expanded set, keeping cards in place where possible. */
   const changeExpanded = (expanded: Set<string>, mode: "expand" | "collapse", path: string) => {
     const before = new Set(visible.map((n) => n.key));
     const after = visibleNodes(tree, expanded).map((n) => n.key);
-    const afterSet = new Set(after);
     const added = after.filter((k) => !before.has(k));
     const kept = after.filter((k) => before.has(k));
-    let positions: Map<string, Pos>;
+    let positions: Map<string, Pos> | undefined;
     if (mode === "expand" && view.positions.has(dirKey(path))) {
       const addedSet = new Set(added);
       const internal = aggregateEdges(tree, expanded, graph.edges).filter(
         (e) => addedSet.has(e.from) && addedSet.has(e.to),
       );
       positions = expandInPlace(view.positions, sizeOf, dirKey(path), added, internal, kept);
-    } else {
-      const removed = [...before].filter((k) => !afterSet.has(k));
-      positions = collapseInPlace(view.positions, sizeOf, removed, dirKey(path), kept);
+    } else if (mode === "collapse" && frames.has(path)) {
+      positions = collapseInPlace(view.positions, sizeOf, frames.get(path)!, dirKey(path), kept);
     }
     // Fall back to a full layout if any visible card ended up without a position.
-    const next = after.every((k) => positions.has(k)) ? { expanded, positions } : fullLayout(expanded);
+    const next = positions && after.every((k) => positions!.has(k)) ? { expanded, positions } : fullLayout(expanded);
     setHovered(null);
     setView(next);
     setFocus(mode === "expand" ? added : [dirKey(path)]);
@@ -183,43 +281,46 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
       if (path !== ROOT) changeExpanded(collapseSet(tree, view.expanded, path), "collapse", path);
     },
     neighbors: (key) => setSelected((prev) => new Set([...prev, ...oneHop(edges, key).nodes])),
-    raw: (id, source) => setDrawer({ id, source }),
+    raw: (id, source) => setDrawer({ kind: "file", id, source }),
+    openFunction: (id) => setDrawer({ kind: "function", id }),
+    openModule: (path) => setDrawer({ kind: "module", path }),
   };
 
   // Node objects depend only on layout and data, never on hover or selection.
-  const computedNodes = useMemo<CanvasNode[]>(
-    () =>
-      visible.map((n) => {
-        const position = view.positions.get(n.key)!;
-        if (n.kind === "file") {
-          const dirPath = tree.fileDir.get(n.id)!;
-          return {
-            id: n.key,
-            type: "file",
-            position,
-            data: {
-              contract: tree.contracts.get(n.id)!,
-              dirLabel: dirPath === ROOT ? "/" : dirPath,
-              folderLabel: tree.dirs.get(dirPath)!.label,
-              parent: dirPath === ROOT ? null : dirPath,
-            },
-          } satisfies FileNode;
-        }
-        const dir = tree.dirs.get(n.path)!;
-        return {
-          id: n.key,
-          type: "dir",
-          position,
-          data: {
-            label: dir.label,
-            path: dir.path,
-            stats: dirStats(tree, dir.path),
-            parent: dir.parent === ROOT ? null : dir.parent,
-          },
-        } satisfies DirNode;
-      }),
-    [visible, view.positions, tree],
-  );
+  const computedNodes = useMemo<CanvasNode[]>(() => {
+    const frameNodes: FrameNode[] = [...frames].map(([path, r]: [string, Rect]) => {
+      const dir = tree.dirs.get(path)!;
+      const mod = modules.get(path)!;
+      return {
+        id: `frame:${path}`,
+        type: "frame",
+        position: { x: r.x, y: r.y },
+        width: r.width,
+        height: r.height,
+        style: { width: r.width, height: r.height },
+        zIndex: dir.depth,
+        selectable: false,
+        draggable: false,
+        data: {
+          label: dir.label,
+          path,
+          parent: dir.parent,
+          interfaceNames: mod.interface.map((e) => e.name),
+          entryNames: mod.entryExports.map((r) => r.fn.name),
+          internalCount: mod.internal.length - mod.entryExports.length,
+          files: mod.files,
+        },
+      };
+    });
+    const cardNodes = visible.map((n): FileNode | DirNode => {
+      const position = view.positions.get(n.key)!;
+      if (n.kind === "file") {
+        return { id: n.key, type: "file", position, zIndex: CARD_Z, data: fileModels.get(n.id)! };
+      }
+      return { id: n.key, type: "dir", position, zIndex: CARD_Z, data: dirModels.get(n.path)! };
+    });
+    return [...frameNodes, ...cardNodes];
+  }, [frames, visible, view.positions, tree, modules, fileModels, dirModels]);
 
   // React Flow stores each node's measured size on the node object through onNodesChange.
   // Carry measurements over to the recomputed nodes so existing cards are not re-hidden.
@@ -227,7 +328,7 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
   useLayoutEffect(() => {
     setNodes((prev) => {
       const measured = new Map(prev.map((n) => [n.id, n.measured]));
-      return computedNodes.map((n) => ({ ...n, measured: measured.get(n.id) }) as CanvasNode);
+      return computedNodes.map((n) => ({ ...n, measured: measured.get(n.id) ?? n.measured }) as CanvasNode);
     });
   }, [computedNodes]);
   const onNodesChange = useCallback(
@@ -244,6 +345,7 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
           id: e.key,
           source: e.from,
           target: e.to,
+          zIndex: CARD_Z - 1,
           label: e.count > 1 ? String(e.count) : undefined,
           className: ["edge", lit && "is-lit", dim && "is-dimmed", e.typeOnly && "is-type-only"]
             .filter(Boolean)
@@ -298,6 +400,10 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
     setView(fullLayout(expanded));
     setFocus("all");
   };
+  const contractIdBySource = useMemo(
+    () => new Map([...tree.contracts.values()].map((c) => [c.source, c.id])),
+    [tree],
+  );
 
   return (
     <CanvasContext.Provider value={ctx}>
@@ -313,9 +419,10 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
           minZoom={0.1}
           maxZoom={1.75}
           proOptions={{ hideAttribution: true }}
-          onNodeMouseEnter={(_, n) => setHovered(n.id)}
-          onNodeMouseLeave={() => setHovered(null)}
-          onNodeClick={(e, n) =>
+          onNodeMouseEnter={(_, n) => n.type !== "frame" && setHovered(n.id)}
+          onNodeMouseLeave={(_, n) => n.type !== "frame" && setHovered(null)}
+          onNodeClick={(e, n) => {
+            if (n.type === "frame") return;
             setSelected((prev) => {
               if (e.shiftKey || e.metaKey) {
                 const next = new Set(prev);
@@ -324,8 +431,8 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
                 return next;
               }
               return new Set([n.id]);
-            })
-          }
+            });
+          }}
           onNodeDoubleClick={(_, n) => {
             if (n.type === "dir") ctx.expand((n as DirNode).data.path);
           }}
@@ -336,17 +443,34 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
             position="bottom-left"
             pannable
             zoomable
-            nodeColor={(n) => (n.type === "dir" ? "var(--mini-dir)" : "var(--mini-file)")}
+            nodeColor={(n) =>
+              n.type === "frame" ? "transparent" : n.type === "dir" ? "var(--mini-dir)" : "var(--mini-file)"
+            }
+            nodeStrokeColor={(n) => (n.type === "frame" ? "var(--mini-dir)" : "transparent")}
             maskColor="var(--mini-mask)"
           />
           <Controls position="bottom-right" showInteractive={false} />
           <Panel position="top-right" className="legend">
+            <span className="legend-title">Side effects</span>
             {EFFECT_LEGEND.map((l) => (
               <span key={l.group} className={`chip chip-${l.group}`}>
                 {l.label}
               </span>
             ))}
-            <span className="legend-note">Hover a card to spotlight its imports. Shift-click to multi-select.</span>
+            <span className="legend-title">Functions</span>
+            <span className="legend-row">
+              <span className="swatch is-interface" /> interface: imported from outside its folder
+            </span>
+            <span className="legend-row">
+              <span className="swatch is-exported" /> exported, used only inside its folder
+            </span>
+            <span className="legend-row">
+              <span className="swatch is-private" /> not exported
+            </span>
+            <span className="legend-note">
+              Arrows are file imports. Hover a card to highlight what it imports and what imports it. Click a function for
+              its contract.
+            </span>
           </Panel>
           <Panel position="top-left" className="toolbar">
             <button onClick={() => relayout(defaultExpanded(tree))}>Reset view</button>
@@ -368,7 +492,17 @@ function ContractCanvas({ graph }: { graph: GraphPayload }) {
             </Panel>
           )}
         </ReactFlow>
-        {drawer && <Drawer target={drawer} onClose={() => setDrawer(null)} />}
+        {drawer && (
+          <Drawer
+            target={drawer}
+            fns={fns}
+            moduleAt={(p) => modules.get(p) ?? moduleContract(tree, fns, p)}
+            moduleOfFile={(source) => modules.get(tree.fileDir.get(contractIdBySource.get(source)!)!)!}
+            contractIdOf={(source) => contractIdBySource.get(source)}
+            open={setDrawer}
+            onClose={() => setDrawer(null)}
+          />
+        )}
       </div>
     </CanvasContext.Provider>
   );

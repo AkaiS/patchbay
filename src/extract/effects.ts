@@ -8,11 +8,15 @@ import type { Effect } from "../types.ts";
  * or the top-level statements of a file. Effects are computed per unit, then
  * propagated along `calls` edges to a fixpoint.
  */
-interface Unit {
+export interface Unit {
   file: string;
   node: ts.Node;
   direct: Set<Effect>;
+  /** For each direct effect, the first call that causes it, e.g. `fetch() at src/x.ts:40`. */
+  sites: Map<Effect, string>;
   calls: Set<Unit>;
+  /** Units re-exported by this file (`export { x } from`, `export default x`): not calls. */
+  reexports: Set<Unit>;
 }
 
 export interface EffectAnalysis {
@@ -20,6 +24,12 @@ export interface EffectAnalysis {
   fileEffects(file: string): Set<Effect>;
   /** Transitive effects of the units a declaration defines (a function, a class's members, ...). */
   declarationEffects(decl: ts.Declaration): Set<Effect>;
+  unitOf(node: ts.Node): Unit | undefined;
+  /** All units of one file, the file's top level first. */
+  unitsOf(file: string): Unit[];
+  effectsOf(unit: Unit): Set<Effect>;
+  /** Units from `unit` to the one with the direct effect, and the call that causes it. */
+  effectPath(unit: Unit, effect: Effect): { units: Unit[]; site: string } | undefined;
 }
 
 type FunctionLikeWithBody =
@@ -113,7 +123,14 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
   for (const sf of sourceFiles) {
     const units: Unit[] = [];
     const make = (node: ts.Node) => {
-      const u: Unit = { file: sf.fileName, node, direct: new Set(), calls: new Set() };
+      const u: Unit = {
+        file: sf.fileName,
+        node,
+        direct: new Set(),
+        sites: new Map(),
+        calls: new Set(),
+        reexports: new Set(),
+      };
       unitOf.set(node, u);
       units.push(u);
     };
@@ -276,16 +293,39 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
         current = own;
       }
 
+      const site = (what: string) =>
+        `${what} at ${project.rel(sf.fileName)}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}`;
+      const record = (e: Effect, what: string) => {
+        current.direct.add(e);
+        if (!current.sites.has(e)) current.sites.set(e, site(what));
+      };
       if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
-        for (const e of externalEffects(node)) current.direct.add(e);
+        const effects = externalEffects(node);
+        if (effects.length > 0) {
+          const text = calleeText(node.expression) ?? node.expression.getText(sf).replace(/\s+/g, " ").slice(0, 40);
+          const what = ts.isNewExpression(node) ? `new ${text}()` : `${text}()`;
+          for (const e of effects) record(e, what);
+        }
       } else if (ts.isPropertyAccessExpression(node) && node.name.text === "env") {
         const obj = node.expression;
         const isProcessEnv = ts.isIdentifier(obj) && obj.text === "process" && isGlobal(obj);
         const isImportMetaEnv = ts.isMetaProperty(obj) && obj.keywordToken === ts.SyntaxKind.ImportKeyword;
-        if (isProcessEnv || isImportMetaEnv) current.direct.add("env_read");
+        if (isProcessEnv) record("env_read", "process.env");
+        if (isImportMetaEnv) record("env_read", "import.meta.env");
       }
 
-      if (ts.isIdentifier(node)) {
+      // Imports run nothing; re-exports expose a function without calling it.
+      const declaration = ts.findAncestor(node, (n) =>
+        ts.isImportDeclaration(n) || ts.isExportDeclaration(n) || ts.isExportAssignment(n)
+          ? true
+          : ts.isStatement(n) || isFunctionWithBody(n)
+            ? "quit"
+            : false,
+      );
+      const inImport = !!declaration && ts.isImportDeclaration(declaration);
+      const inReexport = !!declaration && !inImport;
+
+      if (ts.isIdentifier(node) && !inImport) {
         let sym: ts.Symbol | undefined;
         if (ts.isShorthandPropertyAssignment(node.parent) && node.parent.name === node) {
           sym = checker.getShorthandAssignmentValueSymbol(node.parent);
@@ -295,7 +335,9 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
         if (sym) {
           for (const decl of resolveAlias(sym).declarations ?? []) {
             for (const target of unitsForDeclaration(decl)) {
-              if (target !== current && !isDeclarationNameOf(node, decl)) current.calls.add(target);
+              if (target === current || isDeclarationNameOf(node, decl)) continue;
+              if (inReexport) current.reexports.add(target);
+              else current.calls.add(target);
             }
           }
         }
@@ -307,9 +349,14 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
     ts.forEachChild(sf, (child) => visit(child, top));
   }
 
-  // Propagate effects along call edges until nothing changes.
+  // Propagate effects along call edges until nothing changes. `via` records, for each
+  // inherited effect, the callee it was first inherited from, so a path can be rebuilt.
   const total = new Map<Unit, Set<Effect>>();
-  for (const u of unitOf.values()) total.set(u, new Set(u.direct));
+  const via = new Map<Unit, Map<Effect, Unit>>();
+  for (const u of unitOf.values()) {
+    total.set(u, new Set(u.direct));
+    via.set(u, new Map());
+  }
   let changed = true;
   while (changed) {
     changed = false;
@@ -319,12 +366,25 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
         for (const e of total.get(callee)!) {
           if (!mine.has(e)) {
             mine.add(e);
+            via.get(u)!.set(e, callee);
             changed = true;
           }
         }
       }
     }
   }
+
+  const effectPath = (unit: Unit, effect: Effect) => {
+    const units: Unit[] = [];
+    const seen = new Set<Unit>();
+    for (let u: Unit | undefined = unit; u && !seen.has(u); u = via.get(u)!.get(effect)) {
+      seen.add(u);
+      units.push(u);
+      const site = u.sites.get(effect);
+      if (site) return { units, site };
+    }
+    return undefined;
+  };
 
   const union = (units: Iterable<Unit>) => {
     const out = new Set<Effect>();
@@ -333,7 +393,14 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
   };
 
   return {
-    fileEffects: (file) => union(fileUnits.get(file) ?? []),
+    unitOf: (node) => unitOf.get(node),
+    unitsOf: (file) => fileUnits.get(file) ?? [],
+    effectsOf: (unit) => total.get(unit)!,
+    effectPath,
+    fileEffects: (file) => {
+      const units = fileUnits.get(file) ?? [];
+      return union([...units, ...units.flatMap((u) => [...u.reexports])]);
+    },
     declarationEffects: (decl) => {
       if (ts.isClassDeclaration(decl) || ts.isClassExpression(decl)) {
         const members: Unit[] = [];

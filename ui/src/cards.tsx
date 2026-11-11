@@ -1,46 +1,145 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { memo, type MouseEvent } from "react";
 import type { ContractDoc } from "../../src/server/api.ts";
-import type { ExportKind } from "../../src/types.ts";
+import type { Effect, FunctionContract } from "../../src/types.ts";
 import { useCanvas } from "./canvas-context.ts";
-import { EffectChips } from "./effects.tsx";
-import type { DirStats } from "./graph.ts";
+import { EffectChips, MiniEffects } from "./effects.tsx";
+import {
+  functionStatus,
+  type DirStats,
+  type FunctionRef,
+  type FunctionStatus,
+  type InterfaceEntry,
+  type ModuleContract,
+} from "./graph.ts";
 
-export const CARD_WIDTH = 288;
-const MAX_EXPORTS = 5;
+export const CARD_WIDTH = 320;
+const MAX_ROWS = 6;
+const ROW_H = 22;
+const EXTRA_LINE_H = 18;
 
-// Type aliases, not interfaces: React Flow requires node data to be assignable
-// to Record<string, unknown>, which interfaces are not.
-export type FileNode = Node<
-  {
-    contract: ContractDoc;
-    /** Full directory path shown under the title. */
-    dirLabel: string;
-    /** Label of the (merged) folder, e.g. `git/src`; used to title `index.ts` cards. */
-    folderLabel: string;
-    /** Folder this card collapses into, or null at the top level. */
-    parent: string | null;
-  },
-  "file"
->;
-export type DirNode = Node<{ label: string; path: string; stats: DirStats; parent: string | null }, "dir">;
-
-const KIND_GLYPH: Record<ExportKind, string> = {
-  function: "ƒ",
-  class: "C",
-  type: "T",
-  interface: "I",
-  enum: "E",
-  const: "K",
-  namespace: "N",
-  unknown: "?",
+/** One function on a card: `name(params) → returns` plus its own effects. */
+export type FnRow = {
+  id: string;
+  name: string;
+  params: string;
+  returns: string;
+  effects: Effect[];
+  status: FunctionStatus | "class" | "value";
 };
 
-export function fileCardHeight(c: ContractDoc): number {
-  const rows = Math.min(c.derived.exports.length, MAX_EXPORTS) + (c.derived.exports.length > MAX_EXPORTS ? 1 : 0);
-  return 150 + rows * 19;
+export type FileCardModel = {
+  contract: ContractDoc;
+  dirLabel: string;
+  folderLabel: string;
+  parent: string | null;
+  rows: FnRow[];
+  /** Rows not shown, e.g. private helpers past MAX_ROWS. */
+  hiddenRows: number;
+  privateCount: number;
+  typeNames: string[];
+  height: number;
+};
+
+export type DirCardModel = {
+  label: string;
+  path: string;
+  parent: string | null;
+  stats: DirStats;
+  rows: FnRow[];
+  hiddenRows: number;
+  /** Entries imported from outside the folder. When 0, `rows` are the index file's exports. */
+  interfaceCount: number;
+  internalCount: number;
+  height: number;
+};
+
+export type FrameModel = {
+  label: string;
+  path: string;
+  parent: string | null;
+  interfaceNames: string[];
+  /** Index-file exports, shown when nothing in the repo imports from the folder. */
+  entryNames: string[];
+  internalCount: number;
+  files: number;
+};
+
+// Type aliases: React Flow requires node data to be assignable to Record<string, unknown>.
+export type FileNode = Node<FileCardModel, "file">;
+export type DirNode = Node<DirCardModel, "dir">;
+export type FrameNode = Node<FrameModel, "frame">;
+
+function rowOf(fn: FunctionContract, id: string, status: FnRow["status"]): FnRow {
+  return {
+    id,
+    name: fn.name,
+    params: fn.params.map((p) => p.name + (p.optional ? "?" : "")).join(", "),
+    returns: fn.returns,
+    effects: fn.side_effects,
+    status,
+  };
 }
-export const DIR_CARD_HEIGHT = 150;
+
+const STATUS_ORDER: Record<FnRow["status"], number> = { interface: 0, class: 1, value: 1, exported: 2, private: 3 };
+
+export function fileCardModel(
+  contract: ContractDoc,
+  dirLabel: string,
+  folderLabel: string,
+  parent: string | null,
+  fns: Map<string, FunctionRef>,
+  module: ModuleContract,
+): FileCardModel {
+  const all = contract.derived.functions
+    .map((fn) => {
+      const id = `${contract.source}#${fn.name}`;
+      return rowOf(fn, id, functionStatus(module, fns.get(id)!));
+    })
+    .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
+  const privateCount = all.filter((r) => r.status === "private").length;
+  // Show public rows first; private helpers fill the remaining slots.
+  const rows = all.slice(0, MAX_ROWS);
+  const typeNames = contract.derived.exports
+    .filter((e) => (e.kind === "type" || e.kind === "interface" || e.kind === "enum") && !e.reexported_from)
+    .map((e) => e.name);
+  const hiddenRows = all.length - rows.length;
+  const height =
+    150 + Math.max(rows.length, 1) * ROW_H + (hiddenRows > 0 ? EXTRA_LINE_H : 0) + (typeNames.length > 0 ? EXTRA_LINE_H : 0);
+  return { contract, dirLabel, folderLabel, parent, rows, hiddenRows, privateCount, typeNames, height };
+}
+
+export function dirCardModel(
+  label: string,
+  path: string,
+  parent: string | null,
+  stats: DirStats,
+  module: ModuleContract,
+): DirCardModel {
+  const all =
+    module.interface.length > 0
+      ? module.interface.map((e: InterfaceEntry) =>
+          e.fn
+            ? rowOf(e.fn, e.id, "interface")
+            : { id: e.id, name: e.name, params: "", returns: e.kind, effects: [], status: (e.kind === "class" ? "class" : "value") as FnRow["status"] },
+        )
+      : module.entryExports.map((r) => rowOf(r.fn, r.id, "exported"));
+  const rows = all.slice(0, MAX_ROWS);
+  const hiddenRows = all.length - rows.length;
+  const height =
+    178 + Math.max(rows.length, 1) * ROW_H + (hiddenRows > 0 ? EXTRA_LINE_H : 0) + (module.interface.length === 0 && rows.length > 0 ? EXTRA_LINE_H : 0);
+  return {
+    label,
+    path,
+    parent,
+    stats,
+    rows,
+    hiddenRows,
+    interfaceCount: module.interface.length,
+    internalCount: module.internal.length - module.entryExports.length,
+    height,
+  };
+}
 
 function useCardClass(id: string, kind: string): string {
   const { spot, selected } = useCanvas();
@@ -62,6 +161,38 @@ function stop(fn: () => void) {
   };
 }
 
+const STATUS_TITLE: Record<FnRow["status"], string> = {
+  interface: "In this folder's interface: code outside the folder imports it",
+  exported: "Exported, but only used inside this folder",
+  private: "Not exported",
+  class: "Class in this folder's interface",
+  value: "Value or type in this folder's interface",
+};
+
+function Rows({ rows }: { rows: FnRow[] }) {
+  const ctx = useCanvas();
+  return (
+    <ul className="fn-rows nodrag">
+      {rows.map((r) => (
+        <li
+          key={r.id}
+          className={`fn-row is-${r.status}`}
+          title={`${STATUS_TITLE[r.status]}. Click for the full contract.`}
+          onClick={stop(() => ctx.openFunction(r.id))}
+        >
+          <span className="fn-sig">
+            <span className="fn-name">{r.name}</span>
+            {r.status !== "class" && r.status !== "value" && <span className="fn-params">({r.params})</span>}
+            <span className="fn-arrow">→</span>
+            <span className="fn-ret">{r.returns}</span>
+          </span>
+          <MiniEffects effects={r.effects} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function Actions({ id, parent, expand, raw }: { id: string; parent: string | null; expand?: { path: string; files: number }; raw?: { contractId: string; source: string } }) {
   const ctx = useCanvas();
   return (
@@ -71,12 +202,17 @@ function Actions({ id, parent, expand, raw }: { id: string; parent: string | nul
           Expand ({expand.files})
         </button>
       )}
+      {expand && (
+        <button onClick={stop(() => ctx.openModule(expand.path))} title="Module contract: interface, internal functions and who uses them">
+          Contract
+        </button>
+      )}
       {raw && (
         <button onClick={stop(() => ctx.raw(raw.contractId, raw.source))} title="View the contract file and source">
           Raw
         </button>
       )}
-      <button onClick={stop(() => ctx.neighbors(id))} title="Add every node one edge away to the selection">
+      <button onClick={stop(() => ctx.neighbors(id))} title="Add every card one edge away to the selection">
         Neighbors
       </button>
       {parent && (
@@ -94,9 +230,8 @@ export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>
   const base = c.source.slice(c.source.lastIndexOf("/") + 1);
   // `index.ts` alone says nothing; prefix it with its folder.
   const name = /^index\.[cm]?tsx?$/.test(base) && folderLabel ? `${folderLabel}/${base}` : base;
-  const shown = d.exports.slice(0, MAX_EXPORTS);
   return (
-    <div className={useCardClass(id, "file")}>
+    <div className={useCardClass(id, "file")} style={{ height: data.height }}>
       <Handle type="target" position={Position.Left} />
       <div className="card-head">
         <span className="card-title">{c.title || name}</span>
@@ -104,18 +239,21 @@ export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>
           {dirLabel}
         </span>
       </div>
-      <div className={c.purpose ? "card-purpose" : "card-purpose is-empty"}>{c.purpose || "No purpose written yet"}</div>
-      <ul className="card-exports">
-        {shown.map((e) => (
-          <li key={e.name} title={e.signature ?? e.kind}>
-            <span className={`glyph glyph-${e.kind}`}>{KIND_GLYPH[e.kind]}</span>
-            <span className="export-name">{e.name}</span>
-            {e.reexported_from && <span className="reexport">re-export</span>}
-          </li>
-        ))}
-        {d.exports.length > MAX_EXPORTS && <li className="more">+{d.exports.length - MAX_EXPORTS} more</li>}
-        {d.exports.length === 0 && <li className="more">no exports</li>}
-      </ul>
+      {data.rows.length > 0 ? (
+        <Rows rows={data.rows} />
+      ) : d.exports.some((e) => e.reexported_from) ? (
+        <div className="more" title={d.exports.map((e) => e.name).join(", ")}>
+          re-exports: {d.exports.filter((e) => e.reexported_from).map((e) => e.name).join(", ")}
+        </div>
+      ) : (
+        <div className="more">no functions</div>
+      )}
+      {data.hiddenRows > 0 && <div className="more">+{data.hiddenRows} more ({data.privateCount} private in total)</div>}
+      {data.typeNames.length > 0 && (
+        <div className="more" title={data.typeNames.join(", ")}>
+          types: {data.typeNames.join(", ")}
+        </div>
+      )}
       <div className="card-chips">
         <EffectChips effects={d.side_effects} />
       </div>
@@ -132,7 +270,7 @@ export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>
 export const DirCard = memo(function DirCard({ id, data }: NodeProps<DirNode>) {
   const { stats } = data;
   return (
-    <div className={useCardClass(id, "dir")}>
+    <div className={useCardClass(id, "dir")} style={{ height: data.height }}>
       <Handle type="target" position={Position.Left} />
       <div className="card-head">
         <span className="card-title">
@@ -140,9 +278,21 @@ export const DirCard = memo(function DirCard({ id, data }: NodeProps<DirNode>) {
         </span>
         <span className="card-path">{data.path}</span>
       </div>
-      <div className="card-stats">
-        {stats.files} files · {stats.exports} exports
+      <div className="module-summary">
+        <span className="iface-count">interface {data.interfaceCount}</span>
+        <span>
+          · {data.internalCount} internal functions · {stats.files} files
+        </span>
       </div>
+      {data.interfaceCount === 0 && data.rows.length > 0 && (
+        <div className="more">No in-repo callers. Exported from its index file:</div>
+      )}
+      {data.rows.length > 0 ? (
+        <Rows rows={data.rows} />
+      ) : (
+        <div className="more">No interface: nothing outside this folder imports from it.</div>
+      )}
+      {data.hiddenRows > 0 && <div className="more">+{data.hiddenRows} more in the interface</div>}
       <div className="card-chips">
         <EffectChips effects={stats.sideEffects} />
       </div>
@@ -152,6 +302,37 @@ export const DirCard = memo(function DirCard({ id, data }: NodeProps<DirNode>) {
       </div>
       <Actions id={id} parent={data.parent} expand={{ path: data.path, files: stats.files }} />
       <Handle type="source" position={Position.Right} />
+    </div>
+  );
+});
+
+/** Frame drawn behind an open folder's cards. Its header states the folder's interface. */
+export const FrameCard = memo(function FrameCard({ data }: NodeProps<FrameNode>) {
+  const ctx = useCanvas();
+  const shown = data.interfaceNames.slice(0, 6);
+  return (
+    <div className="frame">
+      <div className="frame-head nodrag">
+        <span className="frame-title">{data.label}/</span>
+        <button className="frame-link" onClick={stop(() => ctx.openModule(data.path))} title="Open the module contract">
+          {data.interfaceNames.length > 0 ? (
+            <>
+              interface: {shown.join(", ")}
+              {data.interfaceNames.length > shown.length && ` +${data.interfaceNames.length - shown.length}`}
+            </>
+          ) : data.entryNames.length > 0 ? (
+            <>no in-repo callers · exports: {data.entryNames.slice(0, 6).join(", ")}</>
+          ) : (
+            "no interface"
+          )}
+        </button>
+        <span className="muted">· {data.internalCount} internal</span>
+        {data.parent !== undefined && (
+          <button className="frame-collapse" onClick={stop(() => ctx.collapse(data.path))} title="Collapse this folder">
+            Collapse
+          </button>
+        )}
+      </div>
     </div>
   );
 });

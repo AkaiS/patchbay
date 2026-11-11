@@ -7,6 +7,9 @@ import {
   dirKey,
   dirStats,
   fileKey,
+  functionIndex,
+  functionStatus,
+  moduleContract,
   representative,
   visibleNodes,
 } from "../ui/src/graph.ts";
@@ -22,6 +25,8 @@ function contract(source: string, extra: Partial<ContractDoc["derived"]> = {}): 
     invariants: [],
     contract_file: `.topology/contracts/${id}.contract.toml`,
     derived: {
+      uses: [],
+      functions: [],
       exports: [],
       imports: [],
       external_imports: [],
@@ -97,13 +102,52 @@ describe("collapse", () => {
 
   it("expands breadth-first within the node budget", () => {
     // packages/cli/src/commands would make 5 visible nodes, so it stays collapsed.
-    expect([...defaultExpanded(tree, 4)].sort()).toEqual([
-      "",
-      "packages",
-      "packages/cli/src",
-      "packages/git/src",
-      "site",
-    ]);
+    // packages/git/src and site hold one file each, so opening them would show nothing new.
+    expect([...defaultExpanded(tree, 4)].sort()).toEqual(["", "packages", "packages/cli/src"]);
     expect(visibleNodes(tree, defaultExpanded(tree, 4))).toHaveLength(4);
+  });
+});
+
+describe("moduleContract", () => {
+  const fn = (name: string, exported: boolean) => ({
+    name,
+    exported,
+    line: 1,
+    signature: "(): void",
+    params: [],
+    returns: "void",
+    side_effects: [],
+    effect_paths: [],
+    calls: [],
+    called_by: [],
+  });
+  const git = contract("packages/git/src/index.ts");
+  git.derived.functions = [fn("head", true), fn("tagOnly", true), fn("helper", false)];
+  git.derived.exports = [{ name: "head", kind: "function" }, { name: "tagOnly", kind: "function" }];
+  const tags = contract("packages/git/src/tags.ts");
+  tags.derived.uses = ["packages/git/src/index.ts#tagOnly"];
+  const cli = contract("packages/cli/src/index.ts");
+  cli.derived.uses = ["packages/git/src/index.ts#head"];
+  const tree = buildTree([git, tags, cli]);
+  const fns = functionIndex(tree);
+  const mod = moduleContract(tree, fns, "packages/git/src");
+
+  it("puts only what outside files import in the interface", () => {
+    expect(mod.interface.map((e) => [e.name, e.usedBy])).toEqual([["head", ["packages/cli/src/index.ts"]]]);
+    expect(mod.interface[0].fn?.name).toBe("head");
+  });
+
+  it("counts exports used only inside the module as internal", () => {
+    expect(mod.internal.map((r) => r.fn.name).sort()).toEqual(["helper", "tagOnly"]);
+    expect(mod.files).toBe(2);
+  });
+
+  it("labels each function interface, exported or private", () => {
+    const status = (name: string) => functionStatus(mod, fns.get(`packages/git/src/index.ts#${name}`)!);
+    expect([status("head"), status("tagOnly"), status("helper")]).toEqual(["interface", "exported", "private"]);
+  });
+
+  it("gives the root an empty interface", () => {
+    expect(moduleContract(tree, fns, "").interface).toEqual([]);
   });
 });

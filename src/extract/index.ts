@@ -5,35 +5,47 @@ import { loadProject, type Project } from "../program.ts";
 import { sortEffects, type Extraction, type FileExtraction, type ImportEdge } from "../types.ts";
 import { analyzeEffects } from "./effects.ts";
 import { extractExports } from "./exports.ts";
+import { extractFunctions } from "./functions.ts";
 import { extractImports } from "./imports.ts";
 import { extractTestIds } from "./tests.ts";
 
-/** Project files that declare the symbols a file imports (following re-export chains). */
-function importedSymbolFiles(sf: ts.SourceFile, project: Project): Set<string> {
+/**
+ * Project symbols a file imports or re-exports, resolved through re-export chains to the
+ * file that declares them. A namespace import (`import * as x`) is recorded as `<file>#*`.
+ */
+function importedSymbols(sf: ts.SourceFile, project: Project): { file: string; name: string }[] {
   const { checker } = project;
-  const out = new Set<string>();
+  const out = new Map<string, { file: string; name: string }>();
+  const add = (file: string, name: string) => {
+    if (project.sources.has(file)) out.set(`${file}#${name}`, { file, name });
+  };
+  const resolve = (id: ts.Identifier): void => {
+    const sym = checker.getSymbolAtLocation(id);
+    if (!sym || !(sym.flags & ts.SymbolFlags.Alias)) return;
+    const target = checker.getAliasedSymbol(sym);
+    for (const decl of target.declarations ?? []) {
+      if (ts.isSourceFile(decl)) add(decl.fileName, "*");
+      else add(decl.getSourceFile().fileName, target.name);
+    }
+  };
   for (const stmt of sf.statements) {
-    if (!ts.isImportDeclaration(stmt) || !stmt.importClause) continue;
-    const names: ts.Identifier[] = [];
-    if (stmt.importClause.name) names.push(stmt.importClause.name);
-    const bindings = stmt.importClause.namedBindings;
-    if (bindings && ts.isNamedImports(bindings)) names.push(...bindings.elements.map((e) => e.name));
-    for (const name of names) {
-      const sym = checker.getSymbolAtLocation(name);
-      if (!sym || !(sym.flags & ts.SymbolFlags.Alias)) continue;
-      for (const decl of checker.getAliasedSymbol(sym).declarations ?? []) {
-        const file = decl.getSourceFile().fileName;
-        if (project.sources.has(file)) out.add(file);
-      }
+    if (ts.isImportDeclaration(stmt) && stmt.importClause) {
+      if (stmt.importClause.name) resolve(stmt.importClause.name);
+      const bindings = stmt.importClause.namedBindings;
+      if (bindings && ts.isNamedImports(bindings)) bindings.elements.forEach((e) => resolve(e.name));
+      if (bindings && ts.isNamespaceImport(bindings)) resolve(bindings.name);
+    } else if (ts.isExportDeclaration(stmt) && stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
+      stmt.exportClause.elements.forEach((e) => ts.isIdentifier(e.name) && resolve(e.name));
     }
   }
-  return out;
+  return [...out.values()];
 }
 
 export function extract(rootDir: string): Extraction {
   const project = loadProject(rootDir);
   const table = loadEffectTable(project.root);
   const effects = analyzeEffects(project, table);
+  const functions = extractFunctions(project, effects);
   const { program } = project;
 
   const files: FileExtraction[] = [];
@@ -49,6 +61,11 @@ export function extract(rootDir: string): Extraction {
     const file: FileExtraction = {
       source,
       derived: {
+        uses: importedSymbols(sf, project)
+          .filter((s) => s.file !== sf.fileName)
+          .map((s) => `${project.rel(s.file)}#${s.name}`)
+          .sort(),
+        functions: functions.get(sf.fileName) ?? [],
         exports,
         imports: localSources.map(([abs]) => project.rel(abs)).sort(),
         external_imports: imports.external,
@@ -85,7 +102,7 @@ export function extract(rootDir: string): Extraction {
     testFiles.push(rel);
     testCount += ids.length;
     for (const abs of extractImports(sf, project).local.keys()) credit(abs, ids);
-    for (const abs of importedSymbolFiles(sf, project)) credit(abs, ids);
+    for (const { file } of importedSymbols(sf, project)) credit(file, ids);
   }
 
   // (c) A barrel's re-exports are tested wherever the re-exported file is tested.

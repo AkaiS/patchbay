@@ -36,6 +36,11 @@ The primary goal is that the user does not lose track of the codebase's structur
 - **Discussion** — a multi-turn agent conversation bound to a set of nodes. Ends with Resolve or Clear.
 - **Async Worker** — a background agent task that writes its result to a new or existing node.
 - **Collapse level** — the directory depth at which Contract Nodes are grouped on the canvas.
+- **Function contract** — one function's inputs (parameters with their types expanded one level), output, side effects with the call path that causes each, callers, and calls. Derived. Keyed `<source path>#<name>`; class methods are `Class.method`.
+- **Module** — a directory on the canvas (after single-child merging, §4.2). Any directory at any depth is a module.
+- **Module interface** — the functions, types and values declared inside a module that source files outside the module import. Computed from actual imports, not from `export` keywords: an export used only inside its own module is internal.
+- **Module contract** — a module's interface (each entry's function contract) plus how much sits behind it: internal functions and files. A module with a few interface functions and many internal ones is a deep module.
+- **Purpose source** — the Intent Node (PRD, ticket or ADR) a contract's `purpose` comes from, and whether that Intent Node states the purpose or the purpose is inferred from the implementation built for it.
 
 ## 3. Node layers and schemas
 
@@ -79,16 +84,64 @@ kind = "type"
 
 There is no extraction timestamp: re-running `patchbay init` on unchanged source produces byte-identical files, so `.topology/` only shows git diffs when code changed.
 
+#### 3.1.1 Function contracts and symbol uses
+
+Each Contract Node also lists every named function in the file (exported or not: module-level functions, module-level `const f = () => …`, and methods of module-level classes) as a function contract, plus the project symbols the file uses:
+
+```toml
+[derived]
+uses = ["src/billing/tax.ts#rateFor"]        # project symbols this file imports, by declaring file
+
+[[derived.functions]]
+name = "buildInvoice"
+exported = true
+line = 12
+signature = "(cart: Cart, tax: TaxTable): Invoice"
+returns = "Invoice"
+return_fields = [ { name = "total", type = "number", optional = false } ]
+side_effects = []
+calls = ["src/billing/tax.ts#rateFor"]
+called_by = ["src/checkout/submit.ts#submitOrder"]
+
+[[derived.functions.params]]
+name = "cart"
+type = "Cart"
+optional = false
+fields = [ { name = "lines", type = "CartLine[]", optional = false } ]
+
+[[derived.functions.effect_paths]]
+effect = "net_out"
+path = ["src/x.ts#a", "src/y.ts#b", "fetch() at src/y.ts:40"]   # one call path per effect
+```
+
+`fields` / `return_fields` expand an object type one level (at most 15 properties). Built-in types (`Promise`, `Map`, `Date`, arrays) are not expanded; for `Promise<T>` the fields of `T` are listed. `uses` resolves through barrels, so importing `getCommitInfo` from a package's `index.ts` records the file that declares it. Module interfaces (§4.2) are computed from `uses`.
+
+#### 3.1.2 Purpose
+
+`purpose` is authored, but it is not free text written by an agent. It is the link from a contract to the intent behind it:
+
+```toml
+purpose = "Builds an Invoice from a Cart and a TaxTable. Does not persist."
+purpose_source = { intent = "prd-0002-checkout", kind = "stated" }   # stated | inferred
+```
+
+- `stated`: the Intent Node (PRD, ticket or ADR) says what this contract is for.
+- `inferred`: the Intent Node asked for something, and this purpose is inferred from the implementation that was built for it.
+
+A purpose without a `purpose_source` is shown as unlinked. Until Intent Nodes exist (step 4), every purpose is empty.
+
 Side-effect vocabulary (v1): `db_read`, `db_write`, `net_out`, `fs_read`, `fs_write`, `env_read`, `process_spawn`, `clock`, `random`.
 
 ### 3.2 Intent Nodes (layer `intent`)
 
-File: `.topology/intent/<id>.adr.md` or `.prd.md`. YAML frontmatter plus a Markdown body. All fields are authored.
+File: `.topology/intent/<id>.adr.md`, `.prd.md` or `.ticket.md`. YAML frontmatter plus a Markdown body. All fields are authored.
+
+Tickets are Intent Nodes, not task-tracker items: breaking a PRD into tickets often forces intent to be declared that the PRD left implicit. A ticket links to the PRD it came from (`parent: prd-…`) and can be a contract's purpose source.
 
 ```yaml
 ---
 id: adr-0003-invoice-is-pure
-kind: adr            # adr | prd | invariant
+kind: adr            # adr | prd | ticket | invariant
 title: Invoice building is pure
 purpose: Keep invoice math testable without a DB.
 chosen: buildInvoice takes all inputs as arguments and returns a value.
@@ -126,8 +179,9 @@ A combined view is deferred until the tabs have been used on a real repository.
 
 - Contract Nodes are grouped by directory. A directory with no Contract Nodes and exactly one subdirectory is merged into it (`packages/git` + `packages/git/src` show as one `git/src` node).
 - Default collapse: expand directories breadth-first, shallowest first, while at most 30 cards are visible.
-- A collapsed directory node shows: file count, union of `side_effects`, count of nodes with drift, count of unenforced invariants beneath it.
-- Clicking expand replaces the directory node with its child directories and files. Nested collapse (directory → subdirectory → file) is supported from v1.
+- A collapsed directory node is a module card. It shows the module contract: the module interface (each entry with its inputs, output and side effects), then the count of internal functions and files behind it. It also shows the union of `side_effects`, count of nodes with drift, and count of unenforced invariants beneath it.
+- Clicking expand replaces the directory node with its child directories and files, drawn inside a frame. The frame's header names the module and lists its interface, so an expanded module still shows what crosses its boundary. Nested collapse (directory → subdirectory → file) is supported from v1; frames nest.
+- A file card lists its functions. Each row shows inputs → output and the function's own side effects, and marks whether the function is in its module's interface, exported but used only inside its module, or not exported. Clicking a row opens its function contract.
 - Edges between collapsed nodes are aggregated into one edge labelled with a count.
 
 ### 4.3 Card interactions
@@ -245,6 +299,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 
 1. **(Done 2026-11-11)** **Extractor + `patchbay init`** on one TypeScript repo: exports, imports, direct and transitive side effects, test discovery. No LLM. Output: `.topology/contracts/*.contract.toml` and `graph.json`.
 2. **(Done 2026-11-11)** **Read-only canvas**: Contract tab, nested directory collapse, spotlight, raw file drawer. Run with `npm run build:ui` once, then `npm run patchbay -- <dir>`. Expanding a folder lays out its contents as a block where the folder card was; cards to the right shift right and cards below it in its column shift down, by the block's extra size. Collapsing reverses that shift exactly. "Tidy layout" re-runs dagre for the folders currently open. Known issues: no search or filter yet; repeated expands leave wide gaps until "Tidy layout".
+2b. **(Done 2026-11-11)** **Contract display**: function contracts (§3.1.1) in the extractor; module contracts, frames for expanded modules, and the function contract panel in the canvas. No LLM.
 3. **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert.
 4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards.
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.
@@ -258,4 +313,5 @@ Steps 1–3 answer the question "do these cards help the user understand a repo?
 - **Test repository.** Needs a TypeScript repo of 50–300 files with real side effects (DB, network, fs) and some tests. Proposed: `changesets/changesets` as the primary repo (117 source files, 20 packages, vitest, no external services needed for tests), with `gothinkster/node-express-realworld-example-app` (29 source files, Prisma, jest) as a small smoke-test fixture. Not yet confirmed by the user.
 - **Default collapse level** for repos with a flat `src/`.
 - **Whether a combined (all layers) view is needed** after using the tabs.
-- **Authored-field bootstrap**: `patchbay init` leaves `purpose` empty. Whether to offer an opt-in Async Worker that drafts `purpose` for every node as staged diffs.
+- **Purpose for existing repos**: a repo like changesets has no PRDs or tickets, so every `purpose` stays unlinked. Decided: agents do not draft purposes freely (§3.1.2). Open: whether an existing repo gets Intent Nodes reconstructed from its docs/issues, or purposes stay empty until intent is written.
+- **State transitions**: state types are extracted; which function moves state A → B is not, and static analysis alone may not be enough.

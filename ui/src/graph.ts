@@ -1,5 +1,5 @@
 import type { ContractDoc, GraphEdge } from "../../src/server/api.ts";
-import { EFFECTS, type Effect } from "../../src/types.ts";
+import { EFFECTS, type Effect, type ExportKind, type FunctionContract } from "../../src/types.ts";
 
 /**
  * Directory tree over Contract Node sources. Directories that hold no Contract Nodes
@@ -123,6 +123,8 @@ export function defaultExpanded(tree: Tree, budget = 30): Set<string> {
       .map((n) => tree.dirs.get(n.path)!)
       .sort((a, b) => a.depth - b.depth || a.path.localeCompare(b.path));
     for (const dir of candidates) {
+      // Opening a folder with a single item adds a frame around one card and shows nothing new.
+      if (dir.files.length + dir.childDirs.length <= 1) continue;
       const next = count - 1 + dir.files.length + dir.childDirs.length;
       if (next <= budget) {
         expanded.add(dir.path);
@@ -211,4 +213,108 @@ export function oneHop(edges: AggregatedEdge[], key: string): { nodes: Set<strin
     }
   }
   return { nodes, edges: edgeKeys };
+}
+
+// ---------------------------------------------------------------------------
+// Module contracts
+
+/** `packages/x/src/a.ts#name` -> [`packages/x/src/a.ts`, `name`]. */
+export function splitId(id: string): [file: string, name: string] {
+  const i = id.lastIndexOf("#");
+  return [id.slice(0, i), id.slice(i + 1)];
+}
+
+function isUnder(file: string, dir: string): boolean {
+  return dir === ROOT || file.startsWith(dir + "/");
+}
+
+export interface FunctionRef {
+  id: string;
+  contractId: string;
+  source: string;
+  fn: FunctionContract;
+}
+
+/** Every function contract in the repo, by id. */
+export function functionIndex(tree: Tree): Map<string, FunctionRef> {
+  const out = new Map<string, FunctionRef>();
+  for (const c of tree.contracts.values()) {
+    for (const fn of c.derived.functions) {
+      const id = `${c.source}#${fn.name}`;
+      out.set(id, { id, contractId: c.id, source: c.source, fn });
+    }
+  }
+  return out;
+}
+
+export interface InterfaceEntry {
+  /** `<declaring file>#<name>`. */
+  id: string;
+  source: string;
+  name: string;
+  kind: ExportKind;
+  /** Function contract when the entry is a function. */
+  fn?: FunctionContract;
+  /** Source files outside the module that import this entry. */
+  usedBy: string[];
+}
+
+export interface ModuleContract {
+  path: string;
+  interface: InterfaceEntry[];
+  /**
+   * When nothing in the repo imports from the module: functions exported by its `index`
+   * file, which code outside the repo may call (e.g. a published package's entry point).
+   */
+  entryExports: FunctionRef[];
+  /** Functions under the module that are not in its interface. */
+  internal: FunctionRef[];
+  files: number;
+}
+
+/**
+ * A module's interface is what source files outside it import from it. Exports that
+ * only files inside the module import are internal, like functions that are not exported.
+ */
+export function moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract {
+  const users = new Map<string, Set<string>>();
+  for (const c of tree.contracts.values()) {
+    // The root has no outside, so its interface is empty.
+    if (isUnder(c.source, path)) continue;
+    for (const use of c.derived.uses) {
+      const [file] = splitId(use);
+      if (!isUnder(file, path)) continue;
+      if (!users.has(use)) users.set(use, new Set());
+      users.get(use)!.add(c.source);
+    }
+  }
+  const entries: InterfaceEntry[] = [...users].map(([id, by]) => {
+    const [source, name] = splitId(id);
+    const contract = [...tree.contracts.values()].find((c) => c.source === source);
+    const kind = contract?.derived.exports.find((e) => e.name === name)?.kind ?? "unknown";
+    return { id, source, name, kind, fn: fns.get(id)?.fn, usedBy: [...by].sort() };
+  });
+  entries.sort((a, b) => b.usedBy.length - a.usedBy.length || a.name.localeCompare(b.name));
+
+  // Methods of a class in the interface are part of the interface too.
+  const ids = new Set(entries.map((e) => e.id));
+  const inInterface = (ref: FunctionRef) => {
+    if (ids.has(ref.id)) return true;
+    const dot = ref.fn.name.indexOf(".");
+    return dot > 0 && ref.fn.exported && ids.has(`${ref.source}#${ref.fn.name.slice(0, dot)}`);
+  };
+  const internal = [...fns.values()].filter((ref) => isUnder(ref.source, path) && !inInterface(ref));
+  const entryExports =
+    entries.length === 0 && path !== ROOT
+      ? internal.filter((ref) => ref.fn.exported && /^index\.[cm]?tsx?$/.test(ref.source.slice(path.length + 1)))
+      : [];
+  return { path, interface: entries, entryExports, internal, files: filesUnder(tree, path).length };
+}
+
+export type FunctionStatus = "interface" | "exported" | "private";
+
+/** Whether a function is in its folder's interface, exported but only used inside the folder, or not exported. */
+export function functionStatus(contract: ModuleContract, ref: FunctionRef): FunctionStatus {
+  if (!ref.fn.exported) return "private";
+  return contract.internal.some((r) => r.id === ref.id) ? "exported" : "interface";
 }

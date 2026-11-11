@@ -36,8 +36,49 @@ export interface StateType {
   values: string[];
 }
 
+export interface TypeField {
+  name: string;
+  type: string;
+  optional: boolean;
+}
+
+export interface ParamInfo {
+  name: string;
+  type: string;
+  optional: boolean;
+  /** Properties of an object-typed parameter, one level deep. */
+  fields?: TypeField[];
+}
+
+export interface EffectPath {
+  effect: Effect;
+  /** Function ids from this function to the call that causes the effect; the last entry is that call. */
+  path: string[];
+}
+
+/** One named function's contract. Id: `<source path>#<name>`. */
+export interface FunctionContract {
+  name: string;
+  exported: boolean;
+  line: number;
+  signature: string;
+  params: ParamInfo[];
+  returns: string;
+  /** Properties of the return type (of `T` for `Promise<T>`), one level deep. */
+  return_fields?: TypeField[];
+  side_effects: Effect[];
+  effect_paths: EffectPath[];
+  /** Ids of project functions this function calls or passes on. */
+  calls: string[];
+  /** Ids of project functions that call this one; `<file>#(top level)` for module-level code. */
+  called_by: string[];
+}
+
 /** Derived fields of one Contract Node. Recomputed from source on every extraction. */
 export interface ContractDerived {
+  /** Project symbols this file imports, as `<declaring file>#<name>`. */
+  uses: string[];
+  functions: FunctionContract[];
   exports: ExportInfo[];
   imports: string[];
   external_imports: string[];

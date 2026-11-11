@@ -37,6 +37,31 @@ export function EffectChips({ effects, empty = "no side effects" }: { effects: s
   );
 }
 
+const SHORT: Record<Effect, string> = {
+  db_read: "db r",
+  db_write: "db w",
+  net_out: "net",
+  fs_read: "fs r",
+  fs_write: "fs w",
+  env_read: "env",
+  process_spawn: "proc",
+  clock: "clk",
+  random: "rnd",
+};
+
+/** Compact effect tags for one function row. */
+export function MiniEffects({ effects }: { effects: string[] }) {
+  return (
+    <span className="mini-effects">
+      {effects.map((e) => (
+        <span key={e} className={`mini chip-${GROUP[e as Effect] ?? "env"}`} title={e}>
+          {SHORT[e as Effect] ?? e}
+        </span>
+      ))}
+    </span>
+  );
+}
+
 export const EFFECT_LEGEND: { group: string; label: string }[] = [
   { group: "db", label: "database" },
   { group: "net", label: "network" },

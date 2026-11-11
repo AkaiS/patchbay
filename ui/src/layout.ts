@@ -12,6 +12,10 @@ export interface Pos {
 }
 
 export type Size = { width: number; height: number };
+export type Rect = Pos & Size;
+
+/** Space between an open folder's frame and the cards inside it. `top` holds the frame header. */
+export const FRAME_INSET = { left: 18, right: 18, top: 44, bottom: 18 };
 
 /** Left-to-right dagre layout. Returns top-left positions keyed by node key. */
 export function layoutLR(boxes: Box[], edges: { from: string; to: string }[]): Map<string, Pos> {
@@ -20,7 +24,7 @@ export function layoutLR(boxes: Box[], edges: { from: string; to: string }[]): M
   g.setDefaultEdgeLabel(() => ({}));
   const keys = new Set(boxes.map((b) => b.key));
   for (const b of boxes) g.setNode(b.key, { width: b.width, height: b.height });
-  for (const e of edges) if (keys.has(e.from) && keys.has(e.to)) g.setEdge(e.from, e.to);
+  for (const e of edges) if (keys.has(e.from) && keys.has(e.to) && e.from !== e.to) g.setEdge(e.from, e.to);
   dagre.layout(g);
   const out = new Map<string, Pos>();
   for (const b of boxes) {
@@ -30,11 +34,152 @@ export function layoutLR(boxes: Box[], edges: { from: string; to: string }[]): M
   return out;
 }
 
+/** Layout normalised so the top-left of its bounding box is (0, 0). */
+function normalised(boxes: Box[], edges: { from: string; to: string }[]): { pos: Map<string, Pos>; size: Size } {
+  if (boxes.length === 0) return { pos: new Map(), size: { width: 0, height: 0 } };
+  const pos = layoutLR(boxes, edges);
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  for (const b of boxes) {
+    const p = pos.get(b.key)!;
+    minX = Math.min(minX, p.x);
+    minY = Math.min(minY, p.y);
+    maxX = Math.max(maxX, p.x + b.width);
+    maxY = Math.max(maxY, p.y + b.height);
+  }
+  for (const [k, p] of pos) pos.set(k, { x: p.x - minX, y: p.y - minY });
+  return { pos, size: { width: maxX - minX, height: maxY - minY } };
+}
+
+/** One level of the folder tree, as the nested layout sees it. */
+export interface LayoutLevel {
+  /** Visible cards directly at this level (files and collapsed folders). */
+  cards: Box[];
+  /** Open subfolders at this level, each laid out as its own block. */
+  blocks: { key: string; level: LayoutLevel }[];
+  /** Edges between items of this level (cards and blocks), by item key. */
+  edges: { from: string; to: string }[];
+}
+
 /**
- * Replace the card `anchor` with the cards `added`, laid out as a block at the anchor's
- * position. Cards that start right of the anchor's left edge shift right by the block's
- * extra width; cards in the anchor's column below it shift down by the extra height.
- * Every other card keeps its position.
+ * Lay out each open folder as a block of its own, then place blocks as single items in
+ * their parent's layout. Cards of one folder stay together inside its frame.
+ */
+export function layoutNested(level: LayoutLevel): Map<string, Pos> {
+  const out = new Map<string, Pos>();
+  const place = (lvl: LayoutLevel, ox: number, oy: number): Size => {
+    const inner = new Map<string, { size: Size; lvl: LayoutLevel }>();
+    for (const b of lvl.blocks) inner.set(b.key, { size: measure(b.level), lvl: b.level });
+    const boxes: Box[] = [
+      ...lvl.cards,
+      ...[...inner].map(([key, v]) => ({
+        key,
+        width: v.size.width + FRAME_INSET.left + FRAME_INSET.right,
+        height: v.size.height + FRAME_INSET.top + FRAME_INSET.bottom,
+      })),
+    ];
+    const { pos, size } = normalised(boxes, lvl.edges);
+    for (const c of lvl.cards) {
+      const p = pos.get(c.key)!;
+      out.set(c.key, { x: ox + p.x, y: oy + p.y });
+    }
+    for (const [key, v] of inner) {
+      const p = pos.get(key)!;
+      place(v.lvl, ox + p.x + FRAME_INSET.left, oy + p.y + FRAME_INSET.top);
+    }
+    return size;
+  };
+  const measureCache = new Map<LayoutLevel, Size>();
+  const measure = (lvl: LayoutLevel): Size => {
+    const cached = measureCache.get(lvl);
+    if (cached) return cached;
+    const boxes: Box[] = [
+      ...lvl.cards,
+      ...lvl.blocks.map((b) => {
+        const s = measure(b.level);
+        return { key: b.key, width: s.width + FRAME_INSET.left + FRAME_INSET.right, height: s.height + FRAME_INSET.top + FRAME_INSET.bottom };
+      }),
+    ];
+    const size = normalised(boxes, lvl.edges).size;
+    measureCache.set(lvl, size);
+    return size;
+  };
+  place(level, 0, 0);
+  return out;
+}
+
+/**
+ * Frame rectangle of every open folder: the bounding box of its cards and its open
+ * subfolders' frames, plus FRAME_INSET. `children` lists, per open folder key, the
+ * keys of its visible cards and of its open subfolders.
+ */
+export function computeFrames(
+  openFolders: string[],
+  children: (folder: string) => { cards: string[]; folders: string[] },
+  positions: Map<string, Pos>,
+  sizeOf: (key: string) => Size,
+): Map<string, Rect> {
+  const out = new Map<string, Rect>();
+  const frame = (folder: string): Rect | undefined => {
+    if (out.has(folder)) return out.get(folder);
+    const { cards, folders } = children(folder);
+    const rects: Rect[] = [];
+    for (const key of cards) {
+      const p = positions.get(key);
+      if (p) rects.push({ ...p, ...sizeOf(key) });
+    }
+    for (const f of folders) {
+      const r = frame(f);
+      if (r) rects.push(r);
+    }
+    if (rects.length === 0) return undefined;
+    const x0 = Math.min(...rects.map((r) => r.x));
+    const y0 = Math.min(...rects.map((r) => r.y));
+    const x1 = Math.max(...rects.map((r) => r.x + r.width));
+    const y1 = Math.max(...rects.map((r) => r.y + r.height));
+    const rect = {
+      x: x0 - FRAME_INSET.left,
+      y: y0 - FRAME_INSET.top,
+      width: x1 - x0 + FRAME_INSET.left + FRAME_INSET.right,
+      height: y1 - y0 + FRAME_INSET.top + FRAME_INSET.bottom,
+    };
+    out.set(folder, rect);
+    return rect;
+  };
+  for (const f of openFolders) frame(f);
+  return out;
+}
+
+/** Move `kept` cards out of the way of a block that grows from `from` to `to` (same top-left). */
+function shiftAround(
+  prev: Map<string, Pos>,
+  sizeOf: (key: string) => Size,
+  kept: string[],
+  from: Rect,
+  dx: number,
+  dy: number,
+): Map<string, Pos> {
+  const out = new Map<string, Pos>();
+  for (const key of kept) {
+    const p = prev.get(key);
+    if (!p) continue;
+    const s = sizeOf(key);
+    const right = p.x >= from.x + from.width;
+    const sameColumn = p.x < from.x + from.width && p.x + s.width > from.x;
+    const below = p.y >= from.y + from.height;
+    if (right) out.set(key, { x: p.x + dx, y: p.y });
+    else if (sameColumn && below) out.set(key, { x: p.x, y: p.y + dy });
+    else out.set(key, p);
+  }
+  return out;
+}
+
+/**
+ * Replace the card `anchor` with the cards `added`, laid out as a block inside a frame
+ * whose top-left is the anchor's top-left. Cards right of the anchor shift right by the
+ * frame's extra width; cards below it in its column shift down by the extra height.
  */
 export function expandInPlace(
   prev: Map<string, Pos>,
@@ -44,88 +189,51 @@ export function expandInPlace(
   internalEdges: { from: string; to: string }[],
   kept: string[],
 ): Map<string, Pos> {
-  const a = prev.get(anchor)!;
-  const aSize = sizeOf(anchor);
-  const local = layoutLR(
+  const a = { ...prev.get(anchor)!, ...sizeOf(anchor) };
+  const { pos, size } = normalised(
     added.map((key) => ({ key, ...sizeOf(key) })),
     internalEdges,
   );
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
+  const frameW = size.width + FRAME_INSET.left + FRAME_INSET.right;
+  const frameH = size.height + FRAME_INSET.top + FRAME_INSET.bottom;
+  const out = shiftAround(prev, sizeOf, kept, a, Math.max(0, frameW - a.width), Math.max(0, frameH - a.height));
   for (const key of added) {
-    const p = local.get(key)!;
-    const s = sizeOf(key);
-    minX = Math.min(minX, p.x);
-    minY = Math.min(minY, p.y);
-    maxX = Math.max(maxX, p.x + s.width);
-    maxY = Math.max(maxY, p.y + s.height);
-  }
-  const dx = Math.max(0, maxX - minX - aSize.width);
-  const dy = Math.max(0, maxY - minY - aSize.height);
-
-  const out = new Map<string, Pos>();
-  for (const key of kept) {
-    const p = prev.get(key);
-    if (!p) continue;
-    const s = sizeOf(key);
-    const rightOfAnchor = p.x >= a.x + aSize.width;
-    const sameColumn = p.x < a.x + aSize.width && p.x + s.width > a.x;
-    const below = p.y >= a.y + aSize.height;
-    if (rightOfAnchor) out.set(key, { x: p.x + dx, y: p.y });
-    else if (sameColumn && below) out.set(key, { x: p.x, y: p.y + dy });
-    else out.set(key, p);
-  }
-  for (const key of added) {
-    const p = local.get(key)!;
-    out.set(key, { x: a.x + p.x - minX, y: a.y + p.y - minY });
+    const p = pos.get(key)!;
+    out.set(key, { x: a.x + FRAME_INSET.left + p.x, y: a.y + FRAME_INSET.top + p.y });
   }
   return out;
 }
 
 /**
- * Replace the cards `removed` with one card `replacement` at their top-left corner.
- * The inverse of `expandInPlace`: cards right of the block shift left by the block's
- * extra width, and cards below it in its first column shift up by the extra height,
- * so expanding and then collapsing a folder restores every card's position.
+ * Replace a folder's frame `frame` (and everything in it) with one card `replacement` at
+ * the frame's top-left. The inverse of `expandInPlace`, so expanding and then collapsing
+ * a folder restores every card's position.
  */
 export function collapseInPlace(
   prev: Map<string, Pos>,
   sizeOf: (key: string) => Size,
-  removed: string[],
+  frame: Rect,
   replacement: string,
   kept: string[],
 ): Map<string, Pos> {
-  let minX = Infinity;
-  let minY = Infinity;
-  let maxX = -Infinity;
-  let maxY = -Infinity;
-  for (const key of removed) {
-    const p = prev.get(key);
-    if (!p) continue;
-    const s = sizeOf(key);
-    minX = Math.min(minX, p.x);
-    minY = Math.min(minY, p.y);
-    maxX = Math.max(maxX, p.x + s.width);
-    maxY = Math.max(maxY, p.y + s.height);
-  }
   const r = sizeOf(replacement);
-  const dx = Math.max(0, maxX - minX - r.width);
-  const dy = Math.max(0, maxY - minY - r.height);
-
+  // Shift relative to where the card will sit, so `right`/`below` match expandInPlace.
+  const card = { x: frame.x, y: frame.y, width: r.width, height: r.height };
+  const dx = Math.max(0, frame.width - r.width);
+  const dy = Math.max(0, frame.height - r.height);
+  // Cards right of the frame were shifted by dx; test them against the frame's extent.
   const out = new Map<string, Pos>();
   for (const key of kept) {
     const p = prev.get(key);
     if (!p) continue;
     const s = sizeOf(key);
-    const rightOfBlock = p.x >= maxX;
-    const sameColumn = p.x < minX + r.width && p.x + s.width > minX;
-    const below = p.y >= maxY;
-    if (rightOfBlock) out.set(key, { x: p.x - dx, y: p.y });
+    const right = p.x >= frame.x + frame.width;
+    const sameColumn = p.x < card.x + card.width && p.x + s.width > card.x;
+    const below = p.y >= frame.y + frame.height;
+    if (right) out.set(key, { x: p.x - dx, y: p.y });
     else if (sameColumn && below) out.set(key, { x: p.x, y: p.y - dy });
     else out.set(key, p);
   }
-  out.set(replacement, { x: minX, y: minY });
+  out.set(replacement, { x: frame.x, y: frame.y });
   return out;
 }

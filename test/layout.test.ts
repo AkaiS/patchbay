@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { collapseInPlace, expandInPlace, type Pos } from "../ui/src/layout.ts";
+import {
+  collapseInPlace,
+  computeFrames,
+  expandInPlace,
+  FRAME_INSET,
+  layoutNested,
+  type Pos,
+  type Rect,
+} from "../ui/src/layout.ts";
 
 const size = () => ({ width: 100, height: 50 });
 
@@ -10,43 +18,39 @@ const prev = new Map<string, Pos>([
   ["below", { x: 0, y: 200 }],
   ["right", { x: 300, y: 0 }],
 ]);
+const kept = ["above", "below", "right"];
+const added = ["a", "b", "c"];
+const internal = [{ from: "a", to: "b" }];
+
+function frameOf(pos: Map<string, Pos>, keys: string[]): Rect {
+  return computeFrames(["dir"], () => ({ cards: keys, folders: [] }), pos, size).get("dir")!;
+}
 
 describe("expandInPlace", () => {
-  // Three children with a chain a -> b, c unconnected: two ranks wide, two cards tall.
-  const next = expandInPlace(
-    prev,
-    size,
-    "dir",
-    ["a", "b", "c"],
-    [{ from: "a", to: "b" }],
-    ["above", "below", "right"],
-  );
+  const next = expandInPlace(prev, size, "dir", added, internal, kept);
+  const frame = frameOf(next, added);
 
-  it("places the block's top-left corner where the folder card was", () => {
-    const xs = ["a", "b", "c"].map((k) => next.get(k)!.x);
-    const ys = ["a", "b", "c"].map((k) => next.get(k)!.y);
-    expect(Math.min(...xs)).toBe(0);
-    expect(Math.min(...ys)).toBe(100);
+  it("puts the folder's frame where the folder card was", () => {
+    expect([frame.x, frame.y]).toEqual([0, 100]);
+    expect(Math.min(...added.map((k) => next.get(k)!.y))).toBe(100 + FRAME_INSET.top);
   });
 
   it("does not move cards above the folder in its column", () => {
     expect(next.get("above")).toEqual({ x: 0, y: 0 });
   });
 
-  it("pushes cards below the folder down and cards to the right sideways, past the block", () => {
-    const blockBottom = Math.max(...["a", "b", "c"].map((k) => next.get(k)!.y + 50));
-    const blockRight = Math.max(...["a", "b", "c"].map((k) => next.get(k)!.x + 100));
+  it("pushes cards below and to the right past the frame", () => {
     expect(next.get("below")!.x).toBe(0);
-    expect(next.get("below")!.y).toBeGreaterThanOrEqual(blockBottom);
+    expect(next.get("below")!.y).toBeGreaterThanOrEqual(frame.y + frame.height);
     expect(next.get("right")!.y).toBe(0);
-    expect(next.get("right")!.x).toBeGreaterThanOrEqual(blockRight);
+    expect(next.get("right")!.x).toBeGreaterThanOrEqual(frame.x + frame.width);
   });
 });
 
 describe("collapseInPlace", () => {
   it("restores every card's position after expanding and collapsing the same folder", () => {
-    const expanded = expandInPlace(prev, size, "dir", ["a", "b", "c"], [{ from: "a", to: "b" }], ["above", "below", "right"]);
-    const collapsed = collapseInPlace(expanded, size, ["a", "b", "c"], "dir", ["above", "below", "right"]);
+    const expanded = expandInPlace(prev, size, "dir", added, internal, kept);
+    const collapsed = collapseInPlace(expanded, size, frameOf(expanded, added), "dir", kept);
     expect(collapsed).toEqual(
       new Map([
         ["above", { x: 0, y: 0 }],
@@ -55,5 +59,25 @@ describe("collapseInPlace", () => {
         ["dir", { x: 0, y: 100 }],
       ]),
     );
+  });
+});
+
+describe("layoutNested", () => {
+  // Root holds card `top` and open folder `d:m`, which holds cards `m1`, `m2`.
+  const box = (key: string) => ({ key, width: 100, height: 50 });
+  const pos = layoutNested({
+    cards: [box("top")],
+    blocks: [{ key: "d:m", level: { cards: [box("m1"), box("m2")], blocks: [], edges: [] } }],
+    edges: [{ from: "top", to: "d:m" }],
+  });
+
+  it("keeps a folder's cards inside its frame and no other card inside it", () => {
+    const frame = computeFrames(["m"], () => ({ cards: ["m1", "m2"], folders: [] }), pos, size).get("m")!;
+    const inside = (k: string) => {
+      const p = pos.get(k)!;
+      return p.x >= frame.x && p.x + 100 <= frame.x + frame.width && p.y >= frame.y && p.y + 50 <= frame.y + frame.height;
+    };
+    expect(inside("m1") && inside("m2")).toBe(true);
+    expect(inside("top")).toBe(false);
   });
 });

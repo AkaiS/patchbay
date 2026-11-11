@@ -119,6 +119,62 @@ describe("extract: basic fixture", () => {
   });
 });
 
+describe("extract: function contracts", () => {
+  const ex = extract(path.join(FIXTURES, "basic"));
+  const fn = (source: string, name: string) => {
+    const f = file(ex, source).derived.functions.find((x) => x.name === name);
+    if (!f) throw new Error(`no function ${name} in ${source}`);
+    return f;
+  };
+
+  it("lists exported and internal functions, including class methods", () => {
+    expect(file(ex, "src/service.ts").derived.functions.map((f) => [f.name, f.exported])).toEqual([
+      ["persist", true],
+      ["loadAll", true],
+      ["stamp", true],
+      ["Archiver.archive", true],
+      ["Archiver.write", false],
+    ]);
+    expect(fn("src/batch.ts", "batch").exported).toBe(false);
+  });
+
+  it("records inputs and output", () => {
+    const save = fn("src/store.ts", "save");
+    expect(save.params).toEqual([
+      { name: "path", type: "string", optional: false },
+      { name: "data", type: "string", optional: false },
+    ]);
+    expect(save.returns).toBe("Promise<void>");
+  });
+
+  it("expands the fields of an awaited object return type", () => {
+    expect(fn("src/user-repo.ts", "addUser").return_fields).toEqual([{ name: "name", type: "string", optional: false }]);
+  });
+
+  it("records callers and callees, but not imports or re-exports", () => {
+    expect(fn("src/store.ts", "save").called_by).toEqual(["src/service.ts#Archiver.write", "src/service.ts#persist"]);
+    expect(fn("src/service.ts", "persist").calls).toEqual(["src/store.ts#save"]);
+    expect(fn("src/service.ts", "persist").called_by).toEqual([]);
+  });
+
+  it("records the call path that causes each effect, through module-level values", () => {
+    expect(fn("src/batch.ts", "loadOne").effect_paths).toEqual([
+      { effect: "net_out", path: ["src/batch.ts#loadOne", "src/batch.ts#loader", "src/batch.ts#batch", "fetch() at src/batch.ts:9"] },
+    ]);
+    expect(fn("src/service.ts", "Archiver.archive").effect_paths[0].path).toEqual([
+      "src/service.ts#Archiver.archive",
+      "src/service.ts#Archiver.write",
+      "src/store.ts#save",
+      "wf() at src/store.ts:4",
+    ]);
+  });
+
+  it("records the project symbols a file uses, resolved through barrels", () => {
+    expect(file(ex, "src/service.ts").derived.uses).toEqual(["src/store.ts#load", "src/store.ts#save"]);
+    expect(file(ex, "src/pool-user.ts").derived.uses).toEqual(["src/pool.ts#pool"]);
+  });
+});
+
 describe("extract: monorepo fixture", () => {
   const ex = extract(path.join(FIXTURES, "monorepo"));
 

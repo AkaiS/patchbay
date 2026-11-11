@@ -14,7 +14,12 @@ export interface CanvasCtx {
   /** Collapse the folder at `path` (the folder a card is in). */
   collapse(path: string): void;
   neighbors(key: string): void;
+  /** Open a file's contract TOML and source. */
   raw(id: string, source: string): void;
+  /** Open one function's contract, by `<source>#<name>`. */
+  openFunction(id: string): void;
+  /** Open a folder's module contract. */
+  openModule(path: string): void;
 }
 
 export const CanvasContext = createContext<CanvasCtx | null>(null);
