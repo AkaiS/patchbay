@@ -11,6 +11,41 @@ side_effects_declared = []
 exports_declared = [ "const TOP_LEVEL: \"(top level)\"", "extractFunctions(project: Project, effects: EffectAnalysis): Map<string, FunctionContract[]>" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides `extractFunctions`, which builds a FunctionContract for every named function, method and function-valued member in the project's source files, keyed by file path. Also exports `TOP_LEVEL`, the caller name used for module top-level code in `called_by`."
+basis = "sha256:984eecf72de6fd4d"
+status = "unreviewed"
+
+[summaries.extractFunctions]
+text = "Builds a FunctionContract for every named function in the project's source files, keyed by file path. Each contract carries its signature, params and return fields, side effects with effect paths, calls and called-by ids, and a source hash."
+basis = "sha256:40864cd77f572387"
+status = "unreviewed"
+
+[summaries.isFunctionValue]
+text = "Type guard that returns true when `n` is defined and is a `ts.ArrowFunction` or `ts.FunctionExpression` with a body, narrowing its type for `namedFunctions`."
+basis = "sha256:2db4d9bdfbd34e18"
+status = "unreviewed"
+
+[summaries.namedFunctions]
+text = "Lists the top-level named functions in `sf` (function declarations, function-valued variables, object-literal members as `obj.prop`, and class members as `Class.member`) that `effects.unitOf` maps to a unit, marking private class members as not exportable."
+basis = "sha256:44f85721833fe00c"
+status = "unreviewed"
+
+[summaries.truncate]
+text = "Collapses all whitespace runs in `text` to single spaces and returns it, cut to `MAX_TYPE_TEXT` characters with a trailing \"…\" when longer."
+basis = "sha256:a692f1ef60c2f530"
+status = "unreviewed"
+
+[summaries.unwrapExpression]
+text = "Takes an expression and strips any wrapping `satisfies`, `as` and parenthesized expressions, returning the innermost underlying expression so `namedFunctions` can recognise the function it wraps."
+basis = "sha256:d58299f713b19961"
+status = "unreviewed"
+
+[summaries.valueName]
+text = "Returns the name a function-valued unit is assigned to: the variable name for a module-level `const`/`let` initializer, or `Class.prop` (or `prop`) for a class property initializer; otherwise `undefined`."
+basis = "sha256:6ac22b6092cdb4a3"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/extract/effects.ts#EffectAnalysis", "src/extract/effects.ts#Unit", "src/program.ts#Project", "src/types.ts#FunctionContract", "src/types.ts#ParamInfo", "src/types.ts#TypeField", "src/types.ts#sortEffects" ]
 imports = [ "src/extract/effects.ts", "src/program.ts", "src/types.ts" ]

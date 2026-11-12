@@ -1,0 +1,9 @@
+# Patchbay module purpose (a summarized field, SPEC §3.1.2).
+
+path = "src/extract"
+
+[summary]
+text = "Lets the codebase analyze a TypeScript project via `extract(rootDir)`, returning an Extraction of per-file uses, functions, exports, imports, side effects, state types, linked tests and source hash, plus sorted import edges, test files and testCount. Reads the effect table from disk."
+basis = "sha256:7f2ffc52c59201b2"
+status = "unreviewed"
+

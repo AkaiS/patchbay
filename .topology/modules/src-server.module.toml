@@ -1,0 +1,9 @@
+# Patchbay module purpose (a summarized field, SPEC §3.1.2).
+
+path = "src/server"
+
+[summary]
+text = "Runs the Patchbay HTTP server for a target repo: createServer serves the graph, raw files, live events, diff and summary endpoints plus the UI; listen binds a free port; readGraph loads the topology (may write reverted files); api.ts exports shared types."
+basis = "sha256:5d172c38416b0d2f"
+status = "unreviewed"
+

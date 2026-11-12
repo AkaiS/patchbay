@@ -11,6 +11,21 @@ side_effects_declared = []
 exports_declared = [ "extractImports(sf: SourceFile, project: Project): FileImports", "interface FileImports" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides `extractImports`, which scans a TypeScript source file's imports, re-exports, `import()` and `require()` calls, returning `FileImports`: resolved project files mapped to type-only status, and sorted external package names with builtins as `node:<name>`."
+basis = "sha256:6ccceb7caa05d0a0"
+status = "unreviewed"
+
+[summaries.extractImports]
+text = "Collects the imports, re-exports, dynamic `import()` and `require()` calls in `sf`, returning `local` resolved project source/test files mapped to whether every use is type-only, and `external` as sorted unique package names."
+basis = "sha256:82645cc46c6db92d"
+status = "unreviewed"
+
+[summaries.packageName]
+text = "Reduces an import specifier to its package name: Node builtins (with or without `node:`) become `node:<module>`, scoped specifiers keep `@scope/name`, and others keep their first path segment."
+basis = "sha256:02d9727840ea707c"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/program.ts#Project" ]
 imports = [ "src/program.ts" ]

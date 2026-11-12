@@ -11,6 +11,26 @@ side_effects_declared = [ "fs_read" ]
 exports_declared = [ "interface Project", "loadProject(rootDir: string): Project" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides `loadProject`, which reads a repo under a root directory and builds a TypeScript program with workspace-aware module resolution. It returns a `Project` with the type checker, source and test file sets, workspace packages, and `rel` and `resolve` helpers."
+basis = "sha256:a9ab3373ecb603bf"
+status = "unreviewed"
+
+[summaries.compilerOptionsFor]
+text = "Reads `root`/tsconfig.json if present and returns its compiler options, forced to no-emit, skipLibCheck, no JS, non-incremental and no declarations; defaults to ESNext modules with Bundler resolution when no moduleResolution is set."
+basis = "sha256:3aa8488dc12762fe"
+status = "unreviewed"
+
+[summaries.extensionOf]
+text = "Maps a file path to its TypeScript `ts.Extension` by suffix: `.tsx`, `.mts` or `.cts` return the matching extension, and any other path defaults to `ts.Extension.Ts`."
+basis = "sha256:23ef55191d0adf7d"
+status = "unreviewed"
+
+[summaries.loadProject]
+text = "Scans the repo under rootDir (reading the filesystem) and builds a TypeScript program from its source, test and declaration files. Returns a Project with the type checker, source and test sets, workspace packages, and workspace-aware rel and resolve helpers."
+basis = "sha256:37b7dc02ace133d1"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/workspace.ts#WorkspacePackage", "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#relPath", "src/workspace.ts#resolveWorkspaceImport", "src/workspace.ts#toPosix", "src/workspace.ts#walkRepo" ]
 imports = [ "src/workspace.ts" ]

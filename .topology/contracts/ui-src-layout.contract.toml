@@ -11,6 +11,51 @@ side_effects_declared = []
 exports_declared = [ "collapseInPlace(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: string[]): Map<string, Pos>", "computeFrames(openFolders: string[], children: (folder: string) => { cards: string[]; folders: string[]; }, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>", "const FRAME_INSET: { left: number; right: number; top: number; bottom: number; }", "expandInPlace(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: string[], internalEdges: { from: string; to: string; }[], kept: string[]): Map<string, Pos>", "interface Box", "interface LayoutLevel", "interface Pos", "layoutLR(boxes: Box[], edges: { from: string; to: string; }[]): Map<string, Pos>", "layoutNested(level: LayoutLevel): Map<string, Pos>", "resizeInPlace(prev: Map<string, Pos>, oldHeight: (key: string) => number, sizeOf: (key: string) => Size, columnOf: (key: string) => { x: number; width: number; }): Map<string, Pos>", "type Rect", "type Size" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Canvas layout for cards and open-folder frames: dagre left-to-right and nested layouts (`layoutLR`, `layoutNested`), frame rectangles (`computeFrames`), and incremental position updates (`expandInPlace`, `collapseInPlace`, `resizeInPlace`) that return new position maps without mutating input."
+basis = "sha256:af566b351b6c2f96"
+status = "unreviewed"
+
+[summaries.collapseInPlace]
+text = "Returns new positions after collapsing the expanded `frame` into the `replacement` card at the frame's origin, shifting `kept` cards left if right of the frame or up if below it in the same column; keys missing from `prev` are dropped."
+basis = "sha256:fd11cced38ce53db"
+status = "unreviewed"
+
+[summaries.computeFrames]
+text = "Computes a frame rectangle for each open folder that bounds its positioned cards and nested folder frames, padded by FRAME_INSET. Returns a Map from folder to Rect; folders with nothing positioned are omitted."
+basis = "sha256:3ea624247ad9e280"
+status = "unreviewed"
+
+[summaries.expandInPlace]
+text = "Lays out the `added` nodes inside a frame at the `anchor`'s position, shifting the `kept` nodes from `prev` aside to make room. Returns a new position map with the added nodes placed; `prev` is not modified."
+basis = "sha256:2b7b18853531df04"
+status = "unreviewed"
+
+[summaries.layoutLR]
+text = "Lays out `boxes` left-to-right with dagre, using `edges` between known, distinct keys as ranking links, and returns each box's top-left `Pos` keyed by its `key`."
+basis = "sha256:cc38dac019f273ac"
+status = "unreviewed"
+
+[summaries.layoutNested]
+text = "Lays out a nested `LayoutLevel` tree, sizing each block as a frame around its laid-out contents plus `FRAME_INSET`, and returns absolute positions for every card at all depths, keyed by card key."
+basis = "sha256:82501b48e1732ec6"
+status = "unreviewed"
+
+[summaries.normalised]
+text = "Lays out `boxes` left-to-right with `layoutLR` using `edges`, then shifts the positions so the top-left box corner sits at (0, 0). Returns the positions by box key and the bounding `size`; empty input gives an empty map and zero size."
+basis = "sha256:05b38c8069130b29"
+status = "unreviewed"
+
+[summaries.resizeInPlace]
+text = "Returns a copy of `prev` where, for each item whose height changed (from `oldHeight` to `sizeOf`), every other item in its column (`columnOf`) at or below its old bottom is shifted vertically by the height difference."
+basis = "sha256:956f5b2016542947"
+status = "unreviewed"
+
+[summaries.shiftAround]
+text = "Returns new positions for the `kept` keys found in `prev`: items right of `from` shift by `dx`, items overlapping its column and below it shift by `dy`, others keep their position."
+basis = "sha256:8120f9233659aa91"
+status = "unreviewed"
+
 [derived]
 uses = []
 imports = []

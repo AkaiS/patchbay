@@ -102,6 +102,11 @@ export interface ServerOptions {
   workerStatus?: () => WorkerStatus;
   /** Called after `POST /api/summaries` changes a purpose, so the worker can recompute its queue. */
   onSummaryChange?: () => void;
+  /**
+   * Turns purpose generation on or off for this repo (`POST /api/summaries/enabled`).
+   * Returns false when it cannot be changed: patchbay was started with `--no-summaries`.
+   */
+  setSummariesEnabled?: (enabled: boolean) => boolean;
 }
 
 /**
@@ -110,6 +115,7 @@ export interface ServerOptions {
  * so the server never reads arbitrary paths. The only writes are `POST /api/diffs/accept`
  * (authored fields in contract files), `POST /api/diffs/revert` (`.streams/reverted.json`)
  * and `POST /api/summaries` (`[summaries]` in contract files, `.topology/modules/`).
+ * `POST /api/summaries/enabled` writes the user's settings file outside the repo.
  */
 export function createServer(opts: ServerOptions): http.Server {
   const root = path.resolve(opts.root);
@@ -176,6 +182,15 @@ export function createServer(opts: ServerOptions): http.Server {
           }
           opts.onSummaryChange?.();
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+          json(res, 200, { ok: true });
+        });
+      }
+
+      if (url.pathname === "/api/summaries/enabled") {
+        return postJson(req, res, (body) => {
+          const { enabled } = body as { enabled?: unknown };
+          if (typeof enabled !== "boolean") return json(res, 400, { error: "expected { enabled: boolean }" });
+          if (!opts.setSummariesEnabled?.(enabled)) return json(res, 409, { error: "patchbay was started with --no-summaries" });
           json(res, 200, { ok: true });
         });
       }

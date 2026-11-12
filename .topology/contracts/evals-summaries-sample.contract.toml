@@ -11,6 +11,36 @@ side_effects_declared = [ "fs_read", "fs_write" ]
 exports_declared = []
 invariants = []
 
+[summaries."(file)"]
+text = "Script that reads this repo's summary targets lacking a current summary, samples a deterministic stratified set of functions, files and all modules, and overwrites `evals/summaries/cases.jsonl` with them, logging per-kind counts. Exports nothing."
+basis = "sha256:d2f372bcb689c105"
+status = "unreviewed"
+
+[summaries.byRank]
+text = "Comparator for sorting two `SummaryTarget`s by comparing the `rank` strings of their `id`s with `localeCompare`; returns a negative, zero or positive number for use with `Array.prototype.sort` in `stratified`."
+basis = "sha256:3f07b592aef0b3c3"
+status = "unreviewed"
+
+[summaries.count]
+text = "Returns how many sampled `cases` have `k` as their first tag. Reading `cases` first triggers its lazy build, which reads source files and may create directories."
+basis = "sha256:903a55c77f7a612a"
+status = "unreviewed"
+
+[summaries.fnTags]
+text = "Returns tag strings for a function target, looked up in `fnInfo` by `t.id`: \"function\", a size tag (\"short\", \"medium\", \"long\" by line count), \"exported\" or \"private\", and \"effects\" if it has side effects."
+basis = "sha256:95cc561801dedfa8"
+status = "unreviewed"
+
+[summaries.rank]
+text = "Returns the hex-encoded SHA-256 hash of `id`, giving `byRank` a deterministic sort key for ordering items."
+basis = "sha256:b463e12d48f3662e"
+status = "unreviewed"
+
+[summaries.stratified]
+text = "Groups `items` by `key` after sorting them with `byRank`, and returns up to `n` top-ranked `SummaryTarget`s from each group, concatenated in order of first appearance. Does not modify `items`."
+basis = "sha256:b8565490c1653466"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/server.ts#readGraph", "src/summaries.ts#SummaryTarget", "src/summaries.ts#summaryTargets" ]
 exports = []

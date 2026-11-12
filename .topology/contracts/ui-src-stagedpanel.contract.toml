@@ -11,6 +11,31 @@ side_effects_declared = []
 exports_declared = [ "StagedPanel(props: StagedPanelProps): Element", "interface StagedPanelProps" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides `StagedPanel`, the staged-diffs drawer that lists a `Drift`'s staged and contract-breaking diffs grouped by cause and by Contract Node, calling `accept`, `revert` and `reveal` with ids and `onClose` to dismiss; `StagedPanelProps` types its inputs."
+basis = "sha256:45ab25ae49f9caa5"
+status = "unreviewed"
+
+[summaries.Line]
+text = "Renders one staged diff `d` as a row with its sign, field label and value, an accept button calling `props.accept`, and, unless `broken`, a revert button calling `props.revert`. It also shows the `d.cause` path when present."
+basis = "sha256:b878cdf75dde0b2f"
+status = "unreviewed"
+
+[summaries.StagedPanel]
+text = "Renders the staged-diffs drawer for `drift`, grouping staged and contract-breaking diffs by cause and by contract source file. Its buttons call `accept`, `revert`, `reveal` with diff or contract ids, and `onClose` to dismiss."
+basis = "sha256:27e3a38a4dd2ac35"
+status = "unreviewed"
+
+[summaries.causeGroups]
+text = "Groups staged `side_effects_declared` diffs that share a cause: additions by effect value and cause site (skipping adds without a cause), removals by effect value. Returns only groups with more than one diff, largest first."
+basis = "sha256:c35c3bc268aa96dc"
+status = "unreviewed"
+
+[summaries.shortName]
+text = "Returns the part of a `step` identifier after its last `#`, such as the symbol name in `file#symbol`, or the whole `step` unchanged when it has no `#`; used by `Line` for display."
+basis = "sha256:365e363f6df7dcff"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#ContractDoc" ]
 imports = [ "src/drift.ts", "src/server/api.ts" ]

@@ -55,9 +55,11 @@ function PurposeSection({ p, props }: { p: Purpose; props: DrawerProps }) {
       .finally(() => setBusy(false));
   };
   const waiting =
-    worker === "no-credentials"
-      ? "No Anthropic credentials: set ANTHROPIC_API_KEY or run `ant auth login`, then restart patchbay."
-      : worker === "off"
+    worker === "no-login"
+      ? "Claude Code is not logged in: run `claude`, then /login, then restart patchbay."
+      : worker === "paused"
+        ? "Purpose generation is off for this repo. Turn it on with the Purposes switch in the top bar."
+        : worker === "off"
         ? "Summaries are off (patchbay was started with --no-summaries)."
         : worker === "error"
           ? `The summary worker stopped: ${props.purposes.error ?? "every call failed"}. It retries on the next change.`

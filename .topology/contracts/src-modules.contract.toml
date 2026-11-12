@@ -11,6 +11,61 @@ side_effects_declared = []
 exports_declared = [ "buildTree(contracts: ContractDoc[]): Tree", "callEdges(tree: Tree): GraphEdge[]", "const ROOT: \"\"", "dirStats(tree: Tree, path: string): DirStats", "filesUnder(tree: Tree, path: string): string[]", "functionIndex(tree: Tree): Map<string, FunctionRef>", "functionStatus(contract: ModuleContract, ref: FunctionRef): FunctionStatus", "interface Dir", "interface DirStats", "interface FunctionRef", "interface InterfaceEntry", "interface ModuleContract", "interface Tree", "moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract", "splitId(id: string): [file: string, name: string]", "summarizedModules(tree: Tree): string[]", "type FunctionStatus" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Builds the module model from Contract Nodes: a merged directory Tree, which folders get summaries, per-folder DirStats, each module's ModuleContract (interface, entry exports, internal functions), function statuses, and file-level \"calls\" GraphEdges."
+basis = "sha256:779f615383377a9c"
+status = "unreviewed"
+
+[summaries.buildTree]
+text = "Groups contracts into a directory Tree by their source paths, merging pass-through directories (no files, one child) into a single labelled Dir. Returns dirs keyed by path, fileDir mapping each contract id to its Dir, and contracts keyed by id."
+basis = "sha256:a8c9b2d8165ba973"
+status = "unreviewed"
+
+[summaries.callEdges]
+text = "Builds \"calls\" GraphEdges between contracts in `tree`, one per function call whose callee file maps to another contract's source; self-calls and calls to files without a contract are skipped. Duplicate edges are not merged, and every edge has `type_only: false`."
+basis = "sha256:2a13ff4f735149bf"
+status = "unreviewed"
+
+[summaries.dirStats]
+text = "Summarizes the files under directory `path` in `tree`: counts files, total exports, distinct tests, and files with no tests, and lists the side effects any of them have, in `EFFECTS` order."
+basis = "sha256:ea809991245105ef"
+status = "unreviewed"
+
+[summaries.filesUnder]
+text = "Returns every file in the directory `path` of `tree` and, recursively, in all its child directories, with each directory's own files listed before its descendants'. Throws if `path` is not a directory in `tree.dirs`."
+basis = "sha256:c90c88b34e2e4824"
+status = "unreviewed"
+
+[summaries.functionIndex]
+text = "Builds a map of every function across `tree.contracts`, keyed by `source#name`, to a `FunctionRef` holding that id, its `contractId`, `source` file and derived function entry."
+basis = "sha256:83049776164caee2"
+status = "unreviewed"
+
+[summaries.functionStatus]
+text = "Classifies a function within its module contract: returns \"private\" if `ref.fn` is not exported, \"exported\" if it is exported but listed in `contract.internal`, and otherwise \"interface\"."
+basis = "sha256:93a88e340a60b423"
+status = "unreviewed"
+
+[summaries.isUnder]
+text = "Returns true when the path `file` lies inside directory `dir`, meaning it starts with `dir` followed by \"/\". When `dir` is `ROOT`, every file counts as inside."
+basis = "sha256:280faaabed545099"
+status = "unreviewed"
+
+[summaries.moduleContract]
+text = "Builds the ModuleContract for the module at `path`: its interface (exports used from outside, with kind and sorted users, ranked by usage), entryExports from index files when no interface exists, remaining internal functions, and file count."
+basis = "sha256:b4d6f218929ee0a6"
+status = "unreviewed"
+
+[summaries.splitId]
+text = "Splits an item id of the form `file#name` at its last `#` and returns the `[file, name]` pair. Ids without a `#` are not handled: `name` is the whole id and `file` is the id minus its last character."
+basis = "sha256:42a358b7f12253a7"
+status = "unreviewed"
+
+[summaries.summarizedModules]
+text = "Returns the paths of every directory in `tree.dirs`, except `ROOT`, that has at least two files under it according to `filesUnder`; these are the modules that get their own summary."
+basis = "sha256:9cb40430974e0e4f"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/api.ts#ContractDoc", "src/server/api.ts#GraphEdge", "src/types.ts#EFFECTS", "src/types.ts#Effect", "src/types.ts#ExportKind", "src/types.ts#FunctionContract" ]
 imports = [ "src/server/api.ts", "src/types.ts" ]

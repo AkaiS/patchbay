@@ -11,6 +11,26 @@ side_effects_declared = [ "fs_read" ]
 exports_declared = [ "const DEFAULT_MODULES: Record<string, EffectCategory>", "const GLOBAL_CALLS: Record<string, (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]>", "effectsFor(category: EffectCategory, moduleName: string, member: string): (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]", "interface EffectTable", "loadEffectTable(root: string): EffectTable", "type EffectCategory" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Maps imported modules and global calls to side effects: `loadEffectTable` builds a module-to-EffectCategory lookup from DEFAULT_MODULES plus `.topology/effects.toml`, `effectsFor` turns a category and called member into concrete effects, and GLOBAL_CALLS covers globals like `fetch`."
+basis = "sha256:59983332bac86d6a"
+status = "unreviewed"
+
+[summaries.candidates]
+text = "Normalizes `moduleName` by stripping a `node:` or `@types/` prefix and returns the lookup keys for the effect table: the normalized name, followed by its package name (scope-aware) when that differs."
+basis = "sha256:2ac8d8adf0a41adf"
+status = "unreviewed"
+
+[summaries.effectsFor]
+text = "Maps an effect category plus a called module and member name to the concrete effects it causes, such as `fs_read` vs `fs_write` or `db_read`/`db_write`. Returns an empty array when the member does not count, like non-outbound `http` exports."
+basis = "sha256:5cc336b13045d16c"
+status = "unreviewed"
+
+[summaries.loadEffectTable]
+text = "Builds an EffectTable from DEFAULT_MODULES merged with module overrides read from `root/.topology/effects.toml`, if present; `lookup` returns the EffectCategory for a module name or undefined. Throws on an unknown category in the file."
+basis = "sha256:1257fc2b1c123194"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/types.ts#Effect" ]
 imports = [ "src/types.ts" ]

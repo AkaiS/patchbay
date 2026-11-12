@@ -1,0 +1,9 @@
+# Patchbay module purpose (a summarized field, SPEC §3.1.2).
+
+path = "src"
+
+[summary]
+text = "Exposes Patchbay's shared data model and API types, the module model built from ContractDocs (buildTree, moduleContract, dirStats, callEdges, functionStatus), readGraph to load a repo's topology into a GraphPayload, and summaryTargets for computing summary inputs."
+basis = "sha256:7e7a43b8a67a2248"
+status = "unreviewed"
+

@@ -11,6 +11,26 @@ side_effects_declared = [ "fs_read", "fs_write" ]
 exports_declared = [ "readReverted(root: string): Set<string>", "writeReverted(root: string, ids: Set<string>): void" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Persists the set of reverted diff IDs for a project in uncommitted state at `.topology/.streams/reverted.json`: `readReverted` loads it (empty Set if missing or invalid) and `writeReverted` overwrites it, creating the directory."
+basis = "sha256:bb88899b969fb3c6"
+status = "unreviewed"
+
+[summaries.readReverted]
+text = "Reads the reverted-IDs file at `revertedPath(root)` and returns its `reverted` string entries as a Set; returns an empty Set if the file is missing, unparseable, or has no valid array."
+basis = "sha256:2c4e9d740e8aa47a"
+status = "unreviewed"
+
+[summaries.revertedPath]
+text = "Returns the path to the `reverted.json` file under `TOPOLOGY_DIR/.streams` in the given `root`, used by `readReverted` and `writeReverted`; it does not touch the filesystem."
+basis = "sha256:2ca20b4a1b94cb89"
+status = "unreviewed"
+
+[summaries.writeReverted]
+text = "Persists the given reverted IDs for the project at `root` by overwriting the file at `revertedPath(root)` with sorted JSON `{ reverted: [...] }`, creating its parent directory if needed."
+basis = "sha256:3fe8f5f441150198"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/topology/write.ts#TOPOLOGY_DIR" ]
 imports = [ "src/topology/write.ts" ]

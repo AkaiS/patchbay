@@ -11,6 +11,46 @@ side_effects_declared = []
 exports_declared = [ "aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[]", "defaultExpanded(tree: Tree, budget?: number): Set<string>", "dirKey(path: string): string", "fileKey(id: string): string", "interface AggregatedEdge", "oneHop(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string>; }", "representative(tree: Tree, expanded: Set<string>, id: string): string", "type VisibleNode", "visibleNodes(tree: Tree, expanded: Set<string>): VisibleNode[]" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Canvas view state over the module `Tree`: computes which file and directory nodes are visible for a set of expanded folders, picks a default expansion within a node budget, and aggregates import edges onto visible nodes with one-hop neighbourhood lookup."
+basis = "sha256:b72adae11e5682fe"
+status = "unreviewed"
+
+[summaries.aggregateEdges]
+text = "Maps each edge's endpoints to their visible `representative` given the `expanded` dirs, drops self-loops, and merges duplicates into one `AggregatedEdge` per from→to pair, with a `count` and a `typeOnly` flag true only if every merged edge is type-only."
+basis = "sha256:18d93596d6dc6bf0"
+status = "unreviewed"
+
+[summaries.defaultExpanded]
+text = "Returns the set of directory paths to open initially on the canvas, starting from ROOT and expanding the shallowest folders first while the visible node count stays within `budget` (default 30). Folders with only one item are skipped."
+basis = "sha256:2f2409db7dd48465"
+status = "unreviewed"
+
+[summaries.dirKey]
+text = "Builds the graph node key for a directory by prefixing its `path` with `d:`, so directory nodes have keys distinct from file and function nodes."
+basis = "sha256:fbe47552de9399be"
+status = "unreviewed"
+
+[summaries.fileKey]
+text = "Returns the graph node key for a file by prefixing the given file `id` with `f:`, so file nodes stay distinct from other node kinds on the canvas."
+basis = "sha256:9572c9f59ca40cd6"
+status = "unreviewed"
+
+[summaries.oneHop]
+text = "Finds the immediate neighbourhood of node `key` in `edges`: returns the set of node keys directly connected to it (including `key` itself) and the set of keys of the `AggregatedEdge`s touching it."
+basis = "sha256:c850a374f1f3f45a"
+status = "unreviewed"
+
+[summaries.representative]
+text = "Returns the canvas node key that stands for the item `id` under the current `expanded` set. This is the `dirKey` of its outermost collapsed ancestor directory, or its own `fileKey` when every ancestor directory is expanded."
+basis = "sha256:1b5158d4c3029152"
+status = "unreviewed"
+
+[summaries.visibleNodes]
+text = "Lists the canvas nodes to show for `tree` from `ROOT`: every file in an expanded directory becomes a `file` node, and each collapsed child directory becomes a single `dir` node; directories in `expanded` are opened recursively."
+basis = "sha256:4da75b3e1c2fc8b9"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/modules.ts#ROOT", "src/modules.ts#Tree", "src/server/api.ts#GraphEdge" ]
 imports = [ "src/modules.ts", "src/server/api.ts" ]

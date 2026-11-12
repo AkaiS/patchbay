@@ -11,6 +11,66 @@ side_effects_declared = []
 exports_declared = [ "const CARD_WIDTH: 320", "const DirCard: NamedExoticComponent<NodeProps<DirNode>>", "const FileCard: NamedExoticComponent<NodeProps<FileNode>>", "const FrameCard: NamedExoticComponent<NodeProps<FrameNode>>", "dirCardModel(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }, purposes?: PurposeIndex | undefined): Di…", "fileCardModel(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift, purposes?: PurposeIndex | undefined): F…", "type CardDrift", "type DirCardModel", "type DirNode", "type FileCardModel", "type FileNode", "type FnRow", "type FrameModel", "type FrameNode" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides the React Flow canvas cards FileCard, DirCard and FrameCard, plus fileCardModel and dirCardModel, which build card data (rows, purpose, drift, height) from contracts; card buttons call canvas context handlers like accept, revert, expand."
+basis = "sha256:b19f580da33d64fc"
+status = "unreviewed"
+
+[summaries.Actions]
+text = "Renders a card's action buttons that call canvas context handlers: Expand and Contract when `expand` is given, Raw when `raw` is given, always Neighbors for `id`, and Collapse ↑ when `parent` is set; clicks don't propagate."
+basis = "sha256:157f790761efeb28"
+status = "unreviewed"
+
+[summaries.DiffBlock]
+text = "Renders a card's staged and contract-breaking diffs from `drift`, up to `MAX_DIFF_LINES`, with per-line accept/revert buttons, \"Accept all\", and a link to Staged for overflow; returns null when there are none."
+basis = "sha256:09a4cd6bd8167f4a"
+status = "unreviewed"
+
+[summaries.PurposeLine]
+text = "Renders a Purpose's text as a div styled by its status, stale and queued flags, with a tooltip explaining its status; shows \"purpose queued…\" or \"no purpose\" when `p` has no text."
+basis = "sha256:94b30ebe3c119982"
+status = "unreviewed"
+
+[summaries.Rows]
+text = "Renders a list of `FnRow` entries as compact signature rows (name, params, return type, `MiniEffects`), each titled with its purpose and status; clicking a row opens that function's full contract via `useCanvas().openFunction`."
+basis = "sha256:f05b7d138281fbc8"
+status = "unreviewed"
+
+[summaries.diffTitle]
+text = "Returns the explanatory title for a staged diff card, describing whether `d.value` was added to or removed from the code and what Accept and Revert do to `d.field`; when `broken`, it explains the reverted contract break instead."
+basis = "sha256:44a88320c7d68242"
+status = "unreviewed"
+
+[summaries.dirCardModel]
+text = "Builds the DirCardModel for a directory card from its ModuleContract: function rows from interface entries (or entry exports when none), capped at MAX_ROWS with a hiddenRows count, plus counts, module purpose, driftCount and computed card height."
+basis = "sha256:cad41441da4499d1"
+status = "unreviewed"
+
+[summaries.driftHeight]
+text = "Returns the pixel height of a card's drift section for a CardDrift: zero when there are no staged or broken diffs, otherwise a header plus one row per diff (capped at MAX_DIFF_LINES), plus an overflow row when capped."
+basis = "sha256:d34d782f5ad6ac3b"
+status = "unreviewed"
+
+[summaries.fileCardModel]
+text = "Builds the FileCardModel for a file's card from its ContractDoc: function rows sorted by status and capped at MAX_ROWS, hidden and private counts, own type names, file purpose, drift, and computed card height."
+basis = "sha256:2185fe38bd7e3f59"
+status = "unreviewed"
+
+[summaries.rowOf]
+text = "Builds an FnRow for a card from a FunctionContract, id and status, listing param names (optional ones marked \"?\"), returns and side_effects, and the function's purpose text from purposes when given."
+basis = "sha256:8a40d3dc3ecab5d0"
+status = "unreviewed"
+
+[summaries.stop]
+text = "Wraps `fn` in a mouse event handler that stops the event's propagation before calling `fn`, so clicks on inner controls don't reach parent card handlers."
+basis = "sha256:4fc3a2996d5bdf3a"
+status = "unreviewed"
+
+[summaries.useCardClass]
+text = "Returns the CSS class string for the card with the given `id` and `kind`: `card` and `card-{kind}`, plus `is-dimmed` or `is-spotlit` while a canvas spotlight is active and `is-selected` when the card is selected."
+basis = "sha256:897fbf20fcaa071f"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/drift.ts#StagedDiff", "src/modules.ts#DirStats", "src/modules.ts#FunctionRef", "src/modules.ts#FunctionStatus", "src/modules.ts#InterfaceEntry", "src/modules.ts#ModuleContract", "src/modules.ts#functionStatus", "src/server/api.ts#ContractDoc", "src/server/api.ts#Summary", "src/types.ts#Effect", "src/types.ts#FunctionContract", "ui/src/canvas-context.ts#useCanvas", "ui/src/effects.tsx#EffectChips", "ui/src/effects.tsx#MiniEffects", "ui/src/purpose.ts#Purpose", "ui/src/purpose.ts#PurposeIndex" ]
 imports = [ "src/drift.ts", "src/modules.ts", "src/server/api.ts", "src/types.ts", "ui/src/canvas-context.ts", "ui/src/effects.tsx", "ui/src/purpose.ts" ]
@@ -163,7 +223,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.params.fields]]
@@ -371,7 +431,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.params.fields]]
@@ -574,7 +634,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.params.fields]]

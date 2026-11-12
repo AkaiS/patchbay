@@ -1,0 +1,9 @@
+# Patchbay module purpose (a summarized field, SPEC §3.1.2).
+
+path = "src/topology"
+
+[summary]
+text = "Owns the `.topology` directory: writes contract TOML files and `graph.json` from an extraction while preserving authored fields, ids and layout, renders and locates contracts by id, applies accepted staged diffs, and persists reverted diff IDs."
+basis = "sha256:70043098bea9ae22"
+status = "unreviewed"
+

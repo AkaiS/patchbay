@@ -1,0 +1,181 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-settings"
+source = "src/settings.ts"
+title = ""
+intent = []
+side_effects_declared = []
+exports_declared = []
+invariants = []
+
+[summaries."(file)"]
+text = "Manages per-user Patchbay settings in `settings.json` outside the repo: `settingsFile` locates it from environment variables, `summariesEnabled` reads a repo's summaries flag (default true), and `setSummariesEnabled` writes it, creating the file if needed."
+basis = "sha256:ac12eb484dd78ca4"
+status = "unreviewed"
+
+[summaries.read]
+text = "Reads the settings JSON file at `file` and returns it as `Settings`; returns an empty object if the file is missing or contains invalid JSON."
+basis = "sha256:dc0ceedfdbf64358"
+status = "unreviewed"
+
+[summaries.setSummariesEnabled]
+text = "Records whether summaries are enabled for the repo at `root`, keyed by its resolved path, in the settings file (default `settingsFile()`). Other settings for the repo are kept, and the file and its directory are created if missing."
+basis = "sha256:c5ef88ed59eeedd9"
+status = "unreviewed"
+
+[summaries.settingsFile]
+text = "Returns the path to Patchbay's `settings.json`, located in `PATCHBAY_CONFIG_DIR` if set, otherwise `$XDG_CONFIG_HOME/patchbay` or `~/.config/patchbay`; reads these variables from `env`, defaulting to `process.env`."
+basis = "sha256:441decd2cbcc5e33"
+status = "unreviewed"
+
+[summaries.summariesEnabled]
+text = "Returns whether summaries are enabled for the repo at `root`, reading the `summaries` flag from the settings file (default from `settingsFile()`, which reads the environment). Defaults to true when the repo or flag is absent."
+basis = "sha256:f15c4163542e1256"
+status = "unreviewed"
+
+[derived]
+uses = []
+imports = []
+external_imports = [ "node:fs", "node:os", "node:path" ]
+side_effects = [ "fs_read", "fs_write", "env_read" ]
+state_types = []
+tests = [ "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
+source_hash = "sha256:af1876769a5eee1dd90b7f9062c69b4daf258b154cc64d7df9c6c841f085718a"
+
+[[derived.functions]]
+name = "settingsFile"
+exported = true
+line = 15
+end_line = 18
+signature = "(env?: NodeJS.ProcessEnv): string"
+returns = "string"
+side_effects = [ "env_read" ]
+calls = []
+called_by = [ "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled" ]
+source_hash = "sha256:0e91c847e993295e"
+
+[[derived.functions.params]]
+name = "env"
+type = "NodeJS.ProcessEnv"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "env_read"
+path = [ "src/settings.ts#settingsFile", "process.env at src/settings.ts:15" ]
+
+[[derived.functions]]
+name = "read"
+exported = false
+line = 20
+end_line = 26
+signature = "(file: string): Settings"
+returns = "Settings"
+side_effects = [ "fs_read" ]
+calls = []
+called_by = [ "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled" ]
+source_hash = "sha256:625491453f518c0b"
+
+[[derived.functions.params]]
+name = "file"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/settings.ts#read", "fs.readFileSync() at src/settings.ts:22" ]
+
+[[derived.functions.return_fields]]
+name = "repos"
+type = "Record<string, { summaries?: boolean; }> | undefined"
+optional = true
+
+[[derived.functions]]
+name = "summariesEnabled"
+exported = true
+line = 29
+end_line = 31
+signature = "(root: string, file?: string): boolean"
+returns = "boolean"
+side_effects = [ "fs_read", "env_read" ]
+calls = [ "src/settings.ts#read", "src/settings.ts#settingsFile" ]
+called_by = [ "src/cli.ts#serve" ]
+source_hash = "sha256:ba22ff680f6b34f7"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "file"
+type = "string"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/settings.ts#summariesEnabled", "src/settings.ts#read", "fs.readFileSync() at src/settings.ts:22" ]
+
+[[derived.functions.effect_paths]]
+effect = "env_read"
+path = [ "src/settings.ts#summariesEnabled", "src/settings.ts#settingsFile", "process.env at src/settings.ts:15" ]
+
+[[derived.functions]]
+name = "setSummariesEnabled"
+exported = true
+line = 33
+end_line = 39
+signature = "(root: string, enabled: boolean, file?: string): void"
+returns = "void"
+side_effects = [ "fs_read", "fs_write", "env_read" ]
+calls = [ "src/settings.ts#read", "src/settings.ts#settingsFile" ]
+called_by = [ "src/cli.ts#serve" ]
+source_hash = "sha256:1f048e29e16b0dd2"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "enabled"
+type = "boolean"
+optional = false
+
+[[derived.functions.params]]
+name = "file"
+type = "string"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/settings.ts#setSummariesEnabled", "src/settings.ts#read", "fs.readFileSync() at src/settings.ts:22" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/settings.ts#setSummariesEnabled", "fs.mkdirSync() at src/settings.ts:37" ]
+
+[[derived.functions.effect_paths]]
+effect = "env_read"
+path = [ "src/settings.ts#setSummariesEnabled", "src/settings.ts#settingsFile", "process.env at src/settings.ts:15" ]
+
+[[derived.exports]]
+name = "settingsFile"
+kind = "function"
+signature = "(env?: ProcessEnv): string"
+side_effects = [ "env_read" ]
+
+[[derived.exports]]
+name = "summariesEnabled"
+kind = "function"
+signature = "(root: string, file?: string): boolean"
+side_effects = [ "fs_read", "env_read" ]
+
+[[derived.exports]]
+name = "setSummariesEnabled"
+kind = "function"
+signature = "(root: string, enabled: boolean, file?: string): void"
+side_effects = [ "fs_read", "fs_write", "env_read" ]
+

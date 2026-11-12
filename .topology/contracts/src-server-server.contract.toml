@@ -11,14 +11,49 @@ side_effects_declared = [ "fs_read", "fs_write", "clock" ]
 exports_declared = [ "actOnDiffs(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]", "createServer(opts: ServerOptions): Server<typeof IncomingMessage, typeof ServerResponse>", "interface ServerOptions", "listen(server: Server<typeof IncomingMessage, typeof ServerResponse>, port: number, host?: string): Promise<number>", "readGraph(root: string, worker?: WorkerStatus): GraphPayload", "type WorkerStatus" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides the Patchbay HTTP server for a target repo: createServer serves the graph, raw files, events, diff accept/revert and summary endpoints plus the UI; listen binds the next free port; readGraph and actOnDiffs read the topology and write contract/reverted files."
+basis = "sha256:0d87a08fed05e68d"
+status = "unreviewed"
+
+[summaries.actOnDiffs]
+text = "Accepts or reverts the staged and broken diffs whose ids are given, writing accepted diffs and updating the reverted-id set on disk; returns the written files on accept, or the sorted affected node ids on revert."
+basis = "sha256:d2e47c3c70af926d"
+status = "unreviewed"
+
+[summaries.createServer]
+text = "Builds an unstarted http.Server for the repo at opts.root that serves the graph, raw files, live events, same-origin JSON endpoints to accept/revert diffs, act on summaries, and toggle summaries, plus the static UI from opts.uiDir."
+basis = "sha256:3dbf4bd592ccd3ff"
+status = "unreviewed"
+
+[summaries.listen]
+text = "Starts `server` listening on `host` (default \"127.0.0.1\"), trying `port` and up to 20 higher ports when one is in use. Resolves with the bound port; rejects on any other error or when no port is free."
+basis = "sha256:89d2917047c68f95"
+status = "unreviewed"
+
+[summaries.readDrift]
+text = "Computes the staged and broken `Drift` for `contracts` under `root`, honouring reverted drift ids. Side effect: prunes reverted ids that no longer match any current contract drift and rewrites the reverted file."
+basis = "sha256:44d6b5f8637fba18"
+status = "unreviewed"
+
+[summaries.readGraph]
+text = "Loads the topology under root into a GraphPayload of contracts (sources that no longer exist go to stale), graph.json edges, drift, and summaries reflecting worker status. Reading drift may write files via writeReverted."
+basis = "sha256:5a44c86c50ad24f9"
+status = "unreviewed"
+
+[summaries.readSummaries]
+text = "Builds the SummaryState for `root` and `contracts`: module summaries read from disk, ids of pending summary targets, stale overrides, plus the given `worker` status and error merged in."
+basis = "sha256:211f64ed9289f091"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/drift.ts#computeDrift", "src/drift.ts#contractDrift", "src/server/api.ts#ContractDoc", "src/server/api.ts#DiffAction", "src/server/api.ts#GraphEdge", "src/server/api.ts#GraphPayload", "src/server/api.ts#RawPayload", "src/server/api.ts#SummaryAction", "src/server/api.ts#SummaryState", "src/server/events.ts#EventHub", "src/summaries.ts#applySummaryAction", "src/summaries.ts#pendingTargets", "src/summaries.ts#readModuleSummaries", "src/summaries.ts#staleOverrides", "src/summaries.ts#summaryTargets", "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#acceptDiffs" ]
 imports = [ "src/drift.ts", "src/server/api.ts", "src/server/events.ts", "src/summaries.ts", "src/topology/streams.ts", "src/topology/write.ts" ]
 external_imports = [ "node:fs", "node:http", "node:path", "smol-toml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 state_types = []
-tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > gives a barrel's effect diff the cause from the file it re-exports", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > credentials > finds an API key, a token or an `ant auth login` profile", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file" ]
-source_hash = "sha256:1c5d387d95bd675ad87fae16ba5de88d0370beca787c2135ddc883eff32963b9"
+tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > gives a barrel's effect diff the cause from the file it re-exports", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
+source_hash = "sha256:1eb7c2da175f654a33cfc0dc2c3aa4bdfd1c2d28a90876f77bdfc9c534b5ba05"
 
 [[derived.functions]]
 name = "readGraph"
@@ -49,7 +84,7 @@ optional = true
 
 [[derived.functions.params.fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.effect_paths]]
@@ -129,7 +164,7 @@ optional = true
 
 [[derived.functions.params.fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.effect_paths]]
@@ -153,7 +188,7 @@ optional = false
 
 [[derived.functions.return_fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.return_fields]]
@@ -239,14 +274,14 @@ path = [ "src/server/server.ts#actOnDiffs", "src/topology/streams.ts#writeRevert
 [[derived.functions]]
 name = "createServer"
 exported = true
-line = 114
-end_line = 213
+line = 120
+end_line = 228
 signature = "(opts: ServerOptions): http.Server"
 returns = "http.Server<typeof http.IncomingMessage, typeof http.ServerResponse>"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/server/events.ts#EventHub.attach", "src/server/events.ts#EventHub.send", "src/server/server.ts#actOnDiffs", "src/server/server.ts#readGraph", "src/summaries.ts#applySummaryAction" ]
 called_by = [ "src/cli.ts#serve" ]
-source_hash = "sha256:5162fa9368ffb3de"
+source_hash = "sha256:bf5d1fd995fe9d58"
 
 [[derived.functions.params]]
 name = "opts"
@@ -288,9 +323,14 @@ name = "onSummaryChange"
 type = "(() => void) | undefined"
 optional = true
 
+[[derived.functions.params.fields]]
+name = "setSummariesEnabled"
+type = "((enabled: boolean) => boolean) | undefined"
+optional = true
+
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/server/server.ts#createServer", "fs.existsSync() at src/server/server.ts:205" ]
+path = [ "src/server/server.ts#createServer", "fs.existsSync() at src/server/server.ts:220" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -298,13 +338,13 @@ path = [ "src/server/server.ts#createServer", "src/server/server.ts#readGraph", 
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/server/server.ts#createServer", "new Date() at src/server/server.ts:163" ]
+path = [ "src/server/server.ts#createServer", "new Date() at src/server/server.ts:169" ]
 
 [[derived.functions]]
 name = "listen"
 exported = true
-line = 216
-end_line = 227
+line = 231
+end_line = 242
 signature = "(server: http.Server, port: number, host?: string): Promise<number>"
 returns = "Promise<number>"
 side_effects = []

@@ -1,7 +1,4 @@
-import fs from "node:fs";
-import os from "node:os";
-import path from "node:path";
-import Anthropic from "@anthropic-ai/sdk";
+import { query, type Options } from "@anthropic-ai/claude-agent-sdk";
 import type { Summarize } from "./summaries.ts";
 
 /** Model used by `serve` unless `--summary-model` names another. */
@@ -9,13 +6,6 @@ export const SUMMARY_MODEL = "claude-opus-5-5";
 
 /** Models the summarizer is configured for. `evals/summaries/` compares them. */
 export const SUMMARY_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"] as const;
-
-/**
- * Models that accept `fallbacks: "default"` (beta `server-side-fallback-2026-07-01`).
- * On a refusal, the API re-runs the request on another model inside the same call.
- * Claude Haiku 5.5 rejects the parameter with a 400.
- */
-const ACCEPTS_FALLBACKS = new Set(["claude-opus-5-5", "claude-sonnet-5-5"]);
 
 /**
  * The fixed instructions for every purpose. Each request's user message is a target's
@@ -31,34 +21,20 @@ If <current_purpose> is present and is still accurate for the code you are given
 
 Output only the purpose text: no heading, no quotes, no preamble.`;
 
-/** Whether the SDK can find credentials: an API key or token in the environment, or an `ant auth login` profile. */
-export function hasCredentials(env: NodeJS.ProcessEnv = process.env): boolean {
-  if (env.ANTHROPIC_API_KEY || env.ANTHROPIC_AUTH_TOKEN || env.ANTHROPIC_PROFILE) return true;
-  if (env.ANTHROPIC_FEDERATION_RULE_ID && env.ANTHROPIC_ORGANIZATION_ID) return true;
-  const configDir =
-    env.ANTHROPIC_CONFIG_DIR ?? path.join(env.XDG_CONFIG_HOME ?? path.join(os.homedir(), ".config"), "anthropic");
-  try {
-    return fs.readdirSync(path.join(configDir, "configs")).some((f) => f.endsWith(".json"));
-  } catch {
-    return false;
-  }
-}
-
 export interface SummarizerOptions {
   model?: string;
-  client?: Anthropic;
-  /** Send `fallbacks: "default"` where the model accepts it. The eval turns it off to measure one model. */
-  fallbacks?: boolean;
+  /** Stands in for the Agent SDK's `query` in tests. */
+  run?: typeof query;
 }
 
 /** One summarizer call with the fields an eval needs. */
 export interface SummaryCall {
   text: string;
-  /** Model that served the response, from the response. */
+  /** Model that served the response, from the result's `modelUsage`. */
   model: string;
   stop_reason: string | null;
-  usage: { input_tokens: number; output_tokens: number; cache_read_input_tokens?: number | null; cache_creation_input_tokens?: number | null };
-  /** The exact request body, for eval transcripts. */
+  usage: { input_tokens: number; output_tokens: number };
+  /** The exact request, for eval transcripts. */
   request: { model: string; system: string; input: string };
 }
 
@@ -68,43 +44,56 @@ export class RefusalError extends Error {
   }
 }
 
+/** Whether an error message from Claude Code means it has no working login. */
+export function isLoginError(message: string): boolean {
+  return /not logged in|run \/login|invalid api key|authentication|oauth token/i.test(message);
+}
+
 /**
- * One Messages API call per target, at low effort: a purpose is short and the input
- * holds every fact it needs.
+ * One Agent SDK `query()` per target. It runs Claude Code with the user's own login
+ * (a claude.ai subscription, or whatever Claude Code is set up with), with
+ * `SYSTEM_PROMPT` in place of Claude Code's system prompt, no tools, no settings,
+ * hooks, MCP servers or CLAUDE.md files, one turn, and low effort: a purpose is short
+ * and the input holds every fact it needs.
  */
 export function summaryCall(opts: SummarizerOptions = {}): (input: string) => Promise<SummaryCall> {
   const model = opts.model ?? SUMMARY_MODEL;
-  const client = opts.client ?? new Anthropic();
-  const fallbacks = (opts.fallbacks ?? true) && ACCEPTS_FALLBACKS.has(model);
+  const run = opts.run ?? query;
+  const options: Options = {
+    model,
+    systemPrompt: SYSTEM_PROMPT,
+    tools: [],
+    maxTurns: 1,
+    effort: "low",
+    settingSources: [],
+    mcpServers: {},
+    strictMcpConfig: true,
+    persistSession: false,
+    env: { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: "patchbay" },
+  };
   return async (input) => {
-    const body = {
-      model,
-      max_tokens: 4000,
-      system: SYSTEM_PROMPT,
-      messages: [{ role: "user" as const, content: input }],
-      output_config: { effort: "low" as const },
-    };
-    const message = fallbacks
-      ? await client.beta.messages.create({ ...body, betas: ["server-side-fallback-2026-07-01"], fallbacks: "default" })
-      : await client.beta.messages.create(body);
+    let result;
+    for await (const message of run({ prompt: input, options })) {
+      if (message.type === "result") result = message;
+    }
+    if (!result) throw new Error("Claude Code exited without a result");
     const call = {
-      model: message.model,
-      stop_reason: message.stop_reason,
-      usage: message.usage,
+      model: Object.keys(result.modelUsage)[0] ?? model,
+      stop_reason: result.stop_reason,
+      usage: { input_tokens: result.usage.input_tokens, output_tokens: result.usage.output_tokens },
       request: { model, system: SYSTEM_PROMPT, input },
     };
-    if (message.stop_reason === "refusal") throw new RefusalError(call);
-    const text = message.content
-      .flatMap((b) => (b.type === "text" ? [b.text] : []))
-      .join("")
-      .trim();
-    if (!text) throw new Error(`empty purpose (stop_reason: ${message.stop_reason})`);
+    if (result.subtype !== "success") throw new Error(result.errors.join("; ") || result.subtype);
+    if (result.is_error) throw new Error(result.result || "Claude Code returned an error");
+    if (result.stop_reason === "refusal") throw new RefusalError(call);
+    const text = result.result.trim();
+    if (!text) throw new Error(`empty purpose (stop_reason: ${result.stop_reason})`);
     return { ...call, text };
   };
 }
 
 /** The `Summarize` function `SummaryWorker` calls. */
-export function anthropicSummarizer(opts: SummarizerOptions = {}): Summarize {
+export function claudeSummarizer(opts: SummarizerOptions = {}): Summarize {
   const call = summaryCall(opts);
   return async (input) => (await call(input)).text;
 }

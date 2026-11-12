@@ -1,0 +1,9 @@
+# Patchbay module purpose (a summarized field, SPEC §3.1.2).
+
+path = "ui/src"
+
+[summary]
+text = "The Patchbay web UI: `main.tsx` mounts `App`, which loads `/api/graph`, live-reloads on `/api/events`, and renders the contract canvas, drawers and staged-diffs panel, POSTing accept/revert to `/api/diffs` and purpose actions to `/api/summaries`."
+basis = "sha256:53b2f555f68b4b8f"
+status = "unreviewed"
+

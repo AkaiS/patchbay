@@ -11,21 +11,46 @@ side_effects_declared = [ "fs_read", "fs_write", "env_read", "process_spawn", "c
 exports_declared = []
 invariants = []
 
+[summaries."(file)"]
+text = "The `patchbay` command-line entry point: `patchbay init [dir]` writes the contract topology, and `patchbay [dir]` serves the canvas, watches the repo and writes purposes. Exits 1 if the UI isn't built, 2 for an invalid `--summary-model`."
+basis = "sha256:7987b88361bf06fe"
+status = "unreviewed"
+
+[summaries.flag]
+text = "Checks whether the boolean flag `name` appears in `args`; if so, removes its first occurrence from `args` and returns `true`, otherwise returns `undefined` and leaves `args` unchanged."
+basis = "sha256:fa0539da4026428f"
+status = "unreviewed"
+
+[summaries.init]
+text = "Extracts the codebase at `dir` and writes its contract topology with `writeTopology` (seeding new nodes), then logs a summary to the console: timing, node and edge counts, test coverage, side-effect tallies, and stale contracts left in place."
+basis = "sha256:f17ff52e5cc3286e"
+status = "unreviewed"
+
+[summaries.option]
+text = "Looks up the command-line flag `name` in `args` and returns the value that follows it, or `undefined` if the flag is absent; removes both the flag and its value from `args`."
+basis = "sha256:62017daee64f1645"
+status = "unreviewed"
+
+[summaries.serve]
+text = "Starts the Patchbay server for `dir` on `port`, initializing or refreshing the topology first, then watches the repo and pushes events. Optionally runs a `SummaryWorker` with `model` and opens the browser; sets exit code 1 if the UI isn't built."
+basis = "sha256:ff881b43d447192b"
+status = "unreviewed"
+
 [derived]
-uses = [ "src/extract/index.ts#extract", "src/server/api.ts#SummaryState", "src/server/events.ts#EventHub", "src/server/server.ts#WorkerStatus", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/summaries.ts#SummaryWorker", "src/summarizer.ts#SUMMARY_MODEL", "src/summarizer.ts#SUMMARY_MODELS", "src/summarizer.ts#anthropicSummarizer", "src/summarizer.ts#hasCredentials", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#writeTopology", "src/types.ts#EFFECTS", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
+uses = [ "src/extract/index.ts#extract", "src/server/api.ts#SummaryState", "src/server/events.ts#EventHub", "src/server/server.ts#WorkerStatus", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker", "src/summarizer.ts#SUMMARY_MODEL", "src/summarizer.ts#SUMMARY_MODELS", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#writeTopology", "src/types.ts#EFFECTS", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
 exports = []
-imports = [ "src/extract/index.ts", "src/server/api.ts", "src/server/events.ts", "src/server/server.ts", "src/summaries.ts", "src/summarizer.ts", "src/topology/write.ts", "src/types.ts", "src/watcher.ts" ]
+imports = [ "src/extract/index.ts", "src/server/api.ts", "src/server/events.ts", "src/server/server.ts", "src/settings.ts", "src/summaries.ts", "src/summarizer.ts", "src/topology/write.ts", "src/types.ts", "src/watcher.ts" ]
 external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:f3b08f47cfd2c94ab91a5ab30580f12d883ac75333fb345576785e036c5c9833"
+source_hash = "sha256:0876587eb54f600763d727ed29c53c264b71b539b369f45496c1c748591769ad"
 
 [[derived.functions]]
 name = "init"
 exported = false
-line = 26
-end_line = 49
+line = 29
+end_line = 52
 signature = "(dir: string): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -48,19 +73,19 @@ path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:27" ]
+path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:30" ]
 
 [[derived.functions]]
 name = "serve"
 exported = false
-line = 51
-end_line = 120
+line = 54
+end_line = 144
 signature = "(dir: string, port: number, open: boolean, summaries: boolean, model: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
-calls = [ "src/cli.ts#init", "src/server/events.ts#EventHub.send", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/summaries.ts#SummaryWorker.constructor", "src/summaries.ts#SummaryWorker.kick", "src/summarizer.ts#anthropicSummarizer", "src/summarizer.ts#hasCredentials", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
+calls = [ "src/cli.ts#init", "src/server/events.ts#EventHub.send", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker.constructor", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.setEnabled", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:f95f1526e98924da"
+source_hash = "sha256:fa4b957cc469af80"
 
 [[derived.functions.params]]
 name = "dir"
@@ -89,7 +114,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:52" ]
+path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:55" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -97,21 +122,21 @@ path = [ "src/cli.ts#serve", "src/cli.ts#init", "src/topology/write.ts#writeTopo
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/cli.ts#serve", "src/summarizer.ts#hasCredentials", "process.env at src/summarizer.ts:35" ]
+path = [ "src/cli.ts#serve", "src/settings.ts#summariesEnabled", "src/settings.ts#settingsFile", "process.env at src/settings.ts:15" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:118" ]
+path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:142" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts:27" ]
+path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts:30" ]
 
 [[derived.functions]]
 name = "flag"
 exported = false
-line = 123
-end_line = 128
+line = 147
+end_line = 152
 signature = "(name: string): true | undefined"
 returns = "true | undefined"
 side_effects = []
@@ -128,8 +153,8 @@ optional = false
 [[derived.functions]]
 name = "option"
 exported = false
-line = 129
-end_line = 134
+line = 153
+end_line = 158
 signature = "(name: string): string | undefined"
 returns = "string | undefined"
 side_effects = []

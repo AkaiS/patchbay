@@ -11,6 +11,11 @@ side_effects_declared = [ "net_out", "clock" ]
 exports_declared = []
 invariants = []
 
+[summaries."(file)"]
+text = "UI entry point: mounts `App` into the `#root` element inside `StrictMode` and `ReactFlowProvider`, and loads the React Flow and app stylesheets. It exports nothing; importing it renders the app."
+basis = "sha256:d2e3fea5fa8a3d2b"
+status = "unreviewed"
+
 [derived]
 uses = [ "ui/src/App.tsx#App" ]
 functions = []

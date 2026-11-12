@@ -5,8 +5,9 @@ import { extract } from "./extract/index.ts";
 import { EventHub } from "./server/events.ts";
 import type { SummaryState } from "./server/api.ts";
 import { createServer, listen, readGraph, type WorkerStatus } from "./server/server.ts";
+import { setSummariesEnabled, summariesEnabled } from "./settings.ts";
 import { SummaryWorker } from "./summaries.ts";
-import { anthropicSummarizer, hasCredentials, SUMMARY_MODEL, SUMMARY_MODELS } from "./summarizer.ts";
+import { claudeSummarizer, isLoginError, SUMMARY_MODEL, SUMMARY_MODELS } from "./summarizer.ts";
 import { TOPOLOGY_DIR, writeTopology } from "./topology/write.ts";
 import { EFFECTS } from "./types.ts";
 import { refresh, watchRepo } from "./watcher.ts";
@@ -18,10 +19,12 @@ const USAGE = `Usage:
   patchbay init [dir]                       Extract Contract Nodes into <dir>/${TOPOLOGY_DIR}/
   patchbay [dir] [--port N] [--no-open]     Start the canvas for <dir> and watch it for changes
            [--no-summaries]                 (runs init first if needed). Purposes are written by
-           [--summary-model ID]             ${SUMMARY_MODEL} when Anthropic credentials are set
-                                            (ANTHROPIC_API_KEY or \`ant auth login\`);
+           [--summary-model ID]             ${SUMMARY_MODEL} through the Agent SDK, using your
+                                            Claude Code login (run \`claude\` and /login once);
                                             --summary-model picks one of ${SUMMARY_MODELS.join(", ")};
-                                            --no-summaries turns them off.`;
+                                            --no-summaries turns them off for this run. The
+                                            Purposes switch in the canvas turns them off for
+                                            this repo until you turn them on again.`;
 
 function init(dir: string) {
   const started = performance.now();
@@ -62,38 +65,59 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
   }
   const events = new EventHub();
   const status: WorkerStatus = {
-    worker: !summaries ? "off" : hasCredentials() ? "idle" : "no-credentials",
+    worker: summaries ? "idle" : "off",
   };
   const pending = () => readGraph(dir).summaries.pending.length;
   const announce = (count: number, worker: SummaryState["worker"]) => events.send({ type: "summaries", pending: count, worker });
   let lastLogged = -1;
   const worker =
     status.worker === "idle"
-      ? new SummaryWorker(dir, () => readGraph(dir).contracts, anthropicSummarizer({ model }), {
+      ? new SummaryWorker(dir, () => readGraph(dir).contracts, claudeSummarizer({ model }), {
           onProgress: (count, state) => {
             // Stopping with targets left means every call in a batch failed.
-            status.worker = state === "idle" && count > 0 ? "error" : state;
-            if (status.worker !== "error") delete status.error;
+            status.worker =
+              state === "idle" && count > 0 ? (status.error && isLoginError(status.error) ? "no-login" : "error") : state;
+            if (state === "running") delete status.error;
             announce(count, status.worker);
             if (state === "idle" && count === 0 && lastLogged !== 0) console.log("  purposes up to date");
-            else if (status.worker === "error") console.error(`  purposes stopped with ${count} left: ${status.error}`);
-            lastLogged = count;
+            else if (state === "paused" && lastLogged !== -2) console.log(`  purposes paused · ${count} queued`);
+            else if (status.worker === "no-login") {
+              console.error(`  ${count} purposes queued; Claude Code is not logged in. Run \`claude\`, then /login, then restart patchbay.`);
+            } else if (status.worker === "error") console.error(`  purposes stopped with ${count} left: ${status.error}`);
+            lastLogged = state === "paused" ? -2 : count;
           },
           onError: (message) => {
             status.error = message;
           },
         })
       : null;
-  const kick = () => void worker?.kick().catch((err) => console.error(`  summary worker failed: ${err}`));
+  const failed = (err: unknown) => console.error(`  summary worker failed: ${err}`);
+  const kick = () => void worker?.kick().catch(failed);
+  // Off is saved per repo in the user's settings file, so it holds across restarts.
+  if (worker && !summariesEnabled(dir)) void worker.setEnabled(false);
 
-  const server = createServer({ root: dir, uiDir: UI_DIR, port, events, workerStatus: () => ({ ...status }), onSummaryChange: kick });
+  const server = createServer({
+    root: dir,
+    uiDir: UI_DIR,
+    port,
+    events,
+    workerStatus: () => ({ ...status }),
+    onSummaryChange: kick,
+    setSummariesEnabled: (enabled) => {
+      if (!worker) return false;
+      setSummariesEnabled(dir, enabled);
+      // Calls already sent still finish and are stored; the badge shows the new state now.
+      status.worker = enabled ? "idle" : "paused";
+      announce(pending(), status.worker);
+      void worker.setEnabled(enabled).catch(failed);
+      return true;
+    },
+  });
   const bound = await listen(server, port);
   const url = `http://127.0.0.1:${bound}`;
   const staged = () => readGraph(dir).drift.staged.length;
   console.log(`patchbay serving ${dir}\n  ${url}\n  watching for changes · ${staged()} staged diffs`);
-  if (status.worker === "no-credentials") {
-    console.log(`  ${pending()} purposes queued; set ANTHROPIC_API_KEY or run \`ant auth login\` to write them`);
-  } else if (worker) {
+  if (worker && status.worker !== "paused") {
     console.log(`  writing ${pending()} queued purposes with ${model}`);
   }
   kick();

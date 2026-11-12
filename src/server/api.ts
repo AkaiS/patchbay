@@ -23,7 +23,7 @@ export interface SummaryState {
   pending: string[];
   /** Overridden summaries whose basis changed: the user's text may be out of date. */
   stale: string[];
-  worker: "idle" | "running" | "no-credentials" | "error" | "off";
+  worker: "idle" | "running" | "no-login" | "paused" | "error" | "off";
   error?: string;
 }
 

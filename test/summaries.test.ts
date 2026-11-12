@@ -6,7 +6,6 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { extract } from "../src/extract/index.ts";
 import type { GraphPayload, Summary } from "../src/server/api.ts";
 import { createServer, listen, readGraph } from "../src/server/server.ts";
-import { hasCredentials } from "../src/summarizer.ts";
 import {
   applySummaryAction,
   FILE_KEY,
@@ -16,6 +15,7 @@ import {
   SummaryWorker,
   type Summarize,
 } from "../src/summaries.ts";
+import { setSummariesEnabled, summariesEnabled } from "../src/settings.ts";
 import { writeTopology } from "../src/topology/write.ts";
 import { refresh } from "../src/watcher.ts";
 
@@ -206,14 +206,44 @@ describe("summary queue", () => {
   });
 });
 
-describe("credentials", () => {
-  it("finds an API key, a token or an `ant auth login` profile", () => {
-    const empty = fs.mkdtempSync(path.join(os.tmpdir(), "patchbay-cfg-"));
-    expect(hasCredentials({ ANTHROPIC_CONFIG_DIR: empty })).toBe(false);
-    expect(hasCredentials({ ANTHROPIC_CONFIG_DIR: empty, ANTHROPIC_API_KEY: "x" })).toBe(true);
-    fs.mkdirSync(path.join(empty, "configs"));
-    fs.writeFileSync(path.join(empty, "configs/default.json"), "{}");
-    expect(hasCredentials({ ANTHROPIC_CONFIG_DIR: empty })).toBe(true);
+describe("turning purpose generation off", () => {
+  it("is saved per repo in a settings file outside the repo, and on by default", () => {
+    const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "patchbay-cfg-")), "patchbay/settings.json");
+    expect(summariesEnabled("/repo/a", file)).toBe(true);
+    setSummariesEnabled("/repo/a", false, file);
+    expect(summariesEnabled("/repo/a", file)).toBe(false);
+    expect(summariesEnabled("/repo/b", file)).toBe(true);
+    setSummariesEnabled("/repo/a", true, file);
+    expect(summariesEnabled("/repo/a", file)).toBe(true);
+  });
+
+  it("stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on", async () => {
+    const root = freshRepo();
+    const total = pendingTargets(summaryTargets(root, readGraph(root).contracts)).length;
+    const states: string[] = [];
+    let calls = 0;
+    let worker!: SummaryWorker;
+    worker = new SummaryWorker(
+      root,
+      () => readGraph(root).contracts,
+      async (input) => {
+        if (++calls === 1) void worker.setEnabled(false);
+        return fakeSummarizer().summarize(input);
+      },
+      { onProgress: (_n, state) => states.push(state), onError: () => {} },
+      2,
+    );
+    await worker.kick();
+    expect(calls).toBe(2);
+    expect(states.at(-1)).toBe("paused");
+    expect(pendingIds(root)).toHaveLength(total - 2);
+
+    await worker.kick();
+    expect(calls).toBe(2);
+
+    await worker.setEnabled(true);
+    expect(pendingIds(root)).toEqual([]);
+    expect(states.at(-1)).toBe("idle");
   });
 });
 
@@ -222,6 +252,7 @@ describe("summary endpoint", () => {
   let base: string;
   let server: ReturnType<typeof createServer>;
   let changes = 0;
+  const toggles: boolean[] = [];
 
   beforeAll(async () => {
     root = freshRepo();
@@ -231,8 +262,12 @@ describe("summary endpoint", () => {
       root,
       uiDir,
       port: 0,
-      workerStatus: () => ({ worker: "no-credentials" }),
+      workerStatus: () => ({ worker: "no-login" }),
       onSummaryChange: () => changes++,
+      setSummariesEnabled: (enabled) => {
+        toggles.push(enabled);
+        return true;
+      },
     });
     base = `http://127.0.0.1:${await listen(server, 5010)}`;
   });
@@ -249,7 +284,7 @@ describe("summary endpoint", () => {
 
   it("reports the queue and worker state in /api/graph", async () => {
     const g = (await (await fetch(`${base}/api/graph`)).json()) as GraphPayload;
-    expect(g.summaries.worker).toBe("no-credentials");
+    expect(g.summaries.worker).toBe("no-login");
     expect(g.summaries.pending).toContain("mod:src");
   });
 
@@ -257,6 +292,14 @@ describe("summary endpoint", () => {
     expect((await post({ target: "mod:src", action: "regenerate" }, { origin: "https://evil.example" })).status).toBe(403);
     expect((await post({ target: "mod:src", action: "delete" })).status).toBe(400);
     expect((await post({ target: "mod:src", action: "override", text: "  " })).status).toBe(404);
+  });
+
+  it("turns generation on and off, and rejects anything but a boolean", async () => {
+    const toggle = (body: unknown) =>
+      fetch(`${base}/api/summaries/enabled`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    expect((await toggle({ enabled: false })).status).toBe(200);
+    expect((await toggle({ enabled: "no" })).status).toBe(400);
+    expect(toggles).toEqual([false]);
   });
 
   it("stores an override and tells the worker", async () => {

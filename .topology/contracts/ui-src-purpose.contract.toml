@@ -11,6 +11,21 @@ side_effects_declared = []
 exports_declared = [ "interface Purpose", "interface PurposeIndex", "purposeIndex(tree: Tree, state: SummaryState): PurposeIndex", "workerCanWrite(worker: \"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\"): worker is \"error\" | \"idle\" | \"running\"" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides `purposeIndex`, which turns a `Tree` and `SummaryState` into `Purpose` lookups by function id, file source or module path, plus worker status and pending/stale counts; and `workerCanWrite`, which tells whether the worker can write purposes."
+basis = "sha256:5a377d7ab3601084"
+status = "unreviewed"
+
+[summaries.purposeIndex]
+text = "Builds lookups from `tree` and `state` that return the `Purpose` (text, status, queued, stale) for a function id, file source or module path, falling back to the sole file's purpose for unsummarized modules; also exposes worker status, error, and pending/stale counts."
+basis = "sha256:c6e9eb90e232bab4"
+status = "unreviewed"
+
+[summaries.workerCanWrite]
+text = "Current purpose omits \"paused\", so it's inaccurate.\n\nType guard that returns true when the summary `worker` state is \"idle\", \"running\" or \"error\", meaning purposes can be written, and false for \"no-login\", \"paused\" or \"off\"."
+basis = "sha256:46288a49dedcfbc9"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/modules.ts#Tree", "src/modules.ts#filesUnder", "src/modules.ts#summarizedModules", "src/server/api.ts#FILE_KEY", "src/server/api.ts#Summary", "src/server/api.ts#SummaryState" ]
 imports = [ "src/modules.ts", "src/server/api.ts" ]
@@ -75,7 +90,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.params.fields]]
@@ -100,7 +115,7 @@ optional = false
 
 [[derived.functions.return_fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.return_fields]]
@@ -133,7 +148,7 @@ source_hash = "sha256:8b996519bc11ed9d"
 
 [[derived.functions.params]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.exports]]
@@ -152,5 +167,5 @@ kind = "interface"
 [[derived.exports]]
 name = "workerCanWrite"
 kind = "function"
-signature = "(worker: \"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\"): worker is \"error\" | \"idle\" | \"running\""
+signature = "(worker: \"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\"): worker is \"error\" | \"idle\" | \"running\""
 

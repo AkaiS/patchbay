@@ -82,6 +82,11 @@
       "source": "src/server/server.ts"
     },
     {
+      "id": "src-settings",
+      "layer": "contract",
+      "source": "src/settings.ts"
+    },
+    {
       "id": "src-summaries",
       "layer": "contract",
       "source": "src/summaries.ts"
@@ -202,6 +207,12 @@
       "kind": "imports",
       "from": "src-cli",
       "to": "src-server-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-settings",
       "type_only": false
     },
     {

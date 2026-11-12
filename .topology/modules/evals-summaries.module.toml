@@ -1,0 +1,9 @@
+# Patchbay module purpose (a summarized field, SPEC §3.1.2).
+
+path = "evals/summaries"
+
+[summary]
+text = "Supports the summary eval: `formatCheck` and `judge` grade purpose texts against the format rules and a `JUDGE_MODEL` claim check, returning `Graded` scores; a sampling script regenerates `evals/summaries/cases.jsonl` from this repo's unsummarized targets."
+basis = "sha256:d8f1c9adaac31b00"
+status = "unreviewed"
+

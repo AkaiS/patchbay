@@ -11,13 +11,28 @@ side_effects_declared = [ "env_read" ]
 exports_declared = [ "const JUDGE_MODEL: string", "const JUDGE_SCHEMA: { readonly type: \"object\"; readonly additionalProperties: false; readonly required: readonly [\"claims\", \"main_behavior_stated\", \"missing_caller_facts\", \"explanation\"]; readonly properties: { readonly…", "const JUDGE_SYSTEM: \"You check one \\\"purpose\\\" written for an item (a function, file or module) of a TypeScript codebase. A purpose is one or two sentences, shown under the item's name, that say what the item does for i…", "formatCheck(text: string): { ok: boolean; words: number; problems: string[]; }", "interface Graded", "interface JudgeVerdict", "judge(client: Anthropic, item: string, purpose: string): Promise<Graded>" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Grades purposes for the eval: `formatCheck` checks a text against the format rules, and `judge` asks `JUDGE_MODEL` (overridable via `EVAL_JUDGE_MODEL`) to verify each claim, returning `Graded` scores or throwing a grader error."
+basis = "sha256:ec0b2b87aaa15694"
+status = "unreviewed"
+
+[summaries.formatCheck]
+text = "Checks a summary `text` against the purpose format rules (non-empty, at most 40 words and 2 sentences, no heading or label, not quote-wrapped, single paragraph). Returns `ok`, the word count `words`, and a list of `problems` found."
+basis = "sha256:23183c2bfede8a37"
+status = "unreviewed"
+
+[summaries.judge]
+text = "Asks the JUDGE_MODEL to grade a purpose against its item and returns faithful, complete, format and unsupported scores with explanations and the raw verdict. Throws a grader-class error on refusal, max_tokens or non-JSON output."
+basis = "sha256:7a71a1e4cc5e9681"
+status = "unreviewed"
+
 [derived]
 uses = []
 imports = []
 external_imports = [ "@anthropic-ai/sdk" ]
 side_effects = [ "env_read" ]
 state_types = []
-tests = [ "test/summary-eval.test.ts > formatCheck > applies the summarizer prompt's checkable rules", "test/summary-eval.test.ts > purpose judge > asks the judge model for structured output and scores the verdict", "test/summary-eval.test.ts > purpose judge > attaches the judge's billed usage to a grading failure", "test/summary-eval.test.ts > purpose judge > fails faithful on any unsupported or contradicted claim, and complete on a missing caller fact", "test/summary-eval.test.ts > purpose judge > never passes an empty purpose, even if the judge finds no claims to reject", "test/summary-eval.test.ts > summaryCall > returns the served model and usage, and throws RefusalError with them on a refusal", "test/summary-eval.test.ts > summaryCall > sends fallbacks only to models that accept them, and only when asked" ]
+tests = [ "test/summary-eval.test.ts > formatCheck > applies the summarizer prompt's checkable rules", "test/summary-eval.test.ts > purpose judge > asks the judge model for structured output and scores the verdict", "test/summary-eval.test.ts > purpose judge > attaches the judge's billed usage to a grading failure", "test/summary-eval.test.ts > purpose judge > fails faithful on any unsupported or contradicted claim, and complete on a missing caller fact", "test/summary-eval.test.ts > purpose judge > never passes an empty purpose, even if the judge finds no claims to reject", "test/summary-eval.test.ts > summaryCall > runs one turn on the chosen model with the summarizer prompt, no tools and no settings", "test/summary-eval.test.ts > summaryCall > throws RefusalError on a refusal, and the error text on a failed turn" ]
 source_hash = "sha256:ae057a4ee44269ff9722d55eca9bc92178eaa6c50fe74a1259cb3d86f951c306"
 
 [[derived.functions]]

@@ -11,6 +11,26 @@ side_effects_declared = []
 exports_declared = [ "class EventHub" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides EventHub, which streams ServerEvent messages as server-sent events to every open UI tab, replaying the most recent event to newly attached clients and closing all streams on close()."
+basis = "sha256:4798f526a7ea5296"
+status = "unreviewed"
+
+[summaries."EventHub.attach"]
+text = "Opens `res` as a server-sent event stream, immediately sends the last broadcast event if there is one, and registers `res` to receive future events until the connection closes."
+basis = "sha256:eb1dfa6c8b183e98"
+status = "unreviewed"
+
+[summaries."EventHub.close"]
+text = "Ends every connected client response in `clients` and clears the set, closing all open event streams so no further events reach them."
+basis = "sha256:479db0735da111f5"
+status = "unreviewed"
+
+[summaries."EventHub.send"]
+text = "Broadcasts a ServerEvent to every connected client as a server-sent `data:` line and stores it as `last`, the most recent event."
+basis = "sha256:ce2fc01c487ac693"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/api.ts#ServerEvent" ]
 imports = [ "src/server/api.ts" ]

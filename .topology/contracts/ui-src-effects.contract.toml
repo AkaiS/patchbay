@@ -11,6 +11,21 @@ side_effects_declared = []
 exports_declared = [ "EffectChips({ effects, empty }: { effects: string[]; empty?: string | undefined; }): Element", "MiniEffects({ effects }: { effects: string[]; }): Element", "const EFFECT_LEGEND: { group: string; label: string; }[]" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides React components that render effect names as colour-grouped chips: `EffectChips` with full labels (or an `empty` placeholder), `MiniEffects` with compact labels for function rows, plus `EFFECT_LEGEND` mapping each effect group to a legend label."
+basis = "sha256:a461872ad97bdfd4"
+status = "unreviewed"
+
+[summaries.EffectChips]
+text = "Renders each effect name in `effects` as a chip styled by its effect group and showing its short label, or a single \"none\" chip with the `empty` text (default \"no side effects\") when the list is empty."
+basis = "sha256:4e283a72cbb7f1a4"
+status = "unreviewed"
+
+[summaries.MiniEffects]
+text = "Renders a list of effect names as compact chips inside a `mini-effects` span, showing each effect's `SHORT` label with the full name as a tooltip and colouring it by its `GROUP` (falling back to `env`)."
+basis = "sha256:0b5ce7ad725b2ac2"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/types.ts#Effect" ]
 imports = [ "src/types.ts" ]

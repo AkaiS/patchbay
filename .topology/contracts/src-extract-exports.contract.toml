@@ -11,6 +11,31 @@ side_effects_declared = []
 exports_declared = [ "extractExports(sf: SourceFile, project: Project, effects: EffectAnalysis): FileExports", "interface FileExports" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides `extractExports`, which lists a source file's exports as `ExportInfo` (kind, truncated signature, `reexported_from`, `side_effects`) and collects its string-literal union and enum `stateTypes`, returned together as `FileExports`."
+basis = "sha256:05a22c78fa57e509"
+status = "unreviewed"
+
+[summaries.extractExports]
+text = "Lists every export of the source file `sf` as `ExportInfo` (kind, signature, `reexported_from`, `side_effects` from `effects`), and collects string-literal union and enum types declared in that file as `stateTypes`. Returns empty lists if the module has no symbol."
+basis = "sha256:19509edfeff32027"
+status = "unreviewed"
+
+[summaries.isFunctionValue]
+text = "Returns true when the given `ts.Node` is an arrow function or function expression, and false for any other node or `undefined`; `kindOf` uses it to classify exported values as functions."
+basis = "sha256:f9cbc186df068e08"
+status = "unreviewed"
+
+[summaries.kindOf]
+text = "Maps an export's TypeScript declaration to its `ExportKind`, such as \"function\", \"const\", \"class\", \"interface\", \"type\", \"enum\" or \"namespace\". Variables initialized with a function value count as \"function\"; missing or unrecognized declarations return \"unknown\"."
+basis = "sha256:bd28038496e1e3c0"
+status = "unreviewed"
+
+[summaries.truncate]
+text = "Collapses all whitespace in `text` to single spaces and returns it, cut to `MAX_TYPE_TEXT` characters with a trailing \"…\" when longer."
+basis = "sha256:79470ce6e6d5dbba"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/extract/effects.ts#EffectAnalysis", "src/program.ts#Project", "src/types.ts#ExportInfo", "src/types.ts#ExportKind", "src/types.ts#StateType", "src/types.ts#sortEffects" ]
 imports = [ "src/extract/effects.ts", "src/program.ts", "src/types.ts" ]

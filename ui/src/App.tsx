@@ -169,6 +169,16 @@ export function App() {
     [load],
   );
   /** Errors go back to the Purpose section that sent the action, not to the whole page. */
+  const setSummariesEnabled = useCallback(
+    (enabled: boolean) =>
+      fetch("/api/summaries/enabled", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ enabled }),
+      }).then(load),
+    [load],
+  );
+
   const summarize = useCallback(
     (action: SummaryAction) =>
       fetch("/api/summaries", {
@@ -201,7 +211,7 @@ export function App() {
         </nav>
         <div className="topbar-right">
           <WatchBadge status={status} />
-          <PurposeBadge s={graph.summaries} />
+          <PurposeBadge s={graph.summaries} setEnabled={setSummariesEnabled} />
           <span className="muted">
             {graph.contracts.reduce((n, c) => n + c.derived.functions.length, 0)} functions ·{" "}
             {new Set(graph.contracts.flatMap((c) => c.derived.tests)).size} tests
@@ -265,19 +275,42 @@ function ancestorsOf(tree: Tree, key: string): string[] {
 }
 
 /** Purpose queue in the top bar: what is waiting, and why when the worker cannot write. */
-function PurposeBadge({ s }: { s: SummaryState }) {
+function PurposeBadge({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void> }) {
   const p = { pending: s.pending.length, stale: s.stale.length, worker: s.worker, error: s.error };
   const stale = p.stale > 0 && (
     <span className="warn" title="Purposes you wrote whose code has changed since. Open one to Confirm or Edit it.">
       {p.stale} of your purposes may be out of date
     </span>
   );
-  if (p.pending === 0) return stale || null;
+  const on = p.worker !== "paused" && p.worker !== "off";
+  const toggle = p.worker !== "off" && (
+    <button
+      className={`ghost purpose-toggle ${on ? "on" : ""}`}
+      role="switch"
+      aria-checked={on}
+      onClick={() => void setEnabled(!on)}
+      title={
+        on
+          ? "Turn purpose generation off for this repo. Each purpose is one model call on your Claude login."
+          : "Turn purpose generation on for this repo."
+      }
+    >
+      Purposes {on ? "on" : "off"}
+    </button>
+  );
+  if (p.pending === 0) return (
+    <>
+      {toggle}
+      {stale}
+    </>
+  );
   const [text, title, cls] =
-    p.worker === "running"
+    p.worker === "paused"
+      ? [`${p.pending} purposes queued · paused`, "Purpose generation is off for this repo.", "muted"]
+      : p.worker === "running"
       ? [`writing purposes · ${p.pending} left`, "The model is writing queued purposes.", "muted"]
-      : p.worker === "no-credentials"
-        ? [`${p.pending} purposes queued · no API key`, "Set ANTHROPIC_API_KEY or run `ant auth login`, then restart patchbay.", "warn"]
+      : p.worker === "no-login"
+        ? [`${p.pending} purposes queued · not logged in`, "Run `claude`, then /login, then restart patchbay.", "warn"]
         : p.worker === "off"
           ? [`${p.pending} purposes queued · summaries off`, "patchbay was started with --no-summaries.", "muted"]
           : p.worker === "error"
@@ -285,6 +318,7 @@ function PurposeBadge({ s }: { s: SummaryState }) {
             : [`${p.pending} purposes queued`, "The worker starts on the next change.", "muted"];
   return (
     <>
+      {toggle}
       <span className={cls} title={title}>
         {text}
       </span>

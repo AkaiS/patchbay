@@ -11,6 +11,26 @@ side_effects_declared = []
 exports_declared = [ "extractTestIds(sf: SourceFile, rel: string): string[]" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides `extractTestIds`, which statically reads a parsed vitest/jest file and returns one ID per test case as `<rel> > <suite titles> > <case title>`, skipping calls whose titles are not literals."
+basis = "sha256:3dd2aa5ccc3af8bc"
+status = "unreviewed"
+
+[summaries.extractTestIds]
+text = "Walks the parsed test file `sf` and returns an ID for each test case, built as `rel`, then the titles of its enclosing suites, then the case title, joined with \" > \". Only calls with a literal title are counted."
+basis = "sha256:0378c06bebfe651b"
+status = "unreviewed"
+
+[summaries.testFunctionName]
+text = "Returns the root identifier name of a test call's callee expression, unwrapping property accesses, calls and tagged templates (e.g. `it` from `it.each(...)` or `describe.skip`), or undefined if the root is not an identifier."
+basis = "sha256:ed2e5a0cba4e2a5a"
+status = "unreviewed"
+
+[summaries.titleOf]
+text = "Returns the test title from a test call's first argument `arg`: the text of a string or no-substitution template literal, or the raw source between backticks for a template expression. Returns undefined for a missing or non-literal argument."
+basis = "sha256:6b6e254959e7d203"
+status = "unreviewed"
+
 [derived]
 uses = []
 imports = []

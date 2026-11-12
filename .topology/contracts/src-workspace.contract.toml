@@ -11,6 +11,66 @@ side_effects_declared = [ "fs_read" ]
 exports_declared = [ "findWorkspacePackages(root: string): WorkspacePackage[]", "interface RepoFiles", "interface WorkspacePackage", "isTestPath(rel: string): boolean", "relPath(root: string, abs: string): string", "resolveWorkspaceImport(specifier: string, packages: WorkspacePackage[]): string | undefined", "toPosix(p: string): string", "walkRepo(root: string): RepoFiles" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides repo filesystem discovery: `walkRepo` collects sorted TypeScript `sources`, `tests` and `decls`, `isTestPath` and POSIX path helpers classify paths, and `findWorkspacePackages`/`resolveWorkspaceImport` map workspace package imports to source files. Reads from disk."
+basis = "sha256:462710ed2f1b3d31"
+status = "unreviewed"
+
+[summaries.expandGlob]
+text = "Resolves a workspace `glob` relative to `root` into directory paths: `dir/*` lists immediate subdirectories, `dir/**` lists all nested subdirectories, otherwise returns the joined path. Reads the filesystem, skipping dot-directories and `node_modules`."
+basis = "sha256:c3c31e443cdf9019"
+status = "unreviewed"
+
+[summaries.findWorkspacePackages]
+text = "Reads the workspace globs declared under `root`, expands each non-negated glob to directories, and returns a `WorkspacePackage` (name, POSIX `dir`, manifest) for every directory whose `package.json` has a string `name`. Reads files from disk."
+basis = "sha256:bc9e2f7b9e040c33"
+status = "unreviewed"
+
+[summaries.firstExisting]
+text = "Returns the POSIX-style path of the first existing file in `dir` formed by trying each of `stems` with each extension in `SOURCE_EXTS`, in order, or `undefined` if none exists. Reads the filesystem."
+basis = "sha256:372f993189be2bd9"
+status = "unreviewed"
+
+[summaries.isTestPath]
+text = "Returns true when the repo-relative path `rel` is a test file: it matches `TEST_FILE`, its file name matches `TEST_HELPER_FILE`, or any parent directory is in `TEST_DIRS`."
+basis = "sha256:140538e6cde21ec1"
+status = "unreviewed"
+
+[summaries.pickExportTarget]
+text = "Resolves a package.json `exports` entry to a single path string, recursing into condition objects and preferring the `source`, `import`, `default`, `require`, then `types` keys before any other key; returns undefined if no string is found."
+basis = "sha256:2729ab451a7ffea0"
+status = "unreviewed"
+
+[summaries.readJson]
+text = "Synchronously reads `file` as UTF-8 and returns its parsed JSON object, or `undefined` if the file cannot be read or does not contain valid JSON."
+basis = "sha256:c026cd8698057970"
+status = "unreviewed"
+
+[summaries.relPath]
+text = "Returns the path of `abs` relative to `root`, normalized to forward-slash (POSIX) separators via `toPosix`."
+basis = "sha256:00e6cd619641913b"
+status = "unreviewed"
+
+[summaries.resolveWorkspaceImport]
+text = "Resolves an import specifier naming a workspace package (or its subpath) to an existing source file path in that package, using its `exports`, `source`/`module`/`main`/`types` fields and `src/` fallbacks. Checks the filesystem; returns undefined if unmatched."
+basis = "sha256:458074be81969eda"
+status = "unreviewed"
+
+[summaries.toPosix]
+text = "Converts a file path `p` to POSIX form by replacing every platform separator (`path.sep`) with `/`, returning the new string; on POSIX systems the path is returned unchanged."
+basis = "sha256:1afc6312e58d92ea"
+status = "unreviewed"
+
+[summaries.walkRepo]
+text = "Recursively reads the directory tree under `root`, skipping dot-entries and `SKIP_DIRS`, and returns sorted absolute POSIX paths of TypeScript files split into `sources`, `tests` and `decls`; config files are excluded."
+basis = "sha256:52c5f6f1401cc2f2"
+status = "unreviewed"
+
+[summaries.workspaceGlobs]
+text = "Returns the workspace package globs for `root`, read from `pnpm-workspace.yaml` `packages` if that file exists, otherwise from `package.json` `workspaces` (array or `workspaces.packages`); returns an empty array when none are declared."
+basis = "sha256:b8ce04e7216f8255"
+status = "unreviewed"
+
 [derived]
 uses = []
 imports = []

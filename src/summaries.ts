@@ -315,7 +315,8 @@ export function applySummaryAction(root: string, contracts: ContractDoc[], actio
 export type Summarize = (input: string) => Promise<string>;
 
 export interface WorkerEvents {
-  onProgress(pending: number, state: "running" | "idle"): void;
+  /** `paused`: `setEnabled(false)` stopped the run with `pending` targets left. */
+  onProgress(pending: number, state: "running" | "idle" | "paused"): void;
   onError(message: string): void;
 }
 
@@ -326,6 +327,7 @@ export interface WorkerEvents {
 export class SummaryWorker {
   private running = false;
   private again = false;
+  private enabled = true;
 
   constructor(
     private root: string,
@@ -339,7 +341,21 @@ export class SummaryWorker {
     return this.running;
   }
 
+  /**
+   * Turn generation off or on. Off stops a run after the calls already sent return,
+   * and makes `kick()` do nothing. On starts a run.
+   */
+  setEnabled(on: boolean): Promise<void> {
+    this.enabled = on;
+    if (!on) {
+      if (!this.running) this.events.onProgress(pendingTargets(summaryTargets(this.root, this.readContracts())).length, "paused");
+      return Promise.resolve();
+    }
+    return this.kick();
+  }
+
   kick(): Promise<void> {
+    if (!this.enabled) return Promise.resolve();
     if (this.running) {
       this.again = true;
       return Promise.resolve();
@@ -364,7 +380,7 @@ export class SummaryWorker {
         // Write in order levels: a file's input includes its functions' purposes,
         // and a module's input includes its files' purposes.
         let queue = pending();
-        while (queue.length > 0 && !this.again) {
+        while (queue.length > 0 && !this.again && this.enabled) {
           const order = queue[0].order;
           const level = queue.filter((t) => t.order === order);
           this.events.onProgress(queue.length, "running");
@@ -384,11 +400,15 @@ export class SummaryWorker {
               return;
             }
             this.events.onProgress(queue.length - i - batch.length, "running");
-            if (this.again) break;
+            if (this.again || !this.enabled) break;
           }
           queue = pending();
         }
-      } while (this.again);
+      } while (this.again && this.enabled);
+      if (!this.enabled) {
+        this.events.onProgress(pending().length, "paused");
+        return;
+      }
       this.events.onProgress(0, "idle");
     } finally {
       this.running = false;

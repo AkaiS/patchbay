@@ -11,6 +11,51 @@ side_effects_declared = []
 exports_declared = [ "applyDiffs(current: string[], field: \"side_effects_declared\" | \"exports_declared\", diffs: StagedDiff[]): string[]", "computeDrift(contracts: ContractDoc[], reverted: Set<string>): Drift", "const DRIFT_FIELDS: readonly [\"side_effects_declared\", \"exports_declared\"]", "contractDrift(c: ContractDoc): StagedDiff[]", "declaredExports(exports: ExportInfo[]): string[]", "diffId(node: string, field: \"side_effects_declared\" | \"exports_declared\", op: \"add\" | \"remove\", value: string): string", "exportLine(e: ExportInfo): string", "interface Drift", "interface StagedDiff", "type DriftField" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Detects drift between Contract Nodes' authored `side_effects_declared`/`exports_declared` and their derived fields, producing `StagedDiff`s (with effect causes) split into `staged` and `broken` by reverts, and applies accepted diffs to an authored list."
+basis = "sha256:740621c4ceed6d63"
+status = "unreviewed"
+
+[summaries.applyDiffs]
+text = "Applies staged add/remove `diffs` to the `current` declared list for `field` and returns a new deduplicated list, ordered by `EFFECTS` for `side_effects_declared` and alphabetically for `exports_declared`; `current` is not mutated."
+basis = "sha256:14e348c64aad4932"
+status = "unreviewed"
+
+[summaries.causeOf]
+text = "Finds the shortest non-empty call path in the contract's derived functions that reaches the given effect, returning it as a `StagedDiff` cause with `site` set to the path's last element, or undefined if none exists."
+basis = "sha256:8b47650319455923"
+status = "unreviewed"
+
+[summaries.computeDrift]
+text = "Collects the drift of every contract, filling missing side-effect causes on barrels from the files they re-export, and returns diffs not in `reverted` as `staged` and reverted diffs that break something as `broken`."
+basis = "sha256:93e28e0b8a719530"
+status = "unreviewed"
+
+[summaries.contractDrift]
+text = "Compares a ContractDoc's `side_effects_declared` and `exports_declared` against its `derived` side effects and exports, returning the StagedDiff[] needed to reconcile them; added side-effect diffs carry a `cause` when one is found."
+basis = "sha256:9c423493df78c98a"
+status = "unreviewed"
+
+[summaries.declaredExports]
+text = "Converts each ExportInfo in `exports` to its `exportLine` string and returns the distinct lines, sorted alphabetically."
+basis = "sha256:a31a94ec0de1d454"
+status = "unreviewed"
+
+[summaries.diffId]
+text = "Builds a stable string ID for a drift diff entry from node, field, op, and value, formatted as `node|field|+|value` for \"add\" or `node|field|-|value` for \"remove\"."
+basis = "sha256:49b66f438652d6cc"
+status = "unreviewed"
+
+[summaries.exportLine]
+text = "Formats an `ExportInfo` as a one-line string: `name` plus `signature` for functions that have one, `kind name: signature` for other kinds with a signature, and `kind name` when no signature is present."
+basis = "sha256:87b07fb95faeb298"
+status = "unreviewed"
+
+[summaries.setDiff]
+text = "Compares a node's `authored` and `derived` values for one `field` and returns extractor `StagedDiff`s: an \"add\" (always breaking) for each derived value missing from authored, and a \"remove\" (breaking per `removeBreaks`) for each authored value not derived."
+basis = "sha256:861720d65a30bf82"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/api.ts#ContractDoc", "src/types.ts#EFFECTS", "src/types.ts#ExportInfo" ]
 imports = [ "src/server/api.ts", "src/types.ts" ]

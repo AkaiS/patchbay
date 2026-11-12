@@ -11,6 +11,46 @@ side_effects_declared = [ "net_out", "clock" ]
 exports_declared = [ "App(): Element" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Exports `App`, the root Patchbay page: loads `/api/graph`, reloads on `/api/events` watcher updates, and renders the topbar, Intent/Contract/Data tabs and the contract canvas, POSTing Accept/Revert to `/api/diffs` and purpose actions to `/api/summaries`."
+basis = "sha256:b67f360b9a581c1f"
+status = "unreviewed"
+
+[summaries.App]
+text = "Root Patchbay page: fetches /api/graph, reloads on /api/events updates, and renders the topbar with Intent/Contract/Data tabs and the ContractCanvas. Diff accept/revert and summary actions are POSTed to /api/diffs and /api/summaries."
+basis = "sha256:b72bf5483e9e571b"
+status = "unreviewed"
+
+[summaries.ContractCanvas]
+text = "Renders the React Flow canvas of folder and file cards with call-edge arrows from `graph`, handling expand/collapse, selection and drawers; Accept/Revert call `act`, and the drawer's `summarize` and raw-source fetches reach the server."
+basis = "sha256:fd0ad65c11a441f7"
+status = "unreviewed"
+
+[summaries.PurposeBadge]
+text = "Renders a Purposes on/off switch that calls `setEnabled` (hidden when worker is off), a pending-purpose count labelled by `SummaryState` worker state (paused, running, no-login, off, error), and a warning counting stale user-written purposes."
+basis = "sha256:f4ed27fb1a6a21c2"
+status = "unreviewed"
+
+[summaries.WatchBadge]
+text = "Renders a status `<span>` for the given `WatchStatus`: extracting, extraction failed (error message as tooltip), offline, idle \"watching\" with last update time and duration, or \"connecting…\" otherwise."
+basis = "sha256:f85471532cb7e918"
+status = "unreviewed"
+
+[summaries.ancestorsOf]
+text = "Returns the directory paths enclosing a canvas node `key` (`f:`-prefixed file or directory key) in `tree`, ordered from the top level down to the immediate parent, excluding `ROOT`."
+basis = "sha256:d92aa5712a12d21b"
+status = "unreviewed"
+
+[summaries.collapseSet]
+text = "Returns a copy of `expanded` with `path` and all its descendant directories in `tree` removed, collapsing that subtree; the input set is not mutated, and collapsing `ROOT` returns an unchanged copy."
+basis = "sha256:7e77b211ee9b996d"
+status = "unreviewed"
+
+[summaries.framesOf]
+text = "Computes the frame `Rect` for each expanded directory in `tree` (excluding `ROOT`), keyed by path, from `positions` and `sizeOf`; each frame holds its files and collapsed child dirs as cards and its expanded child dirs as nested folders."
+basis = "sha256:36dae3d5c9e63595"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/drift.ts#Drift", "src/modules.ts#ModuleContract", "src/modules.ts#ROOT", "src/modules.ts#Tree", "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/server/api.ts#GraphPayload", "src/server/api.ts#ServerEvent", "src/server/api.ts#SummaryAction", "src/server/api.ts#SummaryState", "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#DrawerTarget", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#CanvasContext", "ui/src/canvas-context.ts#CanvasCtx", "ui/src/cards.tsx#CARD_WIDTH", "ui/src/cards.tsx#CardDrift", "ui/src/cards.tsx#DirCard", "ui/src/cards.tsx#DirCardModel", "ui/src/cards.tsx#DirNode", "ui/src/cards.tsx#FileCard", "ui/src/cards.tsx#FileCardModel", "ui/src/cards.tsx#FileNode", "ui/src/cards.tsx#FrameCard", "ui/src/cards.tsx#FrameNode", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/effects.tsx#EFFECT_LEGEND", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#visibleNodes", "ui/src/layout.ts#LayoutLevel", "ui/src/layout.ts#Pos", "ui/src/layout.ts#Rect", "ui/src/layout.ts#Size", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#computeFrames", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace", "ui/src/purpose.ts#purposeIndex" ]
 imports = [ "src/drift.ts", "src/modules.ts", "src/server/api.ts", "ui/src/Drawer.tsx", "ui/src/StagedPanel.tsx", "ui/src/canvas-context.ts", "ui/src/cards.tsx", "ui/src/effects.tsx", "ui/src/graph.ts", "ui/src/layout.ts", "ui/src/purpose.ts" ]
@@ -18,7 +58,7 @@ external_imports = [ "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:a46483874f3fe6349e97704a62dad9852bbe07126ae30e44309c3400670114b1"
+source_hash = "sha256:6e409369a262a99c677e955e948e3392fbafeb7fb47d01c938b30770197e2913"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -105,14 +145,14 @@ optional = false
 name = "App"
 exported = true
 line = 108
-end_line = 231
+end_line = 241
 signature = "(): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 params = []
 returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#WatchBadge" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:ed39b02edf071f6c"
+source_hash = "sha256:8429853aab296f71"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
@@ -140,8 +180,8 @@ optional = false
 [[derived.functions]]
 name = "framesOf"
 exported = false
-line = 244
-end_line = 254
+line = 254
+end_line = 264
 signature = "(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>"
 returns = "Map<string, Rect>"
 side_effects = []
@@ -188,8 +228,8 @@ optional = false
 [[derived.functions]]
 name = "ancestorsOf"
 exported = false
-line = 257
-end_line = 265
+line = 267
+end_line = 275
 signature = "(tree: Tree, key: string): string[]"
 returns = "string[]"
 side_effects = []
@@ -226,24 +266,29 @@ optional = false
 [[derived.functions]]
 name = "PurposeBadge"
 exported = false
-line = 268
-end_line = 294
-signature = "({ s }: { s: SummaryState; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
-returns = "React.JSX.Element | null"
+line = 278
+end_line = 328
+signature = "({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void>; }): import(\"/Users/akaisenghor/…"
+returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:aa3cf0c4ef6e3a82"
+source_hash = "sha256:18216cd7595be63b"
 
 [[derived.functions.params]]
-name = "{ s }"
-type = "{ s: SummaryState; }"
+name = "{ s, setEnabled }"
+type = "{ s: SummaryState; setEnabled: (enabled: boolean) => Promise<void>; }"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "s"
 type = "SummaryState"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "setEnabled"
+type = "(enabled: boolean) => Promise<void>"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -264,8 +309,8 @@ optional = false
 [[derived.functions]]
 name = "ContractCanvas"
 exported = false
-line = 296
-end_line = 785
+line = 330
+end_line = 819
 signature = "({ graph, act, summarize, }: { graph: GraphPayload; act: (action: \"accept\" | \"revert\", ids: string[]) => void; summariz…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -295,7 +340,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/App.tsx#ContractCanvas", "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:391" ]
+path = [ "ui/src/App.tsx#ContractCanvas", "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:393" ]
 
 [[derived.functions.return_fields]]
 name = "type"

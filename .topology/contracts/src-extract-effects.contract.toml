@@ -11,6 +11,41 @@ side_effects_declared = []
 exports_declared = [ "analyzeEffects(project: Project, table: EffectTable): EffectAnalysis", "interface EffectAnalysis", "interface Unit" ]
 invariants = []
 
+[summaries."(file)"]
+text = "Provides `analyzeEffects`, which classifies the external effects of every function, initializer and file top level in a `Project` using an `EffectTable`. It propagates them along call edges and returns an `EffectAnalysis` for per-unit, per-file and per-declaration effects and effect paths."
+basis = "sha256:a18eb6f01b1fbaf3"
+status = "unreviewed"
+
+[summaries.analyzeEffects]
+text = "Classifies the external effects of every function, initializer and file top level in the project's source files using `table`, propagates them along call edges, and returns an `EffectAnalysis` for querying effects per unit, file or declaration and tracing an effect's path."
+basis = "sha256:e20d7be47bcc0b1e"
+status = "unreviewed"
+
+[summaries.importSpecifierOf]
+text = "Given a symbol bound by an `import` or `import = require()` declaration, returns its source module specifier and the imported member name: the original export name, `\"default\"`, or `\"*\"` for namespace imports. Returns undefined for non-imported symbols."
+basis = "sha256:fe06f0f675a7464d"
+status = "unreviewed"
+
+[summaries.isDeclarationNameOf]
+text = "Returns true when the identifier `node` is the `name` node of the declaration `decl`, meaning it is the declared name itself rather than a reference to it."
+basis = "sha256:96a7f8d5950ced36"
+status = "unreviewed"
+
+[summaries.isFunctionWithBody]
+text = "Type guard that returns true when `node` is a function declaration, method, arrow function, function expression, constructor, or get/set accessor that has a `body`, narrowing it to `FunctionLikeWithBody`."
+basis = "sha256:2d43d911736127f2"
+status = "unreviewed"
+
+[summaries.originModule]
+text = "Returns the module a declaration comes from: the name of an enclosing `declare module \"…\"` block if there is one, otherwise the npm package name (including `@scope/name`) parsed from a `/node_modules/` source path, or `undefined` for local code."
+basis = "sha256:8f7256ced46a8e0e"
+status = "unreviewed"
+
+[summaries.rootIdentifier]
+text = "Returns the base identifier of `expr` by stripping property and element access, calls, non-null assertions, parentheses, `await` and `as` casts. Returns `undefined` if the chain ends in any other expression."
+basis = "sha256:c1929656c2452f4b"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/effects/table.ts#EffectTable", "src/effects/table.ts#GLOBAL_CALLS", "src/effects/table.ts#effectsFor", "src/program.ts#Project", "src/types.ts#Effect" ]
 imports = [ "src/effects/table.ts", "src/program.ts", "src/types.ts" ]
