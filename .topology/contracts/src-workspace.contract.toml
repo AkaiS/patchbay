@@ -7,9 +7,13 @@ id = "src-workspace"
 source = "src/workspace.ts"
 title = ""
 intent = []
-side_effects_declared = [ "fs_read" ]
 exports_declared = [ "findWorkspacePackages(root: string): WorkspacePackage[]", "interface RepoFiles", "interface WorkspacePackage", "isTestPath(rel: string): boolean", "relPath(root: string, abs: string): string", "resolveWorkspaceImport(specifier: string, packages: WorkspacePackage[]): string | undefined", "toPosix(p: string): string", "walkRepo(root: string): RepoFiles" ]
 invariants = []
+
+[effects_declared]
+walkRepo = [ "fs_read" ]
+findWorkspacePackages = [ "fs_read" ]
+resolveWorkspaceImport = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Provides repo filesystem discovery: `walkRepo` collects sorted TypeScript `sources`, `tests` and `decls`, `isTestPath` and POSIX path helpers classify paths, and `findWorkspacePackages`/`resolveWorkspaceImport` map workspace package imports to source files. Reads from disk."

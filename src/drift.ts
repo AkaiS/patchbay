@@ -1,9 +1,46 @@
 import type { ContractDoc } from "./server/api.ts";
-import { EFFECTS, type ExportInfo } from "./types.ts";
+import { EFFECTS, type ContractDerived, type ExportInfo } from "./types.ts";
 
 /** Authored fields the extractor checks against derived fields (SPEC §5.4). */
-export const DRIFT_FIELDS = ["side_effects_declared", "exports_declared"] as const;
+export const DRIFT_FIELDS = ["effects_declared", "exports_declared"] as const;
 export type DriftField = (typeof DRIFT_FIELDS)[number];
+
+/**
+ * Key in `effects_declared` for effects no exported function has: top-level code and
+ * exported values (`export const loader = new DataLoader(batch)`).
+ */
+export const FILE_UNIT = "(file)";
+
+const byVocabulary = (effects: Iterable<string>) => {
+  const order = EFFECTS as readonly string[];
+  return [...new Set(effects)].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+};
+
+/**
+ * The effects a file's `effects_declared` should hold: each exported function (or
+ * method of an exported class) with its transitive effects, and `(file)` for the file's
+ * other effects. Private functions are counted in the exported functions that reach
+ * them. A barrel declares nothing for what it re-exports: the declaring file does.
+ * `reexported(source)` returns the derived effects of a file this one re-exports from.
+ */
+export function unitEffects(
+  derived: ContractDerived,
+  reexported: (source: string) => string[] | undefined = () => undefined,
+): Record<string, string[]> {
+  const out: Record<string, string[]> = {};
+  const covered = new Set<string>();
+  for (const fn of derived.functions) {
+    if (!fn.exported || fn.side_effects.length === 0) continue;
+    out[fn.name] = byVocabulary(fn.side_effects);
+    for (const e of fn.side_effects) covered.add(e);
+  }
+  for (const src of new Set(derived.exports.flatMap((e) => (e.reexported_from ? [e.reexported_from] : [])))) {
+    for (const e of reexported(src) ?? []) covered.add(e);
+  }
+  const rest = derived.side_effects.filter((e) => !covered.has(e));
+  if (rest.length > 0) out[FILE_UNIT] = byVocabulary(rest);
+  return out;
+}
 
 /**
  * A proposed `+` / `−` change to one authored field of one Contract Node.
@@ -15,6 +52,8 @@ export interface StagedDiff {
   /** Contract id. */
   node: string;
   field: DriftField;
+  /** For `effects_declared`: the exported function the effect belongs to, or `(file)`. */
+  unit?: string;
   op: "add" | "remove";
   value: string;
   source: "extractor";
@@ -25,8 +64,9 @@ export interface StagedDiff {
    */
   breaks: boolean;
   /**
-   * For an added effect: the call path from a function in this file to the call that
-   * causes the effect (`effect_paths`, SPEC §3.1.1). The last entry is the call site,
+   * For an added effect: the call path from `unit` to the call that causes the effect
+   * (`effect_paths`, SPEC §3.1.1), or the shortest path from any function in the file
+   * for `(file)`. The last entry is the call site,
    * e.g. `Date.now() at src/x.ts:13`. One call site often adds the same effect to every
    * file that reaches it, so the UI groups diffs by `cause.site`.
    */
@@ -51,31 +91,29 @@ export function declaredExports(exports: ExportInfo[]): string[] {
   return [...new Set(exports.map(exportLine))].sort();
 }
 
-export function diffId(node: string, field: DriftField, op: "add" | "remove", value: string): string {
-  return `${node}|${field}|${op === "add" ? "+" : "-"}|${value}`;
+export function diffId(node: string, field: DriftField, op: "add" | "remove", value: string, unit?: string): string {
+  return `${node}|${field}${unit !== undefined ? `.${unit}` : ""}|${op === "add" ? "+" : "-"}|${value}`;
 }
 
-function setDiff(node: string, field: DriftField, authored: string[], derived: string[], removeBreaks: boolean) {
+function setDiff(node: string, field: DriftField, authored: string[], derived: string[], removeBreaks: boolean, unit?: string) {
   const have = new Set(authored);
   const want = new Set(derived);
   const out: StagedDiff[] = [];
+  const base = { node, field, ...(unit !== undefined ? { unit } : {}), source: "extractor" as const };
   for (const value of derived) {
-    if (!have.has(value)) {
-      out.push({ id: diffId(node, field, "add", value), node, field, op: "add", value, source: "extractor", breaks: true });
-    }
+    if (!have.has(value)) out.push({ id: diffId(node, field, "add", value, unit), ...base, op: "add", value, breaks: true });
   }
   for (const value of authored) {
-    if (!want.has(value)) {
-      out.push({ id: diffId(node, field, "remove", value), node, field, op: "remove", value, source: "extractor", breaks: removeBreaks });
-    }
+    if (!want.has(value)) out.push({ id: diffId(node, field, "remove", value, unit), ...base, op: "remove", value, breaks: removeBreaks });
   }
   return out;
 }
 
-/** The shortest effect path from a function in `c` to a call that causes `effect`. */
-function causeOf(c: ContractDoc, effect: string): StagedDiff["cause"] {
+/** The shortest path from `unit` (any function for `(file)`) to a call that causes `effect`. */
+function causeOf(c: ContractDoc, effect: string, unit: string): StagedDiff["cause"] {
   let best: string[] | undefined;
   for (const fn of c.derived.functions) {
+    if (unit !== FILE_UNIT && fn.name !== unit) continue;
     for (const p of fn.effect_paths) {
       if (p.effect === effect && p.path.length > 0 && (!best || p.path.length < best.length)) best = p.path;
     }
@@ -83,12 +121,20 @@ function causeOf(c: ContractDoc, effect: string): StagedDiff["cause"] {
   return best ? { path: best, site: best[best.length - 1] } : undefined;
 }
 
-/** Drift diffs for one contract, before reverts are applied. */
-export function contractDrift(c: ContractDoc): StagedDiff[] {
-  const effects = setDiff(c.id, "side_effects_declared", c.side_effects_declared ?? [], c.derived.side_effects, false);
+/**
+ * Drift diffs for one contract, before reverts are applied. `reexported` gives the
+ * derived effects of files this one re-exports from (see `unitEffects`).
+ */
+export function contractDrift(c: ContractDoc, reexported?: (source: string) => string[] | undefined): StagedDiff[] {
+  const declared = c.effects_declared ?? {};
+  const derived = unitEffects(c.derived, reexported);
+  const effects: StagedDiff[] = [];
+  for (const unit of [...new Set([...Object.keys(derived), ...Object.keys(declared)])].sort()) {
+    effects.push(...setDiff(c.id, "effects_declared", declared[unit] ?? [], derived[unit] ?? [], false, unit));
+  }
   for (const d of effects) {
     if (d.op !== "add") continue;
-    const cause = causeOf(c, d.value);
+    const cause = causeOf(c, d.value, d.unit!);
     if (cause) d.cause = cause;
   }
   return [...effects, ...setDiff(c.id, "exports_declared", c.exports_declared ?? [], declaredExports(c.derived.exports), true)];
@@ -103,19 +149,9 @@ export function computeDrift(contracts: ContractDoc[], reverted: Set<string>): D
   const staged: StagedDiff[] = [];
   const broken: StagedDiff[] = [];
   const bySource = new Map(contracts.map((c) => [c.source, c]));
+  const reexported = (src: string) => bySource.get(src)?.derived.side_effects;
   for (const c of contracts) {
-    for (const d of contractDrift(c)) {
-      // A barrel has no functions of its own: take the cause from a file it re-exports.
-      if (d.field === "side_effects_declared" && d.op === "add" && !d.cause) {
-        for (const src of new Set(c.derived.exports.flatMap((e) => (e.reexported_from ? [e.reexported_from] : [])))) {
-          const from = bySource.get(src);
-          const cause = from && causeOf(from, d.value);
-          if (cause) {
-            d.cause = { path: [`${c.source} re-exports ${src}`, ...cause.path], site: cause.site };
-            break;
-          }
-        }
-      }
+    for (const d of contractDrift(c, reexported)) {
       if (!reverted.has(d.id)) staged.push(d);
       else if (d.breaks) broken.push(d);
     }
@@ -123,16 +159,24 @@ export function computeDrift(contracts: ContractDoc[], reverted: Set<string>): D
   return { staged, broken };
 }
 
-/** The authored field's value after accepting `diffs` (all for the same node and field). */
+/**
+ * One authored list after accepting `diffs` (all for the same node, field and unit).
+ * Effects keep vocabulary order; export lines are sorted.
+ */
 export function applyDiffs(current: string[], field: DriftField, diffs: StagedDiff[]): string[] {
   const next = new Set(current);
   for (const d of diffs) {
     if (d.op === "add") next.add(d.value);
     else next.delete(d.value);
   }
-  if (field === "side_effects_declared") {
-    const order = EFFECTS as readonly string[];
-    return [...next].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  return field === "effects_declared" ? byVocabulary(next) : [...next].sort();
+}
+
+/** `effects_declared` after accepting `diffs` for one node. Empty units are dropped. */
+export function applyEffectDiffs(current: Record<string, string[]>, diffs: StagedDiff[]): Record<string, string[]> {
+  const next: Record<string, string[]> = { ...current };
+  for (const unit of new Set(diffs.map((d) => d.unit ?? FILE_UNIT))) {
+    next[unit] = applyDiffs(next[unit] ?? [], "effects_declared", diffs.filter((d) => (d.unit ?? FILE_UNIT) === unit));
   }
-  return [...next].sort();
+  return Object.fromEntries(Object.keys(next).sort().filter((k) => next[k].length > 0).map((k) => [k, next[k]]));
 }

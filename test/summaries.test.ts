@@ -17,6 +17,7 @@ import {
 } from "../src/summaries.ts";
 import { setSummariesEnabled, summariesEnabled } from "../src/settings.ts";
 import { writeTopology } from "../src/topology/write.ts";
+import { readUsage } from "../src/usage.ts";
 import { refresh } from "../src/watcher.ts";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures/basic");
@@ -190,6 +191,22 @@ describe("summary queue", () => {
     await runWorker(root, fakeSummarizer().summarize);
     applySummaryAction(root, readGraph(root).contracts, { target: "file:src/pure.ts", action: "override", text: "Pure math." });
     expect(pendingIds(root)).toEqual(["mod:src"]);
+  });
+
+  it("records each call's token usage and reports totals by kind in /api/graph", async () => {
+    const root = freshRepo();
+    const { summarize } = fakeSummarizer();
+    const usage = { model: "m", input_tokens: 10, output_tokens: 5, cache_read_input_tokens: 100, cache_creation_input_tokens: 0, cost_usd: 0.001, duration_ms: 50 };
+    await runWorker(root, async (input) => ({ text: (await summarize(input)) as string, usage }));
+    const records = readUsage(root);
+    const total = pendingTargets(summaryTargets(root, readGraph(root).contracts)).length;
+    expect(total).toBe(0);
+    expect(records.length).toBeGreaterThan(3);
+    expect(records[0]).toMatchObject({ target: expect.stringMatching(/^fn:/), kind: "function", output_tokens: 5 });
+    const u = readGraph(root).summaries.usage;
+    expect(u.calls).toBe(records.length);
+    expect(u.output_tokens).toBe(5 * records.length);
+    expect(u.by_kind.module?.calls).toBe(records.filter((r) => r.kind === "module").length);
   });
 
   it("stops after a batch in which every call fails, and leaves the targets queued", async () => {

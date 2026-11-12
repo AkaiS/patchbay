@@ -7,13 +7,13 @@ id = "ui-src-cards"
 source = "ui/src/cards.tsx"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "const CARD_WIDTH: 320", "const DirCard: NamedExoticComponent<NodeProps<DirNode>>", "const FileCard: NamedExoticComponent<NodeProps<FileNode>>", "const FrameCard: NamedExoticComponent<NodeProps<FrameNode>>", "dirCardModel(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }, purposes?: PurposeIndex | undefined): Di…", "fileCardModel(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift, purposes?: PurposeIndex | undefined): F…", "type CardDrift", "type DirCardModel", "type DirNode", "type FileCardModel", "type FileNode", "type FnRow", "type FrameModel", "type FrameNode" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides the React Flow canvas cards FileCard, DirCard and FrameCard, plus fileCardModel and dirCardModel, which build card data (rows, purpose, drift, height) from contracts; card buttons call canvas context handlers like accept, revert, expand."
-basis = "sha256:b19f580da33d64fc"
+basis = "sha256:604b5a7b6149bbed"
 status = "unreviewed"
 
 [summaries.Actions]
@@ -37,8 +37,8 @@ basis = "sha256:f05b7d138281fbc8"
 status = "unreviewed"
 
 [summaries.diffTitle]
-text = "Returns the explanatory title for a staged diff card, describing whether `d.value` was added to or removed from the code and what Accept and Revert do to `d.field`; when `broken`, it explains the reverted contract break instead."
-basis = "sha256:44a88320c7d68242"
+text = "Returns the title for a staged diff card, saying whether the code gained or lost `d.value` and what Accept and Revert do; when `broken`, it explains the reverted change. The field is always named `exports_declared`, even for `effects_declared` diffs."
+basis = "sha256:fbbbe6dc113ed66e"
 status = "unreviewed"
 
 [summaries.dirCardModel]
@@ -53,7 +53,7 @@ status = "unreviewed"
 
 [summaries.fileCardModel]
 text = "Builds the FileCardModel for a file's card from its ContractDoc: function rows sorted by status and capped at MAX_ROWS, hidden and private counts, own type names, file purpose, drift, and computed card height."
-basis = "sha256:2185fe38bd7e3f59"
+basis = "sha256:d52ebf92ddd08fd8"
 status = "unreviewed"
 
 [summaries.rowOf]
@@ -78,7 +78,7 @@ external_imports = [ "@xyflow/react", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:ec03381e496c11d211aa18af4b34c1c86d7167b4796a5a686623d1da124ad0fd"
+source_hash = "sha256:8e453c7028124aa872752d1563b0841cd88f39dcedb00b065e56385a91ff1ed7"
 
 [[derived.functions]]
 name = "driftHeight"
@@ -320,8 +320,8 @@ type = "Record<string, Summary> | undefined"
 optional = true
 
 [[derived.functions.params.fields]]
-name = "side_effects_declared"
-type = "string[]"
+name = "effects_declared"
+type = "Record<string, string[]>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -878,17 +878,17 @@ type = "string | null"
 optional = false
 
 [[derived.functions]]
-name = "diffTitle"
-exported = false
-line = 308
-end_line = 318
-signature = "(d: StagedDiff, broken: boolean): string"
+name = "diffLabel"
+exported = true
+line = 304
+end_line = 307
+signature = "(d: StagedDiff): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/cards.tsx#DiffBlock" ]
-source_hash = "sha256:f5f68d216e227605"
+called_by = [ "ui/src/StagedPanel.tsx#Line", "ui/src/cards.tsx#DiffBlock" ]
+source_hash = "sha256:9f169b013dab409a"
 
 [[derived.functions.params]]
 name = "d"
@@ -907,8 +907,76 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "field"
-type = "\"side_effects_declared\" | \"exports_declared\""
+type = "\"effects_declared\" | \"exports_declared\""
 optional = false
+
+[[derived.functions.params.fields]]
+name = "unit"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "op"
+type = "\"add\" | \"remove\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "value"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "\"extractor\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "breaks"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cause"
+type = "{ path: string[]; site: string; } | undefined"
+optional = true
+
+[[derived.functions]]
+name = "diffTitle"
+exported = false
+line = 309
+end_line = 324
+signature = "(d: StagedDiff, broken: boolean): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/cards.tsx#DiffBlock" ]
+source_hash = "sha256:12e288451f6e8019"
+
+[[derived.functions.params]]
+name = "d"
+type = "StagedDiff"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "node"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "field"
+type = "\"effects_declared\" | \"exports_declared\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "unit"
+type = "string | undefined"
+optional = true
 
 [[derived.functions.params.fields]]
 name = "op"
@@ -943,15 +1011,15 @@ optional = false
 [[derived.functions]]
 name = "DiffBlock"
 exported = false
-line = 321
-end_line = 366
+line = 327
+end_line = 372
 signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#diffTitle", "ui/src/cards.tsx#stop" ]
+calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:756f299912195264"
+source_hash = "sha256:6af96d033400e944"
 
 [[derived.functions.params]]
 name = "{ drift }"
@@ -987,6 +1055,11 @@ signature = "(contract: ContractDoc, dirLabel: string, folderLabel: string, pare
 name = "dirCardModel"
 kind = "function"
 signature = "(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }, purposes?: PurposeIndex | undefined): Di…"
+
+[[derived.exports]]
+name = "diffLabel"
+kind = "function"
+signature = "(d: StagedDiff): string"
 
 [[derived.exports]]
 name = "CARD_WIDTH"

@@ -7,10 +7,10 @@ id = "ui-src-graph"
 source = "ui/src/graph.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[]", "defaultExpanded(tree: Tree, budget?: number): Set<string>", "dirKey(path: string): string", "fileKey(id: string): string", "interface AggregatedEdge", "oneHop(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string>; }", "representative(tree: Tree, expanded: Set<string>, id: string): string", "type VisibleNode", "visibleNodes(tree: Tree, expanded: Set<string>): VisibleNode[]" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Canvas view state over the module `Tree`: computes which file and directory nodes are visible for a set of expanded folders, picks a default expansion within a node budget, and aggregates import edges onto visible nodes with one-hop neighbourhood lookup."
 basis = "sha256:b72adae11e5682fe"

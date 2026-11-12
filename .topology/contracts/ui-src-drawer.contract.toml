@@ -7,9 +7,11 @@ id = "ui-src-drawer"
 source = "ui/src/Drawer.tsx"
 title = ""
 intent = []
-side_effects_declared = [ "net_out" ]
 exports_declared = [ "Drawer(props: DrawerProps): Element", "interface DrawerProps", "type DrawerTarget" ]
 invariants = []
+
+[effects_declared]
+Drawer = [ "net_out" ]
 
 [summaries."(file)"]
 text = "Provides the `Drawer` slide-over and its `DrawerTarget`/`DrawerProps` types, showing a module, function or file contract with editable purposes via `summarize`, plus raw TOML and source tabs fetched from `/api/raw`."

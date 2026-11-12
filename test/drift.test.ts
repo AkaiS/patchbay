@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { applyDiffs, diffId, exportLine } from "../src/drift.ts";
+import { applyDiffs, applyEffectDiffs, diffId, exportLine } from "../src/drift.ts";
 import { extract } from "../src/extract/index.ts";
 import type { GraphPayload } from "../src/server/api.ts";
 import { EventHub } from "../src/server/events.ts";
@@ -45,7 +45,16 @@ describe("drift", () => {
   it("init seeds authored fields from derived fields, so a fresh repo has no drift", () => {
     const root = freshRepo();
     expect(readGraph(root).drift).toEqual({ staged: [], broken: [] });
-    expect(contractToml(root, "src-net").side_effects_declared).toEqual(["net_out", "env_read"]);
+    expect(contractToml(root, "src-net").effects_declared).toEqual({ ping: ["net_out", "env_read"] });
+    // Effects are declared per exported function; a barrel declares nothing it re-exports.
+    expect(contractToml(root, "src-service").effects_declared).toEqual({
+      "Archiver.archive": ["fs_write"],
+      loadAll: ["fs_read"],
+      persist: ["fs_write"],
+      stamp: ["clock"],
+    });
+    expect(contractToml(root, "src-index").effects_declared).toEqual({});
+    expect(contractToml(root, "src-net").side_effects_declared).toBeUndefined();
     expect(contractToml(root, "src-pure").exports_declared).toEqual([
       "add(a: number, b: number): number",
       "enum Color",
@@ -59,10 +68,10 @@ describe("drift", () => {
     fs.writeFileSync(path.join(root, "src/pure.ts"), PURE_WITH_FETCH);
     refresh(root);
     const staged = readGraph(root).drift.staged.filter((d) => d.node === "src-pure");
-    expect(staged.map((d) => [d.field, d.op, d.value])).toEqual([
-      ["side_effects_declared", "add", "net_out"],
-      ["exports_declared", "add", "add(a: number, b: number): Promise<number>"],
-      ["exports_declared", "remove", "add(a: number, b: number): number"],
+    expect(staged.map((d) => [d.field, d.op, d.value, d.unit])).toEqual([
+      ["effects_declared", "add", "net_out", "add"],
+      ["exports_declared", "add", "add(a: number, b: number): Promise<number>", undefined],
+      ["exports_declared", "remove", "add(a: number, b: number): number", undefined],
     ]);
     expect(staged.every((d) => d.source === "extractor" && d.breaks)).toBe(true);
     expect(staged[0].cause).toEqual({
@@ -71,16 +80,42 @@ describe("drift", () => {
     });
   });
 
-  it("gives a barrel's effect diff the cause from the file it re-exports", () => {
+  it("stages a new effect on the function that gained it, not on the barrel that re-exports it", () => {
     const root = freshRepo();
     const file = path.join(root, "src/service.ts");
     fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace('await save("/tmp/value", value);', 'await save("/tmp/value", value);\n  await fetch("http://example.com");'));
     refresh(root);
-    const barrel = readGraph(root).drift.staged.find((d) => d.node === "src-index" && d.value === "net_out");
-    expect(barrel?.cause).toEqual({
-      path: ["src/index.ts re-exports src/service.ts", "src/service.ts#persist", "fetch() at src/service.ts:5"],
-      site: "fetch() at src/service.ts:5",
-    });
+    const net = readGraph(root).drift.staged.filter((d) => d.value === "net_out");
+    expect(net.map((d) => `${d.node} ${d.unit}`)).toEqual(["src-service persist"]);
+    expect(net[0].cause).toEqual({ path: ["src/service.ts#persist", "fetch() at src/service.ts:5"], site: "fetch() at src/service.ts:5" });
+  });
+
+  it("stages an effect a second function picks up, even when another function in the file declares it", () => {
+    const root = freshRepo();
+    const file = path.join(root, "src/pure.ts");
+    fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("return a + b;", "return a + b + Math.random();"));
+    refresh(root);
+    const staged = readGraph(root).drift.staged.filter((d) => d.field === "effects_declared");
+    expect(staged.map((d) => d.id)).toEqual([diffId("src-pure", "effects_declared", "add", "random", "add")]);
+  });
+
+  it("declares effects of top-level code and exported values under (file)", () => {
+    const root = freshRepo();
+    fs.writeFileSync(path.join(root, "src/boot.ts"), "export const STARTED = Date.now();\n");
+    refresh(root);
+    const staged = readGraph(root).drift.staged.filter((d) => d.node === "src-boot" && d.field === "effects_declared");
+    expect(staged.map((d) => `${d.unit} ${d.op} ${d.value}`)).toEqual(["(file) add clock"]);
+  });
+
+  it("moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", () => {
+    const root = freshRepo();
+    const file = path.join(root, ".topology/contracts/src-net.contract.toml");
+    const text = fs.readFileSync(file, "utf8").replace(/\[effects_declared\]\nping = .*\n/, "").replace('id = "src-net"', 'id = "src-net"\nside_effects_declared = [ "net_out" ]');
+    fs.writeFileSync(file, text);
+    refresh(root);
+    expect(contractToml(root, "src-net").effects_declared).toEqual({ ping: ["net_out"] });
+    expect(contractToml(root, "src-net").side_effects_declared).toBeUndefined();
+    expect(readGraph(root).drift.staged.map((d) => d.id)).toEqual([diffId("src-net", "effects_declared", "add", "env_read", "ping")]);
   });
 
   it("accept writes only the authored field and clears the diff", () => {
@@ -91,7 +126,7 @@ describe("drift", () => {
     const ids = readGraph(root).drift.staged.filter((d) => d.node === "src-pure").map((d) => d.id);
     expect(actOnDiffs(root, "accept", ids)).toEqual(["src-pure"]);
     const after = contractToml(root, "src-pure");
-    expect(after.side_effects_declared).toEqual(["net_out", "random"]);
+    expect(after.effects_declared).toEqual({ add: ["net_out"], shuffle: ["random"] });
     expect(after.exports_declared).toContain("add(a: number, b: number): Promise<number>");
     expect(after.exports_declared).not.toContain("add(a: number, b: number): number");
     expect(after.derived).toEqual(before.derived);
@@ -102,12 +137,12 @@ describe("drift", () => {
     const root = freshRepo();
     fs.writeFileSync(path.join(root, "src/pure.ts"), PURE_WITH_FETCH);
     refresh(root);
-    const id = diffId("src-pure", "side_effects_declared", "add", "net_out");
+    const id = diffId("src-pure", "effects_declared", "add", "net_out", "add");
     actOnDiffs(root, "revert", [id]);
     const { drift } = readGraph(root);
     expect(drift.staged.map((d) => d.id)).not.toContain(id);
     expect(drift.broken.map((d) => d.id)).toEqual([id]);
-    expect(contractToml(root, "src-pure").side_effects_declared).toEqual(["random"]);
+    expect(contractToml(root, "src-pure").effects_declared).toEqual({ shuffle: ["random"] });
 
     // Once the code stops doing net_out, the revert is forgotten; doing it again re-stages it.
     fs.copyFileSync(path.join(FIXTURE, "src/pure.ts"), path.join(root, "src/pure.ts"));
@@ -120,7 +155,7 @@ describe("drift", () => {
     const root = freshRepo();
     fs.writeFileSync(path.join(root, "src/pure.ts"), "export function add(a: number, b: number): number {\n  return a + b;\n}\n");
     refresh(root);
-    const id = diffId("src-pure", "side_effects_declared", "remove", "random");
+    const id = diffId("src-pure", "effects_declared", "remove", "random", "shuffle");
     expect(readGraph(root).drift.staged.map((d) => d.id)).toContain(id);
     actOnDiffs(root, "revert", [id]);
     expect(readGraph(root).drift.broken.map((d) => d.id)).not.toContain(id);
@@ -160,9 +195,14 @@ describe("drift helpers", () => {
     expect(exportLine({ name: "T", kind: "type" })).toBe("type T");
   });
 
-  it("keeps declared effects in vocabulary order", () => {
-    const d = { id: "", node: "n", field: "side_effects_declared" as const, source: "extractor" as const, breaks: true };
-    expect(applyDiffs(["random"], "side_effects_declared", [{ ...d, op: "add", value: "db_read" }])).toEqual(["db_read", "random"]);
+  it("keeps declared effects in vocabulary order and drops a function left with none", () => {
+    const d = { id: "", node: "n", field: "effects_declared" as const, source: "extractor" as const, breaks: true };
+    expect(applyDiffs(["random"], "effects_declared", [{ ...d, op: "add", value: "db_read" }])).toEqual(["db_read", "random"]);
+    const next = applyEffectDiffs({ a: ["random"], b: ["clock"] }, [
+      { ...d, unit: "a", op: "remove", value: "random" },
+      { ...d, unit: "c", op: "add", value: "net_out" },
+    ]);
+    expect(next).toEqual({ b: ["clock"], c: ["net_out"] });
   });
 
   it("watches only files that change the extraction", () => {

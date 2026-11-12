@@ -7,10 +7,10 @@ id = "ui-src-stagedpanel"
 source = "ui/src/StagedPanel.tsx"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "StagedPanel(props: StagedPanelProps): Element", "interface StagedPanelProps" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides `StagedPanel`, the staged-diffs drawer that lists a `Drift`'s staged and contract-breaking diffs grouped by cause and by Contract Node, calling `accept`, `revert` and `reveal` with ids and `onClose` to dismiss; `StagedPanelProps` types its inputs."
 basis = "sha256:45ab25ae49f9caa5"
@@ -37,19 +37,19 @@ basis = "sha256:365e363f6df7dcff"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#ContractDoc" ]
-imports = [ "src/drift.ts", "src/server/api.ts" ]
+uses = [ "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#ContractDoc", "ui/src/cards.tsx#diffLabel" ]
+imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/cards.tsx" ]
 external_imports = []
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:4fd3825dcdc78839a1ca1ba69316f159f4c7f10262891c8580c0cbfeed863493"
+source_hash = "sha256:4e091cc3dd4d8f11b1542f81d713dcdc2b3d8ab25a380a82eb9cdcad3cb878aa"
 
 [[derived.functions]]
 name = "shortName"
 exported = false
-line = 20
-end_line = 20
+line = 17
+end_line = 17
 signature = "(step: string): string"
 returns = "string"
 side_effects = []
@@ -66,15 +66,15 @@ optional = false
 [[derived.functions]]
 name = "Line"
 exported = false
-line = 22
-end_line = 41
+line = 19
+end_line = 38
 signature = "({ d, broken, props }: { d: StagedDiff; broken: boolean; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projec…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/StagedPanel.tsx#shortName" ]
+calls = [ "ui/src/StagedPanel.tsx#shortName", "ui/src/cards.tsx#diffLabel" ]
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:4d025b624ef2aa97"
+source_hash = "sha256:ad6e30492e3f2301"
 
 [[derived.functions.params]]
 name = "{ d, broken, props }"
@@ -114,15 +114,15 @@ optional = false
 [[derived.functions]]
 name = "causeGroups"
 exported = false
-line = 49
-end_line = 59
+line = 46
+end_line = 56
 signature = "(staged: StagedDiff[]): Group[]"
 returns = "Group[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:e478efebde8221ca"
+source_hash = "sha256:77151bca9e0578c3"
 
 [[derived.functions.params]]
 name = "staged"
@@ -132,15 +132,15 @@ optional = false
 [[derived.functions]]
 name = "StagedPanel"
 exported = true
-line = 62
-end_line = 140
+line = 59
+end_line = 137
 signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/StagedPanel.tsx#Line", "ui/src/StagedPanel.tsx#causeGroups" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:81dcc5858c41c291"
+source_hash = "sha256:1b1dcb99549544e4"
 
 [[derived.functions.params]]
 name = "props"

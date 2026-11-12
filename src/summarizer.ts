@@ -1,5 +1,6 @@
 import { query, type Options } from "@anthropic-ai/claude-agent-sdk";
 import type { Summarize } from "./summaries.ts";
+import type { CallUsage } from "./usage.ts";
 
 /** Model used by `serve` unless `--summary-model` names another. */
 export const SUMMARY_MODEL = "claude-opus-5-5";
@@ -33,7 +34,7 @@ export interface SummaryCall {
   /** Model that served the response, from the result's `modelUsage`. */
   model: string;
   stop_reason: string | null;
-  usage: { input_tokens: number; output_tokens: number };
+  usage: CallUsage;
   /** The exact request, for eval transcripts. */
   request: { model: string; system: string; input: string };
 }
@@ -43,6 +44,10 @@ export class RefusalError extends Error {
     super("the model declined to summarize this item");
   }
 }
+
+type UsageKey = "inputTokens" | "outputTokens" | "cacheReadInputTokens" | "cacheCreationInputTokens";
+const sum = (models: Record<string, Partial<Record<UsageKey, number>>>, key: UsageKey) =>
+  Object.values(models).reduce((n, m) => n + (m[key] ?? 0), 0);
 
 /** Whether an error message from Claude Code means it has no working login. */
 export function isLoginError(message: string): boolean {
@@ -80,7 +85,16 @@ export function summaryCall(opts: SummarizerOptions = {}): (input: string) => Pr
     const call = {
       model: Object.keys(result.modelUsage)[0] ?? model,
       stop_reason: result.stop_reason,
-      usage: { input_tokens: result.usage.input_tokens, output_tokens: result.usage.output_tokens },
+      // modelUsage covers every model call in the query, including any Claude Code makes on its own.
+      usage: {
+        model: Object.keys(result.modelUsage).join(", ") || model,
+        input_tokens: sum(result.modelUsage, "inputTokens"),
+        output_tokens: sum(result.modelUsage, "outputTokens"),
+        cache_read_input_tokens: sum(result.modelUsage, "cacheReadInputTokens"),
+        cache_creation_input_tokens: sum(result.modelUsage, "cacheCreationInputTokens"),
+        cost_usd: result.total_cost_usd,
+        duration_ms: result.duration_ms,
+      },
       request: { model, system: SYSTEM_PROMPT, input },
     };
     if (result.subtype !== "success") throw new Error(result.errors.join("; ") || result.subtype);
@@ -92,8 +106,11 @@ export function summaryCall(opts: SummarizerOptions = {}): (input: string) => Pr
   };
 }
 
-/** The `Summarize` function `SummaryWorker` calls. */
+/** The `Summarize` function `SummaryWorker` calls: the text and the call's usage. */
 export function claudeSummarizer(opts: SummarizerOptions = {}): Summarize {
   const call = summaryCall(opts);
-  return async (input) => (await call(input)).text;
+  return async (input) => {
+    const r = await call(input);
+    return { text: r.text, usage: r.usage };
+  };
 }

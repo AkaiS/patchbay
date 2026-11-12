@@ -7,10 +7,10 @@ id = "src-extract-imports"
 source = "src/extract/imports.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "extractImports(sf: SourceFile, project: Project): FileImports", "interface FileImports" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides `extractImports`, which scans a TypeScript source file's imports, re-exports, `import()` and `require()` calls, returning `FileImports`: resolved project files mapped to type-only status, and sorted external package names with builtins as `node:<name>`."
 basis = "sha256:6ccceb7caa05d0a0"

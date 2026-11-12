@@ -274,6 +274,26 @@ function ancestorsOf(tree: Tree, key: string): string[] {
   return out;
 }
 
+const tokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
+
+/** Token use of every recorded purpose call, for the Purposes switch tooltip. */
+function usageLine(u: SummaryState["usage"] | undefined): string {
+  if (!u || u.calls === 0) return "No purpose calls recorded yet.";
+  const allInput = (c: { input_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }) =>
+    c.input_tokens + c.cache_read_input_tokens + c.cache_creation_input_tokens;
+  const kinds = (["function", "file", "module"] as const).flatMap((k) => {
+    const c = u.by_kind[k];
+    if (!c) return [];
+    return [`${k}: ${c.calls} calls, ${tokens(Math.round(allInput(c) / c.calls))} in / ${tokens(Math.round(c.output_tokens / c.calls))} out each`];
+  });
+  return [
+    `${u.calls} purpose calls since ${u.since?.slice(0, 10)}: ${tokens(allInput(u))} input tokens ` +
+      `(${tokens(u.cache_read_input_tokens)} read from cache), ${tokens(u.output_tokens)} output tokens.`,
+    `API-price estimate: $${u.cost_usd.toFixed(2)}. A subscription counts this against its usage limits instead of billing it.`,
+    ...kinds,
+  ].join("\n");
+}
+
 /** Purpose queue in the top bar: what is waiting, and why when the worker cannot write. */
 function PurposeBadge({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void> }) {
   const p = { pending: s.pending.length, stale: s.stale.length, worker: s.worker, error: s.error };
@@ -290,9 +310,11 @@ function PurposeBadge({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled
       aria-checked={on}
       onClick={() => void setEnabled(!on)}
       title={
-        on
+        (on
           ? "Turn purpose generation off for this repo. Each purpose is one model call on your Claude login."
-          : "Turn purpose generation on for this repo."
+          : "Turn purpose generation on for this repo.") +
+        "\n\n" +
+        usageLine(s.usage)
       }
     >
       Purposes {on ? "on" : "off"}

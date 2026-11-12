@@ -7,9 +7,11 @@ id = "src-effects-table"
 source = "src/effects/table.ts"
 title = ""
 intent = []
-side_effects_declared = [ "fs_read" ]
 exports_declared = [ "const DEFAULT_MODULES: Record<string, EffectCategory>", "const GLOBAL_CALLS: Record<string, (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]>", "effectsFor(category: EffectCategory, moduleName: string, member: string): (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]", "interface EffectTable", "loadEffectTable(root: string): EffectTable", "type EffectCategory" ]
 invariants = []
+
+[effects_declared]
+loadEffectTable = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Maps imported modules and global calls to side effects: `loadEffectTable` builds a module-to-EffectCategory lookup from DEFAULT_MODULES plus `.topology/effects.toml`, `effectsFor` turns a category and called member into concrete effects, and GLOBAL_CALLS covers globals like `fetch`."

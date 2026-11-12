@@ -1,5 +1,6 @@
 import type { Drift, StagedDiff } from "../../src/drift.ts";
 import type { ContractDoc } from "../../src/server/api.ts";
+import { diffLabel } from "./cards.tsx";
 
 export interface StagedPanelProps {
   drift: Drift;
@@ -11,10 +12,6 @@ export interface StagedPanelProps {
   onClose(): void;
 }
 
-const FIELD_LABEL: Record<StagedDiff["field"], string> = {
-  side_effects_declared: "effect",
-  exports_declared: "export",
-};
 
 /** `a/b.ts#fn` -> `fn`; call sites (`Date.now() at a/b.ts:13`) stay as they are. */
 const shortName = (step: string) => (step.includes("#") ? step.slice(step.lastIndexOf("#") + 1) : step);
@@ -24,7 +21,7 @@ function Line({ d, broken, props }: { d: StagedDiff; broken: boolean; props: Sta
     <>
       <div className={`diff-line is-${d.op}${broken ? " is-broken" : ""}`} title={d.cause ? d.cause.path.join(" → ") : undefined}>
         <span className="diff-sign">{broken ? "✕" : d.op === "add" ? "+" : "−"}</span>
-        <span className="diff-field">{FIELD_LABEL[d.field]}</span>
+        <span className="diff-field">{diffLabel(d)}</span>
         <span className="diff-value">{d.value}</span>
         <button className="diff-btn" onClick={() => props.accept([d.id])} title="Accept: write this change into the contract">
           ✓
@@ -49,7 +46,7 @@ type Group = { key: string; op: StagedDiff["op"]; effect: string; site?: string;
 function causeGroups(staged: StagedDiff[]): Group[] {
   const groups = new Map<string, Group>();
   for (const d of staged) {
-    if (d.field !== "side_effects_declared") continue;
+    if (d.field !== "effects_declared") continue;
     if (d.op === "add" && !d.cause) continue;
     const key = d.op === "add" ? `+|${d.value}|${d.cause!.site}` : `-|${d.value}`;
     if (!groups.has(key)) groups.set(key, { key, op: d.op, effect: d.value, site: d.cause?.site, diffs: [] });
@@ -76,8 +73,8 @@ export function StagedPanel(props: StagedPanelProps) {
       </div>
       <div className="drawer-body contract staged-list">
         <p className="muted small">
-          The extractor stages a diff when the code no longer matches a contract's <code>side_effects_declared</code> or{" "}
-          <code>exports_declared</code>. Accept writes the change into the contract. Revert keeps the contract; if the code
+          The extractor stages a diff when the code no longer matches a contract's <code>effects_declared</code> (the
+          effects each exported function may have) or <code>exports_declared</code>. Accept writes the change into the contract. Revert keeps the contract; if the code
           then breaks it, the line stays as ✕ until the code changes back or you accept it.
         </p>
         {nodes.length === 0 && <p className="muted">No drift: every contract matches its code.</p>}

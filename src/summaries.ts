@@ -6,6 +6,7 @@ import { buildTree, functionIndex, moduleContract, summarizedModules } from "./m
 import { FILE_KEY, type ContractDoc, type Summary, type SummaryAction } from "./server/api.ts";
 import { contractFile, renderContract, TOPOLOGY_DIR } from "./topology/write.ts";
 import type { FunctionContract } from "./types.ts";
+import { appendUsage, type CallUsage } from "./usage.ts";
 
 /**
  * Purposes are summarized fields (SPEC §3.1.2). Each one has a target, a basis hash of
@@ -312,7 +313,8 @@ export function applySummaryAction(root: string, contracts: ContractDoc[], actio
   return true;
 }
 
-export type Summarize = (input: string) => Promise<string>;
+/** Writes one purpose. Returns the text, or the text with the call's token usage. */
+export type Summarize = (input: string) => Promise<string | { text: string; usage?: CallUsage }>;
 
 export interface WorkerEvents {
   /** `paused`: `setEnabled(false)` stopped the run with `pending` targets left. */
@@ -388,8 +390,11 @@ export class SummaryWorker {
             const batch = level.slice(i, i + this.concurrency);
             const results = await Promise.allSettled(batch.map((t) => this.summarize(t.input)));
             results.forEach((r, j) => {
-              if (r.status === "fulfilled") writeSummary(this.root, batch[j], nextSummary(batch[j], r.value));
-              else {
+              if (r.status === "fulfilled") {
+                const { text, usage } = typeof r.value === "string" ? { text: r.value, usage: undefined } : r.value;
+                writeSummary(this.root, batch[j], nextSummary(batch[j], text));
+                if (usage) appendUsage(this.root, { at: new Date().toISOString(), target: batch[j].id, kind: batch[j].kind, ...usage });
+              } else {
                 failed.add(batch[j].id);
                 this.events.onError(`${batch[j].id}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`);
               }

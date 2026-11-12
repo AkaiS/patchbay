@@ -7,10 +7,10 @@ id = "ui-src-canvas-context"
 source = "ui/src/canvas-context.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "const CanvasContext: Context<CanvasCtx | null>", "interface CanvasCtx", "useCanvas(): CanvasCtx" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides CanvasContext and the useCanvas hook, giving cards the hover spotlight, selection and canvas actions (expand, collapse, open contracts, accept or revert staged diffs, showStaged) without putting them in node data; useCanvas throws outside a provider."
 basis = "sha256:dd8da640db3d2033"

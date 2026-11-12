@@ -7,10 +7,10 @@ id = "ui-src-effects"
 source = "ui/src/effects.tsx"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "EffectChips({ effects, empty }: { effects: string[]; empty?: string | undefined; }): Element", "MiniEffects({ effects }: { effects: string[]; }): Element", "const EFFECT_LEGEND: { group: string; label: string; }[]" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides React components that render effect names as colour-grouped chips: `EffectChips` with full labels (or an `empty` placeholder), `MiniEffects` with compact labels for function rows, plus `EFFECT_LEGEND` mapping each effect group to a legend label."
 basis = "sha256:a461872ad97bdfd4"

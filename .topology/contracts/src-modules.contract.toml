@@ -7,10 +7,10 @@ id = "src-modules"
 source = "src/modules.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "buildTree(contracts: ContractDoc[]): Tree", "callEdges(tree: Tree): GraphEdge[]", "const ROOT: \"\"", "dirStats(tree: Tree, path: string): DirStats", "filesUnder(tree: Tree, path: string): string[]", "functionIndex(tree: Tree): Map<string, FunctionRef>", "functionStatus(contract: ModuleContract, ref: FunctionRef): FunctionStatus", "interface Dir", "interface DirStats", "interface FunctionRef", "interface InterfaceEntry", "interface ModuleContract", "interface Tree", "moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract", "splitId(id: string): [file: string, name: string]", "summarizedModules(tree: Tree): string[]", "type FunctionStatus" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Builds the module model from Contract Nodes: a merged directory Tree, which folders get summaries, per-folder DirStats, each module's ModuleContract (interface, entry exports, internal functions), function statuses, and file-level \"calls\" GraphEdges."
 basis = "sha256:779f615383377a9c"

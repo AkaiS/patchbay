@@ -25,6 +25,26 @@ export interface SummaryState {
   stale: string[];
   worker: "idle" | "running" | "no-login" | "paused" | "error" | "off";
   error?: string;
+  /** Tokens used by every purpose call recorded for this repo. */
+  usage: UsageTotals;
+}
+
+/** Token counts for purpose calls, from `.topology/.streams/summary-usage.jsonl`. */
+export interface UsageCount {
+  calls: number;
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_input_tokens: number;
+  cache_creation_input_tokens: number;
+  /** Claude Code's API-price estimate. A subscription is not billed this. */
+  cost_usd: number;
+  duration_ms: number;
+}
+
+export interface UsageTotals extends UsageCount {
+  by_kind: Partial<Record<"function" | "file" | "module", UsageCount>>;
+  /** Time of the first recorded call. */
+  since?: string;
 }
 
 /** Body of `POST /api/summaries`. */
@@ -44,7 +64,8 @@ export interface ContractDoc {
   intent: string[];
   /** Summarized purposes: `"(file)"` for the file, function names for functions. */
   summaries?: Record<string, Summary>;
-  side_effects_declared: string[];
+  /** Effects each exported function may have, by function name, plus `(file)`. */
+  effects_declared: Record<string, string[]>;
   /** Accepted export lines (`exportLine` in src/drift.ts). */
   exports_declared: string[];
   invariants: string[];

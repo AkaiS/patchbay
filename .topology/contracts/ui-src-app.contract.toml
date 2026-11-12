@@ -7,9 +7,11 @@ id = "ui-src-app"
 source = "ui/src/App.tsx"
 title = ""
 intent = []
-side_effects_declared = [ "net_out", "clock" ]
 exports_declared = [ "App(): Element" ]
 invariants = []
+
+[effects_declared]
+App = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "Exports `App`, the root Patchbay page: loads `/api/graph`, reloads on `/api/events` watcher updates, and renders the topbar, Intent/Contract/Data tabs and the contract canvas, POSTing Accept/Revert to `/api/diffs` and purpose actions to `/api/summaries`."
@@ -58,7 +60,7 @@ external_imports = [ "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:6e409369a262a99c677e955e948e3392fbafeb7fb47d01c938b30770197e2913"
+source_hash = "sha256:ee1be8cc810db49a3689c71980bdda78dfbf2a28429c507fee9808200dc9bb8b"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -264,17 +266,98 @@ type = "string"
 optional = false
 
 [[derived.functions]]
+name = "tokens"
+exported = false
+line = 277
+end_line = 277
+signature = "(n: number): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#usageLine" ]
+source_hash = "sha256:90ede62fb3f9eadf"
+
+[[derived.functions.params]]
+name = "n"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "usageLine"
+exported = false
+line = 280
+end_line = 295
+signature = "(u: SummaryState[\"usage\"] | undefined): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/App.tsx#tokens" ]
+called_by = [ "ui/src/App.tsx#PurposeBadge" ]
+source_hash = "sha256:bd4a4f9f2a2c74ee"
+
+[[derived.functions.params]]
+name = "u"
+type = "UsageTotals | undefined"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "by_kind"
+type = "Partial<Record<\"function\" | \"file\" | \"module\", UsageCount>>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "since"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "calls"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "output_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cache_read_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cache_creation_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cost_usd"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "duration_ms"
+type = "number"
+optional = false
+
+[[derived.functions]]
 name = "PurposeBadge"
 exported = false
-line = 278
-end_line = 328
+line = 298
+end_line = 350
 signature = "({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void>; }): import(\"/Users/akaisenghor/…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = []
+calls = [ "ui/src/App.tsx#usageLine" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:18216cd7595be63b"
+source_hash = "sha256:6cc08aea7b26fefd"
 
 [[derived.functions.params]]
 name = "{ s, setEnabled }"
@@ -309,8 +392,8 @@ optional = false
 [[derived.functions]]
 name = "ContractCanvas"
 exported = false
-line = 330
-end_line = 819
+line = 352
+end_line = 841
 signature = "({ graph, act, summarize, }: { graph: GraphPayload; act: (action: \"accept\" | \"revert\", ids: string[]) => void; summariz…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]

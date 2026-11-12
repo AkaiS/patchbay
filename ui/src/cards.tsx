@@ -300,13 +300,19 @@ function Actions({ id, parent, expand, raw }: { id: string; parent: string | nul
   );
 }
 
-const FIELD_LABEL: Record<StagedDiff["field"], string> = {
-  side_effects_declared: "effect",
-  exports_declared: "export",
-};
+/** `effect · persist`, `effect · file` (top-level code), or `export`. */
+export function diffLabel(d: StagedDiff): string {
+  if (d.field === "exports_declared") return "export";
+  return d.unit === undefined || d.unit === "(file)" ? "effect · file" : `effect · ${d.unit}`;
+}
 
 function diffTitle(d: StagedDiff, broken: boolean): string {
-  const what = d.field === "side_effects_declared" ? "side_effects_declared" : "exports_declared";
+  const what =
+    d.field === "effects_declared"
+      ? d.unit === "(file)"
+        ? "the file's declared effects (top-level code and exported values)"
+        : `the declared effects of ${d.unit}`
+      : "exports_declared";
   if (broken) {
     return d.op === "add"
       ? `Reverted. The code has ${d.value}, which ${what} does not allow, so the code breaks its contract. Accept to allow it.`
@@ -344,7 +350,7 @@ function DiffBlock({ drift }: { drift: CardDrift }) {
           title={diffTitle(d, broken) + (d.cause ? `\nCaused by: ${d.cause.path.join(" → ")}` : "")}
         >
           <span className="diff-sign">{broken ? "✕" : d.op === "add" ? "+" : "−"}</span>
-          <span className="diff-field">{FIELD_LABEL[d.field]}</span>
+          <span className="diff-field">{diffLabel(d)}</span>
           <span className="diff-value">{d.value}</span>
           <button className="diff-btn" onClick={stop(() => ctx.accept([d.id]))} title="Accept: write this change into the contract">
             ✓

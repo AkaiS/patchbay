@@ -2,9 +2,10 @@ import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { parse as parseToml } from "smol-toml";
-import { computeDrift, contractDrift } from "../drift.ts";
+import { computeDrift } from "../drift.ts";
 import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides, summaryTargets } from "../summaries.ts";
 import { readReverted, writeReverted } from "../topology/streams.ts";
+import { readUsage, usageTotals } from "../usage.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, RawPayload, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
@@ -34,7 +35,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
     }
     contracts.push({
       ...doc,
-      side_effects_declared: doc.side_effects_declared ?? [],
+      effects_declared: doc.effects_declared ?? {},
       exports_declared: doc.exports_declared ?? [],
       contract_file: `${TOPOLOGY_DIR}/contracts/${name}`,
     });
@@ -58,6 +59,7 @@ function readSummaries(root: string, contracts: ContractDoc[], worker: WorkerSta
     modules: readModuleSummaries(root),
     pending: pendingTargets(targets).map((t) => t.id),
     stale: staleOverrides(targets),
+    usage: usageTotals(readUsage(root)),
     ...worker,
   };
 }
@@ -65,7 +67,7 @@ function readSummaries(root: string, contracts: ContractDoc[], worker: WorkerSta
 /** Drift for `contracts`. Forgets reverted ids whose drift is gone, so a recurrence is staged again. */
 function readDrift(root: string, contracts: ContractDoc[]) {
   const reverted = readReverted(root);
-  const current = new Set(contracts.flatMap((c) => contractDrift(c).map((d) => d.id)));
+  const current = new Set(computeDrift(contracts, new Set()).staged.map((d) => d.id));
   const kept = new Set([...reverted].filter((id) => current.has(id)));
   if (kept.size !== reverted.size) writeReverted(root, kept);
   return computeDrift(contracts, kept);

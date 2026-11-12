@@ -7,10 +7,10 @@ id = "src-types"
 source = "src/types.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "const EFFECTS: readonly [\"db_read\", \"db_write\", \"net_out\", \"fs_read\", \"fs_write\", \"env_read\", \"process_spawn\", \"clock\", \"random\"]", "interface ContractDerived", "interface EffectPath", "interface ExportInfo", "interface Extraction", "interface FileExtraction", "interface FunctionContract", "interface ImportEdge", "interface ParamInfo", "interface StateType", "interface TypeField", "sortEffects(effects: Iterable<\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\">): (\"db_read\" | \"db_write\" | ... 6 more ... | \"random\")[]", "type Effect", "type ExportKind" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Defines the shared extraction data model: the `Effect` list `EFFECTS`, export, parameter and function-contract shapes, `ContractDerived`, `FileExtraction`, `ImportEdge` and `Extraction`, plus `sortEffects` for deduplicating effects into canonical `EFFECTS` order."
 basis = "sha256:46dda4f641fbe348"

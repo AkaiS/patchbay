@@ -33,19 +33,22 @@
 }
 
 * { box-sizing: border-box; }
-html, body, #root { height: 100%; margin: 0; }
+/* The page itself never scrolls: only the canvas pans and the drawer scrolls. A page
+   that overflowed scrolled sideways when a button near its edge got focus, which moved
+   the canvas out of view after closing the drawer. */
+html, body, #root { height: 100%; margin: 0; overflow: hidden; }
 body { background: var(--bg); }
 button { font: inherit; color: inherit; }
 
 .muted { color: var(--muted); }
 .warn { color: var(--warn); }
 
-.app { display: flex; flex-direction: column; height: 100%; }
+.app { display: flex; flex-direction: column; height: 100%; overflow: hidden; }
 
 /* Top bar */
 .topbar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 16px;
   height: 48px;
@@ -55,7 +58,10 @@ button { font: inherit; color: inherit; }
 }
 .brand { font-weight: 600; letter-spacing: 0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .logo { color: var(--accent); margin-right: 4px; }
-.topbar-right { display: flex; justify-content: flex-end; align-items: center; gap: 12px; }
+/* Right-aligned while it fits; scrolls sideways (rather than clipping) on a narrow window. */
+.topbar-right { display: flex; align-items: center; gap: 12px; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.topbar-right > * { flex: none; }
+.topbar-right > :first-child { margin-left: auto; }
 .tabs { display: flex; gap: 2px; padding: 3px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; }
 .tab {
   display: inline-flex; align-items: center; gap: 6px;
@@ -275,7 +281,7 @@ button.link:hover { text-decoration: underline; }
 .diff-sign { width: 10px; flex: none; font-weight: 600; }
 .diff-line.is-add .diff-sign { color: var(--c-add); }
 .diff-line.is-remove .diff-sign, .diff-line.is-broken .diff-sign { color: var(--c-remove); }
-.diff-field { flex: none; color: var(--faint); font-size: 10.5px; }
+.diff-field { flex: none; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--faint); font-size: 10.5px; }
 .diff-value { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; }
 .diffs button.diff-btn, .staged-list button.diff-btn { flex: none; width: 20px; height: 18px; padding: 0; font-size: 11px; line-height: 16px; }
 .diff-broken-label { color: var(--c-remove); }

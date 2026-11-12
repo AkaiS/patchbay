@@ -1,0 +1,274 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-usage"
+source = "src/usage.ts"
+title = ""
+intent = []
+exports_declared = []
+invariants = []
+
+[effects_declared]
+[derived]
+uses = [ "src/server/api.ts#UsageTotals", "src/topology/write.ts#TOPOLOGY_DIR" ]
+imports = [ "src/server/api.ts", "src/topology/write.ts" ]
+external_imports = [ "node:fs", "node:path" ]
+side_effects = [ "fs_read", "fs_write" ]
+state_types = []
+tests = [ "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
+source_hash = "sha256:2df6e7586b1f4f1d79813d5dd6dee71c87bede72a3d6a41794edfad863eea878"
+
+[[derived.functions]]
+name = "usagePath"
+exported = false
+line = 26
+end_line = 28
+signature = "(root: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/usage.ts#appendUsage", "src/usage.ts#readUsage" ]
+source_hash = "sha256:f8b1b648a29306b5"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "appendUsage"
+exported = true
+line = 31
+end_line = 35
+signature = "(root: string, record: UsageRecord): void"
+returns = "void"
+side_effects = [ "fs_write" ]
+calls = [ "src/usage.ts#usagePath" ]
+called_by = [ "src/summaries.ts#SummaryWorker.run" ]
+source_hash = "sha256:151c6f0e711e8062"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "record"
+type = "UsageRecord"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "at"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "target"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "\"function\" | \"file\" | \"module\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "model"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "output_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cache_read_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cache_creation_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cost_usd"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "duration_ms"
+type = "number"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/usage.ts#appendUsage", "fs.mkdirSync() at src/usage.ts:33" ]
+
+[[derived.functions]]
+name = "readUsage"
+exported = true
+line = 37
+end_line = 53
+signature = "(root: string): UsageRecord[]"
+returns = "UsageRecord[]"
+side_effects = [ "fs_read" ]
+calls = [ "src/usage.ts#usagePath" ]
+called_by = [ "src/server/server.ts#readSummaries" ]
+source_hash = "sha256:c1b8ff478dd46c33"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/usage.ts#readUsage", "fs.readFileSync() at src/usage.ts:39" ]
+
+[[derived.functions]]
+name = "empty"
+exported = false
+line = 55
+end_line = 55
+signature = "(): { calls: number; input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input…"
+params = []
+returns = "{ calls: number; input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tok…"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/usage.ts#usageTotals" ]
+source_hash = "sha256:f05bc9be78dae19e"
+
+[[derived.functions.return_fields]]
+name = "calls"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "output_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "cache_read_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "cache_creation_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "cost_usd"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "duration_ms"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "usageTotals"
+exported = true
+line = 58
+end_line = 73
+signature = "(records: UsageRecord[]): UsageTotals"
+returns = "UsageTotals"
+side_effects = []
+effect_paths = []
+calls = [ "src/usage.ts#empty" ]
+called_by = [ "src/server/server.ts#readSummaries" ]
+source_hash = "sha256:bb20b5f87de46162"
+
+[[derived.functions.params]]
+name = "records"
+type = "UsageRecord[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "by_kind"
+type = "Partial<Record<\"function\" | \"file\" | \"module\", UsageCount>>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "since"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "calls"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "output_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "cache_read_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "cache_creation_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "cost_usd"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "duration_ms"
+type = "number"
+optional = false
+
+[[derived.exports]]
+name = "appendUsage"
+kind = "function"
+signature = "(root: string, record: UsageRecord): void"
+side_effects = [ "fs_write" ]
+
+[[derived.exports]]
+name = "readUsage"
+kind = "function"
+signature = "(root: string): UsageRecord[]"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "usageTotals"
+kind = "function"
+signature = "(records: UsageRecord[]): UsageTotals"
+
+[[derived.exports]]
+name = "CallUsage"
+kind = "interface"
+
+[[derived.exports]]
+name = "UsageRecord"
+kind = "interface"
+

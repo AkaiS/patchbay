@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
-import { applyDiffs, declaredExports, type StagedDiff } from "../drift.ts";
+import { applyDiffs, applyEffectDiffs, declaredExports, unitEffects, type StagedDiff } from "../drift.ts";
 import type { Extraction } from "../types.ts";
 
 export const TOPOLOGY_DIR = ".topology";
@@ -16,9 +16,10 @@ const HEADER =
 const AUTHORED_DEFAULTS = {
   title: "",
   intent: [] as string[],
-  side_effects_declared: [] as string[],
   exports_declared: [] as string[],
   invariants: [] as string[],
+  /** Effects each exported function may have, plus `(file)` (SPEC §5.4). */
+  effects_declared: {} as Record<string, string[]>,
 };
 
 export function contractId(source: string): string {
@@ -45,7 +46,7 @@ export interface WriteSummary {
 
 export interface WriteOptions {
   /**
-   * Fill `side_effects_declared` and `exports_declared` from the derived fields when a
+   * Fill `effects_declared` and `exports_declared` from the derived fields when a
    * contract has never had them. `patchbay init` seeds, so the first run shows no drift;
    * the watcher does not, so a file created while watching shows its effects and exports
    * as staged diffs.
@@ -99,6 +100,9 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
     idFor.set(f.source, id);
   }
 
+  const derivedBySource = new Map(extraction.files.map((f) => [f.source, f.derived]));
+  const reexported = (src: string) => derivedBySource.get(src)?.side_effects;
+
   let created = 0;
   const changed: string[] = [];
   for (const f of extraction.files) {
@@ -115,8 +119,23 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
     } else {
       created++;
     }
+    const units = unitEffects(f.derived, reexported);
+    // Contracts written before per-function declarations had one file-level list,
+    // `side_effects_declared`. Each exported function keeps the effects that list
+    // allowed, so an effect the file never declared is still staged.
+    const legacy = prior?.doc.side_effects_declared;
+    delete authored.side_effects_declared;
+    if (prior && !("effects_declared" in prior.doc) && Array.isArray(legacy)) {
+      const allowed = new Set(legacy as string[]);
+      authored.effects_declared = Object.fromEntries(
+        Object.entries(units)
+          .map(([unit, effects]) => [unit, effects.filter((e) => allowed.has(e))] as const)
+          .filter(([, effects]) => effects.length > 0),
+      );
+    } else if (opts.seed && (!prior || !("effects_declared" in prior.doc))) {
+      authored.effects_declared = units;
+    }
     if (opts.seed) {
-      if (!prior || !("side_effects_declared" in prior.doc)) authored.side_effects_declared = [...f.derived.side_effects];
       if (!prior || !("exports_declared" in prior.doc)) authored.exports_declared = declaredExports(f.derived.exports);
     }
     const target = prior?.file ?? path.join(contractsDir, id + CONTRACT_SUFFIX);
@@ -173,9 +192,12 @@ export function acceptDiffs(root: string, diffs: StagedDiff[]): string[] {
     const file = contractFile(root, node);
     if (!file) continue;
     const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
-    for (const field of new Set(list.map((d) => d.field))) {
-      const current = Array.isArray(doc[field]) ? (doc[field] as string[]) : [];
-      doc[field] = applyDiffs(current, field, list.filter((d) => d.field === field));
+    const effects = list.filter((d) => d.field === "effects_declared");
+    if (effects.length > 0) doc.effects_declared = applyEffectDiffs((doc.effects_declared as Record<string, string[]>) ?? {}, effects);
+    const exports = list.filter((d) => d.field === "exports_declared");
+    if (exports.length > 0) {
+      const current = Array.isArray(doc.exports_declared) ? (doc.exports_declared as string[]) : [];
+      doc.exports_declared = applyDiffs(current, "exports_declared", exports);
     }
     if (writeIfChanged(file, renderContract(doc))) written.push(node);
   }

@@ -35,7 +35,9 @@ function fakeQuery(result: Record<string, unknown>) {
       result: "",
       stop_reason: "end_turn",
       usage: { input_tokens: 100, output_tokens: 20 },
-      modelUsage: { [options.model!]: {} },
+      total_cost_usd: 0.01,
+      duration_ms: 900,
+      modelUsage: { [options.model!]: { inputTokens: 100, outputTokens: 20, cacheReadInputTokens: 3000, cacheCreationInputTokens: 0 } },
       ...result,
     };
   }) as unknown as typeof query;
@@ -46,7 +48,16 @@ describe("summaryCall", () => {
   it("runs one turn on the chosen model with the summarizer prompt, no tools and no settings", async () => {
     const { run, calls } = fakeQuery({ result: " Adds two numbers. " });
     const ok = await summaryCall({ model: "claude-haiku-5-5", run })("<contract>…</contract>");
-    expect(ok).toMatchObject({ text: "Adds two numbers.", model: "claude-haiku-5-5", usage: { input_tokens: 100 } });
+    expect(ok).toMatchObject({ text: "Adds two numbers.", model: "claude-haiku-5-5" });
+    expect(ok.usage).toEqual({
+      model: "claude-haiku-5-5",
+      input_tokens: 100,
+      output_tokens: 20,
+      cache_read_input_tokens: 3000,
+      cache_creation_input_tokens: 0,
+      cost_usd: 0.01,
+      duration_ms: 900,
+    });
     expect(calls[0].prompt).toBe("<contract>…</contract>");
     expect(calls[0].options).toMatchObject({
       model: "claude-haiku-5-5",

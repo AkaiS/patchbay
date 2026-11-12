@@ -7,9 +7,11 @@ id = "src-program"
 source = "src/program.ts"
 title = ""
 intent = []
-side_effects_declared = [ "fs_read" ]
 exports_declared = [ "interface Project", "loadProject(rootDir: string): Project" ]
 invariants = []
+
+[effects_declared]
+loadProject = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Provides `loadProject`, which reads a repo under a root directory and builds a TypeScript program with workspace-aware module resolution. It returns a `Project` with the type checker, source and test file sets, workspace packages, and `rel` and `resolve` helpers."

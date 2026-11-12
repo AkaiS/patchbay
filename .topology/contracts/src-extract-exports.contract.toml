@@ -7,10 +7,10 @@ id = "src-extract-exports"
 source = "src/extract/exports.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "extractExports(sf: SourceFile, project: Project, effects: EffectAnalysis): FileExports", "interface FileExports" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides `extractExports`, which lists a source file's exports as `ExportInfo` (kind, truncated signature, `reexported_from`, `side_effects`) and collects its string-literal union and enum `stateTypes`, returned together as `FileExports`."
 basis = "sha256:05a22c78fa57e509"

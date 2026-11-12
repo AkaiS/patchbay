@@ -7,10 +7,10 @@ id = "ui-src-purpose"
 source = "ui/src/purpose.ts"
 title = ""
 intent = []
-side_effects_declared = []
-exports_declared = [ "interface Purpose", "interface PurposeIndex", "purposeIndex(tree: Tree, state: SummaryState): PurposeIndex", "workerCanWrite(worker: \"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\"): worker is \"error\" | \"idle\" | \"running\"" ]
+exports_declared = [ "interface Purpose", "interface PurposeIndex", "purposeIndex(tree: Tree, state: SummaryState): PurposeIndex", "workerCanWrite(worker: \"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\"): worker is \"error\" | \"idle\" | \"running\"" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides `purposeIndex`, which turns a `Tree` and `SummaryState` into `Purpose` lookups by function id, file source or module path, plus worker status and pending/stale counts; and `workerCanWrite`, which tells whether the worker can write purposes."
 basis = "sha256:5a377d7ab3601084"
@@ -97,6 +97,11 @@ optional = false
 name = "error"
 type = "string | undefined"
 optional = true
+
+[[derived.functions.params.fields]]
+name = "usage"
+type = "UsageTotals"
+optional = false
 
 [[derived.functions.return_fields]]
 name = "fn"

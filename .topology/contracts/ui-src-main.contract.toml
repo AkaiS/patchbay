@@ -7,9 +7,11 @@ id = "ui-src-main"
 source = "ui/src/main.tsx"
 title = ""
 intent = []
-side_effects_declared = [ "net_out", "clock" ]
 exports_declared = []
 invariants = []
+
+[effects_declared]
+"(file)" = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "UI entry point: mounts `App` into the `#root` element inside `StrictMode` and `ReactFlowProvider`, and loads the React Flow and app stylesheets. It exports nothing; importing it renders the app."

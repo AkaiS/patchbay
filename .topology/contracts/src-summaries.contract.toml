@@ -7,9 +7,16 @@ id = "src-summaries"
 source = "src/summaries.ts"
 title = ""
 intent = []
-side_effects_declared = [ "fs_read", "fs_write" ]
 exports_declared = [ "applySummaryAction(root: string, contracts: ContractDoc[], action: SummaryAction): boolean", "class SummaryWorker", "const FILE_KEY: \"(file)\"", "interface SummaryTarget", "interface WorkerEvents", "nextSummary(target: SummaryTarget, text: string): Summary", "pendingTargets(targets: SummaryTarget[]): SummaryTarget[]", "readModuleSummaries(root: string): Record<string, Summary>", "staleOverrides(targets: SummaryTarget[]): string[]", "summaryTargets(root: string, contracts: ContractDoc[]): SummaryTarget[]", "type Summarize", "type TargetKind", "writeSummary(root: string, target: Pick<SummaryTarget, \"kind\" | \"owner\" | \"key\">, summary: Summary | null): void" ]
 invariants = []
+
+[effects_declared]
+readModuleSummaries = [ "fs_read" ]
+summaryTargets = [ "fs_read" ]
+writeSummary = [ "fs_read", "fs_write" ]
+applySummaryAction = [ "fs_read", "fs_write" ]
+"SummaryWorker.setEnabled" = [ "fs_read", "fs_write" ]
+"SummaryWorker.kick" = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Computes summary targets for functions, files and modules with basis hashes and model prompts, reports pending and stale-override targets, stores summaries in contract and module TOML files, applies user summary actions, and provides SummaryWorker to write pending summaries concurrently."
@@ -112,18 +119,18 @@ basis = "sha256:ebe51df619c23271"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/modules.ts#buildTree", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/modules.ts#summarizedModules", "src/server/api.ts#ContractDoc", "src/server/api.ts#FILE_KEY", "src/server/api.ts#Summary", "src/server/api.ts#SummaryAction", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractFile", "src/topology/write.ts#renderContract", "src/types.ts#FunctionContract" ]
-imports = [ "src/modules.ts", "src/server/api.ts", "src/topology/write.ts", "src/types.ts" ]
+uses = [ "src/modules.ts#buildTree", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/modules.ts#summarizedModules", "src/server/api.ts#ContractDoc", "src/server/api.ts#FILE_KEY", "src/server/api.ts#Summary", "src/server/api.ts#SummaryAction", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractFile", "src/topology/write.ts#renderContract", "src/types.ts#FunctionContract", "src/usage.ts#CallUsage", "src/usage.ts#appendUsage" ]
+imports = [ "src/modules.ts", "src/server/api.ts", "src/topology/write.ts", "src/types.ts", "src/usage.ts" ]
 external_imports = [ "node:crypto", "node:fs", "node:path", "smol-toml" ]
-side_effects = [ "fs_read", "fs_write" ]
-tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > gives a barrel's effect diff the cause from the file it re-exports", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:cf8691dfefc23a947796172cadb555e128c9ec45541e19a7e508355fd34b40d8"
+side_effects = [ "fs_read", "fs_write", "clock" ]
+tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
+source_hash = "sha256:feab227753a14eed0bba0fdd0d211f815c98de311790c35d0bc70d3338fdc570"
 
 [[derived.functions]]
 name = "hash"
 exported = false
-line = 45
-end_line = 46
+line = 46
+end_line = 47
 signature = "(...parts: string[]): string"
 returns = "string"
 side_effects = []
@@ -140,8 +147,8 @@ optional = false
 [[derived.functions]]
 name = "intentText"
 exported = false
-line = 49
-end_line = 59
+line = 50
+end_line = 60
 signature = "(root: string, ids: string[]): string"
 returns = "string"
 side_effects = [ "fs_read" ]
@@ -161,13 +168,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#intentText", "fs.existsSync() at src/summaries.ts:51" ]
+path = [ "src/summaries.ts#intentText", "fs.existsSync() at src/summaries.ts:52" ]
 
 [[derived.functions]]
 name = "fnSignature"
 exported = false
-line = 61
-end_line = 63
+line = 62
+end_line = 64
 signature = "(fn: FunctionContract): string"
 returns = "string"
 side_effects = []
@@ -249,8 +256,8 @@ optional = false
 [[derived.functions]]
 name = "describeFunction"
 exported = false
-line = 65
-end_line = 80
+line = 66
+end_line = 81
 signature = "(fn: FunctionContract): string"
 returns = "string"
 side_effects = []
@@ -332,8 +339,8 @@ optional = false
 [[derived.functions]]
 name = "section"
 exported = false
-line = 82
-end_line = 84
+line = 83
+end_line = 85
 signature = "(title: string, body: string): string"
 returns = "string"
 side_effects = []
@@ -355,8 +362,8 @@ optional = false
 [[derived.functions]]
 name = "withCurrent"
 exported = false
-line = 86
-end_line = 88
+line = 87
+end_line = 89
 signature = "(parts: string[], current?: Summary): string"
 returns = "string"
 side_effects = []
@@ -393,8 +400,8 @@ optional = false
 [[derived.functions]]
 name = "modulePath"
 exported = false
-line = 90
-end_line = 93
+line = 91
+end_line = 94
 signature = "(root: string, modPath: string): string"
 returns = "string"
 side_effects = []
@@ -416,8 +423,8 @@ optional = false
 [[derived.functions]]
 name = "readModuleSummaries"
 exported = true
-line = 96
-end_line = 106
+line = 97
+end_line = 107
 signature = "(root: string): Record<string, Summary>"
 returns = "Record<string, Summary>"
 side_effects = [ "fs_read" ]
@@ -432,13 +439,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#readModuleSummaries", "fs.existsSync() at src/summaries.ts:99" ]
+path = [ "src/summaries.ts#readModuleSummaries", "fs.existsSync() at src/summaries.ts:100" ]
 
 [[derived.functions]]
 name = "summaryTargets"
 exported = true
-line = 109
-end_line = 231
+line = 110
+end_line = 232
 signature = "(root: string, contracts: ContractDoc[]): SummaryTarget[]"
 returns = "SummaryTarget[]"
 side_effects = [ "fs_read" ]
@@ -458,13 +465,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:111" ]
+path = [ "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:112" ]
 
 [[derived.functions]]
 name = "pendingTargets"
 exported = true
-line = 234
-end_line = 238
+line = 235
+end_line = 239
 signature = "(targets: SummaryTarget[]): SummaryTarget[]"
 returns = "SummaryTarget[]"
 side_effects = []
@@ -481,8 +488,8 @@ optional = false
 [[derived.functions]]
 name = "staleOverrides"
 exported = true
-line = 241
-end_line = 243
+line = 242
+end_line = 244
 signature = "(targets: SummaryTarget[]): string[]"
 returns = "string[]"
 side_effects = []
@@ -499,8 +506,8 @@ optional = false
 [[derived.functions]]
 name = "writeSummary"
 exported = true
-line = 246
-end_line = 276
+line = 247
+end_line = 277
 signature = "(root: string, target: Pick<SummaryTarget, \"kind\" | \"owner\" | \"key\">, summary: Summary | null): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
@@ -540,17 +547,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:264" ]
+path = [ "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:265" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:250" ]
+path = [ "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
 
 [[derived.functions]]
 name = "nextSummary"
 exported = true
-line = 279
-end_line = 283
+line = 280
+end_line = 284
 signature = "(target: SummaryTarget, text: string): Summary"
 returns = "Summary"
 side_effects = []
@@ -632,8 +639,8 @@ optional = false
 [[derived.functions]]
 name = "applySummaryAction"
 exported = true
-line = 294
-end_line = 313
+line = 295
+end_line = 314
 signature = "(root: string, contracts: ContractDoc[], action: SummaryAction): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
@@ -673,17 +680,17 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:264" ]
+path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:265" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:250" ]
+path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
 
 [[derived.functions]]
 name = "SummaryWorker.constructor"
 exported = true
-line = 332
-end_line = 338
+line = 334
+end_line = 340
 signature = "(root: string, readContracts: () => ContractDoc[], summarize: Summarize, events: WorkerEvents, concurrency?: number): S…"
 returns = "SummaryWorker"
 side_effects = []
@@ -730,8 +737,8 @@ optional = true
 [[derived.functions]]
 name = "SummaryWorker.busy"
 exported = true
-line = 340
-end_line = 342
+line = 342
+end_line = 344
 signature = "(): boolean"
 params = []
 returns = "boolean"
@@ -744,11 +751,11 @@ source_hash = "sha256:f36cbe5e8bfb3d1d"
 [[derived.functions]]
 name = "SummaryWorker.setEnabled"
 exported = true
-line = 348
-end_line = 355
+line = 350
+end_line = 357
 signature = "(on: boolean): Promise<void>"
 returns = "Promise<void>"
-side_effects = [ "fs_read", "fs_write" ]
+side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#pendingTargets", "src/summaries.ts#summaryTargets" ]
 called_by = [ "src/cli.ts#serve" ]
 source_hash = "sha256:df8aadb8a40f1ed3"
@@ -760,53 +767,65 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:111" ]
+path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:112" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:250" ]
+path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:396" ]
 
 [[derived.functions]]
 name = "SummaryWorker.kick"
 exported = true
-line = 357
-end_line = 364
+line = 359
+end_line = 366
 signature = "(): Promise<void>"
 params = []
 returns = "Promise<void>"
-side_effects = [ "fs_read", "fs_write" ]
+side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/summaries.ts#SummaryWorker.run" ]
 called_by = [ "src/cli.ts#serve", "src/summaries.ts#SummaryWorker.setEnabled" ]
 source_hash = "sha256:214f44fb3cd1ed0f"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:264" ]
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:265" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:250" ]
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:396" ]
 
 [[derived.functions]]
 name = "SummaryWorker.run"
 exported = false
-line = 366
-end_line = 416
+line = 368
+end_line = 421
 signature = "(): Promise<void>"
 params = []
 returns = "Promise<void>"
-side_effects = [ "fs_read", "fs_write" ]
-calls = [ "src/summaries.ts#nextSummary", "src/summaries.ts#pendingTargets", "src/summaries.ts#summaryTargets", "src/summaries.ts#writeSummary" ]
+side_effects = [ "fs_read", "fs_write", "clock" ]
+calls = [ "src/summaries.ts#nextSummary", "src/summaries.ts#pendingTargets", "src/summaries.ts#summaryTargets", "src/summaries.ts#writeSummary", "src/usage.ts#appendUsage" ]
 called_by = [ "src/summaries.ts#SummaryWorker.kick" ]
-source_hash = "sha256:d2a688d31e21d741"
+source_hash = "sha256:1a2b4d0fe74465da"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:264" ]
+path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:265" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:250" ]
+path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:396" ]
 
 [[derived.exports]]
 name = "readModuleSummaries"
@@ -872,7 +891,7 @@ kind = "interface"
 [[derived.exports]]
 name = "SummaryWorker"
 kind = "class"
-side_effects = [ "fs_read", "fs_write" ]
+side_effects = [ "fs_read", "fs_write", "clock" ]
 
 [[derived.state_types]]
 name = "TargetKind"

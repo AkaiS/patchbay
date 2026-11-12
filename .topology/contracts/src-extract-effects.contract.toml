@@ -7,10 +7,10 @@ id = "src-extract-effects"
 source = "src/extract/effects.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "analyzeEffects(project: Project, table: EffectTable): EffectAnalysis", "interface EffectAnalysis", "interface Unit" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides `analyzeEffects`, which classifies the external effects of every function, initializer and file top level in a `Project` using an `EffectTable`. It propagates them along call edges and returns an `EffectAnalysis` for per-unit, per-file and per-declaration effects and effect paths."
 basis = "sha256:a18eb6f01b1fbaf3"

@@ -7,10 +7,10 @@ id = "src-extract-functions"
 source = "src/extract/functions.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "const TOP_LEVEL: \"(top level)\"", "extractFunctions(project: Project, effects: EffectAnalysis): Map<string, FunctionContract[]>" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides `extractFunctions`, which builds a FunctionContract for every named function, method and function-valued member in the project's source files, keyed by file path. Also exports `TOP_LEVEL`, the caller name used for module top-level code in `called_by`."
 basis = "sha256:984eecf72de6fd4d"

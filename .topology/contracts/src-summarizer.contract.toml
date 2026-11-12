@@ -7,9 +7,12 @@ id = "src-summarizer"
 source = "src/summarizer.ts"
 title = ""
 intent = []
-side_effects_declared = [ "fs_read", "env_read" ]
-exports_declared = [ "anthropicSummarizer(opts?: SummarizerOptions): Summarize", "class RefusalError", "const SUMMARY_MODEL: \"claude-opus-5-5\"", "const SUMMARY_MODELS: readonly [\"claude-opus-5-5\", \"claude-sonnet-5-5\", \"claude-haiku-5-5\"]", "const SYSTEM_PROMPT: \"You write the purpose of one function, file or module in a TypeScript codebase. Patchbay shows the purpose under the item's name on a canvas, so a reader can see what the item does without opening t…", "hasCredentials(env?: ProcessEnv): boolean", "interface SummarizerOptions", "interface SummaryCall", "summaryCall(opts?: SummarizerOptions): (input: string) => Promise<SummaryCall>" ]
+exports_declared = [ "class RefusalError", "claudeSummarizer(opts?: SummarizerOptions): Summarize", "const SUMMARY_MODEL: \"claude-opus-5-5\"", "const SUMMARY_MODELS: readonly [\"claude-opus-5-5\", \"claude-sonnet-5-5\", \"claude-haiku-5-5\"]", "const SYSTEM_PROMPT: \"You write the purpose of one function, file or module in a TypeScript codebase. Patchbay shows the purpose under the item's name on a canvas, so a reader can see what the item does without opening t…", "interface SummarizerOptions", "interface SummaryCall", "isLoginError(message: string): boolean", "summaryCall(opts?: SummarizerOptions): (input: string) => Promise<SummaryCall>" ]
 invariants = []
+
+[effects_declared]
+summaryCall = [ "env_read" ]
+claudeSummarizer = [ "env_read" ]
 
 [summaries."(file)"]
 text = "Provides Claude-backed purpose summarization: `claudeSummarizer` and `summaryCall` send each input to Claude Code in one tool-free turn using `SYSTEM_PROMPT`, plus `SUMMARY_MODEL`/`SUMMARY_MODELS`, `RefusalError` and `isLoginError`; reads `process.env`."
@@ -37,19 +40,19 @@ basis = "sha256:ab5d6334f8d2c154"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/summaries.ts#Summarize" ]
-imports = [ "src/summaries.ts" ]
+uses = [ "src/summaries.ts#Summarize", "src/usage.ts#CallUsage" ]
+imports = [ "src/summaries.ts", "src/usage.ts" ]
 external_imports = [ "@anthropic-ai/claude-agent-sdk" ]
 side_effects = [ "env_read" ]
 state_types = []
 tests = [ "test/summary-eval.test.ts > formatCheck > applies the summarizer prompt's checkable rules", "test/summary-eval.test.ts > purpose judge > asks the judge model for structured output and scores the verdict", "test/summary-eval.test.ts > purpose judge > attaches the judge's billed usage to a grading failure", "test/summary-eval.test.ts > purpose judge > fails faithful on any unsupported or contradicted claim, and complete on a missing caller fact", "test/summary-eval.test.ts > purpose judge > never passes an empty purpose, even if the judge finds no claims to reject", "test/summary-eval.test.ts > summaryCall > runs one turn on the chosen model with the summarizer prompt, no tools and no settings", "test/summary-eval.test.ts > summaryCall > throws RefusalError on a refusal, and the error text on a failed turn" ]
-source_hash = "sha256:0498b422872c87c9221f73d6c0d725b96316606c138e828198f6b0532f22f7eb"
+source_hash = "sha256:cdaa0c8d7903856b7e9bcc3c11faa9e5841ddbb22ffc21fd936b84424ded9d18"
 
 [[derived.functions]]
 name = "RefusalError.constructor"
 exported = true
-line = 42
-end_line = 44
+line = 43
+end_line = 45
 signature = "(call: Omit<SummaryCall, \"text\">): RefusalError"
 returns = "RefusalError"
 side_effects = []
@@ -64,10 +67,33 @@ type = "Omit<SummaryCall, \"text\">"
 optional = false
 
 [[derived.functions]]
+name = "sum"
+exported = false
+line = 49
+end_line = 50
+signature = "(models: Record<string, Partial<Record<UsageKey, number>>>, key: UsageKey): number"
+returns = "number"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summarizer.ts#summaryCall" ]
+source_hash = "sha256:01dc16ca344b626f"
+
+[[derived.functions.params]]
+name = "models"
+type = "Record<string, Partial<Record<UsageKey, number>>>"
+optional = false
+
+[[derived.functions.params]]
+name = "key"
+type = "UsageKey"
+optional = false
+
+[[derived.functions]]
 name = "isLoginError"
 exported = true
-line = 48
-end_line = 50
+line = 53
+end_line = 55
 signature = "(message: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -84,14 +110,14 @@ optional = false
 [[derived.functions]]
 name = "summaryCall"
 exported = true
-line = 59
-end_line = 93
+line = 64
+end_line = 107
 signature = "(opts?: SummarizerOptions): (input: string) => Promise<SummaryCall>"
 returns = "(input: string) => Promise<SummaryCall>"
 side_effects = [ "env_read" ]
-calls = [ "src/summarizer.ts#RefusalError.constructor" ]
+calls = [ "src/summarizer.ts#RefusalError.constructor", "src/summarizer.ts#sum" ]
 called_by = [ "src/summarizer.ts#claudeSummarizer" ]
-source_hash = "sha256:686d75ecd092b6cc"
+source_hash = "sha256:89fcfbfdfd0117d2"
 
 [[derived.functions.params]]
 name = "opts"
@@ -110,19 +136,19 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/summarizer.ts#summaryCall", "process.env at src/summarizer.ts:72" ]
+path = [ "src/summarizer.ts#summaryCall", "process.env at src/summarizer.ts:77" ]
 
 [[derived.functions]]
 name = "claudeSummarizer"
 exported = true
-line = 96
-end_line = 99
+line = 110
+end_line = 116
 signature = "(opts?: SummarizerOptions): Summarize"
 returns = "Summarize"
 side_effects = [ "env_read" ]
 calls = [ "src/summarizer.ts#summaryCall" ]
 called_by = [ "src/cli.ts#serve" ]
-source_hash = "sha256:cd86e4932742c2a0"
+source_hash = "sha256:a985df1eb6e3ea3a"
 
 [[derived.functions.params]]
 name = "opts"
@@ -141,7 +167,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#summaryCall", "process.env at src/summarizer.ts:72" ]
+path = [ "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#summaryCall", "process.env at src/summarizer.ts:77" ]
 
 [[derived.exports]]
 name = "isLoginError"

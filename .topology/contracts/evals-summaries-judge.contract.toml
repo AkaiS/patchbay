@@ -7,9 +7,11 @@ id = "evals-summaries-judge"
 source = "evals/summaries/judge.ts"
 title = ""
 intent = []
-side_effects_declared = [ "env_read" ]
 exports_declared = [ "const JUDGE_MODEL: string", "const JUDGE_SCHEMA: { readonly type: \"object\"; readonly additionalProperties: false; readonly required: readonly [\"claims\", \"main_behavior_stated\", \"missing_caller_facts\", \"explanation\"]; readonly properties: { readonly…", "const JUDGE_SYSTEM: \"You check one \\\"purpose\\\" written for an item (a function, file or module) of a TypeScript codebase. A purpose is one or two sentences, shown under the item's name, that say what the item does for i…", "formatCheck(text: string): { ok: boolean; words: number; problems: string[]; }", "interface Graded", "interface JudgeVerdict", "judge(client: Anthropic, item: string, purpose: string): Promise<Graded>" ]
 invariants = []
+
+[effects_declared]
+judge = [ "env_read" ]
 
 [summaries."(file)"]
 text = "Grades purposes for the eval: `formatCheck` checks a text against the format rules, and `judge` asks `JUDGE_MODEL` (overridable via `EVAL_JUDGE_MODEL`) to verify each claim, returning `Graded` scores or throwing a grader error."

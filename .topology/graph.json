@@ -112,6 +112,11 @@
       "source": "src/types.ts"
     },
     {
+      "id": "src-usage",
+      "layer": "contract",
+      "source": "src/usage.ts"
+    },
+    {
       "id": "src-watcher",
       "layer": "contract",
       "source": "src/watcher.ts"
@@ -445,6 +450,12 @@
     },
     {
       "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-usage",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "src-summaries",
       "to": "src-modules",
       "type_only": false
@@ -469,8 +480,20 @@
     },
     {
       "kind": "imports",
+      "from": "src-summaries",
+      "to": "src-usage",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "src-summarizer",
       "to": "src-summaries",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-summarizer",
+      "to": "src-usage",
       "type_only": true
     },
     {
@@ -490,6 +513,18 @@
       "from": "src-topology-write",
       "to": "src-types",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-usage",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-usage",
+      "to": "src-topology-write",
+      "type_only": false
     },
     {
       "kind": "imports",
@@ -688,6 +723,12 @@
       "from": "ui-src-stagedpanel",
       "to": "src-server-api",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-stagedpanel",
+      "to": "ui-src-cards",
+      "type_only": false
     }
   ]
 }

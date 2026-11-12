@@ -32,7 +32,7 @@ The primary goal is that the user does not lose track of the codebase's structur
 - **Derived field** — a field the extractor recomputes from source on every file change. Never edited by hand or by an agent.
 - **Authored field** — a field written by the user or an agent, changed only through an accepted staged diff.
 - **Staged diff** — a proposed `+` / `−` change to one authored field of one node. Stored in `.topology/.streams/` until accepted or reverted. Drift diffs are not stored: they are recomputed from the contract files on every read, and only the ids of reverted ones are stored (`.streams/reverted.json`).
-- **Drift** — a state where an authored field contradicts a derived field (e.g. `side_effects_declared` lacks `net_out` but the derived `side_effects` includes it).
+- **Drift** — a state where an authored field contradicts a derived field (e.g. `effects_declared` lists no `net_out` for `ping`, but the derived effects of `ping` include it).
 - **Discussion** — a multi-turn agent conversation bound to a set of nodes. Ends with Resolve or Clear.
 - **Async Worker** — a background agent task that writes its result to a new or existing node.
 - **Collapse level** — the directory depth at which Contract Nodes are grouped on the canvas.
@@ -59,9 +59,12 @@ source = "src/billing/invoice.ts"
 # ---- authored fields ----
 title = "Invoice builder"
 intent = ["prd-0002-checkout"]       # ids of Intent Nodes this contract comes from: why it exists
-side_effects_declared = []           # what the module is allowed to do
 exports_declared = ["buildInvoice(cart: Cart, tax: TaxTable): Invoice", "type Invoice"]  # accepted export lines
 invariants = ["inv-invoice-total-nonneg"]   # ids of Intent invariants this module must satisfy
+
+[effects_declared]                   # what each exported function is allowed to do (§5.4)
+buildInvoice = []
+"(file)" = []                        # top-level code and exported values; omitted when empty
 
 # ---- summarized fields (written by a model, §3.1.2) ----
 [summaries."(file)"]
@@ -279,11 +282,11 @@ Uses the TypeScript compiler API (`ts.createProgram` with the repo's `tsconfig.j
 ### 5.4 Drift detection
 
 After extraction, compare derived fields to authored fields and stage a diff for each mismatch:
-- `side_effects` contains an effect not in `side_effects_declared` (`+`), or `side_effects_declared` lists an effect `side_effects` no longer has (`−`).
+- Effects, per exported function: `effects_declared.<name>` is compared to that function's derived `side_effects` (transitive, so a private helper's effects count in every exported function that reaches it). A method of an exported class is keyed `Class.method`. Effects that no exported function has (top-level code, exported values such as `export const loader = new DataLoader(batch)`) are compared under `"(file)"`. A barrel declares nothing for what it re-exports: the file that declares the function does. An effect the code gained is `+` on the function that gained it, even when another function in the file already declares it; an effect it lost is `−`. The diff's cause is the shortest call path from that function to the call site.
 - An export was added, removed, or its signature changed: `exports_declared` is compared to the derived `exports`, one line per export (`name(params): T` for functions, `<kind> name: T` for consts, `<kind> name` for types). A changed signature is a `−` of the old line and a `+` of the new one. Signatures longer than the extractor's truncation limit are compared truncated. A type's body is not compared, only its name.
 - A test listed in an `enforced_by` no longer exists. (Step 4: invariants do not exist yet.)
 
-`patchbay init` seeds `side_effects_declared` and `exports_declared` from the derived fields for contracts that have never had them, so the first run shows no drift: init means "the code as it is now is the accepted contract". The watcher never seeds, so a file created while it runs has every effect and export staged as `+`. A contract whose source file was deleted is left on disk, left out of `/api/graph`, and counted as "stale" in the top bar.
+`patchbay init` seeds `effects_declared` and `exports_declared` from the derived fields for contracts that have never had them, so the first run shows no drift: init means "the code as it is now is the accepted contract". The watcher never seeds, so a file created while it runs has every effect and export staged as `+`. A contract whose source file was deleted is left on disk, left out of `/api/graph`, and counted as "stale" in the top bar.
 
 ## 6. Invariants and enforcement
 
@@ -330,12 +333,12 @@ Accepting a staged diff on a Contract Node's authored field may start a code-cha
 2. linked tests pass,
 3. the extractor's re-run shows no drift for that node.
 
-If the agent cannot satisfy the contract (e.g. needs an undeclared side effect), it stages a diff proposing either a change to `side_effects_declared` or a split into two modules.
+If the agent cannot satisfy the contract (e.g. needs an undeclared side effect), it stages a diff proposing either a change to `effects_declared` or a split into two modules.
 
 ## 8. CLI and on-disk footprint
 
 - `patchbay [dir] [--port N] [--no-open]` — start the server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser, and watch `dir` (§5.1). Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes, edges, drift, stale contracts), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node), `GET /api/events` (server-sent events), `POST /api/diffs/accept` and `POST /api/diffs/revert` with `{ "ids": [...] }`, `POST /api/summaries` with `{ "target", "action": "confirm" | "override" | "regenerate", "text"? }`, and `POST /api/summaries/enabled` with `{ "enabled": boolean }`. Purpose flags: `--no-summaries` and `--summary-model ID` (§3.1.2). The POST endpoints accept only `application/json` and reject a request whose `Origin` is not the server's own, so another web page cannot accept diffs.
-- `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes (authored fields empty, except `side_effects_declared` and `exports_declared`, seeded from the derived fields, §5.4), list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
+- `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes (authored fields empty, except `effects_declared` and `exports_declared`, seeded from the derived fields, §5.4), list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
 - `patchbay test [dir]` — run tests and record results.
 
 ```
@@ -383,4 +386,5 @@ Each entry names what rev 2 said, what was built instead, and where the rev 2 te
 
 | Date | Section | Rev 2 | Built | Rev 2 text | Revisit |
 |---|---|---|---|---|---|
+| 2026-11-12 | §3.1, §5.4 Effects | One authored list per file, `side_effects_declared`, compared to the file's derived `side_effects`. | `effects_declared`: one list per exported function plus `"(file)"`. Once a file declared an effect, a second function picking it up staged nothing; now it stages a diff on that function. Contracts with the old field are migrated: each function keeps the effects the old list allowed, and the rest are staged. | This row. To go back: replace `effects_declared` with the union of its lists as `side_effects_declared`, and compare it to `derived.side_effects` (`contractDrift` in `src/drift.ts`). | After step 4, if per-function diffs are too many to review. |
 | 2026-11-11 | §3.1.2 Purpose | `purpose` is authored and comes from an Intent Node through `purpose_source` (`stated` / `inferred`). Agents do not draft purposes. Empty until step 4. | A model writes every function, file and module purpose as a summarized field. The user confirms, edits or regenerates it. `intent = [...]` holds the Intent Node ids separately. | §3.1.2 "Rev 2 design (not built)", with the steps to go back. | After step 4 (Intent tab). |

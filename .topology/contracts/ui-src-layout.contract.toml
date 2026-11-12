@@ -7,10 +7,10 @@ id = "ui-src-layout"
 source = "ui/src/layout.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "collapseInPlace(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: string[]): Map<string, Pos>", "computeFrames(openFolders: string[], children: (folder: string) => { cards: string[]; folders: string[]; }, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>", "const FRAME_INSET: { left: number; right: number; top: number; bottom: number; }", "expandInPlace(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: string[], internalEdges: { from: string; to: string; }[], kept: string[]): Map<string, Pos>", "interface Box", "interface LayoutLevel", "interface Pos", "layoutLR(boxes: Box[], edges: { from: string; to: string; }[]): Map<string, Pos>", "layoutNested(level: LayoutLevel): Map<string, Pos>", "resizeInPlace(prev: Map<string, Pos>, oldHeight: (key: string) => number, sizeOf: (key: string) => Size, columnOf: (key: string) => { x: number; width: number; }): Map<string, Pos>", "type Rect", "type Size" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Canvas layout for cards and open-folder frames: dagre left-to-right and nested layouts (`layoutLR`, `layoutNested`), frame rectangles (`computeFrames`), and incremental position updates (`expandInPlace`, `collapseInPlace`, `resizeInPlace`) that return new position maps without mutating input."
 basis = "sha256:af566b351b6c2f96"

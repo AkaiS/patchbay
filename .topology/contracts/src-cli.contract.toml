@@ -7,9 +7,11 @@ id = "src-cli"
 source = "src/cli.ts"
 title = ""
 intent = []
-side_effects_declared = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
 exports_declared = []
 invariants = []
+
+[effects_declared]
+"(file)" = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
 
 [summaries."(file)"]
 text = "The `patchbay` command-line entry point: `patchbay init [dir]` writes the contract topology, and `patchbay [dir]` serves the canvas, watches the repo and writes purposes. Exits 1 if the UI isn't built, 2 for an invalid `--summary-model`."
@@ -23,7 +25,7 @@ status = "unreviewed"
 
 [summaries.init]
 text = "Extracts the codebase at `dir` and writes its contract topology with `writeTopology` (seeding new nodes), then logs a summary to the console: timing, node and edge counts, test coverage, side-effect tallies, and stale contracts left in place."
-basis = "sha256:f17ff52e5cc3286e"
+basis = "sha256:cfdf28d6490a559f"
 status = "unreviewed"
 
 [summaries.option]
@@ -33,7 +35,7 @@ status = "unreviewed"
 
 [summaries.serve]
 text = "Starts the Patchbay server for `dir` on `port`, initializing or refreshing the topology first, then watches the repo and pushes events. Optionally runs a `SummaryWorker` with `model` and opens the browser; sets exit code 1 if the UI isn't built."
-basis = "sha256:ff881b43d447192b"
+basis = "sha256:d8a7e3b0c31b82c1"
 status = "unreviewed"
 
 [derived]
@@ -65,11 +67,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:77" ]
+path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:78" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:70" ]
+path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:71" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -118,7 +120,7 @@ path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:55" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#serve", "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:70" ]
+path = [ "src/cli.ts#serve", "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:71" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"

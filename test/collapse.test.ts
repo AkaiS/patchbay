@@ -10,7 +10,7 @@ function contract(source: string, extra: Partial<ContractDoc["derived"]> = {}): 
     source,
     title: "",
     intent: [],
-    side_effects_declared: [],
+    effects_declared: {},
     exports_declared: [],
     invariants: [],
     contract_file: `.topology/contracts/${id}.contract.toml`,

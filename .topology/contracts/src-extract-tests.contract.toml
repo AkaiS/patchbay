@@ -7,10 +7,10 @@ id = "src-extract-tests"
 source = "src/extract/tests.ts"
 title = ""
 intent = []
-side_effects_declared = []
 exports_declared = [ "extractTestIds(sf: SourceFile, rel: string): string[]" ]
 invariants = []
 
+[effects_declared]
 [summaries."(file)"]
 text = "Provides `extractTestIds`, which statically reads a parsed vitest/jest file and returns one ID per test case as `<rel> > <suite titles> > <case title>`, skipping calls whose titles are not literals."
 basis = "sha256:3dd2aa5ccc3af8bc"
