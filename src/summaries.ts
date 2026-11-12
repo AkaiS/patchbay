@@ -34,6 +34,12 @@ export interface SummaryTarget {
   owner: string;
   /** Key in the owner's summaries: function name, `(file)`, or `` for a module. */
   key: string;
+  /**
+   * Targets whose purposes are part of this target's input: a file's functions, a
+   * module's files and interface functions. Their purpose text is part of `basis`, and
+   * the worker writes this target only after none of them is pending.
+   */
+  inputs: string[];
 }
 
 const hash = (...parts: string[]) =>
@@ -118,6 +124,7 @@ export function summaryTargets(root: string, contracts: ContractDoc[]): SummaryT
         owner: c.id,
         key: fn.name,
         current,
+        inputs: [],
         basis: hash(fn.source_hash, describeFunction(fn), intent),
         input: withCurrent(
           [
@@ -134,6 +141,7 @@ export function summaryTargets(root: string, contracts: ContractDoc[]): SummaryT
     const fnList = c.derived.functions
       .map((fn) => `- ${fnSignature(fn)}${fn.exported ? " (exported)" : ""}${c.summaries?.[fn.name] ? `: ${c.summaries[fn.name].text}` : ""}`)
       .join("\n");
+    const fnPurposes = c.derived.functions.map((fn) => `${fn.name}\u0001${c.summaries?.[fn.name]?.text ?? ""}`);
     const exportsList = c.derived.exports
       .map((e) => `- ${e.kind} ${e.name}${e.reexported_from ? ` (re-exported from ${e.reexported_from})` : ""}`)
       .join("\n");
@@ -144,7 +152,8 @@ export function summaryTargets(root: string, contracts: ContractDoc[]): SummaryT
       owner: c.id,
       key: FILE_KEY,
       current,
-      basis: hash(c.derived.source_hash, intent),
+      inputs: c.derived.functions.map((fn) => `fn:${c.source}#${fn.name}`),
+      basis: hash(c.derived.source_hash, intent, ...fnPurposes),
       input: withCurrent(
         [
           `Write the purpose of the file \`${c.source}\`: what it provides to the rest of the codebase.`,
@@ -167,7 +176,16 @@ export function summaryTargets(root: string, contracts: ContractDoc[]): SummaryT
     const mod = moduleContract(tree, fns, p);
     const files = contracts.filter((c) => c.source.startsWith(p + "/"));
     const current = modules[p];
-    const entries = (mod.interface.length > 0 ? mod.interface.map((e) => e.id) : mod.entryExports.map((r) => r.id)).map(
+    const entryIds = mod.interface.length > 0 ? mod.interface.map((e) => e.id) : mod.entryExports.map((r) => r.id);
+    const entryFns = entryIds.filter((id) => {
+      const i = id.lastIndexOf("#");
+      return bySource.get(id.slice(0, i))?.derived.functions.some((f) => f.name === id.slice(i + 1));
+    });
+    const purposeOf = (id: string) => {
+      const i = id.lastIndexOf("#");
+      return bySource.get(id.slice(0, i))?.summaries?.[id.slice(i + 1)]?.text ?? "";
+    };
+    const entries = entryIds.map(
       (id) => {
         const i = id.lastIndexOf("#");
         const c = bySource.get(id.slice(0, i));
@@ -184,7 +202,14 @@ export function summaryTargets(root: string, contracts: ContractDoc[]): SummaryT
       owner: p,
       key: "",
       current,
-      basis: hash(p, ...files.map((c) => c.derived.source_hash).sort(), ...mod.interface.map((e) => e.id)),
+      inputs: [...files.map((c) => `file:${c.source}`), ...entryFns.map((id) => `fn:${id}`)],
+      basis: hash(
+        p,
+        ...files.map((c) => c.derived.source_hash).sort(),
+        ...mod.interface.map((e) => e.id),
+        ...files.map((c) => `${c.source}\u0001${c.summaries?.[FILE_KEY]?.text ?? ""}`).sort(),
+        ...entryFns.map((id) => `${id}\u0001${purposeOf(id)}`),
+      ),
       input: withCurrent(
         [
           `Write the purpose of the module (folder) \`${p}\`: what its interface lets the rest of the codebase do.`,
@@ -326,8 +351,13 @@ export class SummaryWorker {
     this.running = true;
     // Targets whose call failed in this run are not retried until the next kick.
     const failed = new Set<string>();
-    const pending = () =>
-      pendingTargets(summaryTargets(this.root, this.readContracts())).filter((t) => !failed.has(t.id));
+    // A target waits while any of its inputs is pending or failed in this run, so a
+    // module is never written from files that have no purpose yet.
+    const pending = () => {
+      const all = pendingTargets(summaryTargets(this.root, this.readContracts()));
+      const waiting = new Set(all.map((t) => t.id));
+      return all.filter((t) => !failed.has(t.id) && !t.inputs.some((id) => waiting.has(id)));
+    };
     try {
       do {
         this.again = false;

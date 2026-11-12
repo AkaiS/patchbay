@@ -165,6 +165,33 @@ describe("summary queue", () => {
     expect(contractSummaries(root, "src-pure")).toEqual(before);
   });
 
+  it("a module waits for its files' purposes: a failed file call leaves the module unwritten", async () => {
+    const root = freshRepo();
+    const { summarize, inputs } = fakeSummarizer();
+    const errors = await runWorker(root, async (input) => {
+      if (input.startsWith("Write the purpose of the file `src/pure.ts`")) throw new Error("overloaded");
+      return summarize(input);
+    });
+    expect(errors).toHaveLength(1);
+    expect(inputs.some((i) => i.includes("module (folder) `src`"))).toBe(false);
+    expect(readModuleSummaries(root).src).toBeUndefined();
+
+    await runWorker(root, summarize);
+    const modInput = inputs.find((i) => i.includes("module (folder) `src`"))!;
+    expect(modInput).toContain("- src/pure.ts: P: Write the purpose of the file `src/pure.ts`");
+    expect(pendingIds(root)).toEqual([]);
+  });
+
+  it("a changed file purpose queues its module, and a changed function purpose queues its file", async () => {
+    const root = freshRepo();
+    await runWorker(root, fakeSummarizer().summarize);
+    applySummaryAction(root, readGraph(root).contracts, { target: "fn:src/pure.ts#add", action: "override", text: "Sums a and b." });
+    expect(pendingIds(root)).toContain("file:src/pure.ts");
+    await runWorker(root, fakeSummarizer().summarize);
+    applySummaryAction(root, readGraph(root).contracts, { target: "file:src/pure.ts", action: "override", text: "Pure math." });
+    expect(pendingIds(root)).toEqual(["mod:src"]);
+  });
+
   it("stops after a batch in which every call fails, and leaves the targets queued", async () => {
     const root = freshRepo();
     const total = pendingTargets(summaryTargets(root, readGraph(root).contracts)).length;
