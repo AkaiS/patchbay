@@ -18,20 +18,20 @@ external_imports = [ "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:c5a1ec755be5ef97e5e77c20ab510716fecf9d0385647971283ad89202572c60"
+source_hash = "sha256:a01512a5d98d7702176aa51cdda9e6f542d54df79268e07c5677e3d4b37764d5"
 
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 27
-end_line = 80
+line = 28
+end_line = 82
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/IntentLayer.tsx#NewRequest", "ui/src/IntentLayer.tsx#RequestCard" ]
+calls = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/IntentLayer.tsx#RequestCard" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:f112c9c254ce1c4d"
+source_hash = "sha256:72d329809653b71b"
 
 [[derived.functions.params]]
 name = "props"
@@ -41,11 +41,6 @@ optional = false
 [[derived.functions.params.fields]]
 name = "graph"
 type = "GraphPayload"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "startRequest"
-type = "(title: string, text: string) => Promise<void>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -74,48 +69,10 @@ type = "string | null"
 optional = false
 
 [[derived.functions]]
-name = "NewRequest"
-exported = false
-line = 82
-end_line = 111
-signature = "({ start }: { start: IntentLayerProps[\"startRequest\"]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@t…"
-returns = "React.JSX.Element"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:c91695ad7b01f486"
-
-[[derived.functions.params]]
-name = "{ start }"
-type = "{ start: IntentLayerProps[\"startRequest\"]; }"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "start"
-type = "(title: string, text: string) => Promise<void>"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "type"
-type = "any"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "props"
-type = "any"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "key"
-type = "string | null"
-optional = false
-
-[[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 113
-end_line = 164
+line = 84
+end_line = 135
 signature = "({ node, diffs, graph, setActive, setStatus }: { node: IntentNode; diffs: StagedDiff[]; graph: GraphPayload; } & Intent…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -145,10 +102,76 @@ type = "string | null"
 optional = false
 
 [[derived.functions]]
+name = "sections"
+exported = false
+line = 144
+end_line = 154
+signature = "(md: string, title: string): Section[]"
+returns = "Section[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#DocCard" ]
+source_hash = "sha256:9a28daae9d7b418d"
+
+[[derived.functions.params]]
+name = "md"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "title"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "DocCard"
+exported = false
+line = 157
+end_line = 195
+signature = "({ node, graph }: { node: IntentNode; graph: GraphPayload; }): import(\"/Users/akaisenghor/Projects/patchbay/node_module…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/IntentLayer.tsx#sections" ]
+called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:bd44c47f1377cbee"
+
+[[derived.functions.params]]
+name = "{ node, graph }"
+type = "{ node: IntentNode; graph: GraphPayload; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "node"
+type = "IntentNode"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "graph"
+type = "GraphPayload"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 166
-end_line = 234
+line = 197
+end_line = 265
 signature = "({ node, graph }: { node: IntentNode; graph: GraphPayload; }): import(\"/Users/akaisenghor/Projects/patchbay/node_module…"
 returns = "React.JSX.Element"
 side_effects = []

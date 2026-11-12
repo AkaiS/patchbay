@@ -163,15 +163,15 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:99" ]
+path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:110" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:128" ]
+path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:139" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#request", "src/intent.ts#startRequest", "new Date() at src/intent.ts:85" ]
+path = [ "src/cli.ts#request", "src/intent.ts#startRequest", "new Date() at src/intent.ts:96" ]
 
 [[derived.functions]]
 name = "flag"

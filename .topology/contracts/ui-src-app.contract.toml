@@ -60,7 +60,7 @@ external_imports = [ "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:a5b176cbb73820197d68e2af6d29c556dd1d4a3d26deba675d4f3d2f8e2dcab9"
+source_hash = "sha256:3184a76a17cf0feac8d13a25b0d5b0951e5d67e8de715f4e0b69393507d9946d"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -154,7 +154,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:768d797c63ff33da"
+source_hash = "sha256:c9d23aafec49b336"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
@@ -268,24 +268,29 @@ optional = false
 [[derived.functions]]
 name = "RequestChip"
 exported = false
-line = 299
-end_line = 318
-signature = "({ graph, stop, open }: { graph: GraphPayload; stop: () => Promise<void>; open: () => void; }): import(\"/Users/akaiseng…"
+line = 300
+end_line = 338
+signature = "({ graph, start, stop, open, }: { graph: GraphPayload; start: (title: string, text: string) => Promise<void>; stop: () …"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = []
+calls = [ "ui/src/App.tsx#NewRequest" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:809e33d9b89b6a73"
+source_hash = "sha256:8204485cee155250"
 
 [[derived.functions.params]]
-name = "{ graph, stop, open }"
-type = "{ graph: GraphPayload; stop: () => Promise<void>; open: () => void; }"
+name = "{\n  graph,\n  start,\n  stop,\n  open,\n}"
+type = "{ graph: GraphPayload; start: (title: string, text: string) => Promise<void>; stop: () => Promise<void>; open: () => vo…"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "graph"
 type = "GraphPayload"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "start"
+type = "(title: string, text: string) => Promise<void>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -314,10 +319,53 @@ type = "string | null"
 optional = false
 
 [[derived.functions]]
+name = "NewRequest"
+exported = false
+line = 340
+end_line = 371
+signature = "({ start, close }: { start: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#RequestChip" ]
+source_hash = "sha256:429b1b2a26e10bf4"
+
+[[derived.functions.params]]
+name = "{ start, close }"
+type = "{ start: (title: string, text: string) => Promise<void>; close: () => void; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "start"
+type = "(title: string, text: string) => Promise<void>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "close"
+type = "() => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
 name = "tokens"
 exported = false
-line = 320
-end_line = 320
+line = 373
+end_line = 373
 signature = "(n: number): string"
 returns = "string"
 side_effects = []
@@ -334,8 +382,8 @@ optional = false
 [[derived.functions]]
 name = "usageLine"
 exported = false
-line = 323
-end_line = 338
+line = 376
+end_line = 391
 signature = "(u: SummaryState[\"usage\"] | undefined): string"
 returns = "string"
 side_effects = []
@@ -397,8 +445,8 @@ optional = false
 [[derived.functions]]
 name = "PurposeBadge"
 exported = false
-line = 341
-end_line = 393
+line = 394
+end_line = 446
 signature = "({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void>; }): import(\"/Users/akaisenghor/…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -440,8 +488,8 @@ optional = false
 [[derived.functions]]
 name = "ContractCanvas"
 exported = false
-line = 395
-end_line = 886
+line = 448
+end_line = 939
 signature = "({ graph, act, summarize, }: { graph: GraphPayload; act: (action: \"accept\" | \"revert\", ids: string[]) => void; summariz…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]

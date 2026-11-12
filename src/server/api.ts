@@ -108,8 +108,10 @@ export interface IntentNode {
   title: string;
   /** Path relative to the repo root. */
   file: string;
-  /** Markdown body. For a request: what the user asked, in their words. */
+  /** Markdown body. For a request: what the user asked, in their words. With `source`, the text of that file. */
   body: string;
+  /** Repo-relative path of an existing doc this node stands for (a PRD written before Patchbay, say). Its text is the body. */
+  source?: string;
   purpose?: string;
   chosen?: string;
   rejected: string[];

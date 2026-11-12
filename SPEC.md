@@ -192,6 +192,10 @@ File: `.topology/intent/<id>.<kind>.md` with kind `adr`, `prd`, `ticket`, `invar
 
 Tickets are Intent Nodes, not task-tracker items: breaking a PRD into tickets often forces intent to be declared that the PRD left implicit. A ticket links to the PRD it came from (`parent: prd-…`) and can be a contract's purpose source.
 
+`source: <repo path>` makes an Intent Node stand for a doc that already exists (a `SPEC.md` written before Patchbay). The node's body is that file's text, read on every load, so the doc is not copied and cannot go stale. The Intent tab shows the doc as an outline of its `#`–`###` headings, each section opened in place. A missing source, or one outside the repo, is listed as an unreadable file. Edits to any `.md` file outside skipped folders refresh the canvas.
+
+**Intent produces nodes (direction, not built).** A request, spec or ticket can produce staged diffs and new nodes of any layer: Contract Nodes, Data Nodes, or other Intent Nodes (breaking a PRD into tickets). Intent Nodes nest through `parent` the way functions nest in files and files in modules: a PRD collapses to one card and expands into its tickets, a ticket into its requests. New Intent Nodes a request produces are staged like diffs and linked to that request.
+
 ```yaml
 ---
 id: adr-0003-invoice-is-pure
@@ -226,9 +230,9 @@ created: 2026-11-12T09:32:00.000Z
 I can see this being pretty intensive on someone's usage, so I want it to be something that can be toggled on or off.
 ```
 
-- **Active request.** At most one request is active per repo, stored in `.topology/.streams/active-request.json` (not committed: it is one person's working state). Whoever makes the change sets it: the agent with `patchbay request start <title> --text <the user's words>`, or the user from the Intent tab. `patchbay request stop` clears it; `patchbay request done` marks the request done and clears it.
+- **Active request.** At most one request is active per repo, stored in `.topology/.streams/active-request.json` (not committed: it is one person's working state). Whoever makes the change sets it: the agent with `patchbay request start <title> --text <the user's words>`, or the user from the top bar. `patchbay request stop` clears it; `patchbay request done` marks the request done and clears it.
 - **Linking diffs.** Drift diffs are recomputed from the code, so nothing in them says why they happened. When the server first sees a drift diff id, it records the active request for it, or null when none is active, in `.topology/.streams/diff-origins.json`. A diff keeps that link until it is gone (accepted, or the code changed back); if the same drift comes back later, it is linked to whatever is active then. Starting a request never claims diffs that were already staged.
-- **Showing it.** The Staged list groups diffs by request: the active request first, then the others newest first, then "Not linked to a request". The top bar shows the active request, with ✕ to stop it. The Intent tab lists requests with how many staged diffs and which files each one has.
+- **Showing it.** The Staged list groups diffs by request: the active request first, then the others newest first, then "Not linked to a request". The top bar shows the active request, with ✕ to stop it, or "+ Request", which opens a form over the current tab. The Intent tab lists requests with how many staged diffs and which files each one has.
 - Open: promoting a request to a ticket or an ADR, and linking a request to Contract Nodes once its diffs are accepted (accepted diffs leave no record today).
 
 ### 3.3 Data Nodes (layer `data`)
@@ -245,7 +249,9 @@ Stored in `.topology/graph.json`. Edge kinds: `imports` (derived; kept on disk, 
 
 The canvas shows one layer at a time, chosen by tabs: **Intent**, **Contract**, **Data**. Each tab has its own layout (dagre, left-to-right).
 
-The Intent tab is a list for now, not a canvas: a form to start a request, then every Intent Node by kind. A request card shows its words, status, and the staged diffs linked to it. Other cards show purpose, chosen and rejected options, invariants with how many of their `enforced_by` tests exist, and the Contract Nodes whose `intent` lists them.
+Tabs are for reading. Writing, and starting work with a model, is an overlay opened from any tab, depending on what is selected and what kind of work is being started; today the only overlay is the "+ Request" form in the top bar.
+
+The Intent tab is a list for now, not a canvas: every Intent Node by kind, PRDs first, then ADRs, tickets, invariants and requests. A node with `source` shows the doc's outline. A request card shows its words, status, and the staged diffs linked to it. Other cards show purpose, chosen and rejected options, invariants with how many of their `enforced_by` tests exist, and the Contract Nodes whose `intent` lists them.
 
 Edges that cross layers are not drawn. They appear as badges on the card, e.g. "constrained by 2 ADRs" on a Contract Node. Clicking a badge switches tab and centers the linked node.
 
@@ -389,7 +395,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 2b. **(Done 2026-11-11)** **Contract display**: function contracts (§3.1.1) in the extractor; module contracts, frames for expanded modules, and the function contract panel in the canvas. No LLM.
 3. **(Done 2026-11-11)** **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert (§4.4, §5.1, §5.4). Known issues: a new file re-runs the layout for open folders, so cards move; after many height changes the layout has gaps until "Tidy layout"; `enforced_by` drift waits for step 4; signature drift does not see changes inside type bodies.
    **(Done 2026-11-12)** **Purposes** as summarized fields (§3.1.2), written through the Agent SDK. Deviates from rev 2 (§11). Known issues: an eval comparing Opus 5.5, Sonnet 5.5 and Haiku 5.5 was run with subagents and judged not representative, so the model choice is not measured.
-4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards. Done 2026-11-12: Intent Nodes are read and listed, and requests group staged diffs (§3.2.1). Not done: `enforced_by` drift, `patchbay test` and test results on cards, the Intent tab as a canvas, cross-layer badges.
+4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards. Done 2026-11-12: Intent Nodes are read and listed, and requests group staged diffs (§3.2.1). Nodes can stand for existing docs (`source`); this repo's `SPEC.md` is `prd-patchbay`. Not done: `enforced_by` drift, `patchbay test` and test results on cards, the Intent tab as a canvas, nesting by `parent`, staged new Intent Nodes, cross-layer badges.
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.
 6. **Top-down code changes** gated by §7.5.
 7. **Async Workers, Data tab.**
@@ -401,7 +407,7 @@ Steps 1–3 answer the question "do these cards help the user understand a repo?
 - **Test repository.** Needs a TypeScript repo of 50–300 files with real side effects (DB, network, fs) and some tests. Proposed: `changesets/changesets` as the primary repo (117 source files, 20 packages, vitest, no external services needed for tests), with `gothinkster/node-express-realworld-example-app` (29 source files, Prisma, jest) as a small smoke-test fixture. Not yet confirmed by the user.
 - **Default collapse level** for repos with a flat `src/`.
 - **Whether a combined (all layers) view is needed** after using the tabs.
-- **Purpose for existing repos**: decided 2026-11-11: a model writes purposes from the code, so a repo without PRDs or tickets still has them (§3.1.2, §11). Open: whether an existing repo gets Intent Nodes reconstructed from its docs/issues. Revisit the purpose decision after the Intent tab (step 4) is built.
+- **Purpose for existing repos**: decided 2026-11-11: a model writes purposes from the code, so a repo without PRDs or tickets still has them (§3.1.2, §11). Open: how an existing repo gets Intent Nodes. `source` covers docs that exist; requests made before Patchbay could be reconstructed from agent transcripts or git history, not yet decided. Revisit the purpose decision after the Intent tab (step 4) is built.
 - **State transitions**: state types are extracted; which function moves state A → B is not, and static analysis alone may not be enough.
 
 ## 11. Deviations from rev 2

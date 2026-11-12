@@ -48,6 +48,7 @@ export function parseIntent(name: string, text: string): IntentNode {
     invariants,
     drop_dead: str(meta.drop_dead),
     parent: str(meta.parent),
+    source: str(meta.source),
     status: meta.status === "done" ? "done" : kind === "request" ? "open" : undefined,
     created: str(meta.created),
   };
@@ -62,12 +63,22 @@ export function readIntent(root: string): { nodes: IntentNode[]; errors: { file:
   for (const name of fs.readdirSync(dir).sort()) {
     if (!name.endsWith(".md")) continue;
     try {
-      nodes.push(parseIntent(name, fs.readFileSync(path.join(dir, name), "utf8")));
+      const node = parseIntent(name, fs.readFileSync(path.join(dir, name), "utf8"));
+      if (node.source) node.body = readSource(root, node.source);
+      nodes.push(node);
     } catch (err) {
       errors.push({ file: `${TOPOLOGY_DIR}/intent/${name}`, message: err instanceof Error ? err.message : String(err) });
     }
   }
   return { nodes, errors };
+}
+
+/** The text of a node's `source` doc. It must be a file inside the repo. */
+function readSource(root: string, source: string): string {
+  const file = path.resolve(root, source);
+  if (path.relative(root, file).startsWith("..")) throw new Error(`source "${source}" is outside the repo`);
+  if (!fs.existsSync(file)) throw new Error(`source "${source}" does not exist`);
+  return fs.readFileSync(file, "utf8").trim();
 }
 
 const slug = (s: string) =>

@@ -222,7 +222,7 @@ export function App() {
           ))}
         </nav>
         <div className="topbar-right">
-          <RequestChip graph={graph} stop={() => setActiveRequest(null)} open={() => setLayer("intent")} />
+          <RequestChip graph={graph} start={startRequest} stop={() => setActiveRequest(null)} open={() => setLayer("intent")} />
           <WatchBadge status={status} />
           <PurposeBadge s={graph.summaries} setEnabled={setSummariesEnabled} />
           <span className="muted">
@@ -245,7 +245,7 @@ export function App() {
       </div>
       {layer === "intent" && (
         <div className="layer layer-scroll">
-          <IntentLayer graph={graph} startRequest={startRequest} setActive={setActiveRequest} setStatus={setRequestStatus} />
+          <IntentLayer graph={graph} setActive={setActiveRequest} setStatus={setRequestStatus} />
         </div>
       )}
       {layer === "data" && (
@@ -293,27 +293,80 @@ function ancestorsOf(tree: Tree, key: string): string[] {
 }
 
 /**
- * The active request in the top bar: new staged diffs are linked to it. Click to open
- * the Intent tab, where requests are started; ✕ stops linking.
+ * The active request in the top bar: new staged diffs are linked to it. "+ Request"
+ * opens a small form over the page, so a request can be started from any tab; clicking
+ * the active request opens the Intent tab; ✕ stops linking.
  */
-function RequestChip({ graph, stop, open }: { graph: GraphPayload; stop: () => Promise<void>; open: () => void }) {
+function RequestChip({
+  graph,
+  start,
+  stop,
+  open,
+}: {
+  graph: GraphPayload;
+  start: (title: string, text: string) => Promise<void>;
+  stop: () => Promise<void>;
+  open: () => void;
+}) {
+  const [writing, setWriting] = useState(false);
   const req = graph.intent.find((n) => n.id === graph.activeRequest);
-  if (!req) {
-    return (
-      <button className="ghost request-chip" onClick={open} title="No active request: new staged diffs are not linked to one. Start one in the Intent tab.">
-        + Request
-      </button>
-    );
-  }
   return (
-    <span className="request-chip is-active" title={`Active request: new staged diffs are linked to it.\n${req.body || req.title}`}>
-      <button className="ghost" onClick={open}>
-        ● {req.title}
+    <>
+      {req ? (
+        <span className="request-chip is-active" title={`Active request: new staged diffs are linked to it.\n${req.body || req.title}`}>
+          <button className="ghost" onClick={open}>
+            ● {req.title}
+          </button>
+          <button className="ghost" onClick={() => void stop()} title="Stop linking new diffs to this request">
+            ✕
+          </button>
+        </span>
+      ) : (
+        <button className="ghost request-chip" onClick={() => setWriting(true)} title="No active request: new staged diffs are not linked to one. Start one.">
+          + Request
+        </button>
+      )}
+      {writing && (
+        <div className="overlay-backdrop" onClick={() => setWriting(false)}>
+          <div className="overlay-panel" onClick={(e) => e.stopPropagation()}>
+            <NewRequest start={start} close={() => setWriting(false)} />
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+function NewRequest({ start, close }: { start: (title: string, text: string) => Promise<void>; close: () => void }) {
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const submit = () => {
+    if (!title.trim()) return;
+    setBusy(true);
+    start(title.trim(), text)
+      .then(() => {
+        setTitle("");
+        setText("");
+        close();
+      })
+      .finally(() => setBusy(false));
+  };
+  return (
+    <form
+      className="new-request"
+      onKeyDown={(e) => e.key === "Escape" && close()}
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New request: a short name for what you are asking for" />
+      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="What you asked, in your words (optional)" rows={2} />
+      <button type="submit" disabled={busy || !title.trim()} title="Write the request and make it active: diffs first seen from now on are linked to it">
+        Start request
       </button>
-      <button className="ghost" onClick={() => void stop()} title="Stop linking new diffs to this request">
-        ✕
-      </button>
-    </span>
+    </form>
   );
 }
 

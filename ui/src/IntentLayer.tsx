@@ -4,25 +4,26 @@ import type { GraphPayload, IntentKind, IntentNode } from "../../src/server/api.
 
 export interface IntentLayerProps {
   graph: GraphPayload;
-  /** Start a request and make it active. */
-  startRequest(title: string, text: string): Promise<void>;
   setActive(id: string | null): Promise<void>;
   setStatus(id: string, status: "open" | "done"): Promise<void>;
 }
 
 const KIND_LABEL: Record<IntentKind, string> = {
-  request: "Requests",
-  adr: "Decisions (ADRs)",
   prd: "PRDs",
+  adr: "Decisions (ADRs)",
   ticket: "Tickets",
   invariant: "Invariants",
+  request: "Requests",
 };
 
-const ORDER: IntentKind[] = ["request", "adr", "prd", "ticket", "invariant"];
+/** Widest intent first: what the product is for, then decisions, then work items and asks. */
+const ORDER: IntentKind[] = ["prd", "adr", "ticket", "invariant", "request"];
 
 /**
- * The Intent tab (SPEC §4.1): every Intent Node by kind. Requests show the staged diffs
- * linked to them; other nodes show the Contract Nodes whose `intent` lists them.
+ * The Intent tab (SPEC §4.1): every Intent Node by kind, for reading. Requests show the
+ * staged diffs linked to them; other nodes show the Contract Nodes whose `intent` lists
+ * them; a node with a `source` doc shows that doc's outline. Requests are started from
+ * the top bar, not here.
  */
 export function IntentLayer(props: IntentLayerProps) {
   const { graph } = props;
@@ -40,7 +41,6 @@ export function IntentLayer(props: IntentLayerProps) {
 
   return (
     <div className="intent-layer">
-      <NewRequest start={props.startRequest} />
       {graph.intentErrors.map((e) => (
         <p key={e.file} className="warn small">
           Could not read <code>{e.file}</code>: {e.message}
@@ -48,8 +48,8 @@ export function IntentLayer(props: IntentLayerProps) {
       ))}
       {graph.intent.length === 0 && (
         <p className="muted">
-          No Intent Nodes yet. Start a request above when you ask for a change, or add ADRs, PRDs and tickets as{" "}
-          <code>.topology/intent/&lt;id&gt;.&lt;kind&gt;.md</code>.
+          No Intent Nodes yet. Start a request from the top bar when you ask for a change, or add ADRs, PRDs and tickets as{" "}
+          <code>.topology/intent/&lt;id&gt;.&lt;kind&gt;.md</code>. A node with <code>source: SPEC.md</code> stands for an existing doc.
         </p>
       )}
       {ORDER.map((kind) => {
@@ -60,10 +60,12 @@ export function IntentLayer(props: IntentLayerProps) {
             <h2>
               {KIND_LABEL[kind]} <span className="muted">· {nodes.length}</span>
             </h2>
-            <div className="intent-grid">
+            <div className={nodes.some((n) => n.source) ? "intent-docs" : "intent-grid"}>
               {nodes.map((n) =>
                 kind === "request" ? (
                   <RequestCard key={n.id} node={n} diffs={diffs.filter((d) => d.request === n.id)} {...props} />
+                ) : n.source ? (
+                  <DocCard key={n.id} node={n} graph={graph} />
                 ) : (
                   <IntentCard key={n.id} node={n} graph={graph} />
                 ),
@@ -76,37 +78,6 @@ export function IntentLayer(props: IntentLayerProps) {
         <p className="muted small">{unlinked} staged diffs are not linked to a request: they were first seen while none was active.</p>
       )}
     </div>
-  );
-}
-
-function NewRequest({ start }: { start: IntentLayerProps["startRequest"] }) {
-  const [title, setTitle] = useState("");
-  const [text, setText] = useState("");
-  const [busy, setBusy] = useState(false);
-  const submit = () => {
-    if (!title.trim()) return;
-    setBusy(true);
-    start(title.trim(), text)
-      .then(() => {
-        setTitle("");
-        setText("");
-      })
-      .finally(() => setBusy(false));
-  };
-  return (
-    <form
-      className="new-request"
-      onSubmit={(e) => {
-        e.preventDefault();
-        submit();
-      }}
-    >
-      <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New request: a short name for what you are asking for" />
-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="What you asked, in your words (optional)" rows={2} />
-      <button type="submit" disabled={busy || !title.trim()} title="Write the request and make it active: diffs first seen from now on are linked to it">
-        Start request
-      </button>
-    </form>
   );
 }
 
@@ -159,6 +130,66 @@ function RequestCard({ node, diffs, graph, setActive, setStatus }: { node: Inten
           {node.status === "done" ? "Reopen" : "Mark done"}
         </button>
       </div>
+    </article>
+  );
+}
+
+interface Section {
+  depth: number;
+  heading: string;
+  text: string;
+}
+
+/** Split Markdown into `#`, `##` and `###` sections. Text before the first heading goes under the doc's title. */
+function sections(md: string, title: string): Section[] {
+  const out: Section[] = [{ depth: 1, heading: title, text: "" }];
+  let fence = false;
+  for (const line of md.split("\n")) {
+    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    const h = !fence && line.match(/^(#{1,3})\s+(.*)$/);
+    if (h) out.push({ depth: h[1].length, heading: h[2].trim(), text: "" });
+    else out[out.length - 1].text += line + "\n";
+  }
+  return out.filter((s, i) => i > 0 || s.text.trim()).map((s) => ({ ...s, text: s.text.trim() }));
+}
+
+/** An Intent Node that stands for an existing doc: the doc's outline, each section opened in place. */
+function DocCard({ node, graph }: { node: IntentNode; graph: GraphPayload }) {
+  const [open, setOpen] = useState<Set<number>>(new Set());
+  const parts = sections(node.body, node.title);
+  const toggle = (i: number) =>
+    setOpen((o) => {
+      const n = new Set(o);
+      if (n.has(i)) n.delete(i);
+      else n.add(i);
+      return n;
+    });
+  const linked = graph.contracts.filter((c) => c.intent?.includes(node.id)).length;
+  return (
+    <article className="intent-card is-doc">
+      <header>
+        <strong>{node.title}</strong>
+        <span className="intent-chips">
+          <span className="chip">{node.kind}</span>
+        </span>
+      </header>
+      <div className="muted small">
+        <code>{node.source}</code> · <code>{node.id}</code> · {parts.length} sections
+        {linked > 0 && ` · intent of ${linked} files`}
+      </div>
+      {node.purpose && <p className="intent-body">{node.purpose}</p>}
+      <ol className="doc-outline">
+        {parts.map((p, i) =>
+          p.depth === 1 && i === 0 && !p.text ? null : (
+            <li key={i} className={`depth-${p.depth}${open.has(i) ? " is-open" : ""}`}>
+              <button className="ghost" onClick={() => toggle(i)} disabled={!p.text} title={p.text ? undefined : "Empty section"}>
+                {p.heading}
+              </button>
+              {open.has(i) && <div className="doc-text">{p.text}</div>}
+            </li>
+          ),
+        )}
+      </ol>
     </article>
   );
 }

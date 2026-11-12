@@ -212,7 +212,7 @@ describe("drift helpers", () => {
     expect(isRelevant(".topology/effects.toml")).toBe(true);
     expect(isRelevant(".topology/contracts/a.contract.toml")).toBe(false);
     expect(isRelevant("node_modules/x/index.ts")).toBe(false);
-    expect(isRelevant("README.md")).toBe(false);
+    expect(isRelevant("README.md")).toBe(true); // may be an Intent Node source doc
   });
 });
 

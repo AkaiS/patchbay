@@ -65,6 +65,18 @@ describe("Intent Nodes", () => {
     expect(nodes.map((n) => [n.id, n.kind, n.title])).toEqual([["prd-0001-checkout", "prd", "Checkout"]]);
     expect(errors.map((e) => e.file)).toEqual([".topology/intent/notes.md"]);
   });
+
+  it("reads the body of a node with `source` from that doc, and rejects a missing or outside one", () => {
+    const root = freshRepo();
+    const dir = path.join(root, ".topology/intent");
+    fs.writeFileSync(path.join(root, "SPEC.md"), "# Spec\n\n## 1. Purpose\nWhy.\n");
+    fs.writeFileSync(path.join(dir, "prd-x.prd.md"), "---\ntitle: Spec\nsource: SPEC.md\n---\n");
+    fs.writeFileSync(path.join(dir, "prd-gone.prd.md"), "---\nsource: GONE.md\n---\n");
+    fs.writeFileSync(path.join(dir, "prd-out.prd.md"), "---\nsource: ../x.md\n---\n");
+    const { nodes, errors } = readIntent(root);
+    expect(nodes).toMatchObject([{ id: "prd-x", source: "SPEC.md", body: "# Spec\n\n## 1. Purpose\nWhy." }]);
+    expect(errors.map((e) => e.message)).toEqual(['source "GONE.md" does not exist', 'source "../x.md" is outside the repo']);
+  });
 });
 
 describe("requests", () => {
@@ -114,6 +126,8 @@ describe("requests", () => {
     expect(isRelevant(".topology/intent/req-x.request.md")).toBe(true);
     expect(isRelevant(".topology/.streams/active-request.json")).toBe(true);
     expect(isRelevant(".topology/.streams/diff-origins.json")).toBe(false);
+    expect(isRelevant("SPEC.md")).toBe(true);
+    expect(isRelevant("node_modules/x/README.md")).toBe(false);
   });
 });
 

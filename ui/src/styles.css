@@ -357,6 +357,17 @@ button.link:hover { text-decoration: underline; }
 .intent-files code { font-size: 11px; word-break: break-all; }
 .intent-actions { display: flex; gap: 6px; margin-top: 4px; }
 .intent-invariant { border-left: 2px solid var(--border); padding-left: 6px; }
+.intent-docs { display: grid; gap: 12px; }
+.doc-outline { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 1px; }
+.doc-outline button { font-size: 12.5px; text-align: left; padding: 2px 4px; width: 100%; }
+.doc-outline button:disabled { opacity: 0.6; cursor: default; }
+.doc-outline .depth-1 button { font-weight: 600; }
+.doc-outline .depth-2 button { font-weight: 600; }
+.doc-outline .depth-3 { padding-left: 16px; }
+.doc-outline .is-open > button { color: var(--accent); }
+.doc-text { white-space: pre-wrap; font-size: 12.5px; line-height: 1.5; padding: 4px 8px 10px; border-left: 2px solid var(--border); margin: 2px 0 6px 4px; overflow-x: auto; }
+.overlay-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); display: flex; justify-content: center; align-items: flex-start; padding: 64px 16px 16px; z-index: 50; }
+.overlay-panel { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 12px; width: min(560px, 100%); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3); }
 .new-request { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
 .new-request input, .new-request textarea {
   grid-column: 1; background: var(--bg); color: inherit; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; min-width: 0;

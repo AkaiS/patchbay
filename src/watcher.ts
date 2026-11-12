@@ -19,7 +19,8 @@ export function isRelevant(rel: string): boolean {
   const parts = rel.split("/");
   if (parts.some((p) => SKIP_SEGMENTS.has(p) || p === TOPOLOGY_DIR)) return false;
   const base = parts[parts.length - 1];
-  return /\.(c|m)?tsx?$/.test(base) || CONFIG_FILES.has(base);
+  // Markdown: an Intent Node's `source` doc (SPEC.md, say) is shown in the Intent tab.
+  return /\.(c|m)?tsx?$/.test(base) || /\.md$/.test(base) || CONFIG_FILES.has(base);
 }
 
 export interface RefreshResult {
