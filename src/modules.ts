@@ -93,6 +93,14 @@ export function filesUnder(tree: Tree, path: string): string[] {
   return [...dir.files, ...dir.childDirs.flatMap((c) => filesUnder(tree, c))];
 }
 
+/**
+ * Folders that get their own purpose: every folder on the canvas except the root, with
+ * at least two files under it. A one-file folder shows its file's purpose instead.
+ */
+export function summarizedModules(tree: Tree): string[] {
+  return [...tree.dirs.keys()].filter((p) => p !== ROOT && filesUnder(tree, p).length >= 2);
+}
+
 export function dirStats(tree: Tree, path: string): DirStats {
   const ids = filesUnder(tree, path);
   const effects = new Set<string>();

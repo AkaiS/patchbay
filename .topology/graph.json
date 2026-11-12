@@ -2,6 +2,16 @@
   "version": 1,
   "nodes": [
     {
+      "id": "evals-summaries-judge",
+      "layer": "contract",
+      "source": "evals/summaries/judge.ts"
+    },
+    {
+      "id": "evals-summaries-sample",
+      "layer": "contract",
+      "source": "evals/summaries/sample.ts"
+    },
+    {
       "id": "src-cli",
       "layer": "contract",
       "source": "src/cli.ts"
@@ -147,12 +157,29 @@
       "source": "ui/src/main.tsx"
     },
     {
+      "id": "ui-src-purpose",
+      "layer": "contract",
+      "source": "ui/src/purpose.ts"
+    },
+    {
       "id": "ui-src-stagedpanel",
       "layer": "contract",
       "source": "ui/src/StagedPanel.tsx"
     }
   ],
   "edges": [
+    {
+      "kind": "imports",
+      "from": "evals-summaries-sample",
+      "to": "src-server-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "evals-summaries-sample",
+      "to": "src-summaries",
+      "type_only": false
+    },
     {
       "kind": "imports",
       "from": "src-cli",
@@ -415,7 +442,7 @@
       "kind": "imports",
       "from": "src-summaries",
       "to": "src-server-api",
-      "type_only": true
+      "type_only": false
     },
     {
       "kind": "imports",
@@ -522,6 +549,12 @@
     {
       "kind": "imports",
       "from": "ui-src-app",
+      "to": "ui-src-purpose",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
       "to": "ui-src-stagedpanel",
       "type_only": false
     },
@@ -563,6 +596,12 @@
     },
     {
       "kind": "imports",
+      "from": "ui-src-cards",
+      "to": "ui-src-purpose",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
       "from": "ui-src-drawer",
       "to": "src-modules",
       "type_only": false
@@ -587,6 +626,12 @@
     },
     {
       "kind": "imports",
+      "from": "ui-src-drawer",
+      "to": "ui-src-purpose",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "ui-src-effects",
       "to": "src-types",
       "type_only": true
@@ -607,6 +652,18 @@
       "kind": "imports",
       "from": "ui-src-main",
       "to": "ui-src-app",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-purpose",
+      "to": "src-modules",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-purpose",
+      "to": "src-server-api",
       "type_only": false
     },
     {

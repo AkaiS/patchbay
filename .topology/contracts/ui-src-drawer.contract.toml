@@ -12,19 +12,62 @@ exports_declared = [ "Drawer(props: DrawerProps): Element", "interface DrawerPro
 invariants = []
 
 [derived]
-uses = [ "src/modules.ts#FunctionRef", "src/modules.ts#ModuleContract", "src/modules.ts#functionStatus", "src/modules.ts#splitId", "src/server/api.ts#RawPayload", "src/types.ts#FunctionContract", "src/types.ts#ParamInfo", "src/types.ts#TypeField", "ui/src/effects.tsx#EffectChips" ]
-imports = [ "src/modules.ts", "src/server/api.ts", "src/types.ts", "ui/src/effects.tsx" ]
+uses = [ "src/modules.ts#FunctionRef", "src/modules.ts#ModuleContract", "src/modules.ts#functionStatus", "src/modules.ts#splitId", "src/server/api.ts#RawPayload", "src/server/api.ts#SummaryAction", "src/types.ts#FunctionContract", "src/types.ts#ParamInfo", "src/types.ts#TypeField", "ui/src/effects.tsx#EffectChips", "ui/src/purpose.ts#Purpose", "ui/src/purpose.ts#PurposeIndex", "ui/src/purpose.ts#workerCanWrite" ]
+imports = [ "src/modules.ts", "src/server/api.ts", "src/types.ts", "ui/src/effects.tsx", "ui/src/purpose.ts" ]
 external_imports = [ "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:ea02e2dc678d0bf5bf5434f014841ad58fc416e28573f4b6ea06b444934e91d6"
+source_hash = "sha256:9a88f1bac3edd18ed85803d4ded1058a84706e50f69fe76c6bd048870f333372"
+
+[[derived.functions]]
+name = "PurposeSection"
+exported = false
+line = 38
+end_line = 133
+signature = "({ p, props }: { p: Purpose; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/r…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/purpose.ts#workerCanWrite" ]
+called_by = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView" ]
+source_hash = "sha256:fc2e300a9c36c1d3"
+
+[[derived.functions.params]]
+name = "{ p, props }"
+type = "{ p: Purpose; props: DrawerProps; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "p"
+type = "Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "props"
+type = "DrawerProps"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
 
 [[derived.functions]]
 name = "FnLink"
 exported = false
-line = 30
-end_line = 45
+line = 142
+end_line = 157
 signature = "({ id, fns, open }: { id: string; fns: Map<string, FunctionRef>; open: DrawerProps[\"open\"]; }): import(\"/Users/akaiseng…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -71,8 +114,8 @@ optional = false
 [[derived.functions]]
 name = "Fields"
 exported = false
-line = 47
-end_line = 61
+line = 159
+end_line = 173
 signature = "({ fields }: { fields?: TypeField[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\")…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -109,8 +152,8 @@ optional = false
 [[derived.functions]]
 name = "Param"
 exported = false
-line = 63
-end_line = 73
+line = 175
+end_line = 185
 signature = "({ p }: { p: ParamInfo; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -147,15 +190,15 @@ optional = false
 [[derived.functions]]
 name = "FunctionView"
 exported = false
-line = 75
-end_line = 176
+line = 187
+end_line = 282
 signature = "({ fnRef, props }: { fnRef: FunctionRef; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modu…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "src/modules.ts#functionStatus", "ui/src/Drawer.tsx#Fields", "ui/src/Drawer.tsx#FnLink", "ui/src/Drawer.tsx#Param", "ui/src/Drawer.tsx#SourceLink", "ui/src/effects.tsx#EffectChips" ]
+calls = [ "src/modules.ts#functionStatus", "ui/src/Drawer.tsx#Fields", "ui/src/Drawer.tsx#FnLink", "ui/src/Drawer.tsx#Param", "ui/src/Drawer.tsx#PurposeSection", "ui/src/Drawer.tsx#SourceLink", "ui/src/effects.tsx#EffectChips" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:dc2617bad46cbde6"
+source_hash = "sha256:d7dcad1fc7fe9596"
 
 [[derived.functions.params]]
 name = "{ fnRef, props }"
@@ -190,8 +233,8 @@ optional = false
 [[derived.functions]]
 name = "SourceLink"
 exported = false
-line = 178
-end_line = 186
+line = 284
+end_line = 292
 signature = "({ source, props }: { source: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -233,15 +276,15 @@ optional = false
 [[derived.functions]]
 name = "ModuleView"
 exported = false
-line = 188
-end_line = 275
+line = 294
+end_line = 382
 signature = "({ path, props }: { path: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@ty…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/effects.tsx#EffectChips" ]
+calls = [ "ui/src/Drawer.tsx#PurposeSection", "ui/src/effects.tsx#EffectChips" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:33fbc3fdaec6e022"
+source_hash = "sha256:9be2a96d81997d93"
 
 [[derived.functions.params]]
 name = "{ path, props }"
@@ -276,8 +319,8 @@ optional = false
 [[derived.functions]]
 name = "RawView"
 exported = false
-line = 277
-end_line = 306
+line = 384
+end_line = 413
 signature = "({ id, kind, line }: { id: string; kind: \"contract\" | \"source\"; line?: number; }): import(\"/Users/akaisenghor/Projects/…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -307,7 +350,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:284" ]
+path = [ "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:391" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -327,14 +370,14 @@ optional = false
 [[derived.functions]]
 name = "Drawer"
 exported = true
-line = 309
-end_line = 360
+line = 416
+end_line = 473
 signature = "(props: DrawerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
-calls = [ "src/modules.ts#splitId", "ui/src/Drawer.tsx#ClassOrValueView", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView", "ui/src/Drawer.tsx#RawView" ]
+calls = [ "src/modules.ts#splitId", "ui/src/Drawer.tsx#ClassOrValueView", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView", "ui/src/Drawer.tsx#PurposeSection", "ui/src/Drawer.tsx#RawView" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:f8c7e1a7af4159a2"
+source_hash = "sha256:7ef89ccc7b59a74c"
 
 [[derived.functions.params]]
 name = "props"
@@ -376,9 +419,19 @@ name = "onClose"
 type = "() => void"
 optional = false
 
+[[derived.functions.params.fields]]
+name = "purposes"
+type = "PurposeIndex"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "summarize"
+type = "(action: SummaryAction) => Promise<void>"
+optional = false
+
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:284" ]
+path = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:391" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -398,8 +451,8 @@ optional = false
 [[derived.functions]]
 name = "ClassOrValueView"
 exported = false
-line = 363
-end_line = 389
+line = 476
+end_line = 502
 signature = "({ id, props }: { id: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -451,3 +504,4 @@ kind = "type"
 [[derived.exports]]
 name = "DrawerProps"
 kind = "interface"
+

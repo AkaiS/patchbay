@@ -13,7 +13,7 @@ import {
 } from "@xyflow/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drift } from "../../src/drift.ts";
-import type { GraphPayload, ServerEvent } from "../../src/server/api.ts";
+import type { GraphPayload, ServerEvent, SummaryAction, SummaryState } from "../../src/server/api.ts";
 import { CanvasContext, type CanvasCtx } from "./canvas-context.ts";
 import {
   CARD_WIDTH,
@@ -44,6 +44,7 @@ import {
   type Tree,
 } from "../../src/modules.ts";
 import { aggregateEdges, defaultExpanded, dirKey, fileKey, oneHop, visibleNodes } from "./graph.ts";
+import { purposeIndex } from "./purpose.ts";
 import {
   collapseInPlace,
   computeFrames,
@@ -110,9 +111,12 @@ export function App() {
   const [layer, setLayer] = useState<Layer>("contract");
   const [status, setStatus] = useState<WatchStatus>({ state: "connecting" });
   const lastText = useRef("");
+  const lastLoad = useRef(0);
+  const trailing = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const load = useCallback(() => {
-    fetch("/api/graph")
+    lastLoad.current = Date.now();
+    return fetch("/api/graph")
       .then((r) => (r.ok ? r.text() : r.json().then((b) => Promise.reject(new Error(b.error)))))
       .then((text: string) => {
         // Unchanged data keeps the same graph object, so nothing re-renders.
@@ -123,7 +127,16 @@ export function App() {
       })
       .catch((e: Error) => setError(e.message));
   }, []);
-  useEffect(load, [load]);
+  useEffect(() => void load(), [load]);
+  /** The summary worker announces every batch; reload at most once a second while it runs. */
+  const loadSoon = useCallback(() => {
+    if (trailing.current) return;
+    const wait = Math.max(0, 1000 - (Date.now() - lastLoad.current));
+    trailing.current = setTimeout(() => {
+      trailing.current = null;
+      void load();
+    }, wait);
+  }, [load]);
 
   // The server re-extracts on every source change and announces it here.
   useEffect(() => {
@@ -136,11 +149,11 @@ export function App() {
       else if (ev.type === "updated") {
         setStatus({ state: "idle", at: ev.at, ms: ev.ms || undefined });
         load();
-      } else if (ev.type === "summaries") load();
+      } else if (ev.type === "summaries") loadSoon();
     };
     es.onerror = () => setStatus({ state: "offline" });
     return () => es.close();
-  }, [load]);
+  }, [load, loadSoon]);
 
   const act = useCallback(
     (action: "accept" | "revert", ids: string[]) => {
@@ -155,6 +168,19 @@ export function App() {
     },
     [load],
   );
+  /** Errors go back to the Purpose section that sent the action, not to the whole page. */
+  const summarize = useCallback(
+    (action: SummaryAction) =>
+      fetch("/api/summaries", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(action),
+      })
+        .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+        .then(load),
+    [load],
+  );
+
 
   if (error) return <div className="empty">Could not load /api/graph: {error}</div>;
   if (!graph) return <div className="empty">Loading…</div>;
@@ -175,6 +201,7 @@ export function App() {
         </nav>
         <div className="topbar-right">
           <WatchBadge status={status} />
+          <PurposeBadge s={graph.summaries} />
           <span className="muted">
             {graph.contracts.reduce((n, c) => n + c.derived.functions.length, 0)} functions ·{" "}
             {new Set(graph.contracts.flatMap((c) => c.derived.tests)).size} tests
@@ -191,7 +218,7 @@ export function App() {
       </header>
       {/* Kept mounted while hidden so expanded folders and the camera survive tab switches. */}
       <div className="layer" hidden={layer !== "contract"}>
-        <ContractCanvas graph={graph} act={act} />
+        <ContractCanvas graph={graph} act={act} summarize={summarize} />
       </div>
       {layer !== "contract" && (
         <div className="empty">
@@ -237,8 +264,46 @@ function ancestorsOf(tree: Tree, key: string): string[] {
   return out;
 }
 
-function ContractCanvas({ graph, act }: { graph: GraphPayload; act: (action: "accept" | "revert", ids: string[]) => void }) {
+/** Purpose queue in the top bar: what is waiting, and why when the worker cannot write. */
+function PurposeBadge({ s }: { s: SummaryState }) {
+  const p = { pending: s.pending.length, stale: s.stale.length, worker: s.worker, error: s.error };
+  const stale = p.stale > 0 && (
+    <span className="warn" title="Purposes you wrote whose code has changed since. Open one to Confirm or Edit it.">
+      {p.stale} of your purposes may be out of date
+    </span>
+  );
+  if (p.pending === 0) return stale || null;
+  const [text, title, cls] =
+    p.worker === "running"
+      ? [`writing purposes · ${p.pending} left`, "The model is writing queued purposes.", "muted"]
+      : p.worker === "no-credentials"
+        ? [`${p.pending} purposes queued · no API key`, "Set ANTHROPIC_API_KEY or run `ant auth login`, then restart patchbay.", "warn"]
+        : p.worker === "off"
+          ? [`${p.pending} purposes queued · summaries off`, "patchbay was started with --no-summaries.", "muted"]
+          : p.worker === "error"
+            ? [`${p.pending} purposes queued · worker stopped`, p.error ?? "Every call in a batch failed. It retries on the next change.", "warn"]
+            : [`${p.pending} purposes queued`, "The worker starts on the next change.", "muted"];
+  return (
+    <>
+      <span className={cls} title={title}>
+        {text}
+      </span>
+      {stale}
+    </>
+  );
+}
+
+function ContractCanvas({
+  graph,
+  act,
+  summarize,
+}: {
+  graph: GraphPayload;
+  act: (action: "accept" | "revert", ids: string[]) => void;
+  summarize: (action: SummaryAction) => Promise<void>;
+}) {
   const tree = useMemo(() => buildTree(graph.contracts), [graph]);
+  const purposes = useMemo(() => purposeIndex(tree, graph.summaries), [tree, graph]);
   const flow = useReactFlow();
 
   // Staged and broken diffs per contract id, and counts per folder.
@@ -276,11 +341,12 @@ function ContractCanvas({ graph, act }: { graph: GraphPayload; act: (action: "ac
           fns,
           modules.get(dirPath)!,
           driftByNode.get(c.id),
+          purposes,
         ),
       );
     }
     return m;
-  }, [tree, fns, modules, driftByNode]);
+  }, [tree, fns, modules, driftByNode, purposes]);
   const dirModels = useMemo(() => {
     const m = new Map<string, DirCardModel>();
     for (const dir of tree.dirs.values()) {
@@ -295,11 +361,19 @@ function ContractCanvas({ graph, act }: { graph: GraphPayload; act: (action: "ac
       }
       m.set(
         dir.path,
-        dirCardModel(dir.label, dir.path, dir.parent === ROOT ? null : dir.parent, dirStats(tree, dir.path), modules.get(dir.path)!, count),
+        dirCardModel(
+          dir.label,
+          dir.path,
+          dir.parent === ROOT ? null : dir.parent,
+          dirStats(tree, dir.path),
+          modules.get(dir.path)!,
+          count,
+          purposes,
+        ),
       );
     }
     return m;
-  }, [tree, modules, driftByNode]);
+  }, [tree, modules, driftByNode, purposes]);
 
   const sizeOf = useCallback(
     (key: string): Size => ({
@@ -479,6 +553,7 @@ function ContractCanvas({ graph, act }: { graph: GraphPayload; act: (action: "ac
           entryNames: mod.entryExports.map((r) => r.fn.name),
           internalCount: mod.internal.length - mod.entryExports.length,
           files: mod.files,
+          purpose: purposes.module(path).text ?? undefined,
         },
       };
     });
@@ -491,7 +566,7 @@ function ContractCanvas({ graph, act }: { graph: GraphPayload; act: (action: "ac
       return [{ id: n.key, type: "dir", position, zIndex: CARD_Z, data: dirModels.get(n.path)! }];
     });
     return [...frameNodes, ...cardNodes];
-  }, [frames, visible, view.positions, tree, modules, fileModels, dirModels]);
+  }, [frames, visible, view.positions, tree, modules, fileModels, dirModels, purposes]);
 
   // React Flow stores each node's measured size on the node object through onNodesChange.
   // Carry measurements over to the recomputed nodes so existing cards are not re-hidden.
@@ -700,6 +775,8 @@ function ContractCanvas({ graph, act }: { graph: GraphPayload; act: (action: "ac
             contractIdOf={(source) => contractIdBySource.get(source)}
             open={setDrawer}
             onClose={() => setDrawer(null)}
+            purposes={purposes}
+            summarize={summarize}
           />
         )}
       </div>

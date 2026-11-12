@@ -1,0 +1,156 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-purpose"
+source = "ui/src/purpose.ts"
+title = ""
+intent = []
+side_effects_declared = []
+exports_declared = [ "interface Purpose", "interface PurposeIndex", "purposeIndex(tree: Tree, state: SummaryState): PurposeIndex", "workerCanWrite(worker: \"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\"): worker is \"error\" | \"idle\" | \"running\"" ]
+invariants = []
+
+[derived]
+uses = [ "src/modules.ts#Tree", "src/modules.ts#filesUnder", "src/modules.ts#summarizedModules", "src/server/api.ts#FILE_KEY", "src/server/api.ts#Summary", "src/server/api.ts#SummaryState" ]
+imports = [ "src/modules.ts", "src/server/api.ts" ]
+external_imports = []
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:61531c711e83dde61e2e51dec674f3eb90ea863b483cffd404287a27cf212d9a"
+
+[[derived.functions]]
+name = "purposeIndex"
+exported = true
+line = 29
+end_line = 58
+signature = "(tree: Tree, state: SummaryState): PurposeIndex"
+returns = "PurposeIndex"
+side_effects = []
+effect_paths = []
+calls = [ "src/modules.ts#filesUnder", "src/modules.ts#summarizedModules" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:4967a84b47889c2e"
+
+[[derived.functions.params]]
+name = "tree"
+type = "Tree"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "dirs"
+type = "Map<string, Dir>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileDir"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.functions.params]]
+name = "state"
+type = "SummaryState"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "modules"
+type = "Record<string, Summary>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "pending"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "stale"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "worker"
+type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "error"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "fn"
+type = "(id: string) => Purpose"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "file"
+type = "(source: string) => Purpose"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "module"
+type = "(path: string) => Purpose"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "worker"
+type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+optional = false
+
+[[derived.functions.return_fields]]
+name = "error"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "pending"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "stale"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "workerCanWrite"
+exported = true
+line = 61
+end_line = 61
+signature = "(worker: SummaryState[\"worker\"]): worker is \"error\" | \"idle\" | \"running\""
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/Drawer.tsx#PurposeSection" ]
+source_hash = "sha256:8b996519bc11ed9d"
+
+[[derived.functions.params]]
+name = "worker"
+type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+optional = false
+
+[[derived.exports]]
+name = "purposeIndex"
+kind = "function"
+signature = "(tree: Tree, state: SummaryState): PurposeIndex"
+
+[[derived.exports]]
+name = "Purpose"
+kind = "interface"
+
+[[derived.exports]]
+name = "PurposeIndex"
+kind = "interface"
+
+[[derived.exports]]
+name = "workerCanWrite"
+kind = "function"
+signature = "(worker: \"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\"): worker is \"error\" | \"idle\" | \"running\""
+

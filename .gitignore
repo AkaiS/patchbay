@@ -1,2 +1,8 @@
 node_modules/
 dist/
+
+# Eval output: derived files and bulk transcripts
+.claude/hillclimb/**/traces/
+.claude/hillclimb/**/report.html
+.claude/hillclimb/**/state.json
+.claude/hillclimb/**/trajectory/

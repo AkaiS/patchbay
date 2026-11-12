@@ -175,3 +175,4 @@ signature = "(props: StagedPanelProps): Element"
 [[derived.exports]]
 name = "StagedPanelProps"
 kind = "interface"
+

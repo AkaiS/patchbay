@@ -1,0 +1,146 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "evals-summaries-judge"
+source = "evals/summaries/judge.ts"
+title = ""
+intent = []
+side_effects_declared = [ "env_read" ]
+exports_declared = [ "const JUDGE_MODEL: string", "const JUDGE_SCHEMA: { readonly type: \"object\"; readonly additionalProperties: false; readonly required: readonly [\"claims\", \"main_behavior_stated\", \"missing_caller_facts\", \"explanation\"]; readonly properties: { readonly…", "const JUDGE_SYSTEM: \"You check one \\\"purpose\\\" written for an item (a function, file or module) of a TypeScript codebase. A purpose is one or two sentences, shown under the item's name, that say what the item does for i…", "formatCheck(text: string): { ok: boolean; words: number; problems: string[]; }", "interface Graded", "interface JudgeVerdict", "judge(client: Anthropic, item: string, purpose: string): Promise<Graded>" ]
+invariants = []
+
+[derived]
+uses = []
+imports = []
+external_imports = [ "@anthropic-ai/sdk" ]
+side_effects = [ "env_read" ]
+state_types = []
+tests = [ "test/summary-eval.test.ts > formatCheck > applies the summarizer prompt's checkable rules", "test/summary-eval.test.ts > purpose judge > asks the judge model for structured output and scores the verdict", "test/summary-eval.test.ts > purpose judge > attaches the judge's billed usage to a grading failure", "test/summary-eval.test.ts > purpose judge > fails faithful on any unsupported or contradicted claim, and complete on a missing caller fact", "test/summary-eval.test.ts > purpose judge > never passes an empty purpose, even if the judge finds no claims to reject", "test/summary-eval.test.ts > summaryCall > returns the served model and usage, and throws RefusalError with them on a refusal", "test/summary-eval.test.ts > summaryCall > sends fallbacks only to models that accept them, and only when asked" ]
+source_hash = "sha256:ae057a4ee44269ff9722d55eca9bc92178eaa6c50fe74a1259cb3d86f951c306"
+
+[[derived.functions]]
+name = "formatCheck"
+exported = true
+line = 65
+end_line = 76
+signature = "(text: string): { ok: boolean; words: number; problems: string[]; }"
+returns = "{ ok: boolean; words: number; problems: string[]; }"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "evals/summaries/judge.ts#judge" ]
+source_hash = "sha256:0a88da25c13049df"
+
+[[derived.functions.params]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "ok"
+type = "boolean"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "words"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "problems"
+type = "string[]"
+optional = false
+
+[[derived.functions]]
+name = "judge"
+exported = true
+line = 86
+end_line = 125
+signature = "(client: Anthropic, item: string, purpose: string): Promise<Graded>"
+returns = "Promise<Graded>"
+side_effects = [ "env_read" ]
+calls = [ "evals/summaries/judge.ts#formatCheck" ]
+called_by = []
+source_hash = "sha256:a16e452aa9f1bb66"
+
+[[derived.functions.params]]
+name = "client"
+type = "Anthropic"
+optional = false
+
+[[derived.functions.params]]
+name = "item"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "purpose"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "env_read"
+path = [ "evals/summaries/judge.ts#judge", "evals/summaries/judge.ts#JUDGE_MODEL", "process.env at evals/summaries/judge.ts:10" ]
+
+[[derived.functions.return_fields]]
+name = "grade"
+type = "{ faithful: number; complete: number; format: number; unsupported: number; }"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "explanation"
+type = "{ faithful: string; complete: string; format: string; }"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "judge_model"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "judge_usage"
+type = "unknown"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "verdict"
+type = "JudgeVerdict"
+optional = false
+
+[[derived.exports]]
+name = "formatCheck"
+kind = "function"
+signature = "(text: string): { ok: boolean; words: number; problems: string[]; }"
+
+[[derived.exports]]
+name = "judge"
+kind = "function"
+signature = "(client: Anthropic, item: string, purpose: string): Promise<Graded>"
+side_effects = [ "env_read" ]
+
+[[derived.exports]]
+name = "JUDGE_MODEL"
+kind = "const"
+signature = "string"
+side_effects = [ "env_read" ]
+
+[[derived.exports]]
+name = "JUDGE_SYSTEM"
+kind = "const"
+signature = "\"You check one \\\"purpose\\\" written for an item (a function, file or module) of a TypeScript codebase. A purpose is one or two sentences, shown under the item's name, that say what the item does for i…"
+
+[[derived.exports]]
+name = "JUDGE_SCHEMA"
+kind = "const"
+signature = "{ readonly type: \"object\"; readonly additionalProperties: false; readonly required: readonly [\"claims\", \"main_behavior_stated\", \"missing_caller_facts\", \"explanation\"]; readonly properties: { readonly…"
+
+[[derived.exports]]
+name = "JudgeVerdict"
+kind = "interface"
+
+[[derived.exports]]
+name = "Graded"
+kind = "interface"
+

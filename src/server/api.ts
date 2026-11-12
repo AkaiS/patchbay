@@ -1,6 +1,9 @@
 import type { Drift } from "../drift.ts";
 import type { ContractDerived } from "../types.ts";
 
+/** Key of a file's own purpose in a contract's `[summaries]` table; other keys are function names. */
+export const FILE_KEY = "(file)";
+
 /**
  * A summarized field (SPEC §3.1.2): written by a model from derived fields and linked
  * intent, rewritten when its basis changes, unless the user overrode it.

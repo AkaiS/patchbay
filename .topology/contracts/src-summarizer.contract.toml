@@ -7,8 +7,8 @@ id = "src-summarizer"
 source = "src/summarizer.ts"
 title = ""
 intent = []
-side_effects_declared = []
-exports_declared = []
+side_effects_declared = [ "fs_read", "env_read" ]
+exports_declared = [ "anthropicSummarizer(opts?: SummarizerOptions): Summarize", "class RefusalError", "const SUMMARY_MODEL: \"claude-opus-5-5\"", "const SUMMARY_MODELS: readonly [\"claude-opus-5-5\", \"claude-sonnet-5-5\", \"claude-haiku-5-5\"]", "const SYSTEM_PROMPT: \"You write the purpose of one function, file or module in a TypeScript codebase. Patchbay shows the purpose under the item's name on a canvas, so a reader can see what the item does without opening t…", "hasCredentials(env?: ProcessEnv): boolean", "interface SummarizerOptions", "interface SummaryCall", "summaryCall(opts?: SummarizerOptions): (input: string) => Promise<SummaryCall>" ]
 invariants = []
 
 [derived]
@@ -17,14 +17,14 @@ imports = [ "src/summaries.ts" ]
 external_imports = [ "@anthropic-ai/sdk", "node:fs", "node:os", "node:path" ]
 side_effects = [ "fs_read", "env_read" ]
 state_types = []
-tests = [ "test/summaries.test.ts > credentials > finds an API key, a token or an `ant auth login` profile", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file" ]
-source_hash = "sha256:fb4c1ad7677e486949daebb938923fe9bbcf968cece76d7aea0008164410b511"
+tests = [ "test/summaries.test.ts > credentials > finds an API key, a token or an `ant auth login` profile", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summary-eval.test.ts > formatCheck > applies the summarizer prompt's checkable rules", "test/summary-eval.test.ts > purpose judge > asks the judge model for structured output and scores the verdict", "test/summary-eval.test.ts > purpose judge > attaches the judge's billed usage to a grading failure", "test/summary-eval.test.ts > purpose judge > fails faithful on any unsupported or contradicted claim, and complete on a missing caller fact", "test/summary-eval.test.ts > purpose judge > never passes an empty purpose, even if the judge finds no claims to reject", "test/summary-eval.test.ts > summaryCall > returns the served model and usage, and throws RefusalError with them on a refusal", "test/summary-eval.test.ts > summaryCall > sends fallbacks only to models that accept them, and only when asked" ]
+source_hash = "sha256:5cf42d68675034005dd59811c305bef491de3a22fcfe0e2fda108fd7c09e238d"
 
 [[derived.functions]]
 name = "hasCredentials"
 exported = true
-line = 24
-end_line = 34
+line = 35
+end_line = 45
 signature = "(env?: NodeJS.ProcessEnv): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "env_read" ]
@@ -39,28 +39,94 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summarizer.ts#hasCredentials", "fs.readdirSync() at src/summarizer.ts:30" ]
+path = [ "src/summarizer.ts#hasCredentials", "fs.readdirSync() at src/summarizer.ts:41" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/summarizer.ts#hasCredentials", "process.env at src/summarizer.ts:24" ]
+path = [ "src/summarizer.ts#hasCredentials", "process.env at src/summarizer.ts:35" ]
+
+[[derived.functions]]
+name = "RefusalError.constructor"
+exported = true
+line = 66
+end_line = 68
+signature = "(call: Omit<SummaryCall, \"text\">): RefusalError"
+returns = "RefusalError"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summarizer.ts#summaryCall" ]
+source_hash = "sha256:95b26d33668c1910"
+
+[[derived.functions.params]]
+name = "call"
+type = "Omit<SummaryCall, \"text\">"
+optional = false
+
+[[derived.functions]]
+name = "summaryCall"
+exported = true
+line = 75
+end_line = 104
+signature = "(opts?: SummarizerOptions): (input: string) => Promise<SummaryCall>"
+returns = "(input: string) => Promise<SummaryCall>"
+side_effects = []
+effect_paths = []
+calls = [ "src/summarizer.ts#RefusalError.constructor" ]
+called_by = [ "src/summarizer.ts#anthropicSummarizer" ]
+source_hash = "sha256:c956b215ec614aa4"
+
+[[derived.functions.params]]
+name = "opts"
+type = "SummarizerOptions"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "model"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "client"
+type = "any"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "fallbacks"
+type = "boolean | undefined"
+optional = true
 
 [[derived.functions]]
 name = "anthropicSummarizer"
 exported = true
-line = 41
-end_line = 60
-signature = "(client?: any): Summarize"
+line = 107
+end_line = 110
+signature = "(opts?: SummarizerOptions): Summarize"
 returns = "Summarize"
 side_effects = []
 effect_paths = []
-calls = []
+calls = [ "src/summarizer.ts#summaryCall" ]
 called_by = [ "src/cli.ts#serve" ]
-source_hash = "sha256:af698fffabc21b10"
+source_hash = "sha256:5b9ad0209af55d04"
 
 [[derived.functions.params]]
+name = "opts"
+type = "SummarizerOptions"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "model"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
 name = "client"
 type = "any"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "fallbacks"
+type = "boolean | undefined"
 optional = true
 
 [[derived.exports]]
@@ -70,9 +136,14 @@ signature = "(env?: ProcessEnv): boolean"
 side_effects = [ "fs_read", "env_read" ]
 
 [[derived.exports]]
+name = "summaryCall"
+kind = "function"
+signature = "(opts?: SummarizerOptions): (input: string) => Promise<SummaryCall>"
+
+[[derived.exports]]
 name = "anthropicSummarizer"
 kind = "function"
-signature = "(client?: any): Summarize"
+signature = "(opts?: SummarizerOptions): Summarize"
 
 [[derived.exports]]
 name = "SUMMARY_MODEL"
@@ -80,6 +151,24 @@ kind = "const"
 signature = "\"claude-opus-5-5\""
 
 [[derived.exports]]
+name = "SUMMARY_MODELS"
+kind = "const"
+signature = "readonly [\"claude-opus-5-5\", \"claude-sonnet-5-5\", \"claude-haiku-5-5\"]"
+
+[[derived.exports]]
 name = "SYSTEM_PROMPT"
 kind = "const"
 signature = "\"You write the purpose of one function, file or module in a TypeScript codebase. Patchbay shows the purpose under the item's name on a canvas, so a reader can see what the item does without opening t…"
+
+[[derived.exports]]
+name = "SummarizerOptions"
+kind = "interface"
+
+[[derived.exports]]
+name = "SummaryCall"
+kind = "interface"
+
+[[derived.exports]]
+name = "RefusalError"
+kind = "class"
+

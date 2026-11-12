@@ -6,7 +6,7 @@ import { EventHub } from "./server/events.ts";
 import type { SummaryState } from "./server/api.ts";
 import { createServer, listen, readGraph, type WorkerStatus } from "./server/server.ts";
 import { SummaryWorker } from "./summaries.ts";
-import { anthropicSummarizer, hasCredentials, SUMMARY_MODEL } from "./summarizer.ts";
+import { anthropicSummarizer, hasCredentials, SUMMARY_MODEL, SUMMARY_MODELS } from "./summarizer.ts";
 import { TOPOLOGY_DIR, writeTopology } from "./topology/write.ts";
 import { EFFECTS } from "./types.ts";
 import { refresh, watchRepo } from "./watcher.ts";
@@ -18,9 +18,10 @@ const USAGE = `Usage:
   patchbay init [dir]                       Extract Contract Nodes into <dir>/${TOPOLOGY_DIR}/
   patchbay [dir] [--port N] [--no-open]     Start the canvas for <dir> and watch it for changes
            [--no-summaries]                 (runs init first if needed). Purposes are written by
-                                            ${SUMMARY_MODEL} when Anthropic credentials are set
+           [--summary-model ID]             ${SUMMARY_MODEL} when Anthropic credentials are set
                                             (ANTHROPIC_API_KEY or \`ant auth login\`);
-                                            --no-summaries turns that off.`;
+                                            --summary-model picks one of ${SUMMARY_MODELS.join(", ")};
+                                            --no-summaries turns them off.`;
 
 function init(dir: string) {
   const started = performance.now();
@@ -47,7 +48,7 @@ function init(dir: string) {
   }
 }
 
-async function serve(dir: string, port: number, open: boolean, summaries: boolean) {
+async function serve(dir: string, port: number, open: boolean, summaries: boolean, model: string) {
   if (!fs.existsSync(path.join(UI_DIR, "index.html"))) {
     console.error(`UI is not built (${UI_DIR} is missing). Run: npm run build:ui`);
     process.exitCode = 1;
@@ -68,7 +69,7 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
   let lastLogged = -1;
   const worker =
     status.worker === "idle"
-      ? new SummaryWorker(dir, () => readGraph(dir).contracts, anthropicSummarizer(), {
+      ? new SummaryWorker(dir, () => readGraph(dir).contracts, anthropicSummarizer({ model }), {
           onProgress: (count, state) => {
             // Stopping with targets left means every call in a batch failed.
             status.worker = state === "idle" && count > 0 ? "error" : state;
@@ -93,7 +94,7 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
   if (status.worker === "no-credentials") {
     console.log(`  ${pending()} purposes queued; set ANTHROPIC_API_KEY or run \`ant auth login\` to write them`);
   } else if (worker) {
-    console.log(`  writing ${pending()} queued purposes with ${SUMMARY_MODEL}`);
+    console.log(`  writing ${pending()} queued purposes with ${model}`);
   }
   kick();
   watchRepo(dir, {
@@ -139,6 +140,12 @@ if (flag("--help") || flag("-h")) {
 } else {
   const noOpen = flag("--no-open");
   const noSummaries = flag("--no-summaries");
+  const model = option("--summary-model") ?? SUMMARY_MODEL;
   const port = Number(option("--port") ?? DEFAULT_PORT);
-  await serve(path.resolve(args[0] ?? process.cwd()), port, !noOpen, !noSummaries);
+  if (!(SUMMARY_MODELS as readonly string[]).includes(model)) {
+    console.error(`--summary-model must be one of ${SUMMARY_MODELS.join(", ")}`);
+    process.exitCode = 2;
+  } else {
+    await serve(path.resolve(args[0] ?? process.cwd()), port, !noOpen, !noSummaries, model);
+  }
 }

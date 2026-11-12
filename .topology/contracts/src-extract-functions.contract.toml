@@ -577,3 +577,4 @@ signature = "(project: Project, effects: EffectAnalysis): Map<string, FunctionCo
 name = "TOP_LEVEL"
 kind = "const"
 signature = "\"(top level)\""
+

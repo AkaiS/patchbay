@@ -102,3 +102,4 @@ kind = "interface"
 name = "CanvasContext"
 kind = "const"
 signature = "Context<CanvasCtx | null>"
+

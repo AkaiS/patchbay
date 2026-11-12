@@ -123,3 +123,4 @@ signature = "Record<string, (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_rea
 [[derived.state_types]]
 name = "EffectCategory"
 values = [ "net_out", "env_read", "process_spawn", "clock", "random", "fs", "db" ]
+

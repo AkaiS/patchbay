@@ -2,8 +2,8 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
-import { buildTree, functionIndex, moduleContract, ROOT, type Tree } from "./modules.ts";
-import type { ContractDoc, Summary, SummaryAction } from "./server/api.ts";
+import { buildTree, functionIndex, moduleContract, summarizedModules } from "./modules.ts";
+import { FILE_KEY, type ContractDoc, type Summary, type SummaryAction } from "./server/api.ts";
 import { contractFile, renderContract, TOPOLOGY_DIR } from "./topology/write.ts";
 import type { FunctionContract } from "./types.ts";
 
@@ -16,8 +16,7 @@ import type { FunctionContract } from "./types.ts";
  * text ends up the same.
  */
 
-/** Key of a file's own purpose in a contract's `[summaries]` table. */
-export const FILE_KEY = "(file)";
+export { FILE_KEY } from "./server/api.ts";
 
 export type TargetKind = "function" | "file" | "module";
 
@@ -80,15 +79,6 @@ function section(title: string, body: string): string {
 
 function withCurrent(parts: string[], current?: Summary): string {
   return [...parts, section("current_purpose", current?.text ?? "")].filter(Boolean).join("\n\n");
-}
-
-/** Modules that get a purpose: every folder on the canvas except the root, with at least two files. */
-function summarizedModules(tree: Tree): string[] {
-  const count = (p: string): number => {
-    const d = tree.dirs.get(p)!;
-    return d.files.length + d.childDirs.reduce((n, c) => n + count(c), 0);
-  };
-  return [...tree.dirs.keys()].filter((p) => p !== ROOT && count(p) >= 2);
 }
 
 function modulePath(root: string, modPath: string): string {

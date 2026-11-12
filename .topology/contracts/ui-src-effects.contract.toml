@@ -115,3 +115,4 @@ signature = "({ effects }: { effects: string[]; }): Element"
 name = "EFFECT_LEGEND"
 kind = "const"
 signature = "{ group: string; label: string; }[]"
+

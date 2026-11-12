@@ -134,6 +134,15 @@ describe("drift", () => {
     expect(staged.map((d) => `${d.op} ${d.value}`)).toEqual(["add clock", "add now(): number"]);
   });
 
+  it("re-reads a contract whose export signature holds an escaped backslash before an escaped quote", () => {
+    // smol-toml 1.3.1 wrote this TOML but could not parse it back, which crashed serve.
+    const root = freshRepo();
+    fs.writeFileSync(path.join(root, "src/prompt.ts"), 'export const PROMPT = "say \\\\\\"hi\\\\\\"";\n');
+    refresh(root);
+    expect(() => refresh(root)).not.toThrow();
+    expect(contractToml(root, "src-prompt").derived).toBeTruthy();
+  });
+
   it("drops contracts whose source was deleted and reports them as stale", () => {
     const root = freshRepo();
     fs.rmSync(path.join(root, "src/pure.ts"));

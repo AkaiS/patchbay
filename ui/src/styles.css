@@ -297,3 +297,32 @@ button.link:hover { text-decoration: underline; }
 .diff-sign.is-add { color: var(--c-add); font-weight: 600; }
 .cause-group.is-remove { border-color: color-mix(in srgb, var(--c-remove) 35%, transparent); background: color-mix(in srgb, var(--c-remove) 6%, transparent); }
 .diff-sign.is-remove { color: var(--c-remove); font-weight: 600; }
+
+/* Purposes (summarized fields). The card line always takes PURPOSE_H (40px) in cards.tsx. */
+.purpose {
+  font-size: 12px; line-height: 17px; height: 34px; margin-bottom: 6px; color: var(--muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.purpose.is-empty { color: var(--faint); font-style: italic; }
+.purpose.is-overridden { color: var(--text); }
+.purpose.is-stale { color: var(--warn); }
+.purpose.is-queued { opacity: 0.75; }
+.purpose-section h3 { display: flex; align-items: center; gap: 6px; }
+.purpose-chip { height: 18px; text-transform: none; letter-spacing: 0; border-color: var(--border); color: var(--muted); }
+.purpose-chip.is-confirmed { color: var(--c-add); border-color: color-mix(in srgb, var(--c-add) 40%, transparent); }
+.purpose-chip.is-overridden { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, transparent); }
+.purpose-chip.is-stale, .purpose-chip.is-queued { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.purpose-text { margin: 0 0 8px; line-height: 1.5; }
+.purpose-actions { display: flex; gap: 6px; margin-bottom: 6px; }
+.purpose-actions button {
+  border: 1px solid var(--border); background: transparent; border-radius: 6px; padding: 4px 10px; cursor: pointer; color: var(--muted);
+}
+.purpose-actions button:not(.ghost) { color: var(--text); border-color: var(--border-strong); background: rgba(255, 255, 255, 0.05); }
+.purpose-actions button:hover:not(:disabled) { color: var(--text); border-color: var(--border-strong); }
+.purpose-actions button:disabled { opacity: 0.45; cursor: default; }
+.purpose-edit textarea {
+  width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; line-height: 1.5; color: var(--text);
+  background: var(--bg); border: 1px solid var(--border-strong); border-radius: 6px; padding: 8px; resize: vertical; margin-bottom: 6px;
+}
+.file-purpose { padding-bottom: 4px; border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+.file-purpose h2 { font-size: 13px; }

@@ -8,7 +8,7 @@ source = "src/modules.ts"
 title = ""
 intent = []
 side_effects_declared = []
-exports_declared = []
+exports_declared = [ "buildTree(contracts: ContractDoc[]): Tree", "callEdges(tree: Tree): GraphEdge[]", "const ROOT: \"\"", "dirStats(tree: Tree, path: string): DirStats", "filesUnder(tree: Tree, path: string): string[]", "functionIndex(tree: Tree): Map<string, FunctionRef>", "functionStatus(contract: ModuleContract, ref: FunctionRef): FunctionStatus", "interface Dir", "interface DirStats", "interface FunctionRef", "interface InterfaceEntry", "interface ModuleContract", "interface Tree", "moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract", "splitId(id: string): [file: string, name: string]", "summarizedModules(tree: Tree): string[]", "type FunctionStatus" ]
 invariants = []
 
 [derived]
@@ -17,7 +17,7 @@ imports = [ "src/server/api.ts", "src/types.ts" ]
 external_imports = []
 side_effects = []
 tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface" ]
-source_hash = "sha256:e506a7f68659309995b87ee726c0913343ced2688ac863d39c51521ad8bee606"
+source_hash = "sha256:7330fb02c3b44adca2e7e91c3a7f435bc7eefc5f0e0e37655d675b2916736fd2"
 
 [[derived.functions]]
 name = "buildTree"
@@ -62,7 +62,7 @@ returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "src/modules.ts#dirStats", "src/modules.ts#moduleContract", "ui/src/App.tsx#ContractCanvas" ]
+called_by = [ "src/modules.ts#dirStats", "src/modules.ts#moduleContract", "src/modules.ts#summarizedModules", "ui/src/App.tsx#ContractCanvas", "ui/src/purpose.ts#purposeIndex" ]
 source_hash = "sha256:81ad3e9d001fcfd0"
 
 [[derived.functions.params]]
@@ -91,10 +91,43 @@ type = "string"
 optional = false
 
 [[derived.functions]]
+name = "summarizedModules"
+exported = true
+line = 100
+end_line = 102
+signature = "(tree: Tree): string[]"
+returns = "string[]"
+side_effects = []
+effect_paths = []
+calls = [ "src/modules.ts#filesUnder" ]
+called_by = [ "src/summaries.ts#summaryTargets", "ui/src/purpose.ts#purposeIndex" ]
+source_hash = "sha256:fbcb1401d6bd6628"
+
+[[derived.functions.params]]
+name = "tree"
+type = "Tree"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "dirs"
+type = "Map<string, Dir>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileDir"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.functions]]
 name = "dirStats"
 exported = true
-line = 96
-end_line = 116
+line = 104
+end_line = 124
 signature = "(tree: Tree, path: string): DirStats"
 returns = "DirStats"
 side_effects = []
@@ -156,8 +189,8 @@ optional = false
 [[derived.functions]]
 name = "splitId"
 exported = true
-line = 122
-end_line = 125
+line = 130
+end_line = 133
 signature = "(id: string): [file: string, name: string]"
 returns = "[file: string, name: string]"
 side_effects = []
@@ -249,8 +282,8 @@ optional = false
 [[derived.functions]]
 name = "isUnder"
 exported = false
-line = 127
-end_line = 129
+line = 135
+end_line = 137
 signature = "(file: string, dir: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -272,8 +305,8 @@ optional = false
 [[derived.functions]]
 name = "functionIndex"
 exported = true
-line = 139
-end_line = 148
+line = 147
+end_line = 156
 signature = "(tree: Tree): Map<string, FunctionRef>"
 returns = "Map<string, FunctionRef>"
 side_effects = []
@@ -305,8 +338,8 @@ optional = false
 [[derived.functions]]
 name = "moduleContract"
 exported = true
-line = 179
-end_line = 212
+line = 187
+end_line = 220
 signature = "(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract"
 returns = "ModuleContract"
 side_effects = []
@@ -373,8 +406,8 @@ optional = false
 [[derived.functions]]
 name = "functionStatus"
 exported = true
-line = 217
-end_line = 220
+line = 225
+end_line = 228
 signature = "(contract: ModuleContract, ref: FunctionRef): FunctionStatus"
 returns = "FunctionStatus"
 side_effects = []
@@ -441,8 +474,8 @@ optional = false
 [[derived.functions]]
 name = "callEdges"
 exported = true
-line = 226
-end_line = 240
+line = 234
+end_line = 248
 signature = "(tree: Tree): GraphEdge[]"
 returns = "GraphEdge[]"
 side_effects = []
@@ -480,6 +513,11 @@ signature = "(contracts: ContractDoc[]): Tree"
 name = "filesUnder"
 kind = "function"
 signature = "(tree: Tree, path: string): string[]"
+
+[[derived.exports]]
+name = "summarizedModules"
+kind = "function"
+signature = "(tree: Tree): string[]"
 
 [[derived.exports]]
 name = "dirStats"
@@ -547,3 +585,4 @@ kind = "type"
 [[derived.state_types]]
 name = "FunctionStatus"
 values = [ "interface", "exported", "private" ]
+

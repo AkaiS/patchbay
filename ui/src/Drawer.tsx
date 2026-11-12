@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import type { RawPayload } from "../../src/server/api.ts";
+import type { RawPayload, SummaryAction } from "../../src/server/api.ts";
 import type { FunctionContract, ParamInfo, TypeField } from "../../src/types.ts";
 import { EffectChips } from "./effects.tsx";
+import { workerCanWrite, type Purpose, type PurposeIndex } from "./purpose.ts";
 import { functionStatus, splitId, type FunctionRef, type ModuleContract } from "../../src/modules.ts";
 
 export type DrawerTarget =
@@ -18,6 +19,117 @@ export interface DrawerProps {
   contractIdOf(source: string): string | undefined;
   open(target: DrawerTarget): void;
   onClose(): void;
+  purposes: PurposeIndex;
+  /** `POST /api/summaries`; resolves once the graph has reloaded. */
+  summarize(action: SummaryAction): Promise<void>;
+}
+
+const CHIP: Record<NonNullable<Purpose["status"]>, { label: string; title: string }> = {
+  unreviewed: { label: "unreviewed", title: "Written by a model. Confirm it if it is right, or edit it." },
+  confirmed: { label: "confirmed", title: "Written by a model and confirmed by you. A code change queues an update; if the text comes back the same, it stays confirmed." },
+  overridden: { label: "yours", title: "Written by you. The model never rewrites it." },
+};
+
+/**
+ * A purpose is a summarized field: a model writes it from the code and linked intent,
+ * and a code change queues an update. Confirm keeps the text; Edit replaces it with
+ * yours, which the model then leaves alone; Regenerate drops it so the model writes it again.
+ */
+function PurposeSection({ p, props }: { p: Purpose; props: DrawerProps }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    setEditing(false);
+    setError(null);
+  }, [p.target]);
+  const { worker } = props.purposes;
+  const run = (action: SummaryAction["action"], text?: string) => {
+    setBusy(true);
+    setError(null);
+    props
+      .summarize({ target: p.target, action, text })
+      .then(() => setEditing(false))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setBusy(false));
+  };
+  const waiting =
+    worker === "no-credentials"
+      ? "No Anthropic credentials: set ANTHROPIC_API_KEY or run `ant auth login`, then restart patchbay."
+      : worker === "off"
+        ? "Summaries are off (patchbay was started with --no-summaries)."
+        : worker === "error"
+          ? `The summary worker stopped: ${props.purposes.error ?? "every call failed"}. It retries on the next change.`
+          : null;
+  return (
+    <section className="purpose-section">
+      <h3>
+        Purpose
+        {p.status && !p.stale && (
+          <span className={`chip purpose-chip is-${p.status}`} title={CHIP[p.status].title}>
+            {CHIP[p.status].label}
+          </span>
+        )}
+        {p.stale && (
+          <span className="chip purpose-chip is-stale" title="You wrote this purpose, and the code has changed since. Check it still holds, then Confirm or Edit.">
+            yours · code changed
+          </span>
+        )}
+        {p.queued && (
+          <span className="chip purpose-chip is-queued" title="The inputs changed since this purpose was written; the model will check it.">
+            {p.text ? "update queued" : "queued"}
+          </span>
+        )}
+      </h3>
+      {editing ? (
+        <div className="purpose-edit">
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} autoFocus maxLength={600} />
+          <div className="purpose-actions">
+            <button onClick={() => run("override", draft)} disabled={busy || !draft.trim()} title="Save your text. The model will not rewrite it.">
+              Save
+            </button>
+            <button className="ghost" onClick={() => setEditing(false)} disabled={busy}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          {p.text ? <p className="purpose-text">{p.text}</p> : <p className="muted">No purpose yet.</p>}
+          <div className="purpose-actions">
+            {p.text && (p.status === "unreviewed" || p.stale) && (
+              <button onClick={() => run("confirm")} disabled={busy} title={p.stale ? "Your text still holds for the changed code" : "This purpose is right"}>
+                Confirm
+              </button>
+            )}
+            <button
+              className="ghost"
+              onClick={() => {
+                setDraft(p.text ?? "");
+                setEditing(true);
+              }}
+              disabled={busy}
+            >
+              Edit
+            </button>
+            {p.text && (
+              <button
+                className="ghost"
+                onClick={() => run("regenerate")}
+                disabled={busy || !workerCanWrite(worker)}
+                title={workerCanWrite(worker) ? "Drop this purpose; the model writes a new one" : (waiting ?? "")}
+              >
+                Regenerate
+              </button>
+            )}
+          </div>
+        </>
+      )}
+      {(p.queued || !p.text) && waiting && <p className="muted small">{waiting}</p>}
+      {error && <p className="warn small">{error}</p>}
+    </section>
+  );
 }
 
 const STATUS_LABEL = {
@@ -87,13 +199,7 @@ function FunctionView({ fnRef, props }: { fnRef: FunctionRef; props: DrawerProps
         {fnRef.source}:{fn.line}
       </div>
 
-      <section>
-        <h3>Purpose</h3>
-        <p className="muted">
-          Unlinked. A purpose comes from an Intent Node (PRD, ticket or ADR) that states it or that this function was
-          built for. This repo has no Intent Nodes yet.
-        </p>
-      </section>
+      <PurposeSection p={props.purposes.fn(fnRef.id)} props={props} />
 
       <section>
         <h3>Inputs</h3>
@@ -199,6 +305,7 @@ function ModuleView({ path, props }: { path: string; props: DrawerProps }) {
         Module contract · {mod.interface.length} in the interface · {mod.internal.length} internal functions ·{" "}
         {mod.files} files
       </div>
+      <PurposeSection p={props.purposes.module(path)} props={props} />
       <section>
         <h3>Interface</h3>
         <p className="muted small">What source files outside this folder import from it.</p>
@@ -351,6 +458,12 @@ export function Drawer(props: DrawerProps) {
           ) : (
             <ClassOrValueView id={target.id} props={props} />
           ))}
+        {target.kind === "file" && (
+          <div className="contract file-purpose">
+            <h2>{target.source}</h2>
+            <PurposeSection p={props.purposes.file(target.source)} props={props} />
+          </div>
+        )}
         {tab !== "contract" && contractId && (
           <RawView id={contractId} kind={tab === "toml" ? "contract" : "source"} line={tab === "source" ? fnRef?.fn.line : undefined} />
         )}

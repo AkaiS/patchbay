@@ -7,7 +7,7 @@ id = "ui-src-main"
 source = "ui/src/main.tsx"
 title = ""
 intent = []
-side_effects_declared = [ "net_out" ]
+side_effects_declared = [ "net_out", "clock" ]
 exports_declared = []
 invariants = []
 
@@ -17,7 +17,8 @@ functions = []
 exports = []
 imports = [ "ui/src/App.tsx" ]
 external_imports = [ "@xyflow/react", "react", "react-dom" ]
-side_effects = [ "net_out" ]
+side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
 source_hash = "sha256:cb324f8813789cbba98efa745da749e55ff1117e8c73a69e74a99377d5f43fb1"
+

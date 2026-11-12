@@ -8,23 +8,23 @@ source = "ui/src/cards.tsx"
 title = ""
 intent = []
 side_effects_declared = []
-exports_declared = [ "const CARD_WIDTH: 320", "const DirCard: NamedExoticComponent<NodeProps<DirNode>>", "const FileCard: NamedExoticComponent<NodeProps<FileNode>>", "const FrameCard: NamedExoticComponent<NodeProps<FrameNode>>", "dirCardModel(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }): DirCardModel", "fileCardModel(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift): FileCardModel", "type CardDrift", "type DirCardModel", "type DirNode", "type FileCardModel", "type FileNode", "type FnRow", "type FrameModel", "type FrameNode" ]
+exports_declared = [ "const CARD_WIDTH: 320", "const DirCard: NamedExoticComponent<NodeProps<DirNode>>", "const FileCard: NamedExoticComponent<NodeProps<FileNode>>", "const FrameCard: NamedExoticComponent<NodeProps<FrameNode>>", "dirCardModel(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }, purposes?: PurposeIndex | undefined): Di…", "fileCardModel(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift, purposes?: PurposeIndex | undefined): F…", "type CardDrift", "type DirCardModel", "type DirNode", "type FileCardModel", "type FileNode", "type FnRow", "type FrameModel", "type FrameNode" ]
 invariants = []
 
 [derived]
-uses = [ "src/drift.ts#StagedDiff", "src/modules.ts#DirStats", "src/modules.ts#FunctionRef", "src/modules.ts#FunctionStatus", "src/modules.ts#InterfaceEntry", "src/modules.ts#ModuleContract", "src/modules.ts#functionStatus", "src/server/api.ts#ContractDoc", "src/types.ts#Effect", "src/types.ts#FunctionContract", "ui/src/canvas-context.ts#useCanvas", "ui/src/effects.tsx#EffectChips", "ui/src/effects.tsx#MiniEffects" ]
-imports = [ "src/drift.ts", "src/modules.ts", "src/server/api.ts", "src/types.ts", "ui/src/canvas-context.ts", "ui/src/effects.tsx" ]
+uses = [ "src/drift.ts#StagedDiff", "src/modules.ts#DirStats", "src/modules.ts#FunctionRef", "src/modules.ts#FunctionStatus", "src/modules.ts#InterfaceEntry", "src/modules.ts#ModuleContract", "src/modules.ts#functionStatus", "src/server/api.ts#ContractDoc", "src/server/api.ts#Summary", "src/types.ts#Effect", "src/types.ts#FunctionContract", "ui/src/canvas-context.ts#useCanvas", "ui/src/effects.tsx#EffectChips", "ui/src/effects.tsx#MiniEffects", "ui/src/purpose.ts#Purpose", "ui/src/purpose.ts#PurposeIndex" ]
+imports = [ "src/drift.ts", "src/modules.ts", "src/server/api.ts", "src/types.ts", "ui/src/canvas-context.ts", "ui/src/effects.tsx", "ui/src/purpose.ts" ]
 external_imports = [ "@xyflow/react", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:3adea45962644aeb0c45eeadae8b87d9eabe2fe12a584c6824143b1a90f90557"
+source_hash = "sha256:ec03381e496c11d211aa18af4b34c1c86d7167b4796a5a686623d1da124ad0fd"
 
 [[derived.functions]]
 name = "driftHeight"
 exported = false
-line = 32
-end_line = 36
+line = 35
+end_line = 39
 signature = "(d: CardDrift): number"
 returns = "number"
 side_effects = []
@@ -51,15 +51,15 @@ optional = false
 [[derived.functions]]
 name = "rowOf"
 exported = false
-line = 93
-end_line = 102
-signature = "(fn: FunctionContract, id: string, status: FnRow[\"status\"]): FnRow"
+line = 101
+end_line = 111
+signature = "(fn: FunctionContract, id: string, status: FnRow[\"status\"], purposes?: PurposeIndex): FnRow"
 returns = "FnRow"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel" ]
-source_hash = "sha256:d092291a6fde9b92"
+source_hash = "sha256:530be6f6a474e82a"
 
 [[derived.functions.params]]
 name = "fn"
@@ -138,7 +138,47 @@ optional = false
 
 [[derived.functions.params]]
 name = "status"
-type = "\"class\" | FunctionStatus | \"value\""
+type = "\"class\" | \"value\" | FunctionStatus"
+optional = false
+
+[[derived.functions.params]]
+name = "purposes"
+type = "PurposeIndex | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "fn"
+type = "(id: string) => Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "file"
+type = "(source: string) => Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "module"
+type = "(path: string) => Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "worker"
+type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "error"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "pending"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "stale"
+type = "number"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -168,21 +208,26 @@ optional = false
 
 [[derived.functions.return_fields]]
 name = "status"
-type = "\"class\" | FunctionStatus | \"value\""
+type = "\"class\" | \"value\" | FunctionStatus"
 optional = false
+
+[[derived.functions.return_fields]]
+name = "purpose"
+type = "string | undefined"
+optional = true
 
 [[derived.functions]]
 name = "fileCardModel"
 exported = true
-line = 106
-end_line = 135
+line = 115
+end_line = 158
 signature = "(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, mo…"
 returns = "FileCardModel"
 side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#functionStatus", "ui/src/cards.tsx#driftHeight", "ui/src/cards.tsx#rowOf" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:ce33823498d65eb3"
+source_hash = "sha256:ae74fe4a4a18e5d0"
 
 [[derived.functions.params]]
 name = "contract"
@@ -304,10 +349,55 @@ name = "broken"
 type = "StagedDiff[]"
 optional = false
 
+[[derived.functions.params]]
+name = "purposes"
+type = "PurposeIndex | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "fn"
+type = "(id: string) => Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "file"
+type = "(source: string) => Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "module"
+type = "(path: string) => Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "worker"
+type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "error"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "pending"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "stale"
+type = "number"
+optional = false
+
 [[derived.functions.return_fields]]
 name = "contract"
 type = "ContractDoc"
 optional = false
+
+[[derived.functions.return_fields]]
+name = "purpose"
+type = "Purpose | undefined"
+optional = true
 
 [[derived.functions.return_fields]]
 name = "dirLabel"
@@ -357,15 +447,15 @@ optional = false
 [[derived.functions]]
 name = "dirCardModel"
 exported = true
-line = 137
-end_line = 173
+line = 160
+end_line = 199
 signature = "(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: DirCardModel…"
 returns = "DirCardModel"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/cards.tsx#rowOf" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:b7ecfd1385724faa"
+source_hash = "sha256:93b63ccc8a453de8"
 
 [[derived.functions.params]]
 name = "label"
@@ -462,10 +552,55 @@ name = "files"
 type = "number"
 optional = false
 
+[[derived.functions.params]]
+name = "purposes"
+type = "PurposeIndex | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "fn"
+type = "(id: string) => Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "file"
+type = "(source: string) => Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "module"
+type = "(path: string) => Purpose"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "worker"
+type = "\"error\" | \"idle\" | \"running\" | \"no-credentials\" | \"off\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "error"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "pending"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "stale"
+type = "number"
+optional = false
+
 [[derived.functions.return_fields]]
 name = "label"
 type = "string"
 optional = false
+
+[[derived.functions.return_fields]]
+name = "purpose"
+type = "Purpose | undefined"
+optional = true
 
 [[derived.functions.return_fields]]
 name = "path"
@@ -515,8 +650,8 @@ optional = false
 [[derived.functions]]
 name = "useCardClass"
 exported = false
-line = 175
-end_line = 186
+line = 201
+end_line = 212
 signature = "(id: string, kind: string): string"
 returns = "string"
 side_effects = []
@@ -538,8 +673,8 @@ optional = false
 [[derived.functions]]
 name = "stop"
 exported = false
-line = 188
-end_line = 193
+line = 214
+end_line = 219
 signature = "(fn: () => void): (e: MouseEvent) => void"
 returns = "(e: MouseEvent) => void"
 side_effects = []
@@ -554,17 +689,55 @@ type = "() => void"
 optional = false
 
 [[derived.functions]]
+name = "PurposeLine"
+exported = false
+line = 236
+end_line = 246
+signature = "({ p }: { p?: Purpose; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:33f22524f2e701f2"
+
+[[derived.functions.params]]
+name = "{ p }"
+type = "{ p?: Purpose; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "p"
+type = "Purpose | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
 name = "Rows"
 exported = false
-line = 203
-end_line = 225
+line = 248
+end_line = 270
 signature = "({ rows }: { rows: FnRow[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Elem…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop", "ui/src/effects.tsx#MiniEffects" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:f216e5db314a9647"
+source_hash = "sha256:f36f3bfa427c0b2e"
 
 [[derived.functions.params]]
 name = "{ rows }"
@@ -594,8 +767,8 @@ optional = false
 [[derived.functions]]
 name = "Actions"
 exported = false
-line = 227
-end_line = 256
+line = 272
+end_line = 301
 signature = "({ id, parent, expand, raw }: { id: string; parent: string | null; expand?: { path: string; files: number; }; raw?: { c…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -647,8 +820,8 @@ optional = false
 [[derived.functions]]
 name = "diffTitle"
 exported = false
-line = 263
-end_line = 273
+line = 308
+end_line = 318
 signature = "(d: StagedDiff, broken: boolean): string"
 returns = "string"
 side_effects = []
@@ -710,8 +883,8 @@ optional = false
 [[derived.functions]]
 name = "DiffBlock"
 exported = false
-line = 276
-end_line = 321
+line = 321
+end_line = 366
 signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -748,12 +921,12 @@ optional = false
 [[derived.exports]]
 name = "fileCardModel"
 kind = "function"
-signature = "(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift): FileCardModel"
+signature = "(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift, purposes?: PurposeIndex | undefined): F…"
 
 [[derived.exports]]
 name = "dirCardModel"
 kind = "function"
-signature = "(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }): DirCardModel"
+signature = "(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }, purposes?: PurposeIndex | undefined): Di…"
 
 [[derived.exports]]
 name = "CARD_WIDTH"
@@ -806,3 +979,4 @@ signature = "NamedExoticComponent<NodeProps<DirNode>>"
 name = "FrameCard"
 kind = "const"
 signature = "NamedExoticComponent<NodeProps<FrameNode>>"
+

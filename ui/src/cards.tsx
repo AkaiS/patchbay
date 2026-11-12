@@ -1,10 +1,11 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
 import { memo, type MouseEvent } from "react";
 import type { StagedDiff } from "../../src/drift.ts";
-import type { ContractDoc } from "../../src/server/api.ts";
+import type { ContractDoc, Summary } from "../../src/server/api.ts";
 import type { Effect, FunctionContract } from "../../src/types.ts";
 import { useCanvas } from "./canvas-context.ts";
 import { EffectChips, MiniEffects } from "./effects.tsx";
+import type { Purpose, PurposeIndex } from "./purpose.ts";
 import {
   functionStatus,
   type DirStats,
@@ -22,6 +23,8 @@ const EXTRA_LINE_H = 18;
 const MAX_DIFF_LINES = 5;
 const DIFF_HEAD_H = 30;
 const DIFF_LINE_H = 22;
+/** Two lines of purpose text. Always reserved, so a purpose arriving never moves a card's contents. */
+const PURPOSE_H = 40;
 
 /** Staged and broken diffs of one card, as the card shows them. */
 export type CardDrift = {
@@ -43,10 +46,12 @@ export type FnRow = {
   returns: string;
   effects: Effect[];
   status: FunctionStatus | "class" | "value";
+  purpose?: string;
 };
 
 export type FileCardModel = {
   contract: ContractDoc;
+  purpose?: Purpose;
   dirLabel: string;
   folderLabel: string;
   parent: string | null;
@@ -61,6 +66,7 @@ export type FileCardModel = {
 
 export type DirCardModel = {
   label: string;
+  purpose?: Purpose;
   path: string;
   parent: string | null;
   stats: DirStats;
@@ -83,6 +89,8 @@ export type FrameModel = {
   entryNames: string[];
   internalCount: number;
   files: number;
+  /** The folder's purpose; the one-line header shows it as a tooltip. */
+  purpose?: string;
 };
 
 // Type aliases: React Flow requires node data to be assignable to Record<string, unknown>.
@@ -90,7 +98,7 @@ export type FileNode = Node<FileCardModel, "file">;
 export type DirNode = Node<DirCardModel, "dir">;
 export type FrameNode = Node<FrameModel, "frame">;
 
-function rowOf(fn: FunctionContract, id: string, status: FnRow["status"]): FnRow {
+function rowOf(fn: FunctionContract, id: string, status: FnRow["status"], purposes?: PurposeIndex): FnRow {
   return {
     id,
     name: fn.name,
@@ -98,6 +106,7 @@ function rowOf(fn: FunctionContract, id: string, status: FnRow["status"]): FnRow
     returns: fn.returns,
     effects: fn.side_effects,
     status,
+    purpose: purposes?.fn(id).text ?? undefined,
   };
 }
 
@@ -111,11 +120,12 @@ export function fileCardModel(
   fns: Map<string, FunctionRef>,
   module: ModuleContract,
   drift: CardDrift = { staged: [], broken: [] },
+  purposes?: PurposeIndex,
 ): FileCardModel {
   const all = contract.derived.functions
     .map((fn) => {
       const id = `${contract.source}#${fn.name}`;
-      return rowOf(fn, id, functionStatus(module, fns.get(id)!));
+      return rowOf(fn, id, functionStatus(module, fns.get(id)!), purposes);
     })
     .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
   const privateCount = all.filter((r) => r.status === "private").length;
@@ -127,11 +137,24 @@ export function fileCardModel(
   const hiddenRows = all.length - rows.length;
   const height =
     150 +
+    PURPOSE_H +
     Math.max(rows.length, 1) * ROW_H +
     (hiddenRows > 0 ? EXTRA_LINE_H : 0) +
     (typeNames.length > 0 ? EXTRA_LINE_H : 0) +
     driftHeight(drift);
-  return { contract, dirLabel, folderLabel, parent, rows, hiddenRows, privateCount, typeNames, drift, height };
+  return {
+    contract,
+    purpose: purposes?.file(contract.source),
+    dirLabel,
+    folderLabel,
+    parent,
+    rows,
+    hiddenRows,
+    privateCount,
+    typeNames,
+    drift,
+    height,
+  };
 }
 
 export function dirCardModel(
@@ -141,25 +164,28 @@ export function dirCardModel(
   stats: DirStats,
   module: ModuleContract,
   driftCount: DirCardModel["driftCount"] = { staged: 0, broken: 0, files: 0 },
+  purposes?: PurposeIndex,
 ): DirCardModel {
   const all =
     module.interface.length > 0
       ? module.interface.map((e: InterfaceEntry) =>
           e.fn
-            ? rowOf(e.fn, e.id, "interface")
+            ? rowOf(e.fn, e.id, "interface", purposes)
             : { id: e.id, name: e.name, params: "", returns: e.kind, effects: [], status: (e.kind === "class" ? "class" : "value") as FnRow["status"] },
         )
-      : module.entryExports.map((r) => rowOf(r.fn, r.id, "exported"));
+      : module.entryExports.map((r) => rowOf(r.fn, r.id, "exported", purposes));
   const rows = all.slice(0, MAX_ROWS);
   const hiddenRows = all.length - rows.length;
   const height =
     178 +
+    PURPOSE_H +
     Math.max(rows.length, 1) * ROW_H +
     (hiddenRows > 0 ? EXTRA_LINE_H : 0) +
     (module.interface.length === 0 && rows.length > 0 ? EXTRA_LINE_H : 0) +
     (driftCount.files > 0 ? EXTRA_LINE_H : 0);
   return {
     label,
+    purpose: purposes?.module(path),
     path,
     parent,
     stats,
@@ -200,6 +226,25 @@ const STATUS_TITLE: Record<FnRow["status"], string> = {
   value: "Value or type in this folder's interface",
 };
 
+const PURPOSE_CHIP: Record<Summary["status"], string> = {
+  unreviewed: "Written by a model; not reviewed yet",
+  confirmed: "Written by a model; you confirmed it",
+  overridden: "Written by you",
+};
+
+/** The card's purpose, two lines at most. Open the drawer to confirm or edit it. */
+function PurposeLine({ p }: { p?: Purpose }) {
+  if (!p?.text) {
+    return <div className="purpose is-empty">{p?.queued ? "purpose queued…" : "no purpose"}</div>;
+  }
+  const note = p.stale ? "Your text; the code changed since you wrote it" : PURPOSE_CHIP[p.status!];
+  return (
+    <div className={`purpose is-${p.status}${p.stale ? " is-stale" : ""}${p.queued ? " is-queued" : ""}`} title={`${p.text}\n\n${note}${p.queued ? " · update queued" : ""}`}>
+      {p.text}
+    </div>
+  );
+}
+
 function Rows({ rows }: { rows: FnRow[] }) {
   const ctx = useCanvas();
   return (
@@ -208,7 +253,7 @@ function Rows({ rows }: { rows: FnRow[] }) {
         <li
           key={r.id}
           className={`fn-row is-${r.status}`}
-          title={`${STATUS_TITLE[r.status]}. Click for the full contract.`}
+          title={`${r.purpose ? r.purpose + "\n\n" : ""}${STATUS_TITLE[r.status]}. Click for the full contract.`}
           onClick={stop(() => ctx.openFunction(r.id))}
         >
           <span className="fn-sig">
@@ -335,6 +380,7 @@ export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>
           {dirLabel}
         </span>
       </div>
+      <PurposeLine p={data.purpose} />
       {data.rows.length > 0 ? (
         <Rows rows={data.rows} />
       ) : d.exports.some((e) => e.reexported_from) ? (
@@ -375,6 +421,7 @@ export const DirCard = memo(function DirCard({ id, data }: NodeProps<DirNode>) {
         </span>
         <span className="card-path">{data.path}</span>
       </div>
+      <PurposeLine p={data.purpose} />
       <div className="module-summary">
         <span className="iface-count">interface {data.interfaceCount}</span>
         <span>
@@ -418,7 +465,9 @@ export const FrameCard = memo(function FrameCard({ data }: NodeProps<FrameNode>)
   return (
     <div className="frame">
       <div className="frame-head nodrag">
-        <span className="frame-title">{data.label}/</span>
+        <span className="frame-title" title={data.purpose ?? "No purpose yet"}>
+          {data.label}/
+        </span>
         <button className="frame-link" onClick={stop(() => ctx.openModule(data.path))} title="Open the module contract">
           {data.interfaceNames.length > 0 ? (
             <>
