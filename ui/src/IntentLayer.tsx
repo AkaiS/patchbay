@@ -8,6 +8,62 @@ export interface IntentLayerProps {
   graph: GraphPayload;
   setActive(id: string | null): Promise<void>;
   setStatus(id: string, status: "open" | "done"): Promise<void>;
+  /** Accept or revert staged Intent Nodes. */
+  actIntent(action: "accept" | "revert", ids: string[]): void;
+}
+
+/** What every card needs to render itself and its nested nodes. */
+interface Ctx extends IntentLayerProps {
+  diffs: StagedDiff[];
+  /** Nodes nested under each node id (SPEC §3.2: by `parent`). */
+  children: Map<string, IntentNode[]>;
+  /** Whether a node's nested nodes are shown. */
+  isOpen(id: string): boolean;
+  toggle(id: string): void;
+}
+
+const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "tickets", invariant: "invariants", request: "requests" };
+
+/**
+ * The parent each node is nested under, or none: a node whose parent is missing, or whose
+ * parents lead back to it, is shown at the top level (readIntent reports it).
+ */
+function nestingParents(nodes: IntentNode[]): Map<string, string | undefined> {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const out = new Map<string, string | undefined>();
+  for (const n of nodes) {
+    const seen = new Set([n.id]);
+    let ok = !!n.parent && byId.has(n.parent);
+    for (let p = n.parent; ok && p; p = byId.get(p)?.parent) {
+      if (seen.has(p)) ok = false;
+      seen.add(p);
+    }
+    out.set(n.id, ok ? n.parent : undefined);
+  }
+  return out;
+}
+
+/** Ids of every node nested under `id`, at any depth. */
+function descendants(children: Map<string, IntentNode[]>, id: string): IntentNode[] {
+  return (children.get(id) ?? []).flatMap((c) => [c, ...descendants(children, c.id)]);
+}
+
+/** "3 tickets, 1 request", for a collapsed node. */
+function countLine(nodes: IntentNode[]): string {
+  const by = new Map<IntentKind, number>();
+  for (const n of nodes) by.set(n.kind, (by.get(n.kind) ?? 0) + 1);
+  return ORDER.filter((k) => by.has(k))
+    .map((k) => `${by.get(k)} ${by.get(k) === 1 ? PLURAL[k].replace(/s$/, "") : PLURAL[k]}`)
+    .join(", ");
+}
+
+/** The heading number of "4.1 Layer tabs" or "11. Deviations", if any. */
+const headingNumber = (h: string) => h.match(/^(\d+(?:\.\d+)*)\.?\s/)?.[1];
+
+/** Whether a child's `section` ("4.1", "4.1.", or the full heading) names this heading. */
+export function sectionMatches(heading: string, section: string): boolean {
+  const s = section.trim().replace(/\.$/, "");
+  return heading === section.trim() || headingNumber(heading) === s;
 }
 
 const KIND_LABEL: Record<IntentKind, string> = {
@@ -30,22 +86,41 @@ const ORDER: IntentKind[] = ["prd", "adr", "ticket", "invariant", "request"];
 export function IntentLayer(props: IntentLayerProps) {
   const { graph } = props;
   const diffs = [...graph.drift.staged, ...graph.drift.broken];
+  const parents = nestingParents(graph.intent);
+  const children = new Map<string, IntentNode[]>();
+  for (const n of graph.intent) {
+    const p = parents.get(n.id);
+    if (p) children.set(p, [...(children.get(p) ?? []), n]);
+  }
+  for (const list of children.values()) list.sort(byOrder(graph.activeRequest));
+  // Nested nodes are hidden until their parent is opened, except staged ones, which open their parents.
+  const [flipped, setFlipped] = useState<Set<string>>(new Set());
+  const openByDefault = (id: string) => descendants(children, id).some((n) => n.staged);
+  const ctx: Ctx = {
+    ...props,
+    diffs,
+    children,
+    isOpen: (id) => openByDefault(id) !== flipped.has(id),
+    toggle: (id) =>
+      setFlipped((f) => {
+        const n = new Set(f);
+        if (n.has(id)) n.delete(id);
+        else n.add(id);
+        return n;
+      }),
+  };
+
+  const top = graph.intent.filter((n) => !parents.get(n.id));
   const byKind = new Map<IntentKind, IntentNode[]>();
-  for (const n of graph.intent) byKind.set(n.kind, [...(byKind.get(n.kind) ?? []), n]);
-  const requests = (byKind.get("request") ?? []).sort((a, b) => {
-    if (a.id === graph.activeRequest) return -1;
-    if (b.id === graph.activeRequest) return 1;
-    if (a.status !== b.status) return a.status === "open" ? -1 : 1;
-    return (b.created ?? "").localeCompare(a.created ?? "");
-  });
-  byKind.set("request", requests);
+  for (const n of top) byKind.set(n.kind, [...(byKind.get(n.kind) ?? []), n]);
+  for (const list of byKind.values()) list.sort(byOrder(graph.activeRequest));
   const unlinked = diffs.filter((d) => !d.request).length;
 
   return (
     <div className="intent-layer">
       {graph.intentErrors.map((e) => (
-        <p key={e.file} className="warn small">
-          Could not read <code>{e.file}</code>: {e.message}
+        <p key={e.file + e.message} className="warn small">
+          <code>{e.file}</code>: {e.message}
         </p>
       ))}
       {graph.intent.length === 0 && (
@@ -63,15 +138,9 @@ export function IntentLayer(props: IntentLayerProps) {
               {KIND_LABEL[kind]} <span className="muted">· {nodes.length}</span>
             </h2>
             <div className={nodes.some((n) => n.source) ? "intent-docs" : "intent-grid"}>
-              {nodes.map((n) =>
-                kind === "request" ? (
-                  <RequestCard key={n.id} node={n} diffs={diffs.filter((d) => d.request === n.id)} {...props} />
-                ) : n.source ? (
-                  <DocCard key={n.id} node={n} graph={graph} />
-                ) : (
-                  <IntentCard key={n.id} node={n} graph={graph} />
-                ),
-              )}
+              {nodes.map((n) => (
+                <Branch key={n.id} node={n} ctx={ctx} />
+              ))}
             </div>
           </section>
         );
@@ -83,7 +152,78 @@ export function IntentLayer(props: IntentLayerProps) {
   );
 }
 
-function RequestCard({ node, diffs, graph, setActive, setStatus }: { node: IntentNode; diffs: StagedDiff[]; graph: GraphPayload } & IntentLayerProps) {
+/** Active request first, then staged, then open before done, then newest. */
+const byOrder = (active: string | null) => (a: IntentNode, b: IntentNode) => {
+  if (a.id === active) return -1;
+  if (b.id === active) return 1;
+  if (!!a.staged !== !!b.staged) return a.staged ? -1 : 1;
+  if (a.status !== b.status) return a.status === "open" ? -1 : 1;
+  return (b.created ?? "").localeCompare(a.created ?? "") || a.title.localeCompare(b.title);
+};
+
+/** One node's card, plus its nested nodes when opened, the way a folder holds its files. */
+function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
+  const all = ctx.children.get(node.id) ?? [];
+  // A doc's children with a matching `section` are shown under that heading instead.
+  const loose = node.source ? all.filter((c) => !c.section || !sectionOf(node, c)) : all;
+  const open = ctx.isOpen(node.id);
+  const staged = loose.flatMap((c) => [c, ...descendants(ctx.children, c.id)]).filter((n) => n.staged).length;
+  return (
+    <div className={`intent-branch${open && loose.length ? " is-open" : ""}`}>
+      <NodeCard node={node} ctx={ctx} />
+      {loose.length > 0 && (
+        <button className="ghost intent-toggle" onClick={() => ctx.toggle(node.id)} title={open ? "Hide nested nodes" : "Show nested nodes"}>
+          {open ? "▾" : "▸"} {countLine(loose)}
+          {staged > 0 && <span className="staged-note"> · {staged} staged</span>}
+        </button>
+      )}
+      {open && loose.length > 0 && (
+        <div className="intent-children">
+          {loose.map((c) => (
+            <Branch key={c.id} node={c} ctx={ctx} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** The heading of `doc` that `child.section` names, if any. */
+function sectionOf(doc: IntentNode, child: IntentNode): string | undefined {
+  if (!child.section) return undefined;
+  return sections(doc.body, doc.title).find((p) => sectionMatches(p.heading, child.section!))?.heading;
+}
+
+function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
+  const card =
+    node.kind === "request" ? (
+      <RequestCard {...ctx} node={node} diffs={ctx.diffs.filter((d) => d.request === node.id)} />
+    ) : node.source ? (
+      <DocCard node={node} ctx={ctx} />
+    ) : (
+      <IntentCard node={node} graph={ctx.graph} />
+    );
+  if (!node.staged) return card;
+  const req = node.request && ctx.graph.intent.find((n) => n.id === node.request);
+  return (
+    <div className="intent-staged">
+      <div className="intent-staged-bar">
+        <span className="grow">
+          Staged{req ? <> · from request <strong>{req.title}</strong></> : ""}
+        </span>
+        <button className="ghost" onClick={() => ctx.actIntent("accept", [node.id])} title="Keep this Intent Node">
+          Accept
+        </button>
+        <button className="ghost" onClick={() => ctx.actIntent("revert", [node.id])} title="Delete this Intent Node and staged nodes under it">
+          Revert
+        </button>
+      </div>
+      {card}
+    </div>
+  );
+}
+
+function RequestCard({ node, diffs, graph, setActive, setStatus }: { node: IntentNode; diffs: StagedDiff[] } & IntentLayerProps) {
   const active = graph.activeRequest === node.id;
   const sources = new Map(graph.contracts.map((c) => [c.id, c.source]));
   const files = [...new Set(diffs.map((d) => sources.get(d.node) ?? d.node))].sort();
@@ -156,9 +296,12 @@ function sections(md: string, title: string): Section[] {
 }
 
 /** An Intent Node that stands for an existing doc: the doc's outline, each section opened in place. */
-function DocCard({ node, graph }: { node: IntentNode; graph: GraphPayload }) {
+function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
+  const { graph } = ctx;
   const [open, setOpen] = useState<Set<number>>(new Set());
   const parts = sections(node.body, node.title);
+  const kids = (ctx.children.get(node.id) ?? []).filter((c) => c.section);
+  const under = (heading: string) => kids.filter((c) => sectionMatches(heading, c.section!));
   const toggle = (i: number) =>
     setOpen((o) => {
       const n = new Set(o);
@@ -178,26 +321,52 @@ function DocCard({ node, graph }: { node: IntentNode; graph: GraphPayload }) {
       <div className="muted small">
         <code>{node.source}</code> · <code>{node.id}</code> · {parts.length} sections
         {linked > 0 && ` · intent of ${linked} files`}
+        {kids.length > 0 && (
+          <span className={kids.some((c) => c.staged) ? "staged-note" : undefined}>
+            {" "}
+            · {countLine(kids)} under its sections{kids.some((c) => c.staged) && `, ${kids.filter((c) => c.staged).length} staged`}
+          </span>
+        )}
       </div>
       {node.purpose && <p className="intent-body">{node.purpose}</p>}
       <ol className="doc-outline">
-        {parts.map((p, i) =>
-          p.depth === 1 && i === 0 && !p.text ? null : (
+        {parts.map((p, i) => {
+          if (p.depth === 1 && i === 0 && !p.text) return null;
+          const here = under(p.heading);
+          const staged = here.filter((c) => c.staged).length;
+          return (
             <li key={i} className={`depth-${p.depth}${open.has(i) ? " is-open" : ""}`}>
-              <button className="ghost" onClick={() => toggle(i)} disabled={!p.text} title={p.text ? undefined : "Empty section"}>
+              <button className="ghost" onClick={() => toggle(i)} disabled={!p.text && here.length === 0} title={p.text || here.length ? undefined : "Empty section"}>
                 <Markdown allowedElements={["code", "strong", "em"]} unwrapDisallowed>
                   {/* "11. Deviations" would parse as a numbered list and lose its number. */}
                   {p.heading.replace(/^(\d+)\.(\s)/, "$1\\.$2")}
                 </Markdown>
+                {here.length > 0 && (
+                  <span className={`section-count${staged ? " has-staged" : ""}`}>
+                    {countLine(here)}
+                    {staged > 0 && ` · ${staged} staged`}
+                  </span>
+                )}
               </button>
               {open.has(i) && (
-                <div className="doc-text markdown">
-                  <Markdown remarkPlugins={[remarkGfm]}>{p.text}</Markdown>
-                </div>
+                <>
+                  {p.text && (
+                    <div className="doc-text markdown">
+                      <Markdown remarkPlugins={[remarkGfm]}>{p.text}</Markdown>
+                    </div>
+                  )}
+                  {here.length > 0 && (
+                    <div className="intent-children in-section">
+                      {here.map((c) => (
+                        <Branch key={c.id} node={c} ctx={ctx} />
+                      ))}
+                    </div>
+                  )}
+                </>
               )}
             </li>
-          ),
-        )}
+          );
+        })}
       </ol>
     </article>
   );

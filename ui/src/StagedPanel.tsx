@@ -12,7 +12,48 @@ export interface StagedPanelProps {
   /** Requests by id, to group diffs by the request that caused them. */
   requests: Map<string, IntentNode>;
   activeRequest: string | null;
+  /** Every Intent Node; the staged ones are listed under the request that wrote them. */
+  intent: IntentNode[];
+  actIntent(action: "accept" | "revert", ids: string[]): void;
   onClose(): void;
+}
+
+/** Proposed Intent Nodes from one request: accept keeps the file, revert deletes it. */
+function IntentLines({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps }) {
+  if (nodes.length === 0) return null;
+  const titles = new Map(props.intent.map((n) => [n.id, n.title]));
+  return (
+    <section className="staged-group">
+      <div className="staged-group-head">
+        <span className="grow">
+          New Intent Nodes <span className="muted">· {nodes.length}</span>
+        </span>
+        {nodes.length > 1 && (
+          <button className="ghost" onClick={() => props.actIntent("accept", nodes.map((n) => n.id))}>
+            Accept all
+          </button>
+        )}
+      </div>
+      <div className="diffs">
+      {nodes.map((n) => (
+        <div key={n.id} className="diff-line is-add" title={n.purpose ?? n.body}>
+          <span className="diff-sign">+</span>
+          <span className="diff-field">
+            {n.kind}
+            {n.parent && ` · under ${titles.get(n.parent) ?? n.parent}${n.section ? ` §${n.section}` : ""}`}
+          </span>
+          <span className="diff-value">{n.title}</span>
+          <button className="diff-btn" onClick={() => props.actIntent("accept", [n.id])} title="Accept: keep this Intent Node">
+            ✓
+          </button>
+          <button className="diff-btn" onClick={() => props.actIntent("revert", [n.id])} title="Revert: delete this Intent Node and staged nodes under it">
+            ↺
+          </button>
+        </div>
+      ))}
+      </div>
+    </section>
+  );
 }
 
 
@@ -129,7 +170,8 @@ function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken:
 export function StagedPanel(props: StagedPanelProps) {
   const all = [...props.drift.staged, ...props.drift.broken];
   const keyOf = (d: StagedDiff) => d.request ?? "";
-  const keys = [...new Set(all.map(keyOf))].sort((a, b) => {
+  const proposed = props.intent.filter((n) => n.staged);
+  const keys = [...new Set([...all.map(keyOf), ...proposed.map((n) => n.request ?? "")])].sort((a, b) => {
     if (a === b) return 0;
     if (a === "") return 1;
     if (b === "") return -1;
@@ -141,7 +183,7 @@ export function StagedPanel(props: StagedPanelProps) {
     <aside className="drawer" role="dialog" aria-label="Staged diffs">
       <div className="drawer-head">
         <strong>
-          Staged diffs <span className="muted">· {props.drift.staged.length}</span>
+          Staged <span className="muted">· {props.drift.staged.length + proposed.length}</span>
           {props.drift.broken.length > 0 && <span className="diff-broken-label"> · {props.drift.broken.length} breaks contract</span>}
         </strong>
         <button className="ghost" onClick={props.onClose} title="Close (Esc)">
@@ -152,12 +194,13 @@ export function StagedPanel(props: StagedPanelProps) {
         <p className="muted small">
           The extractor stages a diff when the code no longer matches a contract's <code>effects_declared</code> (the
           effects each exported function may have) or <code>exports_declared</code>. Accept writes the change into the contract. Revert keeps the contract; if the code
-          then breaks it, the line stays as ✕ until the code changes back or you accept it.
+          then breaks it, the line stays as ✕ until the code changes back or you accept it. New Intent Nodes are staged too: Accept keeps the file, Revert deletes it.
         </p>
-        {all.length === 0 && <p className="muted">No drift: every contract matches its code.</p>}
+        {all.length === 0 && proposed.length === 0 && <p className="muted">No drift: every contract matches its code.</p>}
         {keys.map((key) => {
           const staged = props.drift.staged.filter((d) => keyOf(d) === key);
           const broken = props.drift.broken.filter((d) => keyOf(d) === key);
+          const nodes = proposed.filter((n) => (n.request ?? "") === key);
           const req = key ? props.requests.get(key) : undefined;
           const only = keys.length === 1 && key === "";
           return (
@@ -174,15 +217,23 @@ export function StagedPanel(props: StagedPanelProps) {
                         {req?.status === "done" && <span className="muted"> · done</span>}
                       </>
                     )}{" "}
-                    <span className="muted">· {staged.length + broken.length}</span>
+                    <span className="muted">· {staged.length + broken.length + nodes.length}</span>
                   </span>
-                  {staged.length > 1 && (
-                    <button className="ghost" onClick={() => props.accept(staged.map((d) => d.id))} title="Accept every staged diff from this request">
-                      Accept all {staged.length}
+                  {staged.length + nodes.length > 1 && (
+                    <button
+                      className="ghost"
+                      onClick={() => {
+                        if (staged.length) props.accept(staged.map((d) => d.id));
+                        if (nodes.length) props.actIntent("accept", nodes.map((n) => n.id));
+                      }}
+                      title="Accept every staged diff and Intent Node from this request"
+                    >
+                      Accept all {staged.length + nodes.length}
                     </button>
                   )}
                 </div>
               )}
+              <IntentLines nodes={nodes} props={props} />
               <DiffSections staged={staged} broken={broken} props={props} />
             </section>
           );

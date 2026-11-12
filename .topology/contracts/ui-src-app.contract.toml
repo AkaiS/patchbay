@@ -60,7 +60,7 @@ external_imports = [ "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:3184a76a17cf0feac8d13a25b0d5b0951e5d67e8de715f4e0b69393507d9946d"
+source_hash = "sha256:fe3361d7221a2e906d8ee5c63773ba9e2d72b490c53790fb21a4da12ecd1b206"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -147,14 +147,14 @@ optional = false
 name = "App"
 exported = true
 line = 109
-end_line = 259
+end_line = 266
 signature = "(): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 params = []
 returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:c9d23aafec49b336"
+source_hash = "sha256:a8237cccc54f9a40"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
@@ -182,8 +182,8 @@ optional = false
 [[derived.functions]]
 name = "framesOf"
 exported = false
-line = 272
-end_line = 282
+line = 279
+end_line = 289
 signature = "(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>"
 returns = "Map<string, Rect>"
 side_effects = []
@@ -230,8 +230,8 @@ optional = false
 [[derived.functions]]
 name = "ancestorsOf"
 exported = false
-line = 285
-end_line = 293
+line = 292
+end_line = 300
 signature = "(tree: Tree, key: string): string[]"
 returns = "string[]"
 side_effects = []
@@ -268,8 +268,8 @@ optional = false
 [[derived.functions]]
 name = "RequestChip"
 exported = false
-line = 300
-end_line = 338
+line = 307
+end_line = 345
 signature = "({ graph, start, stop, open, }: { graph: GraphPayload; start: (title: string, text: string) => Promise<void>; stop: () …"
 returns = "React.JSX.Element"
 side_effects = []
@@ -321,8 +321,8 @@ optional = false
 [[derived.functions]]
 name = "NewRequest"
 exported = false
-line = 340
-end_line = 371
+line = 347
+end_line = 378
 signature = "({ start, close }: { start: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -364,8 +364,8 @@ optional = false
 [[derived.functions]]
 name = "tokens"
 exported = false
-line = 373
-end_line = 373
+line = 380
+end_line = 380
 signature = "(n: number): string"
 returns = "string"
 side_effects = []
@@ -382,8 +382,8 @@ optional = false
 [[derived.functions]]
 name = "usageLine"
 exported = false
-line = 376
-end_line = 391
+line = 383
+end_line = 398
 signature = "(u: SummaryState[\"usage\"] | undefined): string"
 returns = "string"
 side_effects = []
@@ -445,8 +445,8 @@ optional = false
 [[derived.functions]]
 name = "PurposeBadge"
 exported = false
-line = 394
-end_line = 446
+line = 401
+end_line = 453
 signature = "({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void>; }): import(\"/Users/akaisenghor/…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -488,18 +488,18 @@ optional = false
 [[derived.functions]]
 name = "ContractCanvas"
 exported = false
-line = 448
-end_line = 939
-signature = "({ graph, act, summarize, }: { graph: GraphPayload; act: (action: \"accept\" | \"revert\", ids: string[]) => void; summariz…"
+line = 455
+end_line = 951
+signature = "({ graph, act, actIntent, summarize, }: { graph: GraphPayload; act: (action: \"accept\" | \"revert\", ids: string[]) => voi…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = [ "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "ui/src/App.tsx#ancestorsOf", "ui/src/App.tsx#collapseSet", "ui/src/App.tsx#framesOf", "ui/src/Drawer.tsx#Drawer", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#PurposeLine", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/cards.tsx#stop", "ui/src/cards.tsx#useCardClass", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#visibleNodes", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace", "ui/src/purpose.ts#purposeIndex" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:444eebae653d62d4"
+source_hash = "sha256:2997cccab51b5086"
 
 [[derived.functions.params]]
-name = "{\n  graph,\n  act,\n  summarize,\n}"
-type = "{ graph: GraphPayload; act: (action: \"accept\" | \"revert\", ids: string[]) => void; summarize: (action: SummaryAction) =>…"
+name = "{\n  graph,\n  act,\n  actIntent,\n  summarize,\n}"
+type = "{ graph: GraphPayload; act: (action: \"accept\" | \"revert\", ids: string[]) => void; actIntent: (action: \"accept\" | \"rever…"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -509,6 +509,11 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "act"
+type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "actIntent"
 type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
 optional = false
 

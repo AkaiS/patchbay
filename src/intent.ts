@@ -49,6 +49,9 @@ export function parseIntent(name: string, text: string): IntentNode {
     drop_dead: str(meta.drop_dead),
     parent: str(meta.parent),
     source: str(meta.source),
+    section: meta.section === undefined ? undefined : String(meta.section),
+    staged: meta.staged === true ? true : undefined,
+    request: str(meta.request),
     status: meta.status === "done" ? "done" : kind === "request" ? "open" : undefined,
     created: str(meta.created),
   };
@@ -70,7 +73,32 @@ export function readIntent(root: string): { nodes: IntentNode[]; errors: { file:
       errors.push({ file: `${TOPOLOGY_DIR}/intent/${name}`, message: err instanceof Error ? err.message : String(err) });
     }
   }
+  const ids = new Set(nodes.map((n) => n.id));
+  for (const n of nodes) {
+    if (n.parent && !ids.has(n.parent)) errors.push({ file: n.file, message: `parent "${n.parent}" does not exist; shown at the top level` });
+    else if (n.parent && cyclic(nodes, n)) errors.push({ file: n.file, message: `parent "${n.parent}" leads back to ${n.id}; shown at the top level` });
+  }
   return { nodes, errors };
+}
+
+/** True when following `parent` from `node` comes back to it. */
+function cyclic(nodes: IntentNode[], node: IntentNode): boolean {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const seen = new Set<string>([node.id]);
+  for (let p = node.parent; p; p = byId.get(p)?.parent) {
+    if (seen.has(p)) return true;
+    seen.add(p);
+  }
+  return false;
+}
+
+/**
+ * The parent each node is nested under in the Intent tab, or undefined for a top-level
+ * node. A missing or cyclic parent puts the node at the top level.
+ */
+export function nestingParent(nodes: IntentNode[], node: IntentNode): string | undefined {
+  if (!node.parent || !nodes.some((n) => n.id === node.parent) || cyclic(nodes, node)) return undefined;
+  return node.parent;
 }
 
 /** The text of a node's `source` doc. It must be a file inside the repo. */
@@ -93,16 +121,91 @@ const slug = (s: string) =>
  * Write a new request and make it the active one. `text` is what the user asked, in
  * their words; `title` is a short name for it. Returns the new request's id.
  */
-export function startRequest(root: string, title: string, text = "", now = new Date()): string {
-  const dir = intentDir(root);
-  fs.mkdirSync(dir, { recursive: true });
+export function startRequest(root: string, title: string, text = "", now = new Date(), parent?: string): string {
   const base = `req-${now.toISOString().slice(0, 10).replace(/-/g, "")}-${slug(title) || "request"}`;
-  let id = base;
-  for (let n = 2; fs.existsSync(path.join(dir, `${id}.request.md`)); n++) id = `${base}-${n}`;
-  const meta = { id, kind: "request", title, status: "open", created: now.toISOString() };
-  fs.writeFileSync(path.join(dir, `${id}.request.md`), `---\n${stringifyYaml(meta)}---\n${text.trim() ? text.trim() + "\n" : ""}`);
+  const id = writeNode(root, base, "request", { title, status: "open", created: now.toISOString(), ...(parent ? { parent } : {}) }, text);
   setActiveRequest(root, id);
   return id;
+}
+
+/** Write `<id>.<kind>.md`, adding -2, -3... to `base` until the file name is free. Returns the id. */
+function writeNode(root: string, base: string, kind: IntentKind, fields: Record<string, unknown>, body: string): string {
+  const dir = intentDir(root);
+  fs.mkdirSync(dir, { recursive: true });
+  let id = base;
+  for (let n = 2; fs.existsSync(path.join(dir, `${id}.${kind}.md`)); n++) id = `${base}-${n}`;
+  const meta = { id, kind, ...fields };
+  fs.writeFileSync(path.join(dir, `${id}.${kind}.md`), `---\n${stringifyYaml(meta)}---\n${body.trim() ? body.trim() + "\n" : ""}`);
+  return id;
+}
+
+export interface NewIntent {
+  kind: Exclude<IntentKind, "request">;
+  title: string;
+  parent?: string;
+  section?: string;
+  purpose?: string;
+  body?: string;
+}
+
+/**
+ * Write a proposed Intent Node (a ticket broken out of a PRD, say). It is staged: the
+ * Staged list shows it under the active request until the user accepts or reverts it.
+ * Throws on an unknown parent. Returns the new id.
+ */
+export function addIntent(root: string, n: NewIntent): string {
+  const { nodes } = readIntent(root);
+  if (n.parent && !nodes.some((x) => x.id === n.parent)) throw new Error(`unknown parent "${n.parent}"`);
+  const request = activeRequest(root);
+  const fields = {
+    title: n.title,
+    ...(n.parent ? { parent: n.parent } : {}),
+    ...(n.section ? { section: n.section } : {}),
+    ...(n.purpose ? { purpose: n.purpose } : {}),
+    staged: true,
+    ...(request ? { request } : {}),
+  };
+  return writeNode(root, `${n.kind}-${slug(n.title) || n.kind}`, n.kind, fields, n.body ?? "");
+}
+
+/** The file of a staged Intent Node, or undefined. */
+function stagedFile(root: string, id: string): string | undefined {
+  const node = readIntent(root).nodes.find((n) => n.id === id && n.staged);
+  return node && path.join(root, node.file);
+}
+
+/**
+ * Accept (clear `staged`) or revert (delete the file) staged Intent Nodes. Accepting a
+ * node also accepts its staged parents; reverting one also reverts the staged nodes
+ * nested under it, so no node is left without its parent.
+ * Returns the ids acted on; ids that are not staged are skipped.
+ */
+export function actOnIntent(root: string, action: "accept" | "revert", ids: string[]): string[] {
+  const { nodes } = readIntent(root);
+  const targets = new Set(ids.filter((id) => stagedFile(root, id)));
+  if (action === "accept") {
+    // Accepting a node accepts its staged parents too, so no accepted node hangs off a staged one.
+    const byId = new Map(nodes.map((n) => [n.id, n]));
+    for (const id of [...targets]) for (let p = byId.get(id)?.parent; p && byId.get(p)?.staged && !targets.has(p); p = byId.get(p)?.parent) targets.add(p);
+  }
+  if (action === "revert") {
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const n of nodes) if (n.staged && n.parent && targets.has(n.parent) && !targets.has(n.id)) targets.add(n.id), (grew = true);
+    }
+  }
+  for (const id of targets) {
+    const file = stagedFile(root, id)!;
+    if (action === "revert") {
+      fs.rmSync(file);
+      continue;
+    }
+    const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
+    const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
+    delete meta.staged;
+    fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
+  }
+  return [...targets].sort();
 }
 
 function requestFile(root: string, id: string): string | undefined {

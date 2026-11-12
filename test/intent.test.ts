@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { extract } from "../src/extract/index.ts";
-import { activeRequest, parseIntent, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../src/intent.ts";
+import { activeRequest, actOnIntent, addIntent, nestingParent, parseIntent, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../src/intent.ts";
 import type { GraphPayload } from "../src/server/api.ts";
 import { createServer, listen, readGraph } from "../src/server/server.ts";
 import { writeTopology } from "../src/topology/write.ts";
@@ -131,6 +131,60 @@ describe("requests", () => {
   });
 });
 
+describe("nesting and staged Intent Nodes", () => {
+  const prd = (root: string) => fs.writeFileSync(path.join(root, ".topology/intent/prd-x.prd.md"), "---\ntitle: Spec\n---\n");
+
+  it("writes a proposed node as staged, linked to the active request, under a parent and section", () => {
+    const root = freshRepo();
+    prd(root);
+    const req = startRequest(root, "Break the spec into tickets");
+    const id = addIntent(root, { kind: "ticket", title: "Layer tabs", parent: "prd-x", section: "4.1", purpose: "Tabs for reading." });
+    expect(id).toBe("ticket-layer-tabs");
+    expect(readIntent(root).nodes.find((n) => n.id === id)).toMatchObject({ parent: "prd-x", section: "4.1", staged: true, request: req });
+    expect(() => addIntent(root, { kind: "ticket", title: "Orphan", parent: "prd-nope" })).toThrow('unknown parent "prd-nope"');
+  });
+
+  it("accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", () => {
+    const root = freshRepo();
+    prd(root);
+    const t = addIntent(root, { kind: "ticket", title: "T", parent: "prd-x" });
+    const inv = addIntent(root, { kind: "invariant", title: "I", parent: t });
+    const other = addIntent(root, { kind: "ticket", title: "U", parent: "prd-x" });
+    const sub = addIntent(root, { kind: "ticket", title: "V", parent: other });
+
+    expect(actOnIntent(root, "accept", [inv])).toEqual([inv, t].sort());
+    const staged = () => readIntent(root).nodes.filter((n) => n.staged).map((n) => n.id).sort();
+    expect(staged()).toEqual([other, sub].sort());
+    expect(actOnIntent(root, "revert", [other])).toEqual([other, sub].sort());
+    expect(readIntent(root).nodes.map((n) => n.id).sort()).toEqual(["prd-x", inv, t].sort());
+    // Nodes that are not staged are never reverted.
+    expect(actOnIntent(root, "revert", ["prd-x", t])).toEqual([]);
+    expect(fs.existsSync(path.join(root, ".topology/intent/prd-x.prd.md"))).toBe(true);
+  });
+
+  it("reports a missing or cyclic parent and nests the node at the top level", () => {
+    const root = freshRepo();
+    const dir = path.join(root, ".topology/intent");
+    fs.writeFileSync(path.join(dir, "ticket-a.ticket.md"), "---\nparent: ticket-b\n---\n");
+    fs.writeFileSync(path.join(dir, "ticket-b.ticket.md"), "---\nparent: ticket-a\n---\n");
+    fs.writeFileSync(path.join(dir, "ticket-c.ticket.md"), "---\nparent: prd-gone\n---\n");
+    const { nodes, errors } = readIntent(root);
+    expect(errors.map((e) => e.message)).toEqual([
+      'parent "ticket-b" leads back to ticket-a; shown at the top level',
+      'parent "ticket-a" leads back to ticket-b; shown at the top level',
+      'parent "prd-gone" does not exist; shown at the top level',
+    ]);
+    expect(nodes.map((n) => nestingParent(nodes, n))).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("starts a request under a ticket", () => {
+    const root = freshRepo();
+    prd(root);
+    const id = startRequest(root, "Do it", "", new Date("2026-11-12T10:00:00Z"), "prd-x");
+    expect(readIntent(root).nodes.find((n) => n.id === id)?.parent).toBe("prd-x");
+  });
+});
+
 describe("request endpoints", () => {
   let root: string;
   let base: string;
@@ -164,5 +218,15 @@ describe("request endpoints", () => {
     g = (await (await fetch(`${base}/api/graph`)).json()) as GraphPayload;
     expect(g.activeRequest).toBeNull();
     expect(g.intent[0].status).toBe("done");
+  });
+
+  it("accepts and reverts staged Intent Nodes", async () => {
+    const a = addIntent(root, { kind: "ticket", title: "Keep" });
+    const b = addIntent(root, { kind: "ticket", title: "Drop" });
+    expect((await post("/api/intent/accept", { ids: "x" })).status).toBe(400);
+    expect(await (await post("/api/intent/accept", { ids: [a] })).json()).toEqual({ accepted: [a] });
+    expect(await (await post("/api/intent/revert", { ids: [b, a] })).json()).toEqual({ reverted: [b] });
+    const g = (await (await fetch(`${base}/api/graph`)).json()) as GraphPayload;
+    expect(g.intent.filter((n) => n.kind === "ticket").map((n) => [n.id, n.staged])).toEqual([[a, undefined]]);
   });
 });

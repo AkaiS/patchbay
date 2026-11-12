@@ -18,20 +18,120 @@ external_imports = [ "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:9bfeee6fed68b379becaaa350344d1abff23f58804df3d6204e2d7135056b0e6"
+source_hash = "sha256:faa44a174125451a32ac5796bf6fae3432d2716d76b03f23ea377f0451acf417"
+
+[[derived.functions]]
+name = "nestingParents"
+exported = false
+line = 31
+end_line = 44
+signature = "(nodes: IntentNode[]): Map<string, string | undefined>"
+returns = "Map<string, string | undefined>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:667f95837cde6df9"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions]]
+name = "descendants"
+exported = false
+line = 47
+end_line = 49
+signature = "(children: Map<string, IntentNode[]>, id: string): IntentNode[]"
+returns = "IntentNode[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:6921322f88161a2d"
+
+[[derived.functions.params]]
+name = "children"
+type = "Map<string, IntentNode[]>"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "countLine"
+exported = false
+line = 52
+end_line = 58
+signature = "(nodes: IntentNode[]): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#DocCard" ]
+source_hash = "sha256:4ec7fd3df522770f"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions]]
+name = "headingNumber"
+exported = false
+line = 61
+end_line = 61
+signature = "(h: string): string | undefined"
+returns = "string | undefined"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#sectionMatches" ]
+source_hash = "sha256:6d6d0621f42d4d3d"
+
+[[derived.functions.params]]
+name = "h"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "sectionMatches"
+exported = true
+line = 64
+end_line = 67
+signature = "(heading: string, section: string): boolean"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/IntentLayer.tsx#headingNumber" ]
+called_by = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#sectionOf" ]
+source_hash = "sha256:da29f3dc641093cf"
+
+[[derived.functions.params]]
+name = "heading"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "section"
+type = "string"
+optional = false
 
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 30
-end_line = 84
+line = 86
+end_line = 153
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/IntentLayer.tsx#RequestCard" ]
+calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#byOrder", "ui/src/IntentLayer.tsx#descendants", "ui/src/IntentLayer.tsx#nestingParents" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:72d329809653b71b"
+source_hash = "sha256:ed6059e4460c52f2"
 
 [[derived.functions.params]]
 name = "props"
@@ -53,6 +153,288 @@ name = "setStatus"
 type = "(id: string, status: \"open\" | \"done\") => Promise<void>"
 optional = false
 
+[[derived.functions.params.fields]]
+name = "actIntent"
+type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "byOrder"
+exported = false
+line = 156
+end_line = 162
+signature = "(active: string | null): (a: IntentNode, b: IntentNode) => number"
+returns = "(a: IntentNode, b: IntentNode) => number"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:634253bb49f47c6c"
+
+[[derived.functions.params]]
+name = "active"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "Branch"
+exported = false
+line = 165
+end_line = 189
+signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#descendants", "ui/src/IntentLayer.tsx#sectionOf" ]
+called_by = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:c4c422e5b9ab086f"
+
+[[derived.functions.params]]
+name = "{ node, ctx }"
+type = "{ node: IntentNode; ctx: Ctx; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "node"
+type = "IntentNode"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "ctx"
+type = "Ctx"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "sectionOf"
+exported = false
+line = 192
+end_line = 195
+signature = "(doc: IntentNode, child: IntentNode): string | undefined"
+returns = "string | undefined"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections" ]
+called_by = [ "ui/src/IntentLayer.tsx#Branch" ]
+source_hash = "sha256:a51d676b49884d07"
+
+[[derived.functions.params]]
+name = "doc"
+type = "IntentNode"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "IntentKind"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "title"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "file"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "body"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "purpose"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "chosen"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "rejected"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "invariants"
+type = "{ id: string; rule: string; enforced_by: string[]; }[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "drop_dead"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "section"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "staged"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "request"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params]]
+name = "child"
+type = "IntentNode"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "IntentKind"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "title"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "file"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "body"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "purpose"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "chosen"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "rejected"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "invariants"
+type = "{ id: string; rule: string; enforced_by: string[]; }[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "drop_dead"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "section"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "staged"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "request"
+type = "string | undefined"
+optional = true
+
+[[derived.functions]]
+name = "NodeCard"
+exported = false
+line = 197
+end_line = 224
+signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/IntentLayer.tsx#RequestCard" ]
+called_by = [ "ui/src/IntentLayer.tsx#Branch" ]
+source_hash = "sha256:48e5199b1051f912"
+
+[[derived.functions.params]]
+name = "{ node, ctx }"
+type = "{ node: IntentNode; ctx: Ctx; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "node"
+type = "IntentNode"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "ctx"
+type = "Ctx"
+optional = false
+
 [[derived.functions.return_fields]]
 name = "type"
 type = "any"
@@ -71,19 +453,19 @@ optional = false
 [[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 86
-end_line = 137
-signature = "({ node, diffs, graph, setActive, setStatus }: { node: IntentNode; diffs: StagedDiff[]; graph: GraphPayload; } & Intent…"
+line = 226
+end_line = 277
+signature = "({ node, diffs, graph, setActive, setStatus }: { node: IntentNode; diffs: StagedDiff[]; } & IntentLayerProps): import(\"…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:b0598784ed9de7cf"
+called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
+source_hash = "sha256:8c611472d0fad987"
 
 [[derived.functions.params]]
 name = "{ node, diffs, graph, setActive, setStatus }"
-type = "{ node: IntentNode; diffs: StagedDiff[]; graph: GraphPayload; } & IntentLayerProps"
+type = "{ node: IntentNode; diffs: StagedDiff[]; } & IntentLayerProps"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -104,14 +486,14 @@ optional = false
 [[derived.functions]]
 name = "sections"
 exported = false
-line = 146
-end_line = 156
+line = 286
+end_line = 296
 signature = "(md: string, title: string): Section[]"
 returns = "Section[]"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/IntentLayer.tsx#DocCard" ]
+called_by = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#sectionOf" ]
 source_hash = "sha256:9a28daae9d7b418d"
 
 [[derived.functions.params]]
@@ -127,19 +509,19 @@ optional = false
 [[derived.functions]]
 name = "DocCard"
 exported = false
-line = 159
-end_line = 204
-signature = "({ node, graph }: { node: IntentNode; graph: GraphPayload; }): import(\"/Users/akaisenghor/Projects/patchbay/node_module…"
+line = 299
+end_line = 373
+signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/IntentLayer.tsx#sections" ]
-called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:0a01a129f2734ce8"
+calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections" ]
+called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
+source_hash = "sha256:b1cde8469e23ad02"
 
 [[derived.functions.params]]
-name = "{ node, graph }"
-type = "{ node: IntentNode; graph: GraphPayload; }"
+name = "{ node, ctx }"
+type = "{ node: IntentNode; ctx: Ctx; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -148,8 +530,8 @@ type = "IntentNode"
 optional = false
 
 [[derived.functions.params.fields]]
-name = "graph"
-type = "GraphPayload"
+name = "ctx"
+type = "Ctx"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -170,14 +552,14 @@ optional = false
 [[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 206
-end_line = 274
+line = 375
+end_line = 443
 signature = "({ node, graph }: { node: IntentNode; graph: GraphPayload; }): import(\"/Users/akaisenghor/Projects/patchbay/node_module…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
+called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
 source_hash = "sha256:583cef6269f00161"
 
 [[derived.functions.params]]
@@ -209,6 +591,11 @@ optional = false
 name = "key"
 type = "string | null"
 optional = false
+
+[[derived.exports]]
+name = "sectionMatches"
+kind = "function"
+signature = "(heading: string, section: string): boolean"
 
 [[derived.exports]]
 name = "IntentLayer"

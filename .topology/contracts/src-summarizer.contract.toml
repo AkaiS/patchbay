@@ -45,8 +45,8 @@ imports = [ "src/summaries.ts", "src/usage.ts" ]
 external_imports = [ "@anthropic-ai/claude-agent-sdk" ]
 side_effects = [ "env_read" ]
 state_types = []
-tests = [ "test/summary-eval.test.ts > formatCheck > applies the summarizer prompt's checkable rules", "test/summary-eval.test.ts > purpose judge > asks the judge model for structured output and scores the verdict", "test/summary-eval.test.ts > purpose judge > attaches the judge's billed usage to a grading failure", "test/summary-eval.test.ts > purpose judge > fails faithful on any unsupported or contradicted claim, and complete on a missing caller fact", "test/summary-eval.test.ts > purpose judge > never passes an empty purpose, even if the judge finds no claims to reject", "test/summary-eval.test.ts > summaryCall > runs one turn on the chosen model with the summarizer prompt, no tools and no settings", "test/summary-eval.test.ts > summaryCall > throws RefusalError on a refusal, and the error text on a failed turn" ]
-source_hash = "sha256:cdaa0c8d7903856b7e9bcc3c11faa9e5841ddbb22ffc21fd936b84424ded9d18"
+tests = [ "test/summarizer.test.ts > summaryCall > runs one turn on the chosen model with the summarizer prompt, no tools and no settings", "test/summarizer.test.ts > summaryCall > throws RefusalError on a refusal, and the error text on a failed turn" ]
+source_hash = "sha256:cbf4ff50fbb92b3bf6eb9781cd65dffed9b17ecdeccea04fd24e4ccb1c304d63"
 
 [[derived.functions]]
 name = "RefusalError.constructor"

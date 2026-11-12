@@ -117,8 +117,14 @@ export interface IntentNode {
   rejected: string[];
   invariants: { id: string; rule: string; enforced_by: string[] }[];
   drop_dead?: string;
-  /** Id of the Intent Node this one came from (a ticket's PRD). */
+  /** Id of the Intent Node this one came from (a ticket's PRD, a request's ticket). The Intent tab nests it there. */
   parent?: string;
+  /** With a `parent` that has a `source` doc: the heading it belongs under, e.g. "4.1" or "4.1 Layer tabs". */
+  section?: string;
+  /** Proposed and not yet accepted: listed in the Staged list. Accept clears it; Revert deletes the file. */
+  staged?: boolean;
+  /** Id of the request that was active when this node was written. */
+  request?: string;
   /** Requests only. */
   status?: "open" | "done";
   /** ISO time, for requests. */

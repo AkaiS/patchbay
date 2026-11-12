@@ -180,6 +180,13 @@ export function App() {
   const startRequest = useCallback((title: string, text: string) => post("/api/requests", { title, text }), [post]);
   const setActiveRequest = useCallback((id: string | null) => post("/api/requests/active", { id }), [post]);
   const setRequestStatus = useCallback((id: string, status: "open" | "done") => post("/api/requests/status", { id, status }), [post]);
+  /** Accept or revert staged Intent Nodes (SPEC §3.2). */
+  const actIntent = useCallback(
+    (action: "accept" | "revert", ids: string[]) => {
+      post(`/api/intent/${action}`, { ids }).catch((e: Error) => setError(e.message));
+    },
+    [post],
+  );
 
   const setSummariesEnabled = useCallback(
     (enabled: boolean) =>
@@ -241,11 +248,11 @@ export function App() {
       </header>
       {/* Kept mounted while hidden so expanded folders and the camera survive tab switches. */}
       <div className="layer" hidden={layer !== "contract"}>
-        <ContractCanvas graph={graph} act={act} summarize={summarize} />
+        <ContractCanvas graph={graph} act={act} actIntent={actIntent} summarize={summarize} />
       </div>
       {layer === "intent" && (
         <div className="layer layer-scroll">
-          <IntentLayer graph={graph} setActive={setActiveRequest} setStatus={setRequestStatus} />
+          <IntentLayer graph={graph} setActive={setActiveRequest} setStatus={setRequestStatus} actIntent={actIntent} />
         </div>
       )}
       {layer === "data" && (
@@ -448,13 +455,16 @@ function PurposeBadge({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled
 function ContractCanvas({
   graph,
   act,
+  actIntent,
   summarize,
 }: {
   graph: GraphPayload;
   act: (action: "accept" | "revert", ids: string[]) => void;
+  actIntent: (action: "accept" | "revert", ids: string[]) => void;
   summarize: (action: SummaryAction) => Promise<void>;
 }) {
   const tree = useMemo(() => buildTree(graph.contracts), [graph]);
+  const stagedIntent = graph.intent.filter((n) => n.staged).length;
   const purposes = useMemo(() => purposeIndex(tree, graph.summaries), [tree, graph]);
   const flow = useReactFlow();
 
@@ -888,11 +898,11 @@ function ContractCanvas({
             <button onClick={() => relayout(new Set([ROOT]))}>Collapse all</button>
             <button onClick={() => relayout(new Set(tree.dirs.keys()))}>Expand all</button>
             <button
-              className={graph.drift.staged.length > 0 ? "staged-button has-staged" : "staged-button"}
+              className={graph.drift.staged.length + stagedIntent > 0 ? "staged-button has-staged" : "staged-button"}
               onClick={() => setDrawer({ kind: "staged" })}
-              title="Every staged diff in the repo, including inside collapsed folders"
+              title="Every staged diff in the repo, including inside collapsed folders, and every proposed Intent Node"
             >
-              {graph.drift.staged.length} staged
+              {graph.drift.staged.length + stagedIntent} staged
               {graph.drift.broken.length > 0 && <span className="diff-broken-label"> · {graph.drift.broken.length} ✕</span>}
             </button>
             <span className="muted">
@@ -915,6 +925,8 @@ function ContractCanvas({
             accept={(ids) => act("accept", ids)}
             revert={(ids) => act("revert", ids)}
             reveal={reveal}
+            intent={graph.intent}
+            actIntent={actIntent}
             requests={new Map(graph.intent.filter((n) => n.kind === "request").map((n) => [n.id, n]))}
             activeRequest={graph.activeRequest}
             onClose={() => setDrawer(null)}

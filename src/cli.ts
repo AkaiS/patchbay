@@ -5,7 +5,7 @@ import { extract } from "./extract/index.ts";
 import { EventHub } from "./server/events.ts";
 import type { SummaryState } from "./server/api.ts";
 import { createServer, listen, readGraph, type WorkerStatus } from "./server/server.ts";
-import { activeRequest, readIntent, setActiveRequest, setRequestStatus, startRequest } from "./intent.ts";
+import { activeRequest, addIntent, INTENT_KINDS, readIntent, setActiveRequest, setRequestStatus, startRequest, type NewIntent } from "./intent.ts";
 import { setSummariesEnabled, summariesEnabled } from "./settings.ts";
 import { SummaryWorker } from "./summaries.ts";
 import { claudeSummarizer, isLoginError, SUMMARY_MODEL, SUMMARY_MODELS } from "./summarizer.ts";
@@ -27,8 +27,13 @@ const USAGE = `Usage:
                                             Purposes switch in the canvas turns them off for
                                             this repo until you turn them on again.
   patchbay request start <title> [--text T]  Start a request (an Intent Node for something you
-  patchbay request stop | done [id]          asked for) and make it active: staged diffs first seen
-  patchbay request                           while it is active are linked to it. [--dir D]`;
+           [--parent ID]                    asked for) and make it active: staged diffs first seen
+  patchbay request stop | done [id]          while it is active are linked to it. --parent nests it
+  patchbay request                           under a ticket. [--dir D]
+  patchbay intent add <kind> <title>         Propose an Intent Node (prd, adr, ticket, invariant),
+           [--parent ID] [--section S]      staged until you accept it and linked to the active
+           [--purpose P] [--text T]         request. --section is a heading of the parent's doc,
+                                            e.g. "4.1". [--dir D]`;
 
 function init(dir: string) {
   const started = performance.now();
@@ -147,11 +152,35 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
   }
 }
 
+/** `patchbay intent add <kind> <title> [--parent ID] [--section S] [--purpose P] [--text T] [--dir D]`. */
+function intent(
+  rest: string[],
+  o: { dir?: string; text?: string; parent?: string; section?: string; purpose?: string },
+): number {
+  const dir = path.resolve(o.dir ?? process.cwd());
+  const [sub, kind, ...words] = rest;
+  const kinds = INTENT_KINDS.filter((k) => k !== "request");
+  const title = words.join(" ").trim();
+  if (sub !== "add" || !kinds.includes(kind as NewIntent["kind"]) || !title) {
+    console.error(`usage: patchbay intent add <${kinds.join("|")}> <title> [--parent ID] [--section S] [--purpose P] [--text T] [--dir D]`);
+    return 2;
+  }
+  try {
+    const id = addIntent(dir, { kind: kind as NewIntent["kind"], title, parent: o.parent, section: o.section, purpose: o.purpose, body: o.text });
+    const req = activeRequest(dir);
+    console.log(`staged: ${id}${req ? ` (request ${req})` : " (no active request)"}`);
+    return 0;
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    return 1;
+  }
+}
+
 /**
  * `patchbay request start <title> [--text T]`, `stop`, `done [id]`, or no subcommand to
  * show the active request. `--dir D` names the repo (default: the current directory).
  */
-function request(rest: string[], dirOption: string | undefined, text: string | undefined): number {
+function request(rest: string[], dirOption: string | undefined, text: string | undefined, parent: string | undefined): number {
   const dir = path.resolve(dirOption ?? process.cwd());
   const [sub, ...words] = rest;
   const titleOf = (id: string | null) => (id ? (readIntent(dir).nodes.find((n) => n.id === id)?.title ?? id) : "");
@@ -161,7 +190,11 @@ function request(rest: string[], dirOption: string | undefined, text: string | u
       console.error("usage: patchbay request start <title> [--text T] [--dir D]");
       return 2;
     }
-    const id = startRequest(dir, title, text ?? "");
+    if (parent && !readIntent(dir).nodes.some((n) => n.id === parent)) {
+      console.error(`unknown parent ${parent}`);
+      return 1;
+    }
+    const id = startRequest(dir, title, text ?? "", new Date(), parent);
     console.log(`active request: ${id}`);
     return 0;
   }
@@ -207,7 +240,11 @@ if (flag("--help") || flag("-h")) {
 } else if (args[0] === "request") {
   const dir = option("--dir");
   const text = option("--text");
-  process.exitCode = request(args.slice(1), dir, text);
+  const parent = option("--parent");
+  process.exitCode = request(args.slice(1), dir, text, parent);
+} else if (args[0] === "intent") {
+  const opts = { dir: option("--dir"), text: option("--text"), parent: option("--parent"), section: option("--section"), purpose: option("--purpose") };
+  process.exitCode = intent(args.slice(1), opts);
 } else if (args[0] === "init") {
   init(path.resolve(args[1] ?? process.cwd()));
 } else {

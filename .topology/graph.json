@@ -2,16 +2,6 @@
   "version": 1,
   "nodes": [
     {
-      "id": "evals-summaries-judge",
-      "layer": "contract",
-      "source": "evals/summaries/judge.ts"
-    },
-    {
-      "id": "evals-summaries-sample",
-      "layer": "contract",
-      "source": "evals/summaries/sample.ts"
-    },
-    {
       "id": "src-cli",
       "layer": "contract",
       "source": "src/cli.ts"
@@ -188,18 +178,6 @@
     }
   ],
   "edges": [
-    {
-      "kind": "imports",
-      "from": "evals-summaries-sample",
-      "to": "src-server-server",
-      "type_only": false
-    },
-    {
-      "kind": "imports",
-      "from": "evals-summaries-sample",
-      "to": "src-summaries",
-      "type_only": false
-    },
     {
       "kind": "imports",
       "from": "src-cli",

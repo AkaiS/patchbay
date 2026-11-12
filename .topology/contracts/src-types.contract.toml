@@ -111,5 +111,5 @@ values = [ "db_read", "db_write", "net_out", "fs_read", "fs_write", "env_read", 
 
 [[derived.state_types]]
 name = "ExportKind"
-values = [ "function", "type", "class", "interface", "enum", "const", "namespace", "unknown" ]
+values = [ "function", "class", "type", "interface", "enum", "const", "namespace", "unknown" ]
 

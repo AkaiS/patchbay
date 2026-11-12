@@ -43,13 +43,56 @@ external_imports = []
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:843075a742659d129b88bbff99cd6493db29a56b799ebe14e15bdf37e8b3788b"
+source_hash = "sha256:5bd203adfe2fa1ace6291eb488f0f2fab705eb604eca58765a3600752b014d8f"
+
+[[derived.functions]]
+name = "IntentLines"
+exported = false
+line = 22
+end_line = 57
+signature = "({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/nod…"
+returns = "React.JSX.Element | null"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
+source_hash = "sha256:a5c38a7afec73db2"
+
+[[derived.functions.params]]
+name = "{ nodes, props }"
+type = "{ nodes: IntentNode[]; props: StagedPanelProps; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "props"
+type = "StagedPanelProps"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
 
 [[derived.functions]]
 name = "shortName"
 exported = false
-line = 20
-end_line = 20
+line = 61
+end_line = 61
 signature = "(step: string): string"
 returns = "string"
 side_effects = []
@@ -66,8 +109,8 @@ optional = false
 [[derived.functions]]
 name = "Line"
 exported = false
-line = 22
-end_line = 41
+line = 63
+end_line = 82
 signature = "({ d, broken, props }: { d: StagedDiff; broken: boolean; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projec…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -114,8 +157,8 @@ optional = false
 [[derived.functions]]
 name = "causeGroups"
 exported = false
-line = 49
-end_line = 59
+line = 90
+end_line = 100
 signature = "(staged: StagedDiff[]): Group[]"
 returns = "Group[]"
 side_effects = []
@@ -132,8 +175,8 @@ optional = false
 [[derived.functions]]
 name = "DiffSections"
 exported = false
-line = 62
-end_line = 123
+line = 103
+end_line = 164
 signature = "({ staged, broken, props }: { staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps; }): import(\"/Users/a…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -180,15 +223,15 @@ optional = false
 [[derived.functions]]
 name = "StagedPanel"
 exported = true
-line = 129
-end_line = 193
+line = 170
+end_line = 244
 signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/StagedPanel.tsx#DiffSections" ]
+calls = [ "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#IntentLines" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:5fd5166666984e6c"
+source_hash = "sha256:7de73680e3f73e26"
 
 [[derived.functions.params]]
 name = "props"
@@ -228,6 +271,16 @@ optional = false
 [[derived.functions.params.fields]]
 name = "activeRequest"
 type = "string | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "intent"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "actIntent"
+type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
 optional = false
 
 [[derived.functions.params.fields]]
