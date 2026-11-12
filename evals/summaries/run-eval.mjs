@@ -141,6 +141,8 @@ const REF_EXTS = ['', '.html', '.txt', '.json'];
 //   npx tsx evals/summaries/run-eval.mjs --flow .claude/hillclimb/summaries --variant v1 --model claude-sonnet-5-5
 //   npx tsx evals/summaries/run-eval.mjs --flow .claude/hillclimb/summaries --variant v2 --model claude-haiku-5-5
 //
+// Pilot first: EVAL_PILOT=1 runs 5 of the 37 cases.
+//
 // Run with tsx: runCase calls the real summarizer in src/summarizer.ts, and the judge
 // is evals/summaries/judge.ts.
 
@@ -152,9 +154,25 @@ const CASES = new URL('./cases.jsonl', import.meta.url);
 let client;
 const api = () => (client ??= new Anthropic());
 
+/**
+ * Pilot: 5 cases covering each kind (3 functions of different sizes, 1 file, 1 module).
+ * Run with EVAL_PILOT=1 first; its rows count toward the full run, which resumes past them.
+ */
+const PILOT = [
+  'fn_src_summaries.ts_nextSummary',
+  'fn_src_server_server.ts_readGraph',
+  'fn_src_extract_effects.ts_analyzeEffects',
+  'file_src_server_api.ts',
+  'mod_src_server',
+];
+
 /** Return the list of input cases. Each must have a stable `id`. */
 async function loadCases() {
-  return readFileSync(CASES, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  const all = readFileSync(CASES, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l));
+  if (!process.env.EVAL_PILOT) return all;
+  const pilot = all.filter((c) => PILOT.includes(c.id));
+  if (pilot.length !== PILOT.length) throw new Error('pilot ids missing from cases.jsonl');
+  return pilot;
 }
 
 /**
