@@ -183,11 +183,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:136" ]
+path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:137" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:134" ]
+path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:135" ]
 
 [[derived.functions]]
 name = "request"
@@ -223,11 +223,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#request", "src/intent.ts#readIntent", "fs.existsSync() at src/intent.ts:65" ]
+path = [ "src/cli.ts#request", "src/intent.ts#readIntent", "fs.existsSync() at src/intent.ts:66" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:242" ]
+path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:286" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"

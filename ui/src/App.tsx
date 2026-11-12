@@ -268,6 +268,7 @@ export function App() {
             setActive={setActiveRequest}
             setStatus={setRequestStatus}
             actIntent={actIntent}
+            unacceptIntent={(ids) => void post("/api/intent/unaccept", { ids }).catch((e: Error) => setError(e.message))}
             showOnCanvas={(id) => {
               setIntentFocus(id);
               setLayer("contract");

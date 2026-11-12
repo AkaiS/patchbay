@@ -125,6 +125,8 @@ export interface IntentNode {
   staged?: boolean;
   /** Id of the request that was active when this node was written. */
   request?: string;
+  /** ISO time a staged node was accepted. Set by Accept, cleared by Undo accept. */
+  accepted?: string;
   /** Requests only. */
   status?: "open" | "done";
   /** ISO time, for requests. */

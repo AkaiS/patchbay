@@ -13,6 +13,8 @@ export interface IntentLayerProps {
   actIntent(action: "accept" | "revert", ids: string[]): void;
   /** Switch to the Contract tab with this node's staged diffs highlighted. */
   showOnCanvas(id: string): void;
+  /** Put accepted Intent Nodes back in the Staged list (SPEC §3.2). */
+  unacceptIntent(ids: string[]): void;
 }
 
 /** What every card needs to render itself and its nested nodes. */
@@ -203,7 +205,35 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
     ) : (
       <IntentCard node={node} graph={ctx.graph} />
     );
-  if (!node.staged) return card;
+  if (!node.staged) {
+    if (node.kind === "request" || (!node.request && !node.accepted)) return card;
+    const built = (ctx.children.get(node.id) ?? []).filter((c) => !c.staged);
+    const linked = ctx.graph.contracts.filter((c) => c.intent?.includes(node.id)).length;
+    const blocker = built.length
+      ? `Built on by ${built.map((c) => c.title).join(", ")}`
+      : linked
+        ? `Listed in the intent of ${linked} Contract Nodes`
+        : undefined;
+    return (
+      <div className="intent-accepted">
+        {card}
+        <div className="intent-accepted-bar">
+          <button
+            className="ghost"
+            disabled={!!blocker}
+            onClick={() => ctx.unacceptIntent([node.id])}
+            title={
+              blocker
+                ? `${blocker}, so it can no longer be undone. Git history shows what was built from it.`
+                : "Nothing is built on this yet: put it back in the Staged list, where Revert deletes it"
+            }
+          >
+            Undo accept
+          </button>
+        </div>
+      </div>
+    );
+  }
   const req = node.request && ctx.graph.intent.find((n) => n.id === node.request);
   return (
     <div className="intent-staged">

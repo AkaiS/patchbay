@@ -18,13 +18,13 @@ external_imports = [ "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:e2f571cd9d37aa12b59511e630160cc73c5b82cb49318264bab86a3808508d63"
+source_hash = "sha256:1e45c5a6b21949e242abe407064d9b8d717ca43713285d2103b2eaeefe0541a7"
 
 [[derived.functions]]
 name = "countLine"
 exported = false
-line = 32
-end_line = 38
+line = 34
+end_line = 40
 signature = "(nodes: IntentNode[]): string"
 returns = "string"
 side_effects = []
@@ -41,8 +41,8 @@ optional = false
 [[derived.functions]]
 name = "headingNumber"
 exported = false
-line = 41
-end_line = 41
+line = 43
+end_line = 43
 signature = "(h: string): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -59,8 +59,8 @@ optional = false
 [[derived.functions]]
 name = "sectionMatches"
 exported = true
-line = 44
-end_line = 47
+line = 46
+end_line = 49
 signature = "(heading: string, section: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -82,8 +82,8 @@ optional = false
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 66
-end_line = 134
+line = 68
+end_line = 136
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -122,6 +122,11 @@ name = "showOnCanvas"
 type = "(id: string) => void"
 optional = false
 
+[[derived.functions.params.fields]]
+name = "unacceptIntent"
+type = "(ids: string[]) => void"
+optional = false
+
 [[derived.functions.return_fields]]
 name = "type"
 type = "any"
@@ -140,8 +145,8 @@ optional = false
 [[derived.functions]]
 name = "byOrder"
 exported = false
-line = 137
-end_line = 143
+line = 139
+end_line = 145
 signature = "(active: string | null): (a: IntentNode, b: IntentNode) => number"
 returns = "(a: IntentNode, b: IntentNode) => number"
 side_effects = []
@@ -158,8 +163,8 @@ optional = false
 [[derived.functions]]
 name = "Branch"
 exported = false
-line = 146
-end_line = 189
+line = 148
+end_line = 191
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -201,8 +206,8 @@ optional = false
 [[derived.functions]]
 name = "sectionOf"
 exported = false
-line = 192
-end_line = 195
+line = 194
+end_line = 197
 signature = "(doc: IntentNode, child: IntentNode): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -374,15 +379,15 @@ optional = true
 [[derived.functions]]
 name = "NodeCard"
 exported = false
-line = 197
-end_line = 224
+line = 199
+end_line = 254
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/IntentLayer.tsx#RequestCard" ]
 called_by = [ "ui/src/IntentLayer.tsx#Branch" ]
-source_hash = "sha256:48e5199b1051f912"
+source_hash = "sha256:47730b8d20e807f3"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -417,8 +422,8 @@ optional = false
 [[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 226
-end_line = 277
+line = 256
+end_line = 307
 signature = "({ node, diffs, graph, setActive, setStatus }: { node: IntentNode; diffs: StagedDiff[]; } & IntentLayerProps): import(\"…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -450,8 +455,8 @@ optional = false
 [[derived.functions]]
 name = "sections"
 exported = false
-line = 286
-end_line = 296
+line = 316
+end_line = 326
 signature = "(md: string, title: string): Section[]"
 returns = "Section[]"
 side_effects = []
@@ -473,8 +478,8 @@ optional = false
 [[derived.functions]]
 name = "DocCard"
 exported = false
-line = 299
-end_line = 373
+line = 329
+end_line = 403
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -516,8 +521,8 @@ optional = false
 [[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 375
-end_line = 443
+line = 405
+end_line = 473
 signature = "({ node, graph }: { node: IntentNode; graph: GraphPayload; }): import(\"/Users/akaisenghor/Projects/patchbay/node_module…"
 returns = "React.JSX.Element"
 side_effects = []

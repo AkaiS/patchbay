@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { extract } from "../src/extract/index.ts";
-import { activeRequest, actOnIntent, addIntent, nestingParent, parseIntent, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../src/intent.ts";
+import { activeRequest, actOnIntent, addIntent, nestingParent, parseIntent, unacceptIntent, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../src/intent.ts";
 import type { GraphPayload } from "../src/server/api.ts";
 import { createServer, listen, readGraph } from "../src/server/server.ts";
 import { writeTopology } from "../src/topology/write.ts";
@@ -175,6 +175,27 @@ describe("nesting and staged Intent Nodes", () => {
       'parent "prd-gone" does not exist; shown at the top level',
     ]);
     expect(nodes.map((n) => nestingParent(nodes, n))).toEqual([undefined, undefined, undefined]);
+  });
+
+  it("undoes accepting a proposed node until something is built on it", () => {
+    const root = freshRepo();
+    prd(root);
+    const t = addIntent(root, { kind: "ticket", title: "T", parent: "prd-x" });
+    const u = addIntent(root, { kind: "ticket", title: "U", parent: "prd-x" });
+    actOnIntent(root, "accept", [t, u]);
+    startRequest(root, "Work on U", "", new Date(), u);
+    const linked = new Set<string>();
+
+    expect(unacceptIntent(root, [t, u, "prd-x"], linked)).toEqual({
+      unaccepted: [t],
+      refused: [
+        { id: u, reason: expect.stringMatching(/^built on by req-/) },
+        { id: "prd-x", reason: "never staged: written by hand, not accepted in Patchbay" },
+      ],
+    });
+    expect(readIntent(root).nodes.find((n) => n.id === t)).toMatchObject({ staged: true, accepted: undefined });
+    actOnIntent(root, "accept", [t]);
+    expect(unacceptIntent(root, [t], new Set([t])).refused).toEqual([{ id: t, reason: "listed in a Contract Node's intent" }]);
   });
 
   it("starts a request under a ticket", () => {

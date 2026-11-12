@@ -6,7 +6,7 @@ import { computeDrift } from "../drift.ts";
 import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides, summaryTargets } from "../summaries.ts";
 import { readReverted, writeReverted } from "../topology/streams.ts";
 import { readUsage, usageTotals } from "../usage.ts";
-import { activeRequest, actOnIntent, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
+import { activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
@@ -128,7 +128,7 @@ export interface ServerOptions {
  * so the server never reads arbitrary paths. The only writes are `POST /api/diffs/accept`
  * (authored fields in contract files), `POST /api/diffs/revert` (`.streams/reverted.json`)
  * and `POST /api/summaries` (`[summaries]` in contract files, `.topology/modules/`), the
- * `POST /api/requests*` endpoints and `POST /api/intent/accept|revert`, which write or
+ * `POST /api/requests*` endpoints and `POST /api/intent/accept|revert|unaccept`, which write or
  * delete files in `.topology/intent/` and `.topology/.streams/`.
  * `POST /api/summaries/enabled` writes the user's settings file outside the repo.
  */
@@ -230,6 +230,20 @@ export function createServer(opts: ServerOptions): http.Server {
           const done = actOnIntent(root, intentAction, ids);
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
           json(res, 200, { [intentAction === "accept" ? "accepted" : "reverted"]: done });
+        });
+      }
+
+      if (url.pathname === "/api/intent/unaccept") {
+        return postJson(req, res, (body) => {
+          const { ids } = body as { ids?: unknown };
+          if (!Array.isArray(ids) || !ids.every((x) => typeof x === "string")) return json(res, 400, { error: "expected { ids: string[] }" });
+          const linked = new Set(readGraph(root).contracts.flatMap((c) => c.intent ?? []));
+          const result = unacceptIntent(root, ids, linked);
+          opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+          if (result.unaccepted.length === 0 && result.refused.length > 0) {
+            return json(res, 409, { error: result.refused.map((r) => `${r.id}: ${r.reason}`).join("; "), ...result });
+          }
+          json(res, 200, result);
         });
       }
 

@@ -52,6 +52,7 @@ export function parseIntent(name: string, text: string): IntentNode {
     section: meta.section === undefined ? undefined : String(meta.section),
     staged: meta.staged === true ? true : undefined,
     request: str(meta.request),
+    accepted: str(meta.accepted),
     status: meta.status === "done" ? "done" : kind === "request" ? "open" : undefined,
     created: str(meta.created),
   };
@@ -168,6 +169,48 @@ export function addIntent(root: string, n: NewIntent): string {
   return writeNode(root, `${n.kind}-${slug(n.title) || n.kind}`, n.kind, fields, n.body ?? "");
 }
 
+/**
+ * Why an Intent Node cannot go back to staged, or undefined when it can. Only a node that
+ * was staged and accepted in Patchbay (`accepted` or `request` is set) can, and only while nothing is built on it: no
+ * node nested under it is accepted (a request is never staged, so any nested request
+ * counts), and no Contract Node lists it in `intent`. `linked` holds the Intent Node ids
+ * that Contract Nodes list.
+ */
+export function unacceptBlocker(nodes: IntentNode[], id: string, linked: Set<string>): string | undefined {
+  const node = nodes.find((n) => n.id === id);
+  if (!node) return "unknown Intent Node";
+  if (node.staged) return "already staged";
+  if (!node.accepted && !node.request) return "never staged: written by hand, not accepted in Patchbay";
+  const built = nodes.filter((n) => n.parent === id && !n.staged);
+  if (built.length > 0) return `built on by ${built.map((n) => n.id).join(", ")}`;
+  if (linked.has(id)) return "listed in a Contract Node's intent";
+  return undefined;
+}
+
+/**
+ * Undo accepting Intent Nodes: set `staged` again, so they are back in the Staged list
+ * where Revert deletes them. Nodes with an `unacceptBlocker` are left as they are.
+ */
+export function unacceptIntent(root: string, ids: string[], linked: Set<string>): { unaccepted: string[]; refused: { id: string; reason: string }[] } {
+  const { nodes } = readIntent(root);
+  const unaccepted: string[] = [];
+  const refused: { id: string; reason: string }[] = [];
+  for (const id of ids) {
+    const reason = unacceptBlocker(nodes, id, linked);
+    if (reason) {
+      refused.push({ id, reason });
+      continue;
+    }
+    const file = path.join(root, nodes.find((n) => n.id === id)!.file);
+    const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
+    const meta: Record<string, unknown> = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), staged: true };
+    delete meta.accepted;
+    fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
+    unaccepted.push(id);
+  }
+  return { unaccepted, refused };
+}
+
 /** The file of a staged Intent Node, or undefined. */
 function stagedFile(root: string, id: string): string | undefined {
   const node = readIntent(root).nodes.find((n) => n.id === id && n.staged);
@@ -203,6 +246,7 @@ export function actOnIntent(root: string, action: "accept" | "revert", ids: stri
     const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
     const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
     delete meta.staged;
+    meta.accepted = new Date().toISOString();
     fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
   }
   return [...targets].sort();
