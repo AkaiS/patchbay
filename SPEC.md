@@ -40,7 +40,7 @@ The primary goal is that the user does not lose track of the codebase's structur
 - **Module** — a directory on the canvas (after single-child merging, §4.2). Any directory at any depth is a module.
 - **Module interface** — the functions, types and values declared inside a module that source files outside the module import. Computed from actual imports, not from `export` keywords: an export used only inside its own module is internal.
 - **Module contract** — a module's interface (each entry's function contract) plus how much sits behind it: internal functions and files. A module with a few interface functions and many internal ones is a deep module.
-- **Purpose source** — the Intent Node (PRD, ticket or ADR) a contract's `purpose` comes from, and whether that Intent Node states the purpose or the purpose is inferred from the implementation built for it.
+- **Summarized field** — a field a model writes from derived fields and linked intent. It stores the text, a `basis` hash of the inputs it was written from, and a status (`unreviewed`, `confirmed`, `overridden`). It is rewritten when its basis changes, unless the user overrode it. Purposes are the only summarized field (§3.1.2).
 
 ## 3. Node layers and schemas
 
@@ -58,10 +58,21 @@ source = "src/billing/invoice.ts"
 
 # ---- authored fields ----
 title = "Invoice builder"
-purpose = "Builds an Invoice from a Cart and a TaxTable. Does not persist."
+intent = ["prd-0002-checkout"]       # ids of Intent Nodes this contract comes from: why it exists
 side_effects_declared = []           # what the module is allowed to do
 exports_declared = ["buildInvoice(cart: Cart, tax: TaxTable): Invoice", "type Invoice"]  # accepted export lines
 invariants = ["inv-invoice-total-nonneg"]   # ids of Intent invariants this module must satisfy
+
+# ---- summarized fields (written by a model, §3.1.2) ----
+[summaries."(file)"]
+text = "Builds an Invoice from a Cart and a TaxTable. Does not persist."
+basis = "sha256:…"
+status = "unreviewed"                # unreviewed | confirmed | overridden
+
+[summaries.buildInvoice]             # one entry per function, by name
+text = "…"
+basis = "sha256:…"
+status = "unreviewed"
 
 # ---- derived fields (written by extractor; do not edit) ----
 [derived]
@@ -119,17 +130,56 @@ path = ["src/x.ts#a", "src/y.ts#b", "fetch() at src/y.ts:40"]   # one call path 
 
 #### 3.1.2 Purpose
 
-`purpose` is authored, but it is not free text written by an agent. It is the link from a contract to the intent behind it:
+A purpose says what a function, file or module does for its callers, in one or two sentences. It is shown under the item's name on its card. A purpose is a summarized field: a model writes it, and the user confirms it, edits it or asks for a new one. Why the item exists is a separate authored field, `intent` (ids of Intent Nodes). A purpose is written from the code and may use linked intent only for its wording.
 
-```toml
-purpose = "Builds an Invoice from a Cart and a TaxTable. Does not persist."
-purpose_source = { intent = "prd-0002-checkout", kind = "stated" }   # stated | inferred
-```
+**Deviation from rev 2.** This section replaces the rev 2 design. See "Rev 2 design (not built)" below and §11.
 
-- `stated`: the Intent Node (PRD, ticket or ADR) says what this contract is for.
-- `inferred`: the Intent Node asked for something, and this purpose is inferred from the implementation that was built for it.
+Targets and storage:
+- Function: `fn:<source>#<name>`, stored in the contract file's `[summaries]` under the function name.
+- File: `file:<source>`, stored under `[summaries."(file)"]`.
+- Module: `mod:<path>`, stored in `.topology/modules/<path-with-dashes>.module.toml`. Only folders with at least 2 files under them get one. A folder with one file shows that file's purpose.
 
-A purpose without a `purpose_source` is shown as unlinked. Until Intent Nodes exist (step 4), every purpose is empty.
+Input and basis (`summaryTargets` in `src/summaries.ts`):
+- Function: its function contract, its source lines and the text of linked Intent Nodes.
+- File: its exports, its functions with their purposes, its side effects, its source and linked intent.
+- Module: its module interface with each entry's purpose, its internal function count, and its files with their purposes.
+- Each input also holds the current purpose, and the model returns it unchanged when it is still accurate.
+- `basis` hashes the source hashes, linked intent and the purposes of the target's inputs. A changed function purpose queues its file, and a changed file purpose queues its module.
+
+Queue and worker:
+- A target is pending when it has no purpose or its stored `basis` differs from the current one. An `overridden` purpose is never pending. When its basis changes it is listed as stale, and Confirm clears that.
+- The queue is recomputed after every extraction and every user action. Every change to an artifact queues an update of its purpose, even when the text ends up the same.
+- `SummaryWorker` writes functions, then files, then modules deepest first, 4 calls at a time. A target waits while any of its inputs is pending or failed in the current run, so a module is never written from files without purposes. A batch in which every call fails stops the worker until the next change.
+- Status after a write: `confirmed` stays `confirmed` when the new text is identical; any other new text is `unreviewed`.
+- Each call is one Agent SDK `query()` (§7.1) on the user's own Claude Code login: `claude-opus-5-5` by default (`--summary-model` picks Sonnet 5.5 or Haiku 5.5), the summarizer system prompt in place of Claude Code's, no tools, one turn, low effort.
+
+Controls:
+- Drawer: Confirm, Edit (stores an `overridden` purpose) and Regenerate (drops the purpose so it is queued again).
+- Top bar: queue state, and a Purposes on/off switch. Each purpose is one model call on the user's usage, so off stops the worker after the calls in flight return. Off is saved per repo in the user's settings file outside the repo (`~/.config/patchbay/settings.json`), so it holds across restarts and does not reach anyone else who opens the repo. `--no-summaries` turns purposes off for one run.
+
+##### Rev 2 design (not built)
+
+Rev 2 made `purpose` an authored field that an agent never writes freely. Its text, kept here so the design can be restored:
+
+> `purpose` is authored, but it is not free text written by an agent. It is the link from a contract to the intent behind it:
+>
+> ```toml
+> purpose = "Builds an Invoice from a Cart and a TaxTable. Does not persist."
+> purpose_source = { intent = "prd-0002-checkout", kind = "stated" }   # stated | inferred
+> ```
+>
+> - `stated`: the Intent Node (PRD, ticket or ADR) says what this contract is for.
+> - `inferred`: the Intent Node asked for something, and this purpose is inferred from the implementation that was built for it.
+>
+> A purpose without a `purpose_source` is shown as unlinked. Until Intent Nodes exist (step 4), every purpose is empty.
+
+Under rev 2, a repo with no PRDs or tickets (changesets, or Patchbay itself) shows no purposes at all. The user decided on 2026-11-11 to have a model write purposes: "I'm okay with a model producing a purpose. That purpose should take into account linked intent, but purpose should be separate from intent." They also said every update to an artifact must queue an update of its summary, so that it stays current.
+
+To go back to rev 2:
+1. Turn purposes off: the Purposes switch, or `--no-summaries`.
+2. Add `purpose` and `purpose_source` back as authored fields, changed only through staged diffs. `intent = [...]` already holds the Intent Node ids. `purpose_source.kind` (`stated` / `inferred`) has no field today.
+3. Remove `[summaries]` from contract files and delete `.topology/modules/`. The code is in `src/summaries.ts` (queue, worker, storage), `src/summarizer.ts` (the model call), `src/settings.ts` (the switch), `serve` in `src/cli.ts`, `POST /api/summaries` and `POST /api/summaries/enabled` in `src/server/server.ts`, and `ui/src/purpose.ts` with the Purpose section in `ui/src/Drawer.tsx`.
+4. A middle path: keep the model-written text, and show it as unlinked until an Intent Node states or implies it (rev 2's `purpose_source`).
 
 Side-effect vocabulary (v1): `db_read`, `db_write`, `net_out`, `fs_read`, `fs_write`, `env_read`, `process_spawn`, `clock`, `random`.
 
@@ -246,7 +296,9 @@ After extraction, compare derived fields to authored fields and stage a diff for
 
 ### 7.1 Runtime
 
-Claude Agent SDK (TypeScript). Configured with `settingSources: []` so no CLAUDE.md, memory or user settings are loaded. The only context an agent receives is its prompt, the bound nodes, and what it reads through tools.
+Claude Agent SDK (TypeScript). Configured with `settingSources: []` so no CLAUDE.md, memory or user settings are loaded. The only context an agent receives is its prompt, the bound nodes, and what it reads through tools. It runs on the user's own Claude Code login (a claude.ai subscription, or whatever Claude Code is set up with); Patchbay never asks for or stores an API key.
+
+The purpose summarizer (§3.1.2) is the first user of the runtime. It has no tools and no MCP servers, and runs one turn per purpose. If Claude Code is not logged in, the worker reports `no-login` and the top bar says to run `claude`, then /login.
 
 ### 7.2 Patchbay MCP server
 
@@ -282,7 +334,7 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
 
 ## 8. CLI and on-disk footprint
 
-- `patchbay [dir] [--port N] [--no-open]` — start the server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser, and watch `dir` (§5.1). Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes, edges, drift, stale contracts), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node), `GET /api/events` (server-sent events), `POST /api/diffs/accept` and `POST /api/diffs/revert` with `{ "ids": [...] }`. The POST endpoints accept only `application/json` and reject a request whose `Origin` is not the server's own, so another web page cannot accept diffs.
+- `patchbay [dir] [--port N] [--no-open]` — start the server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser, and watch `dir` (§5.1). Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes, edges, drift, stale contracts), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node), `GET /api/events` (server-sent events), `POST /api/diffs/accept` and `POST /api/diffs/revert` with `{ "ids": [...] }`, `POST /api/summaries` with `{ "target", "action": "confirm" | "override" | "regenerate", "text"? }`, and `POST /api/summaries/enabled` with `{ "enabled": boolean }`. Purpose flags: `--no-summaries` and `--summary-model ID` (§3.1.2). The POST endpoints accept only `application/json` and reject a request whose `Origin` is not the server's own, so another web page cannot accept diffs.
 - `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes (authored fields empty, except `side_effects_declared` and `exports_declared`, seeded from the derived fields, §5.4), list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
 - `patchbay test [dir]` — run tests and record results.
 
@@ -291,12 +343,13 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
   graph.json
   effects.toml            # optional per-repo effect table additions
   contracts/*.contract.toml
+  modules/*.module.toml   # module purposes (§3.1.2)
   intent/*.adr.md | *.prd.md
   manifests/*.manifest.toml
   .streams/               # gitignored: reverted diff ids (reverted.json), transcripts, test results
 ```
 
-Patchbay writes nothing inside the target directory except `.topology/`. The ignore rule for `.streams/` is in `.topology/.gitignore`, so the target's own `.gitignore` is not edited.
+Patchbay writes nothing inside the target directory except `.topology/`. Outside it, Patchbay writes only the user's settings file, `~/.config/patchbay/settings.json` (`$PATCHBAY_CONFIG_DIR` or `$XDG_CONFIG_HOME/patchbay` when set), which holds the per-repo Purposes switch. The ignore rule for `.streams/` is in `.topology/.gitignore`, so the target's own `.gitignore` is not edited.
 
 Files excluded from Contract Nodes: `node_modules`, `dist`, `build`, `out`, `coverage`, `fixtures`, `__fixtures__`, dot-directories, `*.d.ts`, `*.config.ts`. Test files (`*.test.ts`, `*.spec.ts`, `test-utils.ts`, `test-helpers.ts`, `testing.ts`, anything under `test/`, `tests/`, `__tests__/`, `__mocks__/`, `testing/`, `test-utils/`, `test-helpers/`) are scanned for test IDs but do not become Contract Nodes.
 
@@ -308,6 +361,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 2. **(Done 2026-11-11)** **Read-only canvas**: Contract tab, nested directory collapse, spotlight, raw file drawer. Run with `npm run build:ui` once, then `npm run patchbay -- <dir>`. Expanding a folder lays out its contents as a block where the folder card was; cards to the right shift right and cards below it in its column shift down, by the block's extra size. Collapsing reverses that shift exactly. "Tidy layout" re-runs dagre for the folders currently open. Known issues: no search or filter yet; repeated expands leave wide gaps until "Tidy layout".
 2b. **(Done 2026-11-11)** **Contract display**: function contracts (§3.1.1) in the extractor; module contracts, frames for expanded modules, and the function contract panel in the canvas. No LLM.
 3. **(Done 2026-11-11)** **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert (§4.4, §5.1, §5.4). Known issues: a new file re-runs the layout for open folders, so cards move; after many height changes the layout has gaps until "Tidy layout"; `enforced_by` drift waits for step 4; signature drift does not see changes inside type bodies.
+   **(Done 2026-11-12)** **Purposes** as summarized fields (§3.1.2), written through the Agent SDK. Deviates from rev 2 (§11). Known issues: an eval comparing Opus 5.5, Sonnet 5.5 and Haiku 5.5 was run with subagents and judged not representative, so the model choice is not measured.
 4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards.
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.
 6. **Top-down code changes** gated by §7.5.
@@ -320,5 +374,13 @@ Steps 1–3 answer the question "do these cards help the user understand a repo?
 - **Test repository.** Needs a TypeScript repo of 50–300 files with real side effects (DB, network, fs) and some tests. Proposed: `changesets/changesets` as the primary repo (117 source files, 20 packages, vitest, no external services needed for tests), with `gothinkster/node-express-realworld-example-app` (29 source files, Prisma, jest) as a small smoke-test fixture. Not yet confirmed by the user.
 - **Default collapse level** for repos with a flat `src/`.
 - **Whether a combined (all layers) view is needed** after using the tabs.
-- **Purpose for existing repos**: a repo like changesets has no PRDs or tickets, so every `purpose` stays unlinked. Decided: agents do not draft purposes freely (§3.1.2). Open: whether an existing repo gets Intent Nodes reconstructed from its docs/issues, or purposes stay empty until intent is written.
+- **Purpose for existing repos**: decided 2026-11-11: a model writes purposes from the code, so a repo without PRDs or tickets still has them (§3.1.2, §11). Open: whether an existing repo gets Intent Nodes reconstructed from its docs/issues. Revisit the purpose decision after the Intent tab (step 4) is built.
 - **State transitions**: state types are extracted; which function moves state A → B is not, and static analysis alone may not be enough.
+
+## 11. Deviations from rev 2
+
+Each entry names what rev 2 said, what was built instead, and where the rev 2 text is kept so the decision can be reversed.
+
+| Date | Section | Rev 2 | Built | Rev 2 text | Revisit |
+|---|---|---|---|---|---|
+| 2026-11-11 | §3.1.2 Purpose | `purpose` is authored and comes from an Intent Node through `purpose_source` (`stated` / `inferred`). Agents do not draft purposes. Empty until step 4. | A model writes every function, file and module purpose as a summarized field. The user confirms, edits or regenerates it. `intent = [...]` holds the Intent Node ids separately. | §3.1.2 "Rev 2 design (not built)", with the steps to go back. | After step 4 (Intent tab). |
