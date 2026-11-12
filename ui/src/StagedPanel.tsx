@@ -1,5 +1,5 @@
 import type { Drift, StagedDiff } from "../../src/drift.ts";
-import type { ContractDoc } from "../../src/server/api.ts";
+import type { ContractDoc, IntentNode } from "../../src/server/api.ts";
 import { diffLabel } from "./cards.tsx";
 
 export interface StagedPanelProps {
@@ -9,6 +9,9 @@ export interface StagedPanelProps {
   revert(ids: string[]): void;
   /** Expand the folders down to a contract's card, select it and frame it. */
   reveal(contractId: string): void;
+  /** Requests by id, to group diffs by the request that caused them. */
+  requests: Map<string, IntentNode>;
+  activeRequest: string | null;
   onClose(): void;
 }
 
@@ -55,11 +58,85 @@ function causeGroups(staged: StagedDiff[]): Group[] {
   return [...groups.values()].filter((g) => g.diffs.length > 1).sort((a, b) => b.diffs.length - a.diffs.length);
 }
 
-/** Every staged diff in the repo, grouped by Contract Node, including ones inside collapsed folders. */
-export function StagedPanel(props: StagedPanelProps) {
-  const nodes = [...new Set([...props.drift.staged, ...props.drift.broken].map((d) => d.node))].sort((a, b) =>
+/** Cause groups, then one section per Contract Node, for one request's diffs. */
+function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps }) {
+  const nodes = [...new Set([...staged, ...broken].map((d) => d.node))].sort((a, b) =>
     (props.contracts.get(a)?.source ?? a).localeCompare(props.contracts.get(b)?.source ?? b),
   );
+  return (
+    <>
+      {causeGroups(staged).map((g) => (
+        <section key={g.key} className={`staged-group cause-group is-${g.op}`}>
+          <div className="staged-group-head">
+            {g.op === "add" ? (
+              <span className="grow">
+                <span className="diff-sign is-add">+</span> <strong>{g.effect}</strong> in {g.diffs.length} places, caused by{" "}
+                <code title={g.site}>{g.site}</code>
+              </span>
+            ) : (
+              <span className="grow">
+                <span className="diff-sign is-remove">−</span> <strong>{g.effect}</strong>: {g.diffs.length} functions no longer
+                reach it
+              </span>
+            )}
+            <button className="ghost" onClick={() => props.accept(g.diffs.map((d) => d.id))} title="Accept every diff in this group">
+              Accept all {g.diffs.length}
+            </button>
+            <button className="ghost" onClick={() => props.revert(g.diffs.map((d) => d.id))} title="Revert every diff: the contracts stay as they are">
+              Revert all
+            </button>
+          </div>
+        </section>
+      ))}
+      {nodes.map((node) => {
+        const s = staged.filter((d) => d.node === node);
+        const b = broken.filter((d) => d.node === node);
+        const source = props.contracts.get(node)?.source ?? node;
+        return (
+          <section key={node} className="staged-group">
+            <div className="staged-group-head">
+              <code className="grow" title={source}>
+                {source}
+              </code>
+              <button className="ghost" onClick={() => props.reveal(node)} title="Open the folders down to this card">
+                Show
+              </button>
+              {s.length > 1 && (
+                <button className="ghost" onClick={() => props.accept(s.map((d) => d.id))}>
+                  Accept all
+                </button>
+              )}
+            </div>
+            <div className="diffs">
+              {s.map((d) => (
+                <Line key={d.id} d={d} broken={false} props={props} />
+              ))}
+              {b.map((d) => (
+                <Line key={d.id} d={d} broken props={props} />
+              ))}
+            </div>
+          </section>
+        );
+      })}
+    </>
+  );
+}
+
+/**
+ * Every staged diff in the repo, including ones inside collapsed folders, grouped by the
+ * request that was active when each was first seen (SPEC §3.2.1), then by Contract Node.
+ */
+export function StagedPanel(props: StagedPanelProps) {
+  const all = [...props.drift.staged, ...props.drift.broken];
+  const keyOf = (d: StagedDiff) => d.request ?? "";
+  const keys = [...new Set(all.map(keyOf))].sort((a, b) => {
+    if (a === b) return 0;
+    if (a === "") return 1;
+    if (b === "") return -1;
+    if (a === props.activeRequest) return -1;
+    if (b === props.activeRequest) return 1;
+    return (props.requests.get(b)?.created ?? "").localeCompare(props.requests.get(a)?.created ?? "");
+  });
   return (
     <aside className="drawer" role="dialog" aria-label="Staged diffs">
       <div className="drawer-head">
@@ -77,57 +154,36 @@ export function StagedPanel(props: StagedPanelProps) {
           effects each exported function may have) or <code>exports_declared</code>. Accept writes the change into the contract. Revert keeps the contract; if the code
           then breaks it, the line stays as ✕ until the code changes back or you accept it.
         </p>
-        {nodes.length === 0 && <p className="muted">No drift: every contract matches its code.</p>}
-        {causeGroups(props.drift.staged).map((g) => (
-          <section key={g.key} className={`staged-group cause-group is-${g.op}`}>
-            <div className="staged-group-head">
-              {g.op === "add" ? (
-                <span className="grow">
-                  <span className="diff-sign is-add">+</span> <strong>{g.effect}</strong> in {g.diffs.length} files, caused by{" "}
-                  <code title={g.site}>{g.site}</code>
-                </span>
-              ) : (
-                <span className="grow">
-                  <span className="diff-sign is-remove">−</span> <strong>{g.effect}</strong>: {g.diffs.length} files no longer
-                  reach it
-                </span>
-              )}
-              <button className="ghost" onClick={() => props.accept(g.diffs.map((d) => d.id))} title="Accept on every file in this group">
-                Accept all {g.diffs.length}
-              </button>
-              <button className="ghost" onClick={() => props.revert(g.diffs.map((d) => d.id))} title="Revert on every file: the contracts stay as they are">
-                Revert all
-              </button>
-            </div>
-          </section>
-        ))}
-        {nodes.map((node) => {
-          const staged = props.drift.staged.filter((d) => d.node === node);
-          const broken = props.drift.broken.filter((d) => d.node === node);
-          const source = props.contracts.get(node)?.source ?? node;
+        {all.length === 0 && <p className="muted">No drift: every contract matches its code.</p>}
+        {keys.map((key) => {
+          const staged = props.drift.staged.filter((d) => keyOf(d) === key);
+          const broken = props.drift.broken.filter((d) => keyOf(d) === key);
+          const req = key ? props.requests.get(key) : undefined;
+          const only = keys.length === 1 && key === "";
           return (
-            <section key={node} className="staged-group">
-              <div className="staged-group-head">
-                <code className="grow" title={source}>
-                  {source}
-                </code>
-                <button className="ghost" onClick={() => props.reveal(node)} title="Open the folders down to this card">
-                  Show
-                </button>
-                {staged.length > 1 && (
-                  <button className="ghost" onClick={() => props.accept(staged.map((d) => d.id))}>
-                    Accept all
-                  </button>
-                )}
-              </div>
-              <div className="diffs">
-                {staged.map((d) => (
-                  <Line key={d.id} d={d} broken={false} props={props} />
-                ))}
-                {broken.map((d) => (
-                  <Line key={d.id} d={d} broken props={props} />
-                ))}
-              </div>
+            <section key={key || "none"} className="request-group">
+              {!only && (
+                <div className="request-group-head">
+                  <span className="grow">
+                    {key === "" ? (
+                      <span className="muted">Not linked to a request</span>
+                    ) : (
+                      <>
+                        <span className="request-kind">request</span> <strong title={req?.body || undefined}>{req?.title ?? key}</strong>
+                        {key === props.activeRequest && <span className="request-active"> · active</span>}
+                        {req?.status === "done" && <span className="muted"> · done</span>}
+                      </>
+                    )}{" "}
+                    <span className="muted">· {staged.length + broken.length}</span>
+                  </span>
+                  {staged.length > 1 && (
+                    <button className="ghost" onClick={() => props.accept(staged.map((d) => d.id))} title="Accept every staged diff from this request">
+                      Accept all {staged.length}
+                    </button>
+                  )}
+                </div>
+              )}
+              <DiffSections staged={staged} broken={broken} props={props} />
             </section>
           );
         })}

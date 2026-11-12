@@ -30,6 +30,7 @@ import {
   type FrameNode,
 } from "./cards.tsx";
 import { Drawer, type DrawerTarget } from "./Drawer.tsx";
+import { IntentLayer } from "./IntentLayer.tsx";
 import { EFFECT_LEGEND } from "./effects.tsx";
 import { StagedPanel } from "./StagedPanel.tsx";
 import {
@@ -169,6 +170,17 @@ export function App() {
     [load],
   );
   /** Errors go back to the Purpose section that sent the action, not to the whole page. */
+  const post = useCallback(
+    (url: string, body: unknown) =>
+      fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
+        .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+        .then(load),
+    [load],
+  );
+  const startRequest = useCallback((title: string, text: string) => post("/api/requests", { title, text }), [post]);
+  const setActiveRequest = useCallback((id: string | null) => post("/api/requests/active", { id }), [post]);
+  const setRequestStatus = useCallback((id: string, status: "open" | "done") => post("/api/requests/status", { id, status }), [post]);
+
   const setSummariesEnabled = useCallback(
     (enabled: boolean) =>
       fetch("/api/summaries/enabled", {
@@ -205,11 +217,12 @@ export function App() {
           {(["intent", "contract", "data"] as Layer[]).map((l) => (
             <button key={l} className={layer === l ? "tab is-active" : "tab"} onClick={() => setLayer(l)}>
               {l[0].toUpperCase() + l.slice(1)}
-              <span className="count">{l === "contract" ? graph.contracts.length : 0}</span>
+              <span className="count">{l === "contract" ? graph.contracts.length : l === "intent" ? graph.intent.length : 0}</span>
             </button>
           ))}
         </nav>
         <div className="topbar-right">
+          <RequestChip graph={graph} stop={() => setActiveRequest(null)} open={() => setLayer("intent")} />
           <WatchBadge status={status} />
           <PurposeBadge s={graph.summaries} setEnabled={setSummariesEnabled} />
           <span className="muted">
@@ -230,10 +243,15 @@ export function App() {
       <div className="layer" hidden={layer !== "contract"}>
         <ContractCanvas graph={graph} act={act} summarize={summarize} />
       </div>
-      {layer !== "contract" && (
+      {layer === "intent" && (
+        <div className="layer layer-scroll">
+          <IntentLayer graph={graph} startRequest={startRequest} setActive={setActiveRequest} setStatus={setRequestStatus} />
+        </div>
+      )}
+      {layer === "data" && (
         <div className="empty">
-          No {layer === "intent" ? "Intent Nodes (PRDs, tickets, ADRs, invariants)" : "Data Nodes"} yet.
-          <span className="muted">This tab is filled in build step {layer === "intent" ? 4 : 7}.</span>
+          No Data Nodes yet.
+          <span className="muted">This tab is filled in build step 7.</span>
         </div>
       )}
     </div>
@@ -272,6 +290,31 @@ function ancestorsOf(tree: Tree, key: string): string[] {
     p = tree.dirs.get(p)?.parent;
   }
   return out;
+}
+
+/**
+ * The active request in the top bar: new staged diffs are linked to it. Click to open
+ * the Intent tab, where requests are started; ✕ stops linking.
+ */
+function RequestChip({ graph, stop, open }: { graph: GraphPayload; stop: () => Promise<void>; open: () => void }) {
+  const req = graph.intent.find((n) => n.id === graph.activeRequest);
+  if (!req) {
+    return (
+      <button className="ghost request-chip" onClick={open} title="No active request: new staged diffs are not linked to one. Start one in the Intent tab.">
+        + Request
+      </button>
+    );
+  }
+  return (
+    <span className="request-chip is-active" title={`Active request: new staged diffs are linked to it.\n${req.body || req.title}`}>
+      <button className="ghost" onClick={open}>
+        ● {req.title}
+      </button>
+      <button className="ghost" onClick={() => void stop()} title="Stop linking new diffs to this request">
+        ✕
+      </button>
+    </span>
+  );
 }
 
 const tokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
@@ -819,6 +862,8 @@ function ContractCanvas({
             accept={(ids) => act("accept", ids)}
             revert={(ids) => act("revert", ids)}
             reveal={reveal}
+            requests={new Map(graph.intent.filter((n) => n.kind === "request").map((n) => [n.id, n]))}
+            activeRequest={graph.activeRequest}
             onClose={() => setDrawer(null)}
           />
         )}

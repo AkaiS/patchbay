@@ -37,19 +37,19 @@ basis = "sha256:365e363f6df7dcff"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#ContractDoc", "ui/src/cards.tsx#diffLabel" ]
+uses = [ "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#ContractDoc", "src/server/api.ts#IntentNode", "ui/src/cards.tsx#diffLabel" ]
 imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/cards.tsx" ]
 external_imports = []
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:4e091cc3dd4d8f11b1542f81d713dcdc2b3d8ab25a380a82eb9cdcad3cb878aa"
+source_hash = "sha256:843075a742659d129b88bbff99cd6493db29a56b799ebe14e15bdf37e8b3788b"
 
 [[derived.functions]]
 name = "shortName"
 exported = false
-line = 17
-end_line = 17
+line = 20
+end_line = 20
 signature = "(step: string): string"
 returns = "string"
 side_effects = []
@@ -66,14 +66,14 @@ optional = false
 [[derived.functions]]
 name = "Line"
 exported = false
-line = 19
-end_line = 38
+line = 22
+end_line = 41
 signature = "({ d, broken, props }: { d: StagedDiff; broken: boolean; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projec…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/StagedPanel.tsx#shortName", "ui/src/cards.tsx#diffLabel" ]
-called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
+called_by = [ "ui/src/StagedPanel.tsx#DiffSections" ]
 source_hash = "sha256:ad6e30492e3f2301"
 
 [[derived.functions.params]]
@@ -114,14 +114,14 @@ optional = false
 [[derived.functions]]
 name = "causeGroups"
 exported = false
-line = 46
-end_line = 56
+line = 49
+end_line = 59
 signature = "(staged: StagedDiff[]): Group[]"
 returns = "Group[]"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
+called_by = [ "ui/src/StagedPanel.tsx#DiffSections" ]
 source_hash = "sha256:77151bca9e0578c3"
 
 [[derived.functions.params]]
@@ -130,17 +130,65 @@ type = "StagedDiff[]"
 optional = false
 
 [[derived.functions]]
-name = "StagedPanel"
-exported = true
-line = 59
-end_line = 137
-signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+name = "DiffSections"
+exported = false
+line = 62
+end_line = 123
+signature = "({ staged, broken, props }: { staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps; }): import(\"/Users/a…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/StagedPanel.tsx#Line", "ui/src/StagedPanel.tsx#causeGroups" ]
+called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
+source_hash = "sha256:c8c195f964c0e8b8"
+
+[[derived.functions.params]]
+name = "{ staged, broken, props }"
+type = "{ staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "staged"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "broken"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "props"
+type = "StagedPanelProps"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "StagedPanel"
+exported = true
+line = 129
+end_line = 193
+signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/StagedPanel.tsx#DiffSections" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:1b1dcb99549544e4"
+source_hash = "sha256:5fd5166666984e6c"
 
 [[derived.functions.params]]
 name = "props"
@@ -170,6 +218,16 @@ optional = false
 [[derived.functions.params.fields]]
 name = "reveal"
 type = "(contractId: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "requests"
+type = "Map<string, IntentNode>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "activeRequest"
+type = "string | null"
 optional = false
 
 [[derived.functions.params.fields]]

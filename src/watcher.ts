@@ -8,10 +8,14 @@ const CONFIG_FILES = new Set(["tsconfig.json", "package.json", "pnpm-workspace.y
 /**
  * Whether a change to `rel` (path relative to the repo root, `/`-separated) can change
  * the extraction: TypeScript sources and declarations, the configs that decide module
- * resolution, and `.topology/effects.toml`. Patchbay's own writes to `.topology/` are not.
+ * resolution, and `.topology/effects.toml`. Patchbay's own writes to `.topology/` are not,
+ * except Intent Nodes and the active request, so the canvas shows a request started
+ * from the command line.
  */
 export function isRelevant(rel: string): boolean {
   if (rel === `${TOPOLOGY_DIR}/effects.toml`) return true;
+  if (rel.startsWith(`${TOPOLOGY_DIR}/intent/`) && rel.endsWith(".md")) return true;
+  if (rel === `${TOPOLOGY_DIR}/.streams/active-request.json`) return true;
   const parts = rel.split("/");
   if (parts.some((p) => SKIP_SEGMENTS.has(p) || p === TOPOLOGY_DIR)) return false;
   const base = parts[parts.length - 1];

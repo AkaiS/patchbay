@@ -92,6 +92,41 @@ export interface GraphPayload {
   /** Sources of contract files whose source file no longer exists. Not in `contracts`. */
   stale: string[];
   summaries: SummaryState;
+  /** Intent Nodes from `.topology/intent/`, and files there that could not be read. */
+  intent: IntentNode[];
+  intentErrors: { file: string; message: string }[];
+  /** Id of the request new staged diffs are linked to, or null. */
+  activeRequest: string | null;
+}
+
+export type IntentKind = "request" | "adr" | "prd" | "ticket" | "invariant";
+
+/** One Intent Node (SPEC §3.2), from `.topology/intent/<id>.<kind>.md`. */
+export interface IntentNode {
+  id: string;
+  kind: IntentKind;
+  title: string;
+  /** Path relative to the repo root. */
+  file: string;
+  /** Markdown body. For a request: what the user asked, in their words. */
+  body: string;
+  purpose?: string;
+  chosen?: string;
+  rejected: string[];
+  invariants: { id: string; rule: string; enforced_by: string[] }[];
+  drop_dead?: string;
+  /** Id of the Intent Node this one came from (a ticket's PRD). */
+  parent?: string;
+  /** Requests only. */
+  status?: "open" | "done";
+  /** ISO time, for requests. */
+  created?: string;
+}
+
+/** Body of `POST /api/requests`: start a request and make it active. */
+export interface StartRequest {
+  title: string;
+  text?: string;
 }
 
 /** Body of `POST /api/diffs/accept` and `POST /api/diffs/revert`. */

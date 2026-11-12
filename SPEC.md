@@ -188,14 +188,14 @@ Side-effect vocabulary (v1): `db_read`, `db_write`, `net_out`, `fs_read`, `fs_wr
 
 ### 3.2 Intent Nodes (layer `intent`)
 
-File: `.topology/intent/<id>.adr.md`, `.prd.md` or `.ticket.md`. YAML frontmatter plus a Markdown body. All fields are authored.
+File: `.topology/intent/<id>.<kind>.md` with kind `adr`, `prd`, `ticket`, `invariant` or `request`. YAML frontmatter plus a Markdown body. All fields are authored. When the frontmatter has no `id` or `kind`, they come from the file name. A file that cannot be read is listed in the Intent tab with the reason.
 
 Tickets are Intent Nodes, not task-tracker items: breaking a PRD into tickets often forces intent to be declared that the PRD left implicit. A ticket links to the PRD it came from (`parent: prd-…`) and can be a contract's purpose source.
 
 ```yaml
 ---
 id: adr-0003-invoice-is-pure
-kind: adr            # adr | prd | ticket | invariant
+kind: adr            # adr | prd | ticket | invariant | request
 title: Invoice building is pure
 purpose: Keep invoice math testable without a DB.
 chosen: buildInvoice takes all inputs as arguments and returns a value.
@@ -211,6 +211,26 @@ drop_dead: Revisit if tax rates must be fetched per line item at runtime.
 Free-form notes.
 ```
 
+#### 3.2.1 Requests
+
+A request is the smallest Intent Node: something the user asked for, in their words. Every change has a reason, and most reasons start as a request ("make purposes toggleable"), long before anyone writes an ADR for them. Requests let the Staged list show which diffs came from which request, instead of one flat list.
+
+```yaml
+---
+id: req-20261112-make-purposes-toggleable
+kind: request
+title: Make purposes toggleable
+status: open          # open | done
+created: 2026-11-12T09:32:00.000Z
+---
+I can see this being pretty intensive on someone's usage, so I want it to be something that can be toggled on or off.
+```
+
+- **Active request.** At most one request is active per repo, stored in `.topology/.streams/active-request.json` (not committed: it is one person's working state). Whoever makes the change sets it: the agent with `patchbay request start <title> --text <the user's words>`, or the user from the Intent tab. `patchbay request stop` clears it; `patchbay request done` marks the request done and clears it.
+- **Linking diffs.** Drift diffs are recomputed from the code, so nothing in them says why they happened. When the server first sees a drift diff id, it records the active request for it, or null when none is active, in `.topology/.streams/diff-origins.json`. A diff keeps that link until it is gone (accepted, or the code changed back); if the same drift comes back later, it is linked to whatever is active then. Starting a request never claims diffs that were already staged.
+- **Showing it.** The Staged list groups diffs by request: the active request first, then the others newest first, then "Not linked to a request". The top bar shows the active request, with ✕ to stop it. The Intent tab lists requests with how many staged diffs and which files each one has.
+- Open: promoting a request to a ticket or an ADR, and linking a request to Contract Nodes once its diffs are accepted (accepted diffs leave no record today).
+
 ### 3.3 Data Nodes (layer `data`)
 
 File: `.topology/manifests/<id>.manifest.toml`, pointing at a `.csv`, `.json` or `.evidence.md` file. `schema`, `stats` and `sample` are derived fields computed from the backing file. `title`, `purpose` and `proposed_constraint` are authored. Data Nodes are built last (§9).
@@ -224,6 +244,8 @@ Stored in `.topology/graph.json`. Edge kinds: `imports` (derived; kept on disk, 
 ### 4.1 Layer tabs
 
 The canvas shows one layer at a time, chosen by tabs: **Intent**, **Contract**, **Data**. Each tab has its own layout (dagre, left-to-right).
+
+The Intent tab is a list for now, not a canvas: a form to start a request, then every Intent Node by kind. A request card shows its words, status, and the staged diffs linked to it. Other cards show purpose, chosen and rejected options, invariants with how many of their `enforced_by` tests exist, and the Contract Nodes whose `intent` lists them.
 
 Edges that cross layers are not drawn. They appear as badges on the card, e.g. "constrained by 2 ADRs" on a Contract Node. Clicking a badge switches tab and centers the linked node.
 
@@ -337,8 +359,9 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
 
 ## 8. CLI and on-disk footprint
 
-- `patchbay [dir] [--port N] [--no-open]` — start the server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser, and watch `dir` (§5.1). Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes, edges, drift, stale contracts), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node), `GET /api/events` (server-sent events), `POST /api/diffs/accept` and `POST /api/diffs/revert` with `{ "ids": [...] }`, `POST /api/summaries` with `{ "target", "action": "confirm" | "override" | "regenerate", "text"? }`, and `POST /api/summaries/enabled` with `{ "enabled": boolean }`. Purpose flags: `--no-summaries` and `--summary-model ID` (§3.1.2). The POST endpoints accept only `application/json` and reject a request whose `Origin` is not the server's own, so another web page cannot accept diffs.
+- `patchbay [dir] [--port N] [--no-open]` — start the server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser, and watch `dir` (§5.1). Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes, edges, drift, stale contracts), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node), `GET /api/events` (server-sent events), `POST /api/diffs/accept` and `POST /api/diffs/revert` with `{ "ids": [...] }`, `POST /api/summaries` with `{ "target", "action": "confirm" | "override" | "regenerate", "text"? }`, and `POST /api/summaries/enabled` with `{ "enabled": boolean }`, `POST /api/requests` with `{ "title", "text"? }` (start a request and make it active), `POST /api/requests/active` with `{ "id": string | null }`, and `POST /api/requests/status` with `{ "id", "status": "open" | "done" }`. Purpose flags: `--no-summaries` and `--summary-model ID` (§3.1.2). The POST endpoints accept only `application/json` and reject a request whose `Origin` is not the server's own, so another web page cannot accept diffs.
 - `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes (authored fields empty, except `effects_declared` and `exports_declared`, seeded from the derived fields, §5.4), list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
+- `patchbay request start <title> [--text T] | stop | done [id]` (no subcommand: show the active request), `--dir D` for the repo — start, stop or finish a request (§3.2.1). Works without the server running.
 - `patchbay test [dir]` — run tests and record results.
 
 ```
@@ -349,7 +372,8 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
   modules/*.module.toml   # module purposes (§3.1.2)
   intent/*.adr.md | *.prd.md
   manifests/*.manifest.toml
-  .streams/               # gitignored: reverted diff ids (reverted.json), transcripts, test results
+  .streams/               # gitignored: reverted diff ids (reverted.json), the active request and diff origins
+                          # (active-request.json, diff-origins.json), purpose usage, transcripts, test results
 ```
 
 Patchbay writes nothing inside the target directory except `.topology/`. Outside it, Patchbay writes only the user's settings file, `~/.config/patchbay/settings.json` (`$PATCHBAY_CONFIG_DIR` or `$XDG_CONFIG_HOME/patchbay` when set), which holds the per-repo Purposes switch. The ignore rule for `.streams/` is in `.topology/.gitignore`, so the target's own `.gitignore` is not edited.
@@ -365,7 +389,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 2b. **(Done 2026-11-11)** **Contract display**: function contracts (§3.1.1) in the extractor; module contracts, frames for expanded modules, and the function contract panel in the canvas. No LLM.
 3. **(Done 2026-11-11)** **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert (§4.4, §5.1, §5.4). Known issues: a new file re-runs the layout for open folders, so cards move; after many height changes the layout has gaps until "Tidy layout"; `enforced_by` drift waits for step 4; signature drift does not see changes inside type bodies.
    **(Done 2026-11-12)** **Purposes** as summarized fields (§3.1.2), written through the Agent SDK. Deviates from rev 2 (§11). Known issues: an eval comparing Opus 5.5, Sonnet 5.5 and Haiku 5.5 was run with subagents and judged not representative, so the model choice is not measured.
-4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards.
+4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards. Done 2026-11-12: Intent Nodes are read and listed, and requests group staged diffs (§3.2.1). Not done: `enforced_by` drift, `patchbay test` and test results on cards, the Intent tab as a canvas, cross-layer badges.
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.
 6. **Top-down code changes** gated by §7.5.
 7. **Async Workers, Data tab.**

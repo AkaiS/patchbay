@@ -1,0 +1,158 @@
+import fs from "node:fs";
+import path from "node:path";
+import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import type { IntentNode, IntentKind } from "./server/api.ts";
+import { TOPOLOGY_DIR } from "./topology/write.ts";
+
+/**
+ * Intent Nodes (SPEC §3.2): `.topology/intent/<id>.<kind>.md`, YAML frontmatter plus a
+ * Markdown body. A request (§3.2.1) is the smallest one: something the user asked for,
+ * in their words. While a request is active, every staged diff first seen is linked to
+ * it, so the Staged list can group diffs by the request that caused them.
+ */
+
+export const INTENT_KINDS: readonly IntentKind[] = ["request", "adr", "prd", "ticket", "invariant"];
+
+const intentDir = (root: string) => path.join(root, TOPOLOGY_DIR, "intent");
+const streamsFile = (root: string, name: string) => path.join(root, TOPOLOGY_DIR, ".streams", name);
+
+const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+const str = (v: unknown): string | undefined => (typeof v === "string" ? v : v instanceof Date ? v.toISOString() : undefined);
+
+/** Parse one Intent Node file. `name` is its file name, which gives the id and kind when the frontmatter does not. */
+export function parseIntent(name: string, text: string): IntentNode {
+  const m = text.match(FRONTMATTER);
+  if (!m) throw new Error("no YAML frontmatter (--- ... ---)");
+  const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
+  const fromName = name.match(/^(.+)\.([a-z]+)\.md$/);
+  const kind = (str(meta.kind) ?? fromName?.[2]) as IntentKind;
+  if (!INTENT_KINDS.includes(kind)) throw new Error(`unknown kind "${kind}" (expected ${INTENT_KINDS.join(", ")})`);
+  const id = str(meta.id) ?? fromName?.[1];
+  if (!id) throw new Error("no id");
+  const invariants = Array.isArray(meta.invariants)
+    ? (meta.invariants as Record<string, unknown>[]).flatMap((inv) =>
+        inv && typeof inv.id === "string" ? [{ id: inv.id, rule: str(inv.rule) ?? "", enforced_by: strings(inv.enforced_by) }] : [],
+      )
+    : [];
+  return {
+    id,
+    kind,
+    title: str(meta.title) ?? id,
+    file: `${TOPOLOGY_DIR}/intent/${name}`,
+    body: m[2].trim(),
+    purpose: str(meta.purpose),
+    chosen: str(meta.chosen),
+    rejected: strings(meta.rejected),
+    invariants,
+    drop_dead: str(meta.drop_dead),
+    parent: str(meta.parent),
+    status: meta.status === "done" ? "done" : kind === "request" ? "open" : undefined,
+    created: str(meta.created),
+  };
+}
+
+/** Every Intent Node in the repo, plus files that could not be read. */
+export function readIntent(root: string): { nodes: IntentNode[]; errors: { file: string; message: string }[] } {
+  const dir = intentDir(root);
+  const nodes: IntentNode[] = [];
+  const errors: { file: string; message: string }[] = [];
+  if (!fs.existsSync(dir)) return { nodes, errors };
+  for (const name of fs.readdirSync(dir).sort()) {
+    if (!name.endsWith(".md")) continue;
+    try {
+      nodes.push(parseIntent(name, fs.readFileSync(path.join(dir, name), "utf8")));
+    } catch (err) {
+      errors.push({ file: `${TOPOLOGY_DIR}/intent/${name}`, message: err instanceof Error ? err.message : String(err) });
+    }
+  }
+  return { nodes, errors };
+}
+
+const slug = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 40)
+    .replace(/-+$/, "");
+
+/**
+ * Write a new request and make it the active one. `text` is what the user asked, in
+ * their words; `title` is a short name for it. Returns the new request's id.
+ */
+export function startRequest(root: string, title: string, text = "", now = new Date()): string {
+  const dir = intentDir(root);
+  fs.mkdirSync(dir, { recursive: true });
+  const base = `req-${now.toISOString().slice(0, 10).replace(/-/g, "")}-${slug(title) || "request"}`;
+  let id = base;
+  for (let n = 2; fs.existsSync(path.join(dir, `${id}.request.md`)); n++) id = `${base}-${n}`;
+  const meta = { id, kind: "request", title, status: "open", created: now.toISOString() };
+  fs.writeFileSync(path.join(dir, `${id}.request.md`), `---\n${stringifyYaml(meta)}---\n${text.trim() ? text.trim() + "\n" : ""}`);
+  setActiveRequest(root, id);
+  return id;
+}
+
+function requestFile(root: string, id: string): string | undefined {
+  const file = path.join(intentDir(root), `${id}.request.md`);
+  return fs.existsSync(file) ? file : undefined;
+}
+
+/** Mark a request open or done. Marking the active request done also stops it. Returns false for an unknown id. */
+export function setRequestStatus(root: string, id: string, status: "open" | "done"): boolean {
+  const file = requestFile(root, id);
+  if (!file) return false;
+  const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
+  if (!m) return false;
+  const meta = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), status };
+  fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
+  if (status === "done" && activeRequest(root) === id) setActiveRequest(root, null);
+  return true;
+}
+
+/** The active request's id, or null. Kept in `.streams/` because it is one person's working state. */
+export function activeRequest(root: string): string | null {
+  try {
+    const { id } = JSON.parse(fs.readFileSync(streamsFile(root, "active-request.json"), "utf8")) as { id?: unknown };
+    return typeof id === "string" && requestFile(root, id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Set (or with null, clear) the active request. Returns false for an unknown id. */
+export function setActiveRequest(root: string, id: string | null): boolean {
+  if (id !== null && !requestFile(root, id)) return false;
+  const file = streamsFile(root, "active-request.json");
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, JSON.stringify({ id }, null, 2) + "\n");
+  return true;
+}
+
+/**
+ * Link diffs to requests. `ids` are the drift diff ids that exist now. A diff seen for
+ * the first time is linked to the active request, or to null when none is active, so a
+ * request started later does not claim it. Ids no longer present are forgotten: if the
+ * same drift comes back, it is linked to whatever is active then. Stored in
+ * `.streams/diff-origins.json`. Returns diff id -> request id (or null).
+ */
+export function recordOrigins(root: string, ids: string[]): Map<string, string | null> {
+  const file = streamsFile(root, "diff-origins.json");
+  let stored: Record<string, string | null> = {};
+  try {
+    stored = (JSON.parse(fs.readFileSync(file, "utf8")) as { origins?: Record<string, string | null> }).origins ?? {};
+  } catch {
+    /* none yet */
+  }
+  const active = activeRequest(root);
+  const next = new Map<string, string | null>();
+  for (const id of ids) next.set(id, id in stored ? stored[id] : active);
+  const changed = next.size !== Object.keys(stored).length || [...next].some(([id, r]) => stored[id] !== r);
+  if (changed) {
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    const origins = Object.fromEntries([...next].sort(([a], [b]) => a.localeCompare(b)));
+    fs.writeFileSync(file, JSON.stringify({ origins }, null, 2) + "\n");
+  }
+  return next;
+}

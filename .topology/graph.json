@@ -57,6 +57,11 @@
       "source": "src/extract/tests.ts"
     },
     {
+      "id": "src-intent",
+      "layer": "contract",
+      "source": "src/intent.ts"
+    },
+    {
       "id": "src-modules",
       "layer": "contract",
       "source": "src/modules.ts"
@@ -157,6 +162,11 @@
       "source": "ui/src/graph.ts"
     },
     {
+      "id": "ui-src-intentlayer",
+      "layer": "contract",
+      "source": "ui/src/IntentLayer.tsx"
+    },
+    {
       "id": "ui-src-layout",
       "layer": "contract",
       "source": "ui/src/layout.ts"
@@ -194,6 +204,12 @@
       "kind": "imports",
       "from": "src-cli",
       "to": "src-extract-index",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-intent",
       "type_only": false
     },
     {
@@ -378,6 +394,18 @@
     },
     {
       "kind": "imports",
+      "from": "src-intent",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-intent",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "src-modules",
       "to": "src-server-api",
       "type_only": true
@@ -416,6 +444,12 @@
       "kind": "imports",
       "from": "src-server-server",
       "to": "src-drift",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-intent",
       "type_only": false
     },
     {
@@ -589,6 +623,12 @@
     {
       "kind": "imports",
       "from": "ui-src-app",
+      "to": "ui-src-intentlayer",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
       "to": "ui-src-layout",
       "type_only": false
     },
@@ -691,6 +731,18 @@
     {
       "kind": "imports",
       "from": "ui-src-graph",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentlayer",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentlayer",
       "to": "src-server-api",
       "type_only": true
     },

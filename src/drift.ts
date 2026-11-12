@@ -58,6 +58,11 @@ export interface StagedDiff {
   value: string;
   source: "extractor";
   /**
+   * Id of the request (an Intent Node) that was active when this diff was first seen,
+   * or null when none was (SPEC §3.2.1). Set by the server, not by `computeDrift`.
+   */
+  request?: string | null;
+  /**
    * True when reverting the diff (keeping the authored value) leaves the code breaking
    * its contract: an undeclared effect, an undeclared export, or a declared export that
    * the code no longer has. Removing an effect the code stopped doing breaks nothing.

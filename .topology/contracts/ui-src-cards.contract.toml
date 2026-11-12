@@ -931,6 +931,11 @@ type = "\"extractor\""
 optional = false
 
 [[derived.functions.params.fields]]
+name = "request"
+type = "string | null | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
 name = "breaks"
 type = "boolean"
 optional = false
@@ -992,6 +997,11 @@ optional = false
 name = "source"
 type = "\"extractor\""
 optional = false
+
+[[derived.functions.params.fields]]
+name = "request"
+type = "string | null | undefined"
+optional = true
 
 [[derived.functions.params.fields]]
 name = "breaks"

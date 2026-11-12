@@ -5,6 +5,7 @@ import { extract } from "./extract/index.ts";
 import { EventHub } from "./server/events.ts";
 import type { SummaryState } from "./server/api.ts";
 import { createServer, listen, readGraph, type WorkerStatus } from "./server/server.ts";
+import { activeRequest, readIntent, setActiveRequest, setRequestStatus, startRequest } from "./intent.ts";
 import { setSummariesEnabled, summariesEnabled } from "./settings.ts";
 import { SummaryWorker } from "./summaries.ts";
 import { claudeSummarizer, isLoginError, SUMMARY_MODEL, SUMMARY_MODELS } from "./summarizer.ts";
@@ -24,7 +25,10 @@ const USAGE = `Usage:
                                             --summary-model picks one of ${SUMMARY_MODELS.join(", ")};
                                             --no-summaries turns them off for this run. The
                                             Purposes switch in the canvas turns them off for
-                                            this repo until you turn them on again.`;
+                                            this repo until you turn them on again.
+  patchbay request start <title> [--text T]  Start a request (an Intent Node for something you
+  patchbay request stop | done [id]          asked for) and make it active: staged diffs first seen
+  patchbay request                           while it is active are linked to it. [--dir D]`;
 
 function init(dir: string) {
   const started = performance.now();
@@ -143,6 +147,47 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
   }
 }
 
+/**
+ * `patchbay request start <title> [--text T]`, `stop`, `done [id]`, or no subcommand to
+ * show the active request. `--dir D` names the repo (default: the current directory).
+ */
+function request(rest: string[], dirOption: string | undefined, text: string | undefined): number {
+  const dir = path.resolve(dirOption ?? process.cwd());
+  const [sub, ...words] = rest;
+  const titleOf = (id: string | null) => (id ? (readIntent(dir).nodes.find((n) => n.id === id)?.title ?? id) : "");
+  if (sub === "start") {
+    const title = words.join(" ").trim();
+    if (!title) {
+      console.error("usage: patchbay request start <title> [--text T] [--dir D]");
+      return 2;
+    }
+    const id = startRequest(dir, title, text ?? "");
+    console.log(`active request: ${id}`);
+    return 0;
+  }
+  if (sub === "stop") {
+    setActiveRequest(dir, null);
+    console.log("no active request");
+    return 0;
+  }
+  if (sub === "done") {
+    const id = words[0] ?? activeRequest(dir);
+    if (!id || !setRequestStatus(dir, id, "done")) {
+      console.error(id ? `unknown request ${id}` : "no active request");
+      return 1;
+    }
+    console.log(`done: ${id}`);
+    return 0;
+  }
+  if (sub === undefined) {
+    const id = activeRequest(dir);
+    console.log(id ? `active request: ${id} (${titleOf(id)})` : "no active request");
+    return 0;
+  }
+  console.error("usage: patchbay request [start <title> [--text T] | stop | done [id]] [--dir D]");
+  return 2;
+}
+
 const args = process.argv.slice(2);
 const flag = (name: string) => {
   const i = args.indexOf(name);
@@ -159,6 +204,10 @@ const option = (name: string) => {
 
 if (flag("--help") || flag("-h")) {
   console.log(USAGE);
+} else if (args[0] === "request") {
+  const dir = option("--dir");
+  const text = option("--text");
+  process.exitCode = request(args.slice(1), dir, text);
 } else if (args[0] === "init") {
   init(path.resolve(args[1] ?? process.cwd()));
 } else {

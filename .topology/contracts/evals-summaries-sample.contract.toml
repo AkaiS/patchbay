@@ -248,7 +248,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "evals/summaries/sample.ts#fnTags", "evals/summaries/sample.ts#fnInfo", "evals/summaries/sample.ts#contracts", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:29" ]
+path = [ "evals/summaries/sample.ts#fnTags", "evals/summaries/sample.ts#fnInfo", "evals/summaries/sample.ts#contracts", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:30" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"

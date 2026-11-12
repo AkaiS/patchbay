@@ -339,3 +339,35 @@ button.link:hover { text-decoration: underline; }
   margin-right: 6px; vertical-align: 1px; background: var(--muted);
 }
 .purpose-toggle.on::before { background: var(--accent); }
+
+/* Intent tab */
+.layer-scroll { overflow: auto; display: block; }
+.intent-layer { max-width: 1100px; margin: 0 auto; padding: 20px 16px 48px; }
+.intent-section h2 { font-size: 14px; margin: 24px 0 10px; }
+.intent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 12px; }
+.intent-card { border: 1px solid var(--border); border-radius: 8px; background: var(--panel); padding: 12px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.intent-card header { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.intent-card.is-active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.intent-card.is-done { opacity: 0.7; }
+.intent-chips { display: flex; gap: 4px; flex: none; }
+.chip { font-size: 10.5px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.chip.is-active { color: var(--accent); border-color: var(--accent); }
+.intent-body { margin: 0; font-size: 12.5px; line-height: 1.45; white-space: pre-wrap; }
+.intent-files, .intent-rejected { margin: 4px 0 0; padding-left: 16px; }
+.intent-files code { font-size: 11px; word-break: break-all; }
+.intent-actions { display: flex; gap: 6px; margin-top: 4px; }
+.intent-invariant { border-left: 2px solid var(--border); padding-left: 6px; }
+.new-request { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+.new-request input, .new-request textarea {
+  grid-column: 1; background: var(--bg); color: inherit; border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; font: inherit; font-size: 13px; min-width: 0;
+}
+.new-request button { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+
+/* Active request in the top bar and request groups in Staged */
+.request-chip { font-size: 12px; white-space: nowrap; }
+.request-chip.is-active { display: inline-flex; align-items: center; border: 1px solid var(--accent); border-radius: 6px; }
+.request-chip.is-active button { color: var(--accent); padding: 2px 6px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+.request-group { margin-bottom: 14px; }
+.request-group-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin: 0 0 6px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+.request-kind { font-size: 10.5px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
+.request-active { color: var(--accent); }

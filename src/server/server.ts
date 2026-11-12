@@ -6,8 +6,9 @@ import { computeDrift } from "../drift.ts";
 import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides, summaryTargets } from "../summaries.ts";
 import { readReverted, writeReverted } from "../topology/streams.ts";
 import { readUsage, usageTotals } from "../usage.ts";
+import { activeRequest, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
-import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, RawPayload, SummaryAction, SummaryState } from "./api.ts";
+import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
 
 const MIME: Record<string, string> = {
@@ -41,6 +42,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
     });
   }
   const graph = JSON.parse(fs.readFileSync(path.join(dir, "graph.json"), "utf8")) as { edges: GraphEdge[] };
+  const intent = readIntent(root);
   return {
     root,
     name: path.basename(root),
@@ -49,6 +51,9 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
     drift: readDrift(root, contracts),
     stale,
     summaries: readSummaries(root, contracts, worker),
+    intent: intent.nodes,
+    intentErrors: intent.errors,
+    activeRequest: activeRequest(root),
   };
 }
 
@@ -64,13 +69,19 @@ function readSummaries(root: string, contracts: ContractDoc[], worker: WorkerSta
   };
 }
 
-/** Drift for `contracts`. Forgets reverted ids whose drift is gone, so a recurrence is staged again. */
+/**
+ * Drift for `contracts`. Forgets reverted ids whose drift is gone, so a recurrence is
+ * staged again, and links each diff to the request active when it was first seen.
+ */
 function readDrift(root: string, contracts: ContractDoc[]) {
   const reverted = readReverted(root);
-  const current = new Set(computeDrift(contracts, new Set()).staged.map((d) => d.id));
-  const kept = new Set([...reverted].filter((id) => current.has(id)));
+  const current = computeDrift(contracts, new Set()).staged.map((d) => d.id);
+  const kept = new Set(current.filter((id) => reverted.has(id)));
   if (kept.size !== reverted.size) writeReverted(root, kept);
-  return computeDrift(contracts, kept);
+  const origins = recordOrigins(root, current);
+  const drift = computeDrift(contracts, kept);
+  for (const d of [...drift.staged, ...drift.broken]) d.request = origins.get(d.id) ?? null;
+  return drift;
 }
 
 /** Accept or revert staged diffs by id. Unknown ids are ignored. Returns contract ids touched. */
@@ -193,6 +204,40 @@ export function createServer(opts: ServerOptions): http.Server {
           const { enabled } = body as { enabled?: unknown };
           if (typeof enabled !== "boolean") return json(res, 400, { error: "expected { enabled: boolean }" });
           if (!opts.setSummariesEnabled?.(enabled)) return json(res, 409, { error: "patchbay was started with --no-summaries" });
+          json(res, 200, { ok: true });
+        });
+      }
+
+      if (url.pathname === "/api/requests") {
+        return postJson(req, res, (body) => {
+          const { title, text } = body as StartRequest;
+          if (typeof title !== "string" || !title.trim() || (text !== undefined && typeof text !== "string")) {
+            return json(res, 400, { error: "expected { title: string, text?: string }" });
+          }
+          const id = startRequest(root, title.trim(), text ?? "");
+          opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+          json(res, 200, { id });
+        });
+      }
+
+      if (url.pathname === "/api/requests/active") {
+        return postJson(req, res, (body) => {
+          const { id } = body as { id?: unknown };
+          if (id !== null && typeof id !== "string") return json(res, 400, { error: "expected { id: string | null }" });
+          if (!setActiveRequest(root, id)) return json(res, 404, { error: "unknown request" });
+          opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+          json(res, 200, { ok: true });
+        });
+      }
+
+      if (url.pathname === "/api/requests/status") {
+        return postJson(req, res, (body) => {
+          const { id, status } = body as { id?: unknown; status?: unknown };
+          if (typeof id !== "string" || (status !== "open" && status !== "done")) {
+            return json(res, 400, { error: "expected { id: string, status: open|done }" });
+          }
+          if (!setRequestStatus(root, id, status)) return json(res, 404, { error: "unknown request" });
+          opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
           json(res, 200, { ok: true });
         });
       }
