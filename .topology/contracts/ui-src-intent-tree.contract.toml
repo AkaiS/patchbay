@@ -7,7 +7,7 @@ id = "ui-src-intent-tree"
 source = "ui/src/intent-tree.ts"
 title = ""
 intent = []
-exports_declared = []
+exports_declared = [ "childrenOf(nodes: IntentNode[]): Map<string, IntentNode[]>", "descendants(children: Map<string, IntentNode[]>, id: string): IntentNode[]", "diffsUnder(nodes: IntentNode[], diffs: StagedDiff[], id: string): StagedDiff[]", "nestingParents(nodes: IntentNode[]): Map<string, string | undefined>", "requestColors(nodes: IntentNode[]): Map<string, string>", "requestsUnder(nodes: IntentNode[], id: string): Set<string>" ]
 invariants = []
 
 [effects_declared]

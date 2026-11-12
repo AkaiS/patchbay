@@ -7,7 +7,7 @@ id = "ui-src-intentlayer"
 source = "ui/src/IntentLayer.tsx"
 title = ""
 intent = []
-exports_declared = [ "IntentLayer(props: IntentLayerProps): Element", "interface IntentLayerProps" ]
+exports_declared = [ "IntentLayer(props: IntentLayerProps): Element", "interface IntentLayerProps", "sectionMatches(heading: string, section: string): boolean" ]
 invariants = []
 
 [effects_declared]
