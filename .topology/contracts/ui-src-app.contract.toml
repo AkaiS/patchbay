@@ -1,34 +1,37 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "ui-src-app"
 source = "ui/src/App.tsx"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = [ "net_out" ]
 exports_declared = [ "App(): Element" ]
 invariants = []
 
 [derived]
-uses = [ "src/drift.ts#Drift", "src/server/api.ts#GraphPayload", "src/server/api.ts#ServerEvent", "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#DrawerTarget", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#CanvasContext", "ui/src/canvas-context.ts#CanvasCtx", "ui/src/cards.tsx#CARD_WIDTH", "ui/src/cards.tsx#CardDrift", "ui/src/cards.tsx#DirCard", "ui/src/cards.tsx#DirCardModel", "ui/src/cards.tsx#DirNode", "ui/src/cards.tsx#FileCard", "ui/src/cards.tsx#FileCardModel", "ui/src/cards.tsx#FileNode", "ui/src/cards.tsx#FrameCard", "ui/src/cards.tsx#FrameNode", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/effects.tsx#EFFECT_LEGEND", "ui/src/graph.ts#ModuleContract", "ui/src/graph.ts#ROOT", "ui/src/graph.ts#Tree", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#buildTree", "ui/src/graph.ts#callEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#dirStats", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#filesUnder", "ui/src/graph.ts#functionIndex", "ui/src/graph.ts#moduleContract", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#visibleNodes", "ui/src/layout.ts#LayoutLevel", "ui/src/layout.ts#Pos", "ui/src/layout.ts#Rect", "ui/src/layout.ts#Size", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#computeFrames", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace" ]
-imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/Drawer.tsx", "ui/src/StagedPanel.tsx", "ui/src/canvas-context.ts", "ui/src/cards.tsx", "ui/src/effects.tsx", "ui/src/graph.ts", "ui/src/layout.ts" ]
+uses = [ "src/drift.ts#Drift", "src/modules.ts#ModuleContract", "src/modules.ts#ROOT", "src/modules.ts#Tree", "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/server/api.ts#GraphPayload", "src/server/api.ts#ServerEvent", "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#DrawerTarget", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#CanvasContext", "ui/src/canvas-context.ts#CanvasCtx", "ui/src/cards.tsx#CARD_WIDTH", "ui/src/cards.tsx#CardDrift", "ui/src/cards.tsx#DirCard", "ui/src/cards.tsx#DirCardModel", "ui/src/cards.tsx#DirNode", "ui/src/cards.tsx#FileCard", "ui/src/cards.tsx#FileCardModel", "ui/src/cards.tsx#FileNode", "ui/src/cards.tsx#FrameCard", "ui/src/cards.tsx#FrameNode", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/effects.tsx#EFFECT_LEGEND", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#visibleNodes", "ui/src/layout.ts#LayoutLevel", "ui/src/layout.ts#Pos", "ui/src/layout.ts#Rect", "ui/src/layout.ts#Size", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#computeFrames", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace" ]
+imports = [ "src/drift.ts", "src/modules.ts", "src/server/api.ts", "ui/src/Drawer.tsx", "ui/src/StagedPanel.tsx", "ui/src/canvas-context.ts", "ui/src/cards.tsx", "ui/src/effects.tsx", "ui/src/graph.ts", "ui/src/layout.ts" ]
 external_imports = [ "@xyflow/react", "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:d73468c04fd985c3468d94dea5a212c2dcba80a79424edce5a2b6576b2cc1ffa"
+source_hash = "sha256:a49f907999779b83dd44d74948b8f4d263db1b09f8fdc9ba95c63381572321ff"
 
 [[derived.functions]]
 name = "WatchBadge"
 exported = false
-line = 77
+line = 72
+end_line = 94
 signature = "({ status }: { status: WatchStatus; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#App" ]
+source_hash = "sha256:2df5c871dae0e18c"
 
 [[derived.functions.params]]
 name = "{ status }"
@@ -58,13 +61,15 @@ optional = false
 [[derived.functions]]
 name = "collapseSet"
 exported = false
-line = 102
+line = 97
+end_line = 105
 signature = "(tree: Tree, expanded: Set<string>, path: string): Set<string>"
 returns = "Set<string>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:4464c8b9b21de662"
 
 [[derived.functions.params]]
 name = "tree"
@@ -99,17 +104,19 @@ optional = false
 [[derived.functions]]
 name = "App"
 exported = true
-line = 112
+line = 107
+end_line = 204
 signature = "(): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 params = []
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#WatchBadge" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
+source_hash = "sha256:630db8a44fb32e6a"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/App.tsx#App", "fetch() at ui/src/App.tsx:120" ]
+path = [ "ui/src/App.tsx#App", "fetch() at ui/src/App.tsx:115" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -129,13 +136,15 @@ optional = false
 [[derived.functions]]
 name = "framesOf"
 exported = false
-line = 222
+line = 217
+end_line = 227
 signature = "(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>"
 returns = "Map<string, Rect>"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/layout.ts#computeFrames" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:7457e88a2742f19b"
 
 [[derived.functions.params]]
 name = "tree"
@@ -175,13 +184,15 @@ optional = false
 [[derived.functions]]
 name = "ancestorsOf"
 exported = false
-line = 235
+line = 230
+end_line = 238
 signature = "(tree: Tree, key: string): string[]"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:d1acde4bf9faa2fa"
 
 [[derived.functions.params]]
 name = "tree"
@@ -211,12 +222,14 @@ optional = false
 [[derived.functions]]
 name = "ContractCanvas"
 exported = false
-line = 245
+line = 240
+end_line = 708
 signature = "({ graph, act }: { graph: GraphPayload; act: (action: \"accept\" | \"revert\", ids: string[]) => void; }): import(\"/Users/a…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
-calls = [ "ui/src/App.tsx#ancestorsOf", "ui/src/App.tsx#collapseSet", "ui/src/App.tsx#framesOf", "ui/src/Drawer.tsx#Drawer", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/cards.tsx#stop", "ui/src/cards.tsx#useCardClass", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#buildTree", "ui/src/graph.ts#callEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#dirStats", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#filesUnder", "ui/src/graph.ts#functionIndex", "ui/src/graph.ts#moduleContract", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#visibleNodes", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace" ]
+calls = [ "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "ui/src/App.tsx#ancestorsOf", "ui/src/App.tsx#collapseSet", "ui/src/App.tsx#framesOf", "ui/src/Drawer.tsx#Drawer", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/cards.tsx#stop", "ui/src/cards.tsx#useCardClass", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#visibleNodes", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace" ]
 called_by = [ "ui/src/App.tsx#App" ]
+source_hash = "sha256:1607ec8f1117c029"
 
 [[derived.functions.params]]
 name = "{ graph, act }"

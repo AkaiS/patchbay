@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "ui-src-layout"
 source = "ui/src/layout.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = []
 exports_declared = [ "collapseInPlace(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: string[]): Map<string, Pos>", "computeFrames(openFolders: string[], children: (folder: string) => { cards: string[]; folders: string[]; }, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>", "const FRAME_INSET: { left: number; right: number; top: number; bottom: number; }", "expandInPlace(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: string[], internalEdges: { from: string; to: string; }[], kept: string[]): Map<string, Pos>", "interface Box", "interface LayoutLevel", "interface Pos", "layoutLR(boxes: Box[], edges: { from: string; to: string; }[]): Map<string, Pos>", "layoutNested(level: LayoutLevel): Map<string, Pos>", "resizeInPlace(prev: Map<string, Pos>, oldHeight: (key: string) => number, sizeOf: (key: string) => Size, columnOf: (key: string) => { x: number; width: number; }): Map<string, Pos>", "type Rect", "type Size" ]
 invariants = []
@@ -23,12 +24,14 @@ source_hash = "sha256:15ec73ef321ed463651baed3f9c1c09ea29be75377b19cabe924745c41
 name = "layoutLR"
 exported = true
 line = 21
+end_line = 35
 signature = "(boxes: Box[], edges: { from: string; to: string; }[]): Map<string, Pos>"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/layout.ts#normalised" ]
+source_hash = "sha256:7625066feacc7cef"
 
 [[derived.functions.params]]
 name = "boxes"
@@ -44,12 +47,14 @@ optional = false
 name = "normalised"
 exported = false
 line = 38
+end_line = 54
 signature = "(boxes: Box[], edges: { from: string; to: string; }[]): { pos: Map<string, Pos>; size: Size; }"
 returns = "{ pos: Map<string, Pos>; size: Size; }"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/layout.ts#layoutLR" ]
 called_by = [ "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested" ]
+source_hash = "sha256:4fca15f1346e02fe"
 
 [[derived.functions.params]]
 name = "boxes"
@@ -75,12 +80,14 @@ optional = false
 name = "layoutNested"
 exported = true
 line = 70
+end_line = 111
 signature = "(level: LayoutLevel): Map<string, Pos>"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/layout.ts#normalised" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:53de71be36647809"
 
 [[derived.functions.params]]
 name = "level"
@@ -106,12 +113,14 @@ optional = false
 name = "computeFrames"
 exported = true
 line = 118
+end_line = 153
 signature = "(openFolders: string[], children: (folder: string) => { cards: string[]; folders: string[]; }, positions: Map<string, P…"
 returns = "Map<string, Rect>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#framesOf" ]
+source_hash = "sha256:dba3c3264a9dc663"
 
 [[derived.functions.params]]
 name = "openFolders"
@@ -137,12 +146,14 @@ optional = false
 name = "shiftAround"
 exported = false
 line = 156
+end_line = 177
 signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, kept: string[], from: Rect, dx: number, dy: number): Map<string…"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/layout.ts#expandInPlace" ]
+source_hash = "sha256:a9902e61861f6ae4"
 
 [[derived.functions.params]]
 name = "prev"
@@ -178,12 +189,14 @@ optional = false
 name = "expandInPlace"
 exported = true
 line = 184
+end_line = 205
 signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: string[], internalEdges: { from: string;…"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/layout.ts#normalised", "ui/src/layout.ts#shiftAround" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:0f9a87d7caccc4e7"
 
 [[derived.functions.params]]
 name = "prev"
@@ -219,12 +232,14 @@ optional = false
 name = "collapseInPlace"
 exported = true
 line = 212
+end_line = 239
 signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: string[]): Map<string, …"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:8b4afcda0b603429"
 
 [[derived.functions.params]]
 name = "prev"
@@ -255,12 +270,14 @@ optional = false
 name = "resizeInPlace"
 exported = true
 line = 248
+end_line = 271
 signature = "(prev: Map<string, Pos>, oldHeight: (key: string) => number, sizeOf: (key: string) => Size, columnOf: (key: string) => …"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:9d8917a2269635be"
 
 [[derived.functions.params]]
 name = "prev"

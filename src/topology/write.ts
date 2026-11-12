@@ -8,13 +8,14 @@ export const TOPOLOGY_DIR = ".topology";
 const CONTRACT_SUFFIX = ".contract.toml";
 const HEADER =
   "# Patchbay Contract Node.\n" +
-  "# Authored fields (above [derived]) change only through accepted staged diffs.\n" +
+  "# Authored fields (above [summaries]) change only through accepted staged diffs.\n" +
+  "# [summaries] are purposes written by a model; edit them in the canvas to override.\n" +
   "# [derived] is rewritten by the extractor on every run; do not edit it.\n\n";
 
 /** Authored fields of a Contract Node and their empty defaults. */
 const AUTHORED_DEFAULTS = {
   title: "",
-  purpose: "",
+  intent: [] as string[],
   side_effects_declared: [] as string[],
   exports_declared: [] as string[],
   invariants: [] as string[],
@@ -106,7 +107,10 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
     const authored: Record<string, unknown> = { ...AUTHORED_DEFAULTS };
     if (prior) {
       for (const [key, value] of Object.entries(prior.doc)) {
-        if (key !== "id" && key !== "source" && key !== "derived") authored[key] = value;
+        if (key === "id" || key === "source" || key === "derived") continue;
+        // `purpose` moved to [summaries] (SPEC §3.1.2); drop the old empty field.
+        if (key === "purpose" && value === "") continue;
+        authored[key] = value;
       }
     } else {
       created++;

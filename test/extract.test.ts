@@ -198,16 +198,17 @@ describe("writeTopology", () => {
     const contractPath = path.join(tmp, ".topology/contracts/src-store.contract.toml");
     const first = parseToml(fs.readFileSync(contractPath, "utf8")) as Record<string, any>;
     expect(first.id).toBe("src-store");
-    expect(first.purpose).toBe("");
+    expect(first.title).toBe("");
+    expect(first.intent).toEqual([]);
     expect(first.derived.side_effects).toEqual(["fs_read", "fs_write"]);
 
     fs.writeFileSync(
       contractPath,
-      fs.readFileSync(contractPath, "utf8").replace('purpose = ""', 'purpose = "Reads and writes values on disk."'),
+      fs.readFileSync(contractPath, "utf8").replace('title = ""', 'title = "Value store"'),
     );
     const second = writeTopology(extract(tmp));
     const after = parseToml(fs.readFileSync(contractPath, "utf8")) as Record<string, any>;
-    expect(after.purpose).toBe("Reads and writes values on disk.");
+    expect(after.title).toBe("Value store");
     expect(second.created).toBe(0);
 
     const graph = JSON.parse(fs.readFileSync(path.join(tmp, ".topology/graph.json"), "utf8"));

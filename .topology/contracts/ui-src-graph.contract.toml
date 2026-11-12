@@ -1,64 +1,37 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "ui-src-graph"
 source = "ui/src/graph.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = []
 exports_declared = [ "aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[]", "buildTree(contracts: ContractDoc[]): Tree", "callEdges(tree: Tree): GraphEdge[]", "const ROOT: \"\"", "defaultExpanded(tree: Tree, budget?: number): Set<string>", "dirKey(path: string): string", "dirStats(tree: Tree, path: string): DirStats", "fileKey(id: string): string", "filesUnder(tree: Tree, path: string): string[]", "functionIndex(tree: Tree): Map<string, FunctionRef>", "functionStatus(contract: ModuleContract, ref: FunctionRef): FunctionStatus", "interface AggregatedEdge", "interface Dir", "interface DirStats", "interface FunctionRef", "interface InterfaceEntry", "interface ModuleContract", "interface Tree", "moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract", "oneHop(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string>; }", "representative(tree: Tree, expanded: Set<string>, id: string): string", "splitId(id: string): [file: string, name: string]", "type FunctionStatus", "type VisibleNode", "visibleNodes(tree: Tree, expanded: Set<string>): VisibleNode[]" ]
 invariants = []
 
 [derived]
-uses = [ "src/server/api.ts#ContractDoc", "src/server/api.ts#GraphEdge", "src/types.ts#EFFECTS", "src/types.ts#Effect", "src/types.ts#ExportKind", "src/types.ts#FunctionContract" ]
-imports = [ "src/server/api.ts", "src/types.ts" ]
+uses = [ "src/modules.ts#ROOT", "src/modules.ts#Tree", "src/server/api.ts#GraphEdge" ]
+imports = [ "src/modules.ts", "src/server/api.ts" ]
 external_imports = []
 side_effects = []
+state_types = []
 tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface" ]
-source_hash = "sha256:9c3a1735cc5381afcb8ac79a3d45dbdaec2d07474e394cc94990227360c255fc"
-
-[[derived.functions]]
-name = "buildTree"
-exported = true
-line = 29
-signature = "(contracts: ContractDoc[]): Tree"
-returns = "Tree"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-
-[[derived.functions.params]]
-name = "contracts"
-type = "ContractDoc[]"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "dirs"
-type = "Map<string, Dir>"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "fileDir"
-type = "Map<string, string>"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "contracts"
-type = "Map<string, ContractDoc>"
-optional = false
+source_hash = "sha256:0ad645975b20c4fa368821ee6527c6c081f684f9e49217d5ebf8dc82fc7755d9"
 
 [[derived.functions]]
 name = "fileKey"
 exported = true
-line = 83
+line = 11
+end_line = 11
 signature = "(id: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#framesOf", "ui/src/graph.ts#representative", "ui/src/graph.ts#visibleNodes" ]
+source_hash = "sha256:7d47b090bc2967f2"
 
 [[derived.functions.params]]
 name = "id"
@@ -68,13 +41,15 @@ optional = false
 [[derived.functions]]
 name = "dirKey"
 exported = true
-line = 84
+line = 12
+end_line = 12
 signature = "(path: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#framesOf", "ui/src/graph.ts#representative", "ui/src/graph.ts#visibleNodes" ]
+source_hash = "sha256:12bd74ff8f0f0bac"
 
 [[derived.functions.params]]
 name = "path"
@@ -84,13 +59,15 @@ optional = false
 [[derived.functions]]
 name = "visibleNodes"
 exported = true
-line = 87
+line = 15
+end_line = 27
 signature = "(tree: Tree, expanded: Set<string>): VisibleNode[]"
 returns = "VisibleNode[]"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/graph.ts#defaultExpanded" ]
+source_hash = "sha256:8d72bfe5ab2e8edb"
 
 [[derived.functions.params]]
 name = "tree"
@@ -120,13 +97,15 @@ optional = false
 [[derived.functions]]
 name = "representative"
 exported = true
-line = 102
+line = 30
+end_line = 37
 signature = "(tree: Tree, expanded: Set<string>, id: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey" ]
 called_by = [ "ui/src/graph.ts#aggregateEdges" ]
+source_hash = "sha256:7675a5ab2841523e"
 
 [[derived.functions.params]]
 name = "tree"
@@ -161,13 +140,15 @@ optional = false
 [[derived.functions]]
 name = "defaultExpanded"
 exported = true
-line = 115
+line = 43
+end_line = 65
 signature = "(tree: Tree, budget?: number): Set<string>"
 returns = "Set<string>"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#visibleNodes" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:7a39d52eca6e4d1c"
 
 [[derived.functions.params]]
 name = "tree"
@@ -197,13 +178,15 @@ optional = true
 [[derived.functions]]
 name = "aggregateEdges"
 exported = true
-line = 150
+line = 78
+end_line = 94
 signature = "(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[]"
 returns = "AggregatedEdge[]"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#representative" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:d1c525637e23e2a1"
 
 [[derived.functions.params]]
 name = "tree"
@@ -236,112 +219,17 @@ type = "GraphEdge[]"
 optional = false
 
 [[derived.functions]]
-name = "filesUnder"
-exported = true
-line = 177
-signature = "(tree: Tree, path: string): string[]"
-returns = "string[]"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/graph.ts#dirStats", "ui/src/graph.ts#moduleContract" ]
-
-[[derived.functions.params]]
-name = "tree"
-type = "Tree"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "dirs"
-type = "Map<string, Dir>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "fileDir"
-type = "Map<string, string>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "contracts"
-type = "Map<string, ContractDoc>"
-optional = false
-
-[[derived.functions.params]]
-name = "path"
-type = "string"
-optional = false
-
-[[derived.functions]]
-name = "dirStats"
-exported = true
-line = 182
-signature = "(tree: Tree, path: string): DirStats"
-returns = "DirStats"
-side_effects = []
-effect_paths = []
-calls = [ "ui/src/graph.ts#filesUnder" ]
-called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-
-[[derived.functions.params]]
-name = "tree"
-type = "Tree"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "dirs"
-type = "Map<string, Dir>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "fileDir"
-type = "Map<string, string>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "contracts"
-type = "Map<string, ContractDoc>"
-optional = false
-
-[[derived.functions.params]]
-name = "path"
-type = "string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "files"
-type = "number"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "exports"
-type = "number"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "sideEffects"
-type = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "tests"
-type = "number"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "untested"
-type = "number"
-optional = false
-
-[[derived.functions]]
 name = "oneHop"
 exported = true
-line = 205
+line = 97
+end_line = 108
 signature = "(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string>; }"
 returns = "{ nodes: Set<string>; edges: Set<string>; }"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:f94efe26032976fb"
 
 [[derived.functions.params]]
 name = "edges"
@@ -362,317 +250,6 @@ optional = false
 name = "edges"
 type = "Set<string>"
 optional = false
-
-[[derived.functions]]
-name = "splitId"
-exported = true
-line = 222
-signature = "(id: string): [file: string, name: string]"
-returns = "[file: string, name: string]"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "ui/src/Drawer.tsx#ClassOrValueView", "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#FnLink", "ui/src/graph.ts#callEdges", "ui/src/graph.ts#moduleContract" ]
-
-[[derived.functions.params]]
-name = "id"
-type = "string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "0"
-type = "string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "1"
-type = "string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "length"
-type = "2"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "toString"
-type = "() => string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "toLocaleString"
-type = "{ (): string; (locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string; }"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "pop"
-type = "() => string | undefined"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "push"
-type = "(...items: string[]) => number"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "concat"
-type = "{ (...items: ConcatArray<string>[]): string[]; (...items: (string | ConcatArray<string>)[]): string[]; }"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "join"
-type = "(separator?: string) => string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "reverse"
-type = "() => string[]"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "shift"
-type = "() => string | undefined"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "slice"
-type = "(start?: number, end?: number) => string[]"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "sort"
-type = "(compareFn?: ((a: string, b: string) => number) | undefined) => [file: string, name: string]"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "splice"
-type = "{ (start: number, deleteCount?: number): string[]; (start: number, deleteCount: number, ...items: string[]): string[]; }"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "unshift"
-type = "(...items: string[]) => number"
-optional = false
-
-[[derived.functions]]
-name = "isUnder"
-exported = false
-line = 227
-signature = "(file: string, dir: string): boolean"
-returns = "boolean"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "ui/src/graph.ts#moduleContract" ]
-
-[[derived.functions.params]]
-name = "file"
-type = "string"
-optional = false
-
-[[derived.functions.params]]
-name = "dir"
-type = "string"
-optional = false
-
-[[derived.functions]]
-name = "functionIndex"
-exported = true
-line = 239
-signature = "(tree: Tree): Map<string, FunctionRef>"
-returns = "Map<string, FunctionRef>"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-
-[[derived.functions.params]]
-name = "tree"
-type = "Tree"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "dirs"
-type = "Map<string, Dir>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "fileDir"
-type = "Map<string, string>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "contracts"
-type = "Map<string, ContractDoc>"
-optional = false
-
-[[derived.functions]]
-name = "moduleContract"
-exported = true
-line = 279
-signature = "(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract"
-returns = "ModuleContract"
-side_effects = []
-effect_paths = []
-calls = [ "ui/src/graph.ts#filesUnder", "ui/src/graph.ts#isUnder", "ui/src/graph.ts#splitId" ]
-called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-
-[[derived.functions.params]]
-name = "tree"
-type = "Tree"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "dirs"
-type = "Map<string, Dir>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "fileDir"
-type = "Map<string, string>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "contracts"
-type = "Map<string, ContractDoc>"
-optional = false
-
-[[derived.functions.params]]
-name = "fns"
-type = "Map<string, FunctionRef>"
-optional = false
-
-[[derived.functions.params]]
-name = "path"
-type = "string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "path"
-type = "string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "interface"
-type = "InterfaceEntry[]"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "entryExports"
-type = "FunctionRef[]"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "internal"
-type = "FunctionRef[]"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "files"
-type = "number"
-optional = false
-
-[[derived.functions]]
-name = "functionStatus"
-exported = true
-line = 317
-signature = "(contract: ModuleContract, ref: FunctionRef): FunctionStatus"
-returns = "FunctionStatus"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "ui/src/Drawer.tsx#FunctionView", "ui/src/cards.tsx#fileCardModel" ]
-
-[[derived.functions.params]]
-name = "contract"
-type = "ModuleContract"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "path"
-type = "string"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "interface"
-type = "InterfaceEntry[]"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "entryExports"
-type = "FunctionRef[]"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "internal"
-type = "FunctionRef[]"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "files"
-type = "number"
-optional = false
-
-[[derived.functions.params]]
-name = "ref"
-type = "FunctionRef"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "id"
-type = "string"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "contractId"
-type = "string"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "source"
-type = "string"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "fn"
-type = "FunctionContract"
-optional = false
-
-[[derived.functions]]
-name = "callEdges"
-exported = true
-line = 326
-signature = "(tree: Tree): GraphEdge[]"
-returns = "GraphEdge[]"
-side_effects = []
-effect_paths = []
-calls = [ "ui/src/graph.ts#splitId" ]
-called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-
-[[derived.functions.params]]
-name = "tree"
-type = "Tree"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "dirs"
-type = "Map<string, Dir>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "fileDir"
-type = "Map<string, string>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "contracts"
-type = "Map<string, ContractDoc>"
-optional = false
-
-[[derived.exports]]
-name = "buildTree"
-kind = "function"
-signature = "(contracts: ContractDoc[]): Tree"
 
 [[derived.exports]]
 name = "visibleNodes"
@@ -695,57 +272,9 @@ kind = "function"
 signature = "(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[]"
 
 [[derived.exports]]
-name = "filesUnder"
-kind = "function"
-signature = "(tree: Tree, path: string): string[]"
-
-[[derived.exports]]
-name = "dirStats"
-kind = "function"
-signature = "(tree: Tree, path: string): DirStats"
-
-[[derived.exports]]
 name = "oneHop"
 kind = "function"
 signature = "(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string>; }"
-
-[[derived.exports]]
-name = "splitId"
-kind = "function"
-signature = "(id: string): [file: string, name: string]"
-
-[[derived.exports]]
-name = "functionIndex"
-kind = "function"
-signature = "(tree: Tree): Map<string, FunctionRef>"
-
-[[derived.exports]]
-name = "moduleContract"
-kind = "function"
-signature = "(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract"
-
-[[derived.exports]]
-name = "functionStatus"
-kind = "function"
-signature = "(contract: ModuleContract, ref: FunctionRef): FunctionStatus"
-
-[[derived.exports]]
-name = "callEdges"
-kind = "function"
-signature = "(tree: Tree): GraphEdge[]"
-
-[[derived.exports]]
-name = "Dir"
-kind = "interface"
-
-[[derived.exports]]
-name = "Tree"
-kind = "interface"
-
-[[derived.exports]]
-name = "ROOT"
-kind = "const"
-signature = "\"\""
 
 [[derived.exports]]
 name = "VisibleNode"
@@ -764,27 +293,3 @@ signature = "(path: string): string"
 [[derived.exports]]
 name = "AggregatedEdge"
 kind = "interface"
-
-[[derived.exports]]
-name = "DirStats"
-kind = "interface"
-
-[[derived.exports]]
-name = "FunctionRef"
-kind = "interface"
-
-[[derived.exports]]
-name = "InterfaceEntry"
-kind = "interface"
-
-[[derived.exports]]
-name = "ModuleContract"
-kind = "interface"
-
-[[derived.exports]]
-name = "FunctionStatus"
-kind = "type"
-
-[[derived.state_types]]
-name = "FunctionStatus"
-values = [ "interface", "exported", "private" ]

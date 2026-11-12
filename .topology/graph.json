@@ -47,6 +47,11 @@
       "source": "src/extract/tests.ts"
     },
     {
+      "id": "src-modules",
+      "layer": "contract",
+      "source": "src/modules.ts"
+    },
+    {
       "id": "src-program",
       "layer": "contract",
       "source": "src/program.ts"
@@ -65,6 +70,16 @@
       "id": "src-server-server",
       "layer": "contract",
       "source": "src/server/server.ts"
+    },
+    {
+      "id": "src-summaries",
+      "layer": "contract",
+      "source": "src/summaries.ts"
+    },
+    {
+      "id": "src-summarizer",
+      "layer": "contract",
+      "source": "src/summarizer.ts"
     },
     {
       "id": "src-topology-streams",
@@ -147,6 +162,12 @@
     {
       "kind": "imports",
       "from": "src-cli",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
       "to": "src-server-events",
       "type_only": false
     },
@@ -154,6 +175,18 @@
       "kind": "imports",
       "from": "src-cli",
       "to": "src-server-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-summaries",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-summarizer",
       "type_only": false
     },
     {
@@ -302,6 +335,18 @@
     },
     {
       "kind": "imports",
+      "from": "src-modules",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-modules",
+      "to": "src-types",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "src-program",
       "to": "src-workspace",
       "type_only": false
@@ -345,6 +390,12 @@
     {
       "kind": "imports",
       "from": "src-server-server",
+      "to": "src-summaries",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
       "to": "src-topology-streams",
       "type_only": false
     },
@@ -353,6 +404,36 @@
       "from": "src-server-server",
       "to": "src-topology-write",
       "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-summaries",
+      "to": "src-modules",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-summaries",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-summaries",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-summaries",
+      "to": "src-types",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-summarizer",
+      "to": "src-summaries",
+      "type_only": true
     },
     {
       "kind": "imports",
@@ -389,6 +470,12 @@
       "from": "ui-src-app",
       "to": "src-drift",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "src-modules",
+      "type_only": false
     },
     {
       "kind": "imports",
@@ -447,6 +534,12 @@
     {
       "kind": "imports",
       "from": "ui-src-cards",
+      "to": "src-modules",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-cards",
       "to": "src-server-api",
       "type_only": true
     },
@@ -470,8 +563,8 @@
     },
     {
       "kind": "imports",
-      "from": "ui-src-cards",
-      "to": "ui-src-graph",
+      "from": "ui-src-drawer",
+      "to": "src-modules",
       "type_only": false
     },
     {
@@ -494,12 +587,6 @@
     },
     {
       "kind": "imports",
-      "from": "ui-src-drawer",
-      "to": "ui-src-graph",
-      "type_only": false
-    },
-    {
-      "kind": "imports",
       "from": "ui-src-effects",
       "to": "src-types",
       "type_only": true
@@ -507,14 +594,14 @@
     {
       "kind": "imports",
       "from": "ui-src-graph",
-      "to": "src-server-api",
-      "type_only": true
+      "to": "src-modules",
+      "type_only": false
     },
     {
       "kind": "imports",
       "from": "ui-src-graph",
-      "to": "src-types",
-      "type_only": false
+      "to": "src-server-api",
+      "type_only": true
     },
     {
       "kind": "imports",

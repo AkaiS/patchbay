@@ -3,9 +3,10 @@ import http from "node:http";
 import path from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { computeDrift, contractDrift } from "../drift.ts";
+import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides, summaryTargets } from "../summaries.ts";
 import { readReverted, writeReverted } from "../topology/streams.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
-import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, RawPayload } from "./api.ts";
+import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, RawPayload, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
 
 const MIME: Record<string, string> = {
@@ -16,7 +17,10 @@ const MIME: Record<string, string> = {
   ".json": "application/json",
 };
 
-export function readGraph(root: string): GraphPayload {
+/** State of the summary worker in the serving process. Without a worker it is `off`. */
+export type WorkerStatus = Pick<SummaryState, "worker" | "error">;
+
+export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }): GraphPayload {
   const dir = path.join(root, TOPOLOGY_DIR);
   const contractsDir = path.join(dir, "contracts");
   const contracts: ContractDoc[] = [];
@@ -36,7 +40,26 @@ export function readGraph(root: string): GraphPayload {
     });
   }
   const graph = JSON.parse(fs.readFileSync(path.join(dir, "graph.json"), "utf8")) as { edges: GraphEdge[] };
-  return { root, name: path.basename(root), contracts, edges: graph.edges, drift: readDrift(root, contracts), stale };
+  return {
+    root,
+    name: path.basename(root),
+    contracts,
+    edges: graph.edges,
+    drift: readDrift(root, contracts),
+    stale,
+    summaries: readSummaries(root, contracts, worker),
+  };
+}
+
+/** The summary queue is recomputed from basis hashes on every read; it is not stored. */
+function readSummaries(root: string, contracts: ContractDoc[], worker: WorkerStatus): SummaryState {
+  const targets = summaryTargets(root, contracts);
+  return {
+    modules: readModuleSummaries(root),
+    pending: pendingTargets(targets).map((t) => t.id),
+    stale: staleOverrides(targets),
+    ...worker,
+  };
 }
 
 /** Drift for `contracts`. Forgets reverted ids whose drift is gone, so a recurrence is staged again. */
@@ -75,13 +98,18 @@ export interface ServerOptions {
   host?: string;
   /** Server-sent events for `/api/events`. Without it, the endpoint returns 404. */
   events?: EventHub;
+  /** Current summary worker state, reported in `/api/graph`. */
+  workerStatus?: () => WorkerStatus;
+  /** Called after `POST /api/summaries` changes a purpose, so the worker can recompute its queue. */
+  onSummaryChange?: () => void;
 }
 
 /**
  * HTTP server for one target directory.
  * `/api/raw` serves only files named by a Contract Node (its contract file or its source),
  * so the server never reads arbitrary paths. The only writes are `POST /api/diffs/accept`
- * (authored fields in contract files) and `POST /api/diffs/revert` (`.streams/reverted.json`).
+ * (authored fields in contract files), `POST /api/diffs/revert` (`.streams/reverted.json`)
+ * and `POST /api/summaries` (`[summaries]` in contract files, `.topology/modules/`).
  */
 export function createServer(opts: ServerOptions): http.Server {
   const root = path.resolve(opts.root);
@@ -93,11 +121,31 @@ export function createServer(opts: ServerOptions): http.Server {
   };
   const json = (res: http.ServerResponse, status: number, value: unknown) =>
     send(res, status, JSON.stringify(value), MIME[".json"]);
+  /**
+   * Every write endpoint is JSON-only and same-origin: a page on another site cannot send
+   * this request without a CORS preflight, which this server never answers.
+   */
+  const postJson = (req: http.IncomingMessage, res: http.ServerResponse, handle: (body: unknown) => void) => {
+    if (req.method !== "POST" || !req.headers["content-type"]?.startsWith("application/json")) {
+      return json(res, 405, { error: "POST application/json only" });
+    }
+    const origin = req.headers.origin;
+    if (origin && origin !== `http://${req.headers.host}`) return json(res, 403, { error: "cross-origin request" });
+    let body = "";
+    req.on("data", (chunk) => (body += chunk));
+    req.on("end", () => {
+      try {
+        handle(JSON.parse(body));
+      } catch (err) {
+        json(res, 500, { error: err instanceof Error ? err.message : String(err) });
+      }
+    });
+  };
 
   return http.createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {
-      if (url.pathname === "/api/graph") return json(res, 200, readGraph(root));
+      if (url.pathname === "/api/graph") return json(res, 200, readGraph(root, opts.workerStatus?.()));
 
       if (url.pathname === "/api/events" && opts.events) {
         opts.events.attach(res);
@@ -106,29 +154,30 @@ export function createServer(opts: ServerOptions): http.Server {
 
       const diffAction = url.pathname.match(/^\/api\/diffs\/(accept|revert)$/)?.[1] as "accept" | "revert" | undefined;
       if (diffAction) {
-        // JSON-only and same-origin: a page on another site cannot send this request
-        // without a CORS preflight, which this server never answers.
-        const origin = req.headers.origin;
-        if (req.method !== "POST" || !req.headers["content-type"]?.startsWith("application/json")) {
-          return json(res, 405, { error: "POST application/json only" });
-        }
-        if (origin && origin !== `http://${req.headers.host}`) return json(res, 403, { error: "cross-origin request" });
-        let body = "";
-        req.on("data", (chunk) => (body += chunk));
-        req.on("end", () => {
-          try {
-            const { ids } = JSON.parse(body) as DiffAction;
-            if (!Array.isArray(ids) || !ids.every((i) => typeof i === "string")) {
-              return json(res, 400, { error: "expected { ids: string[] }" });
-            }
-            const touched = actOnDiffs(root, diffAction, ids);
-            opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: touched });
-            json(res, 200, { touched });
-          } catch (err) {
-            json(res, 500, { error: err instanceof Error ? err.message : String(err) });
+        return postJson(req, res, (body) => {
+          const { ids } = body as DiffAction;
+          if (!Array.isArray(ids) || !ids.every((i) => typeof i === "string")) {
+            return json(res, 400, { error: "expected { ids: string[] }" });
           }
+          const touched = actOnDiffs(root, diffAction, ids);
+          opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: touched });
+          json(res, 200, { touched });
         });
-        return;
+      }
+
+      if (url.pathname === "/api/summaries") {
+        return postJson(req, res, (body) => {
+          const action = body as SummaryAction;
+          if (typeof action.target !== "string" || !["confirm", "override", "regenerate"].includes(action.action)) {
+            return json(res, 400, { error: "expected { target: string, action: confirm|override|regenerate, text? }" });
+          }
+          if (!applySummaryAction(root, readGraph(root).contracts, action)) {
+            return json(res, 404, { error: "unknown target, no purpose to confirm, or empty override text" });
+          }
+          opts.onSummaryChange?.();
+          opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+          json(res, 200, { ok: true });
+        });
       }
 
       if (url.pathname === "/api/raw") {

@@ -33,22 +33,17 @@ import { Drawer, type DrawerTarget } from "./Drawer.tsx";
 import { EFFECT_LEGEND } from "./effects.tsx";
 import { StagedPanel } from "./StagedPanel.tsx";
 import {
-  aggregateEdges,
   buildTree,
   callEdges,
-  defaultExpanded,
-  dirKey,
   dirStats,
-  fileKey,
   filesUnder,
   functionIndex,
   moduleContract,
-  oneHop,
   ROOT,
-  visibleNodes,
   type ModuleContract,
   type Tree,
-} from "./graph.ts";
+} from "../../src/modules.ts";
+import { aggregateEdges, defaultExpanded, dirKey, fileKey, oneHop, visibleNodes } from "./graph.ts";
 import {
   collapseInPlace,
   computeFrames,
@@ -138,10 +133,10 @@ export function App() {
       const ev = JSON.parse(m.data) as ServerEvent;
       if (ev.type === "extracting") setStatus({ state: "extracting" });
       else if (ev.type === "error") setStatus({ state: "error", message: ev.message });
-      else {
+      else if (ev.type === "updated") {
         setStatus({ state: "idle", at: ev.at, ms: ev.ms || undefined });
         load();
-      }
+      } else if (ev.type === "summaries") load();
     };
     es.onerror = () => setStatus({ state: "offline" });
     return () => es.close();
@@ -599,6 +594,16 @@ function ContractCanvas({ graph, act }: { graph: GraphPayload; act: (action: "ac
           onNodeMouseLeave={(_, n) => n.type !== "frame" && setHovered(null)}
           onNodeClick={(e, n) => {
             if (n.type === "frame") return;
+            // A plain click on the card that is already the only selection opens its drawer:
+            // the module contract for a folder, the contract file and source for a file.
+            if (!e.shiftKey && !e.metaKey && selected.size === 1 && selected.has(n.id)) {
+              if (n.type === "dir") setDrawer({ kind: "module", path: (n as DirNode).data.path });
+              else if (n.type === "file") {
+                const { contract } = (n as FileNode).data;
+                setDrawer({ kind: "file", id: contract.id, source: contract.source });
+              }
+              return;
+            }
             setSelected((prev) => {
               if (e.shiftKey || e.metaKey) {
                 const next = new Set(prev);

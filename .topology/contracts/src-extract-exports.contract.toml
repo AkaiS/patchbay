@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "src-extract-exports"
 source = "src/extract/exports.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = []
 exports_declared = [ "extractExports(sf: SourceFile, project: Project, effects: EffectAnalysis): FileExports", "interface FileExports" ]
 invariants = []
@@ -23,12 +24,14 @@ source_hash = "sha256:2c63f4e928f21e335ee630b10fc186aea4ffd3460d0f3c99fde252c3ba
 name = "truncate"
 exported = false
 line = 8
+end_line = 11
 signature = "(text: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/exports.ts#extractExports" ]
+source_hash = "sha256:6d3e160fd8d33413"
 
 [[derived.functions.params]]
 name = "text"
@@ -39,12 +42,14 @@ optional = false
 name = "isFunctionValue"
 exported = false
 line = 13
+end_line = 15
 signature = "(node: ts.Node | undefined): boolean"
 returns = "boolean"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/exports.ts#kindOf" ]
+source_hash = "sha256:c572c0b26fbf5ae5"
 
 [[derived.functions.params]]
 name = "node"
@@ -130,12 +135,14 @@ optional = false
 name = "kindOf"
 exported = false
 line = 17
+end_line = 28
 signature = "(decl: ts.Declaration | undefined): ExportKind"
 returns = "ExportKind"
 side_effects = []
 effect_paths = []
 calls = [ "src/extract/exports.ts#isFunctionValue" ]
 called_by = [ "src/extract/exports.ts#extractExports" ]
+source_hash = "sha256:28f83842fb76b9b8"
 
 [[derived.functions.params]]
 name = "decl"
@@ -221,12 +228,14 @@ optional = false
 name = "extractExports"
 exported = true
 line = 35
+end_line = 89
 signature = "(sf: ts.SourceFile, project: Project, effects: EffectAnalysis): FileExports"
 returns = "FileExports"
 side_effects = []
 effect_paths = []
 calls = [ "src/extract/exports.ts#kindOf", "src/extract/exports.ts#truncate", "src/types.ts#sortEffects" ]
 called_by = [ "src/extract/index.ts#extract" ]
+source_hash = "sha256:bad1975d47fbcd67"
 
 [[derived.functions.params]]
 name = "sf"

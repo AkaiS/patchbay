@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "src-program"
 source = "src/program.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = [ "fs_read" ]
 exports_declared = [ "interface Project", "loadProject(rootDir: string): Project" ]
 invariants = []
@@ -23,12 +24,14 @@ source_hash = "sha256:4c4cec484aaac1b0784c7ee333e28e3d13d6e13154eab379b3031164f4
 name = "extensionOf"
 exported = false
 line = 27
+end_line = 32
 signature = "(file: string): ts.Extension"
 returns = "ts.Extension"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/program.ts#loadProject" ]
+source_hash = "sha256:abfe77563a87ec20"
 
 [[derived.functions.params]]
 name = "file"
@@ -39,11 +42,13 @@ optional = false
 name = "compilerOptionsFor"
 exported = false
 line = 34
+end_line = 59
 signature = "(root: string): ts.CompilerOptions"
 returns = "ts.CompilerOptions"
 side_effects = [ "fs_read" ]
 calls = []
 called_by = [ "src/program.ts#loadProject" ]
+source_hash = "sha256:65c8b529fa7cfb9f"
 
 [[derived.functions.params]]
 name = "root"
@@ -133,11 +138,13 @@ optional = true
 name = "loadProject"
 exported = true
 line = 61
+end_line = 100
 signature = "(rootDir: string): Project"
 returns = "Project"
 side_effects = [ "fs_read" ]
 calls = [ "src/program.ts#compilerOptionsFor", "src/program.ts#extensionOf", "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#relPath", "src/workspace.ts#resolveWorkspaceImport", "src/workspace.ts#toPosix", "src/workspace.ts#walkRepo" ]
 called_by = [ "src/extract/index.ts#extract" ]
+source_hash = "sha256:4f59506fc2b1c8e2"
 
 [[derived.functions.params]]
 name = "rootDir"

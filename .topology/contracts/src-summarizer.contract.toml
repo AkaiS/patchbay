@@ -1,0 +1,85 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-summarizer"
+source = "src/summarizer.ts"
+title = ""
+intent = []
+side_effects_declared = []
+exports_declared = []
+invariants = []
+
+[derived]
+uses = [ "src/summaries.ts#Summarize" ]
+imports = [ "src/summaries.ts" ]
+external_imports = [ "@anthropic-ai/sdk", "node:fs", "node:os", "node:path" ]
+side_effects = [ "fs_read", "env_read" ]
+state_types = []
+tests = [ "test/summaries.test.ts > credentials > finds an API key, a token or an `ant auth login` profile", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file" ]
+source_hash = "sha256:fb4c1ad7677e486949daebb938923fe9bbcf968cece76d7aea0008164410b511"
+
+[[derived.functions]]
+name = "hasCredentials"
+exported = true
+line = 24
+end_line = 34
+signature = "(env?: NodeJS.ProcessEnv): boolean"
+returns = "boolean"
+side_effects = [ "fs_read", "env_read" ]
+calls = []
+called_by = [ "src/cli.ts#serve" ]
+source_hash = "sha256:f5aa8f58bd73940a"
+
+[[derived.functions.params]]
+name = "env"
+type = "NodeJS.ProcessEnv"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/summarizer.ts#hasCredentials", "fs.readdirSync() at src/summarizer.ts:30" ]
+
+[[derived.functions.effect_paths]]
+effect = "env_read"
+path = [ "src/summarizer.ts#hasCredentials", "process.env at src/summarizer.ts:24" ]
+
+[[derived.functions]]
+name = "anthropicSummarizer"
+exported = true
+line = 41
+end_line = 60
+signature = "(client?: any): Summarize"
+returns = "Summarize"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/cli.ts#serve" ]
+source_hash = "sha256:af698fffabc21b10"
+
+[[derived.functions.params]]
+name = "client"
+type = "any"
+optional = true
+
+[[derived.exports]]
+name = "hasCredentials"
+kind = "function"
+signature = "(env?: ProcessEnv): boolean"
+side_effects = [ "fs_read", "env_read" ]
+
+[[derived.exports]]
+name = "anthropicSummarizer"
+kind = "function"
+signature = "(client?: any): Summarize"
+
+[[derived.exports]]
+name = "SUMMARY_MODEL"
+kind = "const"
+signature = "\"claude-opus-5-5\""
+
+[[derived.exports]]
+name = "SYSTEM_PROMPT"
+kind = "const"
+signature = "\"You write the purpose of one function, file or module in a TypeScript codebase. Patchbay shows the purpose under the item's name on a canvas, so a reader can see what the item does without opening t…"

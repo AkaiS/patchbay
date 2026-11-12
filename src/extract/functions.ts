@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import ts from "typescript";
 import type { Project } from "../program.ts";
 import { sortEffects, type FunctionContract, type ParamInfo, type TypeField } from "../types.ts";
@@ -218,6 +219,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
           name: f.name,
           exported: f.canExport && exportedDecls.has(f.exportDecl),
           line: sf.getLineAndCharacterOfPosition(f.node.getStart(sf)).line + 1,
+          end_line: sf.getLineAndCharacterOfPosition(f.node.getEnd()).line + 1,
           signature: sig ? truncate(checker.signatureToString(sig, f.node)) : "",
           params,
           returns: ret ? truncate(checker.typeToString(ret, f.node)) : "",
@@ -235,6 +237,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
           }),
           calls: calls.get(f.unit) ?? [],
           called_by: [...(calledBy.get(idOf.get(f.unit)!) ?? [])].sort(),
+          source_hash: "sha256:" + createHash("sha256").update(f.node.getText(sf)).digest("hex").slice(0, 16),
         };
         const returnFields =
           awaited && !ts.isConstructorDeclaration(f.node) ? expandFields(awaited, f.node) : undefined;

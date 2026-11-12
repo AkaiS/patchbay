@@ -1,0 +1,549 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-modules"
+source = "src/modules.ts"
+title = ""
+intent = []
+side_effects_declared = []
+exports_declared = []
+invariants = []
+
+[derived]
+uses = [ "src/server/api.ts#ContractDoc", "src/server/api.ts#GraphEdge", "src/types.ts#EFFECTS", "src/types.ts#Effect", "src/types.ts#ExportKind", "src/types.ts#FunctionContract" ]
+imports = [ "src/server/api.ts", "src/types.ts" ]
+external_imports = []
+side_effects = []
+tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface" ]
+source_hash = "sha256:e506a7f68659309995b87ee726c0913343ced2688ac863d39c51521ad8bee606"
+
+[[derived.functions]]
+name = "buildTree"
+exported = true
+line = 32
+end_line = 80
+signature = "(contracts: ContractDoc[]): Tree"
+returns = "Tree"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summaries.ts#summaryTargets", "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:16c96f67a947d95b"
+
+[[derived.functions.params]]
+name = "contracts"
+type = "ContractDoc[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "dirs"
+type = "Map<string, Dir>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "fileDir"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.functions]]
+name = "filesUnder"
+exported = true
+line = 91
+end_line = 94
+signature = "(tree: Tree, path: string): string[]"
+returns = "string[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/modules.ts#dirStats", "src/modules.ts#moduleContract", "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:81ad3e9d001fcfd0"
+
+[[derived.functions.params]]
+name = "tree"
+type = "Tree"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "dirs"
+type = "Map<string, Dir>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileDir"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.functions.params]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "dirStats"
+exported = true
+line = 96
+end_line = 116
+signature = "(tree: Tree, path: string): DirStats"
+returns = "DirStats"
+side_effects = []
+effect_paths = []
+calls = [ "src/modules.ts#filesUnder" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:591898da1134d830"
+
+[[derived.functions.params]]
+name = "tree"
+type = "Tree"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "dirs"
+type = "Map<string, Dir>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileDir"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.functions.params]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "files"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "exports"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "sideEffects"
+type = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "tests"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "untested"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "splitId"
+exported = true
+line = 122
+end_line = 125
+signature = "(id: string): [file: string, name: string]"
+returns = "[file: string, name: string]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/modules.ts#callEdges", "src/modules.ts#moduleContract", "ui/src/Drawer.tsx#ClassOrValueView", "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#FnLink" ]
+source_hash = "sha256:e41540d92eb72b96"
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "0"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "1"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "length"
+type = "2"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "toString"
+type = "() => string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "toLocaleString"
+type = "{ (): string; (locales: string | string[], options?: Intl.NumberFormatOptions & Intl.DateTimeFormatOptions): string; }"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "pop"
+type = "() => string | undefined"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "push"
+type = "(...items: string[]) => number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "concat"
+type = "{ (...items: ConcatArray<string>[]): string[]; (...items: (string | ConcatArray<string>)[]): string[]; }"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "join"
+type = "(separator?: string) => string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "reverse"
+type = "() => string[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "shift"
+type = "() => string | undefined"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "slice"
+type = "(start?: number, end?: number) => string[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "sort"
+type = "(compareFn?: ((a: string, b: string) => number) | undefined) => [file: string, name: string]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "splice"
+type = "{ (start: number, deleteCount?: number): string[]; (start: number, deleteCount: number, ...items: string[]): string[]; }"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "unshift"
+type = "(...items: string[]) => number"
+optional = false
+
+[[derived.functions]]
+name = "isUnder"
+exported = false
+line = 127
+end_line = 129
+signature = "(file: string, dir: string): boolean"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/modules.ts#moduleContract" ]
+source_hash = "sha256:71715658108ec379"
+
+[[derived.functions.params]]
+name = "file"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "dir"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "functionIndex"
+exported = true
+line = 139
+end_line = 148
+signature = "(tree: Tree): Map<string, FunctionRef>"
+returns = "Map<string, FunctionRef>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summaries.ts#summaryTargets", "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:6d5f9b88a2ad7417"
+
+[[derived.functions.params]]
+name = "tree"
+type = "Tree"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "dirs"
+type = "Map<string, Dir>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileDir"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.functions]]
+name = "moduleContract"
+exported = true
+line = 179
+end_line = 212
+signature = "(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract"
+returns = "ModuleContract"
+side_effects = []
+effect_paths = []
+calls = [ "src/modules.ts#filesUnder", "src/modules.ts#isUnder", "src/modules.ts#splitId" ]
+called_by = [ "src/summaries.ts#summaryTargets", "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:6b9913b20cf0eea4"
+
+[[derived.functions.params]]
+name = "tree"
+type = "Tree"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "dirs"
+type = "Map<string, Dir>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileDir"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.functions.params]]
+name = "fns"
+type = "Map<string, FunctionRef>"
+optional = false
+
+[[derived.functions.params]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "interface"
+type = "InterfaceEntry[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "entryExports"
+type = "FunctionRef[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "internal"
+type = "FunctionRef[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "files"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "functionStatus"
+exported = true
+line = 217
+end_line = 220
+signature = "(contract: ModuleContract, ref: FunctionRef): FunctionStatus"
+returns = "FunctionStatus"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/Drawer.tsx#FunctionView", "ui/src/cards.tsx#fileCardModel" ]
+source_hash = "sha256:47e9590f20452c2e"
+
+[[derived.functions.params]]
+name = "contract"
+type = "ModuleContract"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "interface"
+type = "InterfaceEntry[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "entryExports"
+type = "FunctionRef[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "internal"
+type = "FunctionRef[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "files"
+type = "number"
+optional = false
+
+[[derived.functions.params]]
+name = "ref"
+type = "FunctionRef"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contractId"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fn"
+type = "FunctionContract"
+optional = false
+
+[[derived.functions]]
+name = "callEdges"
+exported = true
+line = 226
+end_line = 240
+signature = "(tree: Tree): GraphEdge[]"
+returns = "GraphEdge[]"
+side_effects = []
+effect_paths = []
+calls = [ "src/modules.ts#splitId" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:dc73e9dbc6b46fc0"
+
+[[derived.functions.params]]
+name = "tree"
+type = "Tree"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "dirs"
+type = "Map<string, Dir>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileDir"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.exports]]
+name = "buildTree"
+kind = "function"
+signature = "(contracts: ContractDoc[]): Tree"
+
+[[derived.exports]]
+name = "filesUnder"
+kind = "function"
+signature = "(tree: Tree, path: string): string[]"
+
+[[derived.exports]]
+name = "dirStats"
+kind = "function"
+signature = "(tree: Tree, path: string): DirStats"
+
+[[derived.exports]]
+name = "splitId"
+kind = "function"
+signature = "(id: string): [file: string, name: string]"
+
+[[derived.exports]]
+name = "functionIndex"
+kind = "function"
+signature = "(tree: Tree): Map<string, FunctionRef>"
+
+[[derived.exports]]
+name = "moduleContract"
+kind = "function"
+signature = "(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract"
+
+[[derived.exports]]
+name = "functionStatus"
+kind = "function"
+signature = "(contract: ModuleContract, ref: FunctionRef): FunctionStatus"
+
+[[derived.exports]]
+name = "callEdges"
+kind = "function"
+signature = "(tree: Tree): GraphEdge[]"
+
+[[derived.exports]]
+name = "Dir"
+kind = "interface"
+
+[[derived.exports]]
+name = "Tree"
+kind = "interface"
+
+[[derived.exports]]
+name = "ROOT"
+kind = "const"
+signature = "\"\""
+
+[[derived.exports]]
+name = "DirStats"
+kind = "interface"
+
+[[derived.exports]]
+name = "FunctionRef"
+kind = "interface"
+
+[[derived.exports]]
+name = "InterfaceEntry"
+kind = "interface"
+
+[[derived.exports]]
+name = "ModuleContract"
+kind = "interface"
+
+[[derived.exports]]
+name = "FunctionStatus"
+kind = "type"
+
+[[derived.state_types]]
+name = "FunctionStatus"
+values = [ "interface", "exported", "private" ]

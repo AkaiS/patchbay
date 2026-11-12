@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "src-topology-streams"
 source = "src/topology/streams.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = [ "fs_read", "fs_write" ]
 exports_declared = [ "readReverted(root: string): Set<string>", "writeReverted(root: string, ids: Set<string>): void" ]
 invariants = []
@@ -23,12 +24,14 @@ source_hash = "sha256:27bb9d9349907819046b5c1b491997d48b8317e88f1ae9263076d57d1c
 name = "revertedPath"
 exported = false
 line = 9
+end_line = 11
 signature = "(root: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted" ]
+source_hash = "sha256:d2958426c690cf8e"
 
 [[derived.functions.params]]
 name = "root"
@@ -39,11 +42,13 @@ optional = false
 name = "readReverted"
 exported = true
 line = 13
+end_line = 22
 signature = "(root: string): Set<string>"
 returns = "Set<string>"
 side_effects = [ "fs_read" ]
 calls = [ "src/topology/streams.ts#revertedPath" ]
 called_by = [ "src/server/server.ts#actOnDiffs", "src/server/server.ts#readDrift" ]
+source_hash = "sha256:0f133cc07e69274d"
 
 [[derived.functions.params]]
 name = "root"
@@ -58,11 +63,13 @@ path = [ "src/topology/streams.ts#readReverted", "fs.existsSync() at src/topolog
 name = "writeReverted"
 exported = true
 line = 24
+end_line = 28
 signature = "(root: string, ids: Set<string>): void"
 returns = "void"
 side_effects = [ "fs_write" ]
 calls = [ "src/topology/streams.ts#revertedPath" ]
 called_by = [ "src/server/server.ts#actOnDiffs", "src/server/server.ts#readDrift" ]
+source_hash = "sha256:38b079f97d1de89d"
 
 [[derived.functions.params]]
 name = "root"

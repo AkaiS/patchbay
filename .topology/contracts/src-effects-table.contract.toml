@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "src-effects-table"
 source = "src/effects/table.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = [ "fs_read" ]
 exports_declared = [ "const DEFAULT_MODULES: Record<string, EffectCategory>", "const GLOBAL_CALLS: Record<string, (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]>", "effectsFor(category: EffectCategory, moduleName: string, member: string): (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]", "interface EffectTable", "loadEffectTable(root: string): EffectTable", "type EffectCategory" ]
 invariants = []
@@ -22,12 +23,14 @@ source_hash = "sha256:fbe2257d7adbf3e90953d58f8cfecdbb53603f2b5935529692ed2407d8
 name = "candidates"
 exported = false
 line = 75
+end_line = 80
 signature = "(moduleName: string): string[]"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/effects/table.ts#effectsFor", "src/effects/table.ts#loadEffectTable" ]
+source_hash = "sha256:791f3943af0076cb"
 
 [[derived.functions.params]]
 name = "moduleName"
@@ -38,11 +41,13 @@ optional = false
 name = "loadEffectTable"
 exported = true
 line = 88
+end_line = 107
 signature = "(root: string): EffectTable"
 returns = "EffectTable"
 side_effects = [ "fs_read" ]
 calls = [ "src/effects/table.ts#candidates" ]
 called_by = [ "src/extract/index.ts#extract" ]
+source_hash = "sha256:060bf48a6a287986"
 
 [[derived.functions.params]]
 name = "root"
@@ -62,12 +67,14 @@ optional = false
 name = "effectsFor"
 exported = true
 line = 124
+end_line = 151
 signature = "(category: EffectCategory, moduleName: string, member: string): Effect[]"
 returns = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/effects/table.ts#candidates" ]
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+source_hash = "sha256:a0c391e1f14bbd03"
 
 [[derived.functions.params]]
 name = "category"

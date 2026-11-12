@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "src-extract-effects"
 source = "src/extract/effects.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = []
 exports_declared = [ "analyzeEffects(project: Project, table: EffectTable): EffectAnalysis", "interface EffectAnalysis", "interface Unit" ]
 invariants = []
@@ -23,12 +24,14 @@ source_hash = "sha256:270a2bd8949287f8f561e26196e508377328a1a237ec0db4c88962d777
 name = "isFunctionWithBody"
 exported = false
 line = 44
+end_line = 55
 signature = "(node: ts.Node): node is FunctionLikeWithBody"
 returns = "boolean"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+source_hash = "sha256:46a3a01f1312a452"
 
 [[derived.functions.params]]
 name = "node"
@@ -114,12 +117,14 @@ optional = false
 name = "originModule"
 exported = false
 line = 58
+end_line = 67
 signature = "(decl: ts.Node): string | undefined"
 returns = "string | undefined"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+source_hash = "sha256:1accf1e07079e032"
 
 [[derived.functions.params]]
 name = "decl"
@@ -205,12 +210,14 @@ optional = false
 name = "importSpecifierOf"
 exported = false
 line = 70
+end_line = 93
 signature = "(sym: ts.Symbol): { module: string; member: string; } | undefined"
 returns = "{ module: string; member: string; } | undefined"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+source_hash = "sha256:480299f1d7c4b7b7"
 
 [[derived.functions.params]]
 name = "sym"
@@ -301,12 +308,14 @@ optional = false
 name = "rootIdentifier"
 exported = false
 line = 96
+end_line = 114
 signature = "(expr: ts.Expression): ts.Identifier | undefined"
 returns = "ts.Identifier | undefined"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+source_hash = "sha256:049111c1e9ad7111"
 
 [[derived.functions.params]]
 name = "expr"
@@ -467,12 +476,14 @@ optional = false
 name = "analyzeEffects"
 exported = true
 line = 116
+end_line = 418
 signature = "(project: Project, table: EffectTable): EffectAnalysis"
 returns = "EffectAnalysis"
 side_effects = []
 effect_paths = []
 calls = [ "src/effects/table.ts#effectsFor", "src/extract/effects.ts#importSpecifierOf", "src/extract/effects.ts#isDeclarationNameOf", "src/extract/effects.ts#isFunctionWithBody", "src/extract/effects.ts#originModule", "src/extract/effects.ts#rootIdentifier" ]
 called_by = [ "src/extract/index.ts#extract" ]
+source_hash = "sha256:6b778f328db5555e"
 
 [[derived.functions.params]]
 name = "project"
@@ -563,12 +574,14 @@ optional = false
 name = "isDeclarationNameOf"
 exported = false
 line = 420
+end_line = 422
 signature = "(node: ts.Identifier, decl: ts.Declaration): boolean"
 returns = "boolean"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+source_hash = "sha256:19363e174b29e77c"
 
 [[derived.functions.params]]
 name = "node"

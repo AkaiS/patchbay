@@ -3,7 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { extract } from "./extract/index.ts";
 import { EventHub } from "./server/events.ts";
-import { createServer, listen, readGraph } from "./server/server.ts";
+import type { SummaryState } from "./server/api.ts";
+import { createServer, listen, readGraph, type WorkerStatus } from "./server/server.ts";
+import { SummaryWorker } from "./summaries.ts";
+import { anthropicSummarizer, hasCredentials, SUMMARY_MODEL } from "./summarizer.ts";
 import { TOPOLOGY_DIR, writeTopology } from "./topology/write.ts";
 import { EFFECTS } from "./types.ts";
 import { refresh, watchRepo } from "./watcher.ts";
@@ -14,7 +17,10 @@ const DEFAULT_PORT = 4870;
 const USAGE = `Usage:
   patchbay init [dir]                       Extract Contract Nodes into <dir>/${TOPOLOGY_DIR}/
   patchbay [dir] [--port N] [--no-open]     Start the canvas for <dir> and watch it for changes
-                                            (runs init first if needed)`;
+           [--no-summaries]                 (runs init first if needed). Purposes are written by
+                                            ${SUMMARY_MODEL} when Anthropic credentials are set
+                                            (ANTHROPIC_API_KEY or \`ant auth login\`);
+                                            --no-summaries turns that off.`;
 
 function init(dir: string) {
   const started = performance.now();
@@ -41,7 +47,7 @@ function init(dir: string) {
   }
 }
 
-async function serve(dir: string, port: number, open: boolean) {
+async function serve(dir: string, port: number, open: boolean, summaries: boolean) {
   if (!fs.existsSync(path.join(UI_DIR, "index.html"))) {
     console.error(`UI is not built (${UI_DIR} is missing). Run: npm run build:ui`);
     process.exitCode = 1;
@@ -54,16 +60,51 @@ async function serve(dir: string, port: number, open: boolean) {
     console.log(`patchbay refreshed ${changed.length} contracts (${ms} ms)`);
   }
   const events = new EventHub();
-  const server = createServer({ root: dir, uiDir: UI_DIR, port, events });
+  const status: WorkerStatus = {
+    worker: !summaries ? "off" : hasCredentials() ? "idle" : "no-credentials",
+  };
+  const pending = () => readGraph(dir).summaries.pending.length;
+  const announce = (count: number, worker: SummaryState["worker"]) => events.send({ type: "summaries", pending: count, worker });
+  let lastLogged = -1;
+  const worker =
+    status.worker === "idle"
+      ? new SummaryWorker(dir, () => readGraph(dir).contracts, anthropicSummarizer(), {
+          onProgress: (count, state) => {
+            // Stopping with targets left means every call in a batch failed.
+            status.worker = state === "idle" && count > 0 ? "error" : state;
+            if (status.worker !== "error") delete status.error;
+            announce(count, status.worker);
+            if (state === "idle" && count === 0 && lastLogged !== 0) console.log("  purposes up to date");
+            else if (status.worker === "error") console.error(`  purposes stopped with ${count} left: ${status.error}`);
+            lastLogged = count;
+          },
+          onError: (message) => {
+            status.error = message;
+          },
+        })
+      : null;
+  const kick = () => void worker?.kick().catch((err) => console.error(`  summary worker failed: ${err}`));
+
+  const server = createServer({ root: dir, uiDir: UI_DIR, port, events, workerStatus: () => ({ ...status }), onSummaryChange: kick });
   const bound = await listen(server, port);
   const url = `http://127.0.0.1:${bound}`;
   const staged = () => readGraph(dir).drift.staged.length;
   console.log(`patchbay serving ${dir}\n  ${url}\n  watching for changes · ${staged()} staged diffs`);
+  if (status.worker === "no-credentials") {
+    console.log(`  ${pending()} purposes queued; set ANTHROPIC_API_KEY or run \`ant auth login\` to write them`);
+  } else if (worker) {
+    console.log(`  writing ${pending()} queued purposes with ${SUMMARY_MODEL}`);
+  }
+  kick();
   watchRepo(dir, {
     onStart: () => events.send({ type: "extracting" }),
     onDone: ({ ms, changed }) => {
       events.send({ type: "updated", at: new Date().toISOString(), ms, changed });
-      if (changed.length > 0) console.log(`  updated ${changed.join(", ")} (${ms} ms) · ${staged()} staged diffs`);
+      if (changed.length > 0) {
+        console.log(`  updated ${changed.join(", ")} (${ms} ms) · ${staged()} staged diffs`);
+        // A changed contract changes basis hashes, which queues its purposes again.
+        kick();
+      }
     },
     onError: (err) => {
       const message = err instanceof Error ? err.message : String(err);
@@ -97,6 +138,7 @@ if (flag("--help") || flag("-h")) {
   init(path.resolve(args[1] ?? process.cwd()));
 } else {
   const noOpen = flag("--no-open");
+  const noSummaries = flag("--no-summaries");
   const port = Number(option("--port") ?? DEFAULT_PORT);
-  await serve(path.resolve(args[0] ?? process.cwd()), port, !noOpen);
+  await serve(path.resolve(args[0] ?? process.cwd()), port, !noOpen, !noSummaries);
 }

@@ -1,34 +1,37 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "ui-src-drawer"
 source = "ui/src/Drawer.tsx"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = [ "net_out" ]
 exports_declared = [ "Drawer(props: DrawerProps): Element", "interface DrawerProps", "type DrawerTarget" ]
 invariants = []
 
 [derived]
-uses = [ "src/server/api.ts#RawPayload", "src/types.ts#FunctionContract", "src/types.ts#ParamInfo", "src/types.ts#TypeField", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#FunctionRef", "ui/src/graph.ts#ModuleContract", "ui/src/graph.ts#functionStatus", "ui/src/graph.ts#splitId" ]
-imports = [ "src/server/api.ts", "src/types.ts", "ui/src/effects.tsx", "ui/src/graph.ts" ]
+uses = [ "src/modules.ts#FunctionRef", "src/modules.ts#ModuleContract", "src/modules.ts#functionStatus", "src/modules.ts#splitId", "src/server/api.ts#RawPayload", "src/types.ts#FunctionContract", "src/types.ts#ParamInfo", "src/types.ts#TypeField", "ui/src/effects.tsx#EffectChips" ]
+imports = [ "src/modules.ts", "src/server/api.ts", "src/types.ts", "ui/src/effects.tsx" ]
 external_imports = [ "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:5763e8adc57a54e559f6f13b1b142b544dabc30ecfc30480f41ce2c9fb8c1dee"
+source_hash = "sha256:ea02e2dc678d0bf5bf5434f014841ad58fc416e28573f4b6ea06b444934e91d6"
 
 [[derived.functions]]
 name = "FnLink"
 exported = false
 line = 30
+end_line = 45
 signature = "({ id, fns, open }: { id: string; fns: Map<string, FunctionRef>; open: DrawerProps[\"open\"]; }): import(\"/Users/akaiseng…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/graph.ts#splitId" ]
+calls = [ "src/modules.ts#splitId" ]
 called_by = [ "ui/src/Drawer.tsx#FunctionView" ]
+source_hash = "sha256:21e42400db739968"
 
 [[derived.functions.params]]
 name = "{ id, fns, open }"
@@ -69,12 +72,14 @@ optional = false
 name = "Fields"
 exported = false
 line = 47
+end_line = 61
 signature = "({ fields }: { fields?: TypeField[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\")…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#Param" ]
+source_hash = "sha256:8fb3dd7daa1e8a8f"
 
 [[derived.functions.params]]
 name = "{ fields }"
@@ -105,12 +110,14 @@ optional = false
 name = "Param"
 exported = false
 line = 63
+end_line = 73
 signature = "({ p }: { p: ParamInfo; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/Drawer.tsx#Fields" ]
 called_by = [ "ui/src/Drawer.tsx#FunctionView" ]
+source_hash = "sha256:3d429811dddb056f"
 
 [[derived.functions.params]]
 name = "{ p }"
@@ -141,12 +148,14 @@ optional = false
 name = "FunctionView"
 exported = false
 line = 75
+end_line = 176
 signature = "({ fnRef, props }: { fnRef: FunctionRef; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modu…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/Drawer.tsx#Fields", "ui/src/Drawer.tsx#FnLink", "ui/src/Drawer.tsx#Param", "ui/src/Drawer.tsx#SourceLink", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#functionStatus" ]
+calls = [ "src/modules.ts#functionStatus", "ui/src/Drawer.tsx#Fields", "ui/src/Drawer.tsx#FnLink", "ui/src/Drawer.tsx#Param", "ui/src/Drawer.tsx#SourceLink", "ui/src/effects.tsx#EffectChips" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
+source_hash = "sha256:dc2617bad46cbde6"
 
 [[derived.functions.params]]
 name = "{ fnRef, props }"
@@ -182,12 +191,14 @@ optional = false
 name = "SourceLink"
 exported = false
 line = 178
+end_line = 186
 signature = "({ source, props }: { source: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/Drawer.tsx#FunctionView" ]
+source_hash = "sha256:3bed1c3cf4d68803"
 
 [[derived.functions.params]]
 name = "{ source, props }"
@@ -223,12 +234,14 @@ optional = false
 name = "ModuleView"
 exported = false
 line = 188
+end_line = 275
 signature = "({ path, props }: { path: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@ty…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/effects.tsx#EffectChips" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
+source_hash = "sha256:33fbc3fdaec6e022"
 
 [[derived.functions.params]]
 name = "{ path, props }"
@@ -264,11 +277,13 @@ optional = false
 name = "RawView"
 exported = false
 line = 277
+end_line = 306
 signature = "({ id, kind, line }: { id: string; kind: \"contract\" | \"source\"; line?: number; }): import(\"/Users/akaisenghor/Projects/…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = []
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
+source_hash = "sha256:fceb928ec2d7968a"
 
 [[derived.functions.params]]
 name = "{ id, kind, line }"
@@ -313,11 +328,13 @@ optional = false
 name = "Drawer"
 exported = true
 line = 309
+end_line = 360
 signature = "(props: DrawerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
-calls = [ "ui/src/Drawer.tsx#ClassOrValueView", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView", "ui/src/Drawer.tsx#RawView", "ui/src/graph.ts#splitId" ]
+calls = [ "src/modules.ts#splitId", "ui/src/Drawer.tsx#ClassOrValueView", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView", "ui/src/Drawer.tsx#RawView" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:f8c7e1a7af4159a2"
 
 [[derived.functions.params]]
 name = "props"
@@ -382,12 +399,14 @@ optional = false
 name = "ClassOrValueView"
 exported = false
 line = 363
+end_line = 389
 signature = "({ id, props }: { id: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/graph.ts#splitId" ]
+calls = [ "src/modules.ts#splitId" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
+source_hash = "sha256:713d8a8f2038faaf"
 
 [[derived.functions.params]]
 name = "{ id, props }"

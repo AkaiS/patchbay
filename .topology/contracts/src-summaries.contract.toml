@@ -1,0 +1,781 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-summaries"
+source = "src/summaries.ts"
+title = ""
+intent = []
+side_effects_declared = []
+exports_declared = []
+invariants = []
+
+[derived]
+uses = [ "src/modules.ts#ROOT", "src/modules.ts#Tree", "src/modules.ts#buildTree", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/server/api.ts#ContractDoc", "src/server/api.ts#Summary", "src/server/api.ts#SummaryAction", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractFile", "src/topology/write.ts#renderContract", "src/types.ts#FunctionContract" ]
+imports = [ "src/modules.ts", "src/server/api.ts", "src/topology/write.ts", "src/types.ts" ]
+external_imports = [ "node:crypto", "node:fs", "node:path", "smol-toml" ]
+side_effects = [ "fs_read", "fs_write" ]
+tests = [ "test/summaries.test.ts > credentials > finds an API key, a token or an `ant auth login` profile", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file" ]
+source_hash = "sha256:bc255b157df431c22810a10d6d0f25bb5b18227b662971e33a36739213f78f7c"
+
+[[derived.functions]]
+name = "hash"
+exported = false
+line = 40
+end_line = 41
+signature = "(...parts: string[]): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summaries.ts#summaryTargets" ]
+source_hash = "sha256:d2e833f6a122c040"
+
+[[derived.functions.params]]
+name = "parts"
+type = "string[]"
+optional = false
+
+[[derived.functions]]
+name = "intentText"
+exported = false
+line = 44
+end_line = 54
+signature = "(root: string, ids: string[]): string"
+returns = "string"
+side_effects = [ "fs_read" ]
+calls = []
+called_by = [ "src/summaries.ts#summaryTargets" ]
+source_hash = "sha256:245b48c2b03ef22e"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "ids"
+type = "string[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/summaries.ts#intentText", "fs.existsSync() at src/summaries.ts:46" ]
+
+[[derived.functions]]
+name = "fnSignature"
+exported = false
+line = 56
+end_line = 58
+signature = "(fn: FunctionContract): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summaries.ts#describeFunction", "src/summaries.ts#summaryTargets" ]
+source_hash = "sha256:34ac6818aeb23a76"
+
+[[derived.functions.params]]
+name = "fn"
+type = "FunctionContract"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "name"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "exported"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "line"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "end_line"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "signature"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "params"
+type = "ParamInfo[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "returns"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "return_fields"
+type = "TypeField[] | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "side_effects"
+type = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "effect_paths"
+type = "EffectPath[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "calls"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "called_by"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source_hash"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "describeFunction"
+exported = false
+line = 60
+end_line = 75
+signature = "(fn: FunctionContract): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = [ "src/summaries.ts#fnSignature" ]
+called_by = [ "src/summaries.ts#summaryTargets" ]
+source_hash = "sha256:0a456aaefc6c86fc"
+
+[[derived.functions.params]]
+name = "fn"
+type = "FunctionContract"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "name"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "exported"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "line"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "end_line"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "signature"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "params"
+type = "ParamInfo[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "returns"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "return_fields"
+type = "TypeField[] | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "side_effects"
+type = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "effect_paths"
+type = "EffectPath[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "calls"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "called_by"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source_hash"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "section"
+exported = false
+line = 77
+end_line = 79
+signature = "(title: string, body: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summaries.ts#summaryTargets", "src/summaries.ts#withCurrent" ]
+source_hash = "sha256:f41deed031326899"
+
+[[derived.functions.params]]
+name = "title"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "body"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "withCurrent"
+exported = false
+line = 81
+end_line = 83
+signature = "(parts: string[], current?: Summary): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = [ "src/summaries.ts#section" ]
+called_by = [ "src/summaries.ts#summaryTargets" ]
+source_hash = "sha256:1dd19101d14a3005"
+
+[[derived.functions.params]]
+name = "parts"
+type = "string[]"
+optional = false
+
+[[derived.functions.params]]
+name = "current"
+type = "Summary | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "basis"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "status"
+type = "\"unreviewed\" | \"confirmed\" | \"overridden\""
+optional = false
+
+[[derived.functions]]
+name = "summarizedModules"
+exported = false
+line = 86
+end_line = 92
+signature = "(tree: Tree): string[]"
+returns = "string[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summaries.ts#summaryTargets" ]
+source_hash = "sha256:145ee4ffe15fd047"
+
+[[derived.functions.params]]
+name = "tree"
+type = "Tree"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "dirs"
+type = "Map<string, Dir>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileDir"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.functions]]
+name = "modulePath"
+exported = false
+line = 94
+end_line = 97
+signature = "(root: string, modPath: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summaries.ts#writeSummary" ]
+source_hash = "sha256:9d373612132a1485"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "modPath"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "readModuleSummaries"
+exported = true
+line = 100
+end_line = 110
+signature = "(root: string): Record<string, Summary>"
+returns = "Record<string, Summary>"
+side_effects = [ "fs_read" ]
+calls = []
+called_by = [ "src/server/server.ts#readSummaries", "src/summaries.ts#summaryTargets" ]
+source_hash = "sha256:a5606560b9e9ff19"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/summaries.ts#readModuleSummaries", "fs.existsSync() at src/summaries.ts:103" ]
+
+[[derived.functions]]
+name = "summaryTargets"
+exported = true
+line = 113
+end_line = 216
+signature = "(root: string, contracts: ContractDoc[]): SummaryTarget[]"
+returns = "SummaryTarget[]"
+side_effects = [ "fs_read" ]
+calls = [ "src/modules.ts#buildTree", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/summaries.ts#describeFunction", "src/summaries.ts#fnSignature", "src/summaries.ts#hash", "src/summaries.ts#intentText", "src/summaries.ts#readModuleSummaries", "src/summaries.ts#section", "src/summaries.ts#summarizedModules", "src/summaries.ts#withCurrent" ]
+called_by = [ "src/server/server.ts#readSummaries", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#applySummaryAction" ]
+source_hash = "sha256:778b678730106f62"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "contracts"
+type = "ContractDoc[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:115" ]
+
+[[derived.functions]]
+name = "pendingTargets"
+exported = true
+line = 219
+end_line = 223
+signature = "(targets: SummaryTarget[]): SummaryTarget[]"
+returns = "SummaryTarget[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/server/server.ts#readSummaries", "src/summaries.ts#SummaryWorker.run" ]
+source_hash = "sha256:d20a9d3f81e9bd9d"
+
+[[derived.functions.params]]
+name = "targets"
+type = "SummaryTarget[]"
+optional = false
+
+[[derived.functions]]
+name = "staleOverrides"
+exported = true
+line = 226
+end_line = 228
+signature = "(targets: SummaryTarget[]): string[]"
+returns = "string[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/server/server.ts#readSummaries" ]
+source_hash = "sha256:47fea87f272e4a24"
+
+[[derived.functions.params]]
+name = "targets"
+type = "SummaryTarget[]"
+optional = false
+
+[[derived.functions]]
+name = "writeSummary"
+exported = true
+line = 231
+end_line = 261
+signature = "(root: string, target: Pick<SummaryTarget, \"kind\" | \"owner\" | \"key\">, summary: Summary | null): void"
+returns = "void"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/summaries.ts#modulePath", "src/topology/write.ts#contractFile", "src/topology/write.ts#renderContract" ]
+called_by = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#applySummaryAction" ]
+source_hash = "sha256:d085372b8dac4969"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "target"
+type = "Pick<SummaryTarget, \"kind\" | \"owner\" | \"key\">"
+optional = false
+
+[[derived.functions.params]]
+name = "summary"
+type = "Summary | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "basis"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "status"
+type = "\"unreviewed\" | \"confirmed\" | \"overridden\""
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:249" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:235" ]
+
+[[derived.functions]]
+name = "nextSummary"
+exported = true
+line = 264
+end_line = 268
+signature = "(target: SummaryTarget, text: string): Summary"
+returns = "Summary"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/summaries.ts#SummaryWorker.run" ]
+source_hash = "sha256:c32fab19ef1f3ea4"
+
+[[derived.functions.params]]
+name = "target"
+type = "SummaryTarget"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "TargetKind"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "order"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "basis"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "input"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "current"
+type = "Summary | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "owner"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "key"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "basis"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "status"
+type = "\"unreviewed\" | \"confirmed\" | \"overridden\""
+optional = false
+
+[[derived.functions]]
+name = "applySummaryAction"
+exported = true
+line = 279
+end_line = 298
+signature = "(root: string, contracts: ContractDoc[], action: SummaryAction): boolean"
+returns = "boolean"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/summaries.ts#summaryTargets", "src/summaries.ts#writeSummary" ]
+called_by = [ "src/server/server.ts#createServer" ]
+source_hash = "sha256:14d7cfc9f24bedff"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "contracts"
+type = "ContractDoc[]"
+optional = false
+
+[[derived.functions.params]]
+name = "action"
+type = "SummaryAction"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "target"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "action"
+type = "\"confirm\" | \"override\" | \"regenerate\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "text"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:249" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:235" ]
+
+[[derived.functions]]
+name = "SummaryWorker.constructor"
+exported = true
+line = 315
+end_line = 321
+signature = "(root: string, readContracts: () => ContractDoc[], summarize: Summarize, events: WorkerEvents, concurrency?: number): S…"
+returns = "SummaryWorker"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/cli.ts#serve" ]
+source_hash = "sha256:cd30ccb8a4dec427"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "readContracts"
+type = "() => ContractDoc[]"
+optional = false
+
+[[derived.functions.params]]
+name = "summarize"
+type = "Summarize"
+optional = false
+
+[[derived.functions.params]]
+name = "events"
+type = "WorkerEvents"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "onProgress"
+type = "(pending: number, state: \"running\" | \"idle\") => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "onError"
+type = "(message: string) => void"
+optional = false
+
+[[derived.functions.params]]
+name = "concurrency"
+type = "number"
+optional = true
+
+[[derived.functions]]
+name = "SummaryWorker.busy"
+exported = true
+line = 323
+end_line = 325
+signature = "(): boolean"
+params = []
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:f36cbe5e8bfb3d1d"
+
+[[derived.functions]]
+name = "SummaryWorker.kick"
+exported = true
+line = 327
+end_line = 333
+signature = "(): Promise<void>"
+params = []
+returns = "Promise<void>"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/summaries.ts#SummaryWorker.run" ]
+called_by = [ "src/cli.ts#serve" ]
+source_hash = "sha256:0a6529552752e237"
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:115" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:235" ]
+
+[[derived.functions]]
+name = "SummaryWorker.run"
+exported = false
+line = 335
+end_line = 376
+signature = "(): Promise<void>"
+params = []
+returns = "Promise<void>"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/summaries.ts#nextSummary", "src/summaries.ts#pendingTargets", "src/summaries.ts#summaryTargets", "src/summaries.ts#writeSummary" ]
+called_by = [ "src/summaries.ts#SummaryWorker.kick" ]
+source_hash = "sha256:a6e9b6cbf9998462"
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:115" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:235" ]
+
+[[derived.exports]]
+name = "readModuleSummaries"
+kind = "function"
+signature = "(root: string): Record<string, Summary>"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "summaryTargets"
+kind = "function"
+signature = "(root: string, contracts: ContractDoc[]): SummaryTarget[]"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "pendingTargets"
+kind = "function"
+signature = "(targets: SummaryTarget[]): SummaryTarget[]"
+
+[[derived.exports]]
+name = "staleOverrides"
+kind = "function"
+signature = "(targets: SummaryTarget[]): string[]"
+
+[[derived.exports]]
+name = "writeSummary"
+kind = "function"
+signature = "(root: string, target: Pick<SummaryTarget, \"kind\" | \"owner\" | \"key\">, summary: Summary | null): void"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.exports]]
+name = "nextSummary"
+kind = "function"
+signature = "(target: SummaryTarget, text: string): Summary"
+
+[[derived.exports]]
+name = "applySummaryAction"
+kind = "function"
+signature = "(root: string, contracts: ContractDoc[], action: SummaryAction): boolean"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.exports]]
+name = "FILE_KEY"
+kind = "const"
+signature = "\"(file)\""
+
+[[derived.exports]]
+name = "TargetKind"
+kind = "type"
+
+[[derived.exports]]
+name = "SummaryTarget"
+kind = "interface"
+
+[[derived.exports]]
+name = "Summarize"
+kind = "type"
+
+[[derived.exports]]
+name = "WorkerEvents"
+kind = "interface"
+
+[[derived.exports]]
+name = "SummaryWorker"
+kind = "class"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.state_types]]
+name = "TargetKind"
+values = [ "function", "file", "module" ]

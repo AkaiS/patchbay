@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { RawPayload } from "../../src/server/api.ts";
 import type { FunctionContract, ParamInfo, TypeField } from "../../src/types.ts";
 import { EffectChips } from "./effects.tsx";
-import { functionStatus, splitId, type FunctionRef, type ModuleContract } from "./graph.ts";
+import { functionStatus, splitId, type FunctionRef, type ModuleContract } from "../../src/modules.ts";
 
 export type DrawerTarget =
   | { kind: "file"; id: string; source: string }

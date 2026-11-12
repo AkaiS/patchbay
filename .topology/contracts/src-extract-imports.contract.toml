@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "src-extract-imports"
 source = "src/extract/imports.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = []
 exports_declared = [ "extractImports(sf: SourceFile, project: Project): FileImports", "interface FileImports" ]
 invariants = []
@@ -23,12 +24,14 @@ source_hash = "sha256:a2698a0b2bdc26ab4291b50ed126d3539d28cee3868a55dd7fcba6e472
 name = "packageName"
 exported = false
 line = 14
+end_line = 19
 signature = "(specifier: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/imports.ts#extractImports" ]
+source_hash = "sha256:6abb0819dcc10a08"
 
 [[derived.functions.params]]
 name = "specifier"
@@ -39,12 +42,14 @@ optional = false
 name = "extractImports"
 exported = true
 line = 21
+end_line = 66
 signature = "(sf: ts.SourceFile, project: Project): FileImports"
 returns = "FileImports"
 side_effects = []
 effect_paths = []
 calls = [ "src/extract/imports.ts#packageName" ]
 called_by = [ "src/extract/index.ts#extract" ]
+source_hash = "sha256:4bfe28bae8bc961e"
 
 [[derived.functions.params]]
 name = "sf"

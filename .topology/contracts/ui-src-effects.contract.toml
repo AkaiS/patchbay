@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "ui-src-effects"
 source = "ui/src/effects.tsx"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = []
 exports_declared = [ "EffectChips({ effects, empty }: { effects: string[]; empty?: string | undefined; }): Element", "MiniEffects({ effects }: { effects: string[]; }): Element", "const EFFECT_LEGEND: { group: string; label: string; }[]" ]
 invariants = []
@@ -23,12 +24,14 @@ source_hash = "sha256:29c6819467520e9fedcaf2cc9eff458503a880d166fe0e76acc09e3108
 name = "EffectChips"
 exported = true
 line = 27
+end_line = 38
 signature = "({ effects, empty }: { effects: string[]; empty?: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView" ]
+source_hash = "sha256:62d79d46edcca89b"
 
 [[derived.functions.params]]
 name = "{ effects, empty = \"no side effects\" }"
@@ -64,12 +67,14 @@ optional = false
 name = "MiniEffects"
 exported = true
 line = 53
+end_line = 63
 signature = "({ effects }: { effects: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").J…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/cards.tsx#Rows" ]
+source_hash = "sha256:b5bb6a9f0d83bfbb"
 
 [[derived.functions.params]]
 name = "{ effects }"

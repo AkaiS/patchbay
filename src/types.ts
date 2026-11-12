@@ -61,6 +61,8 @@ export interface FunctionContract {
   name: string;
   exported: boolean;
   line: number;
+  /** Last line of the declaration. */
+  end_line: number;
   signature: string;
   params: ParamInfo[];
   returns: string;
@@ -72,6 +74,8 @@ export interface FunctionContract {
   calls: string[];
   /** Ids of project functions that call this one; `<file>#(top level)` for module-level code. */
   called_by: string[];
+  /** Hash of the function's own source text (first 16 hex digits of sha256). */
+  source_hash: string;
 }
 
 /** Derived fields of one Contract Node. Recomputed from source on every extraction. */

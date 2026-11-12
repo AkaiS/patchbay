@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "src-server-events"
 source = "src/server/events.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = []
 exports_declared = [ "class EventHub" ]
 invariants = []
@@ -23,12 +24,14 @@ source_hash = "sha256:ad28baa7cab418fa7172c7b1fc85bbd3507aa1f8cffde3215f656ed796
 name = "EventHub.attach"
 exported = true
 line = 9
+end_line = 19
 signature = "(res: http.ServerResponse): void"
 returns = "void"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/server/server.ts#createServer" ]
+source_hash = "sha256:9f98acf0de6cc5b7"
 
 [[derived.functions.params]]
 name = "res"
@@ -39,12 +42,14 @@ optional = false
 name = "EventHub.send"
 exported = true
 line = 21
+end_line = 25
 signature = "(event: ServerEvent): void"
 returns = "void"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/cli.ts#serve", "src/server/server.ts#createServer" ]
+source_hash = "sha256:cd4b11df0fa87812"
 
 [[derived.functions.params]]
 name = "event"
@@ -55,6 +60,7 @@ optional = false
 name = "EventHub.close"
 exported = true
 line = 27
+end_line = 30
 signature = "(): void"
 params = []
 returns = "void"
@@ -62,6 +68,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = []
+source_hash = "sha256:141644fe00c168bb"
 
 [[derived.exports]]
 name = "EventHub"

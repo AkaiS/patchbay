@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "src-drift"
 source = "src/drift.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = []
 exports_declared = [ "applyDiffs(current: string[], field: \"side_effects_declared\" | \"exports_declared\", diffs: StagedDiff[]): string[]", "computeDrift(contracts: ContractDoc[], reverted: Set<string>): Drift", "const DRIFT_FIELDS: readonly [\"side_effects_declared\", \"exports_declared\"]", "contractDrift(c: ContractDoc): StagedDiff[]", "declaredExports(exports: ExportInfo[]): string[]", "diffId(node: string, field: \"side_effects_declared\" | \"exports_declared\", op: \"add\" | \"remove\", value: string): string", "exportLine(e: ExportInfo): string", "interface Drift", "interface StagedDiff", "type DriftField" ]
 invariants = []
@@ -22,12 +23,14 @@ source_hash = "sha256:368abdffb2e59bde1c0d60db8319a362c42254e33f97362a6ccd5eefc8
 name = "exportLine"
 exported = true
 line = 44
+end_line = 48
 signature = "(e: ExportInfo): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/drift.ts#declaredExports" ]
+source_hash = "sha256:3f63ee4b0bb91539"
 
 [[derived.functions.params]]
 name = "e"
@@ -63,12 +66,14 @@ optional = true
 name = "declaredExports"
 exported = true
 line = 50
+end_line = 52
 signature = "(exports: ExportInfo[]): string[]"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#exportLine" ]
 called_by = [ "src/drift.ts#contractDrift", "src/topology/write.ts#writeTopology" ]
+source_hash = "sha256:838c3771c41ce2f9"
 
 [[derived.functions.params]]
 name = "exports"
@@ -79,12 +84,14 @@ optional = false
 name = "diffId"
 exported = true
 line = 54
+end_line = 56
 signature = "(node: string, field: DriftField, op: \"add\" | \"remove\", value: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/drift.ts#setDiff" ]
+source_hash = "sha256:c2f1504fef6c8ce8"
 
 [[derived.functions.params]]
 name = "node"
@@ -110,12 +117,14 @@ optional = false
 name = "setDiff"
 exported = false
 line = 58
+end_line = 73
 signature = "(node: string, field: DriftField, authored: string[], derived: string[], removeBreaks: boolean): StagedDiff[]"
 returns = "StagedDiff[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#diffId" ]
 called_by = [ "src/drift.ts#contractDrift" ]
+source_hash = "sha256:b275cf9f7df2e0ef"
 
 [[derived.functions.params]]
 name = "node"
@@ -146,12 +155,14 @@ optional = false
 name = "causeOf"
 exported = false
 line = 76
+end_line = 84
 signature = "(c: ContractDoc, effect: string): StagedDiff[\"cause\"]"
 returns = "{ path: string[]; site: string; } | undefined"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/drift.ts#computeDrift", "src/drift.ts#contractDrift" ]
+source_hash = "sha256:f7b70d9523a9ee35"
 
 [[derived.functions.params]]
 name = "c"
@@ -174,9 +185,14 @@ type = "string"
 optional = false
 
 [[derived.functions.params.fields]]
-name = "purpose"
-type = "string"
+name = "intent"
+type = "string[]"
 optional = false
+
+[[derived.functions.params.fields]]
+name = "summaries"
+type = "Record<string, Summary> | undefined"
+optional = true
 
 [[derived.functions.params.fields]]
 name = "side_effects_declared"
@@ -222,12 +238,14 @@ optional = false
 name = "contractDrift"
 exported = true
 line = 87
+end_line = 95
 signature = "(c: ContractDoc): StagedDiff[]"
 returns = "StagedDiff[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#causeOf", "src/drift.ts#declaredExports", "src/drift.ts#setDiff" ]
 called_by = [ "src/drift.ts#computeDrift", "src/server/server.ts#readDrift" ]
+source_hash = "sha256:6717449da097b672"
 
 [[derived.functions.params]]
 name = "c"
@@ -250,9 +268,14 @@ type = "string"
 optional = false
 
 [[derived.functions.params.fields]]
-name = "purpose"
-type = "string"
+name = "intent"
+type = "string[]"
 optional = false
+
+[[derived.functions.params.fields]]
+name = "summaries"
+type = "Record<string, Summary> | undefined"
+optional = true
 
 [[derived.functions.params.fields]]
 name = "side_effects_declared"
@@ -283,12 +306,14 @@ optional = false
 name = "computeDrift"
 exported = true
 line = 102
+end_line = 124
 signature = "(contracts: ContractDoc[], reverted: Set<string>): Drift"
 returns = "Drift"
 side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#causeOf", "src/drift.ts#contractDrift" ]
 called_by = [ "src/server/server.ts#readDrift" ]
+source_hash = "sha256:d32c79213f0f994b"
 
 [[derived.functions.params]]
 name = "contracts"
@@ -314,12 +339,14 @@ optional = false
 name = "applyDiffs"
 exported = true
 line = 127
+end_line = 138
 signature = "(current: string[], field: DriftField, diffs: StagedDiff[]): string[]"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/topology/write.ts#acceptDiffs" ]
+source_hash = "sha256:e491ecc0f7cc9879"
 
 [[derived.functions.params]]
 name = "current"

@@ -1,11 +1,12 @@
 # Patchbay Contract Node.
-# Authored fields (above [derived]) change only through accepted staged diffs.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
 # [derived] is rewritten by the extractor on every run; do not edit it.
 
 id = "ui-src-canvas-context"
 source = "ui/src/canvas-context.ts"
 title = ""
-purpose = ""
+intent = []
 side_effects_declared = []
 exports_declared = [ "const CanvasContext: Context<CanvasCtx | null>", "interface CanvasCtx", "useCanvas(): CanvasCtx" ]
 invariants = []
@@ -23,6 +24,7 @@ source_hash = "sha256:61c5cc8e95832367ae9d61a057b2ea9595909c505a4fba7bbf369a3b54
 name = "useCanvas"
 exported = true
 line = 33
+end_line = 37
 signature = "(): CanvasCtx"
 params = []
 returns = "CanvasCtx"
@@ -30,6 +32,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#useCardClass" ]
+source_hash = "sha256:cc016aea18f9f075"
 
 [[derived.functions.return_fields]]
 name = "spot"

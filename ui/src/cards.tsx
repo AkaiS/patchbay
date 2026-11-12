@@ -12,7 +12,7 @@ import {
   type FunctionStatus,
   type InterfaceEntry,
   type ModuleContract,
-} from "./graph.ts";
+} from "../../src/modules.ts";
 
 export const CARD_WIDTH = 320;
 const MAX_ROWS = 6;

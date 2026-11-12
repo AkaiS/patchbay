@@ -1,19 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ContractDoc, GraphEdge } from "../src/server/api.ts";
-import {
-  aggregateEdges,
-  buildTree,
-  callEdges,
-  defaultExpanded,
-  dirKey,
-  dirStats,
-  fileKey,
-  functionIndex,
-  functionStatus,
-  moduleContract,
-  representative,
-  visibleNodes,
-} from "../ui/src/graph.ts";
+import { buildTree, callEdges, dirStats, functionIndex, functionStatus, moduleContract } from "../src/modules.ts";
+import { aggregateEdges, defaultExpanded, dirKey, fileKey, representative, visibleNodes } from "../ui/src/graph.ts";
 
 function contract(source: string, extra: Partial<ContractDoc["derived"]> = {}): ContractDoc {
   const id = source.replace(/\.ts$/, "").replace(/\//g, "-");
@@ -21,7 +9,7 @@ function contract(source: string, extra: Partial<ContractDoc["derived"]> = {}): 
     id,
     source,
     title: "",
-    purpose: "",
+    intent: [],
     side_effects_declared: [],
     exports_declared: [],
     invariants: [],
@@ -115,6 +103,7 @@ describe("moduleContract", () => {
     name,
     exported,
     line: 1,
+    end_line: 1,
     signature: "(): void",
     params: [],
     returns: "void",
@@ -122,6 +111,7 @@ describe("moduleContract", () => {
     effect_paths: [],
     calls: [],
     called_by: [],
+    source_hash: "",
   });
   const git = contract("packages/git/src/index.ts");
   git.derived.functions = [fn("head", true), fn("tagOnly", true), fn("helper", false)];
@@ -159,6 +149,7 @@ describe("callEdges", () => {
     name,
     exported: true,
     line: 1,
+    end_line: 1,
     signature: "",
     params: [],
     returns: "void",
@@ -166,6 +157,7 @@ describe("callEdges", () => {
     effect_paths: [],
     calls,
     called_by: [],
+    source_hash: "",
   });
   const a = contract("packages/cli/src/index.ts");
   a.derived.functions = [
