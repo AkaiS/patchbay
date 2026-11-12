@@ -1,0 +1,744 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-extract-effects"
+source = "src/extract/effects.ts"
+title = ""
+purpose = ""
+side_effects_declared = []
+exports_declared = [ "analyzeEffects(project: Project, table: EffectTable): EffectAnalysis", "interface EffectAnalysis", "interface Unit" ]
+invariants = []
+
+[derived]
+uses = [ "src/effects/table.ts#EffectTable", "src/effects/table.ts#GLOBAL_CALLS", "src/effects/table.ts#effectsFor", "src/program.ts#Project", "src/types.ts#Effect" ]
+imports = [ "src/effects/table.ts", "src/program.ts", "src/types.ts" ]
+external_imports = [ "typescript" ]
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:270a2bd8949287f8f561e26196e508377328a1a237ec0db4c88962d777a3cf42"
+
+[[derived.functions]]
+name = "isFunctionWithBody"
+exported = false
+line = 44
+signature = "(node: ts.Node): node is FunctionLikeWithBody"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+
+[[derived.functions.params]]
+name = "node"
+type = "ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "ts.SyntaxKind"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "flags"
+type = "ts.NodeFlags"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getSourceFile"
+type = "() => ts.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildCount"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildAt"
+type = "(index: number, sourceFile?: ts.SourceFile) => ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildren"
+type = "(sourceFile?: ts.SourceFile) => readonly ts.Node[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getStart"
+type = "(sourceFile?: ts.SourceFile, includeJsDocComment?: boolean) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullStart"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getEnd"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getWidth"
+type = "(sourceFile?: ts.SourceFileLike) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullWidth"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getLeadingTriviaWidth"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullText"
+type = "(sourceFile?: ts.SourceFile) => string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getText"
+type = "(sourceFile?: ts.SourceFile) => string"
+optional = false
+
+[[derived.functions]]
+name = "originModule"
+exported = false
+line = 58
+signature = "(decl: ts.Node): string | undefined"
+returns = "string | undefined"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+
+[[derived.functions.params]]
+name = "decl"
+type = "ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "ts.SyntaxKind"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "flags"
+type = "ts.NodeFlags"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getSourceFile"
+type = "() => ts.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildCount"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildAt"
+type = "(index: number, sourceFile?: ts.SourceFile) => ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildren"
+type = "(sourceFile?: ts.SourceFile) => readonly ts.Node[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getStart"
+type = "(sourceFile?: ts.SourceFile, includeJsDocComment?: boolean) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullStart"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getEnd"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getWidth"
+type = "(sourceFile?: ts.SourceFileLike) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullWidth"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getLeadingTriviaWidth"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullText"
+type = "(sourceFile?: ts.SourceFile) => string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getText"
+type = "(sourceFile?: ts.SourceFile) => string"
+optional = false
+
+[[derived.functions]]
+name = "importSpecifierOf"
+exported = false
+line = 70
+signature = "(sym: ts.Symbol): { module: string; member: string; } | undefined"
+returns = "{ module: string; member: string; } | undefined"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+
+[[derived.functions.params]]
+name = "sym"
+type = "ts.Symbol"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "flags"
+type = "ts.SymbolFlags"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "escapedName"
+type = "ts.__String"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "declarations"
+type = "ts.Declaration[] | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "valueDeclaration"
+type = "ts.Declaration | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "members"
+type = "ts.SymbolTable | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "exports"
+type = "ts.SymbolTable | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "globalExports"
+type = "ts.SymbolTable | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "name"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFlags"
+type = "() => ts.SymbolFlags"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getEscapedName"
+type = "() => ts.__String"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getName"
+type = "() => string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getDeclarations"
+type = "() => ts.Declaration[] | undefined"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getDocumentationComment"
+type = "(typeChecker: ts.TypeChecker | undefined) => ts.SymbolDisplayPart[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getJsDocTags"
+type = "(checker?: ts.TypeChecker) => ts.JSDocTagInfo[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "module"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "member"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "rootIdentifier"
+exported = false
+line = 96
+signature = "(expr: ts.Expression): ts.Identifier | undefined"
+returns = "ts.Identifier | undefined"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+
+[[derived.functions.params]]
+name = "expr"
+type = "ts.Expression"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "_expressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "ts.SyntaxKind"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "flags"
+type = "ts.NodeFlags"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getSourceFile"
+type = "() => ts.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildCount"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildAt"
+type = "(index: number, sourceFile?: ts.SourceFile) => ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildren"
+type = "(sourceFile?: ts.SourceFile) => readonly ts.Node[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getStart"
+type = "(sourceFile?: ts.SourceFile, includeJsDocComment?: boolean) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullStart"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getEnd"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getWidth"
+type = "(sourceFile?: ts.SourceFileLike) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullWidth"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getLeadingTriviaWidth"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullText"
+type = "(sourceFile?: ts.SourceFile) => string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "kind"
+type = "ts.SyntaxKind.Identifier"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "escapedText"
+type = "ts.__String"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "_primaryExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "_memberExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "_leftHandSideExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "_updateExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "_unaryExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "_expressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "flags"
+type = "ts.NodeFlags"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "parent"
+type = "ts.Node"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "getSourceFile"
+type = "() => ts.SourceFile"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "getChildCount"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "getChildAt"
+type = "(index: number, sourceFile?: ts.SourceFile) => ts.Node"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "getChildren"
+type = "(sourceFile?: ts.SourceFile) => readonly ts.Node[]"
+optional = false
+
+[[derived.functions]]
+name = "analyzeEffects"
+exported = true
+line = 116
+signature = "(project: Project, table: EffectTable): EffectAnalysis"
+returns = "EffectAnalysis"
+side_effects = []
+effect_paths = []
+calls = [ "src/effects/table.ts#effectsFor", "src/extract/effects.ts#importSpecifierOf", "src/extract/effects.ts#isDeclarationNameOf", "src/extract/effects.ts#isFunctionWithBody", "src/extract/effects.ts#originModule", "src/extract/effects.ts#rootIdentifier" ]
+called_by = [ "src/extract/index.ts#extract" ]
+
+[[derived.functions.params]]
+name = "project"
+type = "Project"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "program"
+type = "ts.Program"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "checker"
+type = "ts.TypeChecker"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "sources"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "tests"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "workspace"
+type = "WorkspacePackage[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "rel"
+type = "(abs: string) => string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "resolve"
+type = "(specifier: string, containingFile: string) => string | undefined"
+optional = false
+
+[[derived.functions.params]]
+name = "table"
+type = "EffectTable"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "lookup"
+type = "(moduleName: string) => EffectCategory | undefined"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "fileEffects"
+type = "(file: string) => Set<Effect>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "declarationEffects"
+type = "(decl: ts.Declaration) => Set<Effect>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "unitOf"
+type = "(node: ts.Node) => Unit | undefined"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "unitsOf"
+type = "(file: string) => Unit[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "effectsOf"
+type = "(unit: Unit) => Set<Effect>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "effectPath"
+type = "(unit: Unit, effect: Effect) => { units: Unit[]; site: string; } | undefined"
+optional = false
+
+[[derived.functions]]
+name = "isDeclarationNameOf"
+exported = false
+line = 420
+signature = "(node: ts.Identifier, decl: ts.Declaration): boolean"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+
+[[derived.functions.params]]
+name = "node"
+type = "ts.Identifier"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "ts.SyntaxKind.Identifier"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "escapedText"
+type = "ts.__String"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "_primaryExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "_memberExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "_leftHandSideExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "_updateExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "_unaryExpressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "_expressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "flags"
+type = "ts.NodeFlags"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getSourceFile"
+type = "() => ts.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildCount"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildAt"
+type = "(index: number, sourceFile?: ts.SourceFile) => ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildren"
+type = "(sourceFile?: ts.SourceFile) => readonly ts.Node[]"
+optional = false
+
+[[derived.functions.params]]
+name = "decl"
+type = "ts.Declaration"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "_declarationBrand"
+type = "any"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "ts.SyntaxKind"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "flags"
+type = "ts.NodeFlags"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getSourceFile"
+type = "() => ts.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildCount"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildAt"
+type = "(index: number, sourceFile?: ts.SourceFile) => ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildren"
+type = "(sourceFile?: ts.SourceFile) => readonly ts.Node[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getStart"
+type = "(sourceFile?: ts.SourceFile, includeJsDocComment?: boolean) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullStart"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getEnd"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getWidth"
+type = "(sourceFile?: ts.SourceFileLike) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullWidth"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getLeadingTriviaWidth"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullText"
+type = "(sourceFile?: ts.SourceFile) => string"
+optional = false
+
+[[derived.exports]]
+name = "analyzeEffects"
+kind = "function"
+signature = "(project: Project, table: EffectTable): EffectAnalysis"
+
+[[derived.exports]]
+name = "Unit"
+kind = "interface"
+
+[[derived.exports]]
+name = "EffectAnalysis"
+kind = "interface"

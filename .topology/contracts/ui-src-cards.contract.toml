@@ -1,0 +1,772 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-cards"
+source = "ui/src/cards.tsx"
+title = ""
+purpose = ""
+side_effects_declared = []
+exports_declared = [ "const CARD_WIDTH: 320", "const DirCard: NamedExoticComponent<NodeProps<DirNode>>", "const FileCard: NamedExoticComponent<NodeProps<FileNode>>", "const FrameCard: NamedExoticComponent<NodeProps<FrameNode>>", "dirCardModel(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }): DirCardModel", "fileCardModel(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift): FileCardModel", "type CardDrift", "type DirCardModel", "type DirNode", "type FileCardModel", "type FileNode", "type FnRow", "type FrameModel", "type FrameNode" ]
+invariants = []
+
+[derived]
+uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#ContractDoc", "src/types.ts#Effect", "src/types.ts#FunctionContract", "ui/src/canvas-context.ts#useCanvas", "ui/src/effects.tsx#EffectChips", "ui/src/effects.tsx#MiniEffects", "ui/src/graph.ts#DirStats", "ui/src/graph.ts#FunctionRef", "ui/src/graph.ts#FunctionStatus", "ui/src/graph.ts#InterfaceEntry", "ui/src/graph.ts#ModuleContract", "ui/src/graph.ts#functionStatus" ]
+imports = [ "src/drift.ts", "src/server/api.ts", "src/types.ts", "ui/src/canvas-context.ts", "ui/src/effects.tsx", "ui/src/graph.ts" ]
+external_imports = [ "@xyflow/react", "react" ]
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:ce618cede36eb0a1436e9212355cc137dfabc6e20b3fb05cbab4afbc94427b73"
+
+[[derived.functions]]
+name = "driftHeight"
+exported = false
+line = 32
+signature = "(d: CardDrift): number"
+returns = "number"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/cards.tsx#fileCardModel" ]
+
+[[derived.functions.params]]
+name = "d"
+type = "CardDrift"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "staged"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "broken"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions]]
+name = "rowOf"
+exported = false
+line = 93
+signature = "(fn: FunctionContract, id: string, status: FnRow[\"status\"]): FnRow"
+returns = "FnRow"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel" ]
+
+[[derived.functions.params]]
+name = "fn"
+type = "FunctionContract"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "name"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "exported"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "line"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "signature"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "params"
+type = "ParamInfo[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "returns"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "return_fields"
+type = "TypeField[] | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "side_effects"
+type = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "effect_paths"
+type = "EffectPath[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "calls"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "called_by"
+type = "string[]"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "status"
+type = "\"class\" | FunctionStatus | \"value\""
+optional = false
+
+[[derived.functions.return_fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "name"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "params"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "returns"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "effects"
+type = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "status"
+type = "\"class\" | FunctionStatus | \"value\""
+optional = false
+
+[[derived.functions]]
+name = "fileCardModel"
+exported = true
+line = 106
+signature = "(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, mo…"
+returns = "FileCardModel"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/cards.tsx#driftHeight", "ui/src/cards.tsx#rowOf", "ui/src/graph.ts#functionStatus" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "contract"
+type = "ContractDoc"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "title"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "purpose"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "side_effects_declared"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "exports_declared"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "invariants"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "derived"
+type = "ContractDerived"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contract_file"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "dirLabel"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "folderLabel"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "parent"
+type = "string | null"
+optional = false
+
+[[derived.functions.params]]
+name = "fns"
+type = "Map<string, FunctionRef>"
+optional = false
+
+[[derived.functions.params]]
+name = "module"
+type = "ModuleContract"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "interface"
+type = "InterfaceEntry[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "entryExports"
+type = "FunctionRef[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "internal"
+type = "FunctionRef[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "files"
+type = "number"
+optional = false
+
+[[derived.functions.params]]
+name = "drift"
+type = "CardDrift"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "staged"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "broken"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "contract"
+type = "ContractDoc"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "dirLabel"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "folderLabel"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "parent"
+type = "string | null"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "rows"
+type = "FnRow[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "hiddenRows"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "privateCount"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "typeNames"
+type = "string[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "drift"
+type = "CardDrift"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "height"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "dirCardModel"
+exported = true
+line = 137
+signature = "(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: DirCardModel…"
+returns = "DirCardModel"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/cards.tsx#rowOf" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "label"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "parent"
+type = "string | null"
+optional = false
+
+[[derived.functions.params]]
+name = "stats"
+type = "DirStats"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "files"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "exports"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "sideEffects"
+type = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "tests"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "untested"
+type = "number"
+optional = false
+
+[[derived.functions.params]]
+name = "module"
+type = "ModuleContract"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "interface"
+type = "InterfaceEntry[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "entryExports"
+type = "FunctionRef[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "internal"
+type = "FunctionRef[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "files"
+type = "number"
+optional = false
+
+[[derived.functions.params]]
+name = "driftCount"
+type = "{ staged: number; broken: number; files: number; }"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "staged"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "broken"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "files"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "label"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "parent"
+type = "string | null"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "stats"
+type = "DirStats"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "rows"
+type = "FnRow[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "hiddenRows"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "interfaceCount"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "internalCount"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "driftCount"
+type = "{ staged: number; broken: number; files: number; }"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "height"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "useCardClass"
+exported = false
+line = 175
+signature = "(id: string, kind: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/canvas-context.ts#useCanvas" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "kind"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "stop"
+exported = false
+line = 188
+signature = "(fn: () => void): (e: MouseEvent) => void"
+returns = "(e: MouseEvent) => void"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#Rows" ]
+
+[[derived.functions.params]]
+name = "fn"
+type = "() => void"
+optional = false
+
+[[derived.functions]]
+name = "Rows"
+exported = false
+line = 203
+signature = "({ rows }: { rows: FnRow[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Elem…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop", "ui/src/effects.tsx#MiniEffects" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "{ rows }"
+type = "{ rows: FnRow[]; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "rows"
+type = "FnRow[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "Actions"
+exported = false
+line = 227
+signature = "({ id, parent, expand, raw }: { id: string; parent: string | null; expand?: { path: string; files: number; }; raw?: { c…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "{ id, parent, expand, raw }"
+type = "{ id: string; parent: string | null; expand?: { path: string; files: number; }; raw?: { contractId: string; source: str…"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "string | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "expand"
+type = "{ path: string; files: number; } | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "raw"
+type = "{ contractId: string; source: string; } | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "diffTitle"
+exported = false
+line = 263
+signature = "(d: StagedDiff, broken: boolean): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/cards.tsx#DiffBlock" ]
+
+[[derived.functions.params]]
+name = "d"
+type = "StagedDiff"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "node"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "field"
+type = "\"side_effects_declared\" | \"exports_declared\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "op"
+type = "\"add\" | \"remove\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "value"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "\"extractor\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "breaks"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cause"
+type = "{ path: string[]; site: string; } | undefined"
+optional = true
+
+[[derived.functions.params]]
+name = "broken"
+type = "boolean"
+optional = false
+
+[[derived.functions]]
+name = "DiffBlock"
+exported = false
+line = 276
+signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.…"
+returns = "React.JSX.Element | null"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#diffTitle", "ui/src/cards.tsx#stop" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "{ drift }"
+type = "{ drift: CardDrift; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "drift"
+type = "CardDrift"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "fileCardModel"
+kind = "function"
+signature = "(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift): FileCardModel"
+
+[[derived.exports]]
+name = "dirCardModel"
+kind = "function"
+signature = "(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }): DirCardModel"
+
+[[derived.exports]]
+name = "CARD_WIDTH"
+kind = "const"
+signature = "320"
+
+[[derived.exports]]
+name = "CardDrift"
+kind = "type"
+
+[[derived.exports]]
+name = "FnRow"
+kind = "type"
+
+[[derived.exports]]
+name = "FileCardModel"
+kind = "type"
+
+[[derived.exports]]
+name = "DirCardModel"
+kind = "type"
+
+[[derived.exports]]
+name = "FrameModel"
+kind = "type"
+
+[[derived.exports]]
+name = "FileNode"
+kind = "type"
+
+[[derived.exports]]
+name = "DirNode"
+kind = "type"
+
+[[derived.exports]]
+name = "FrameNode"
+kind = "type"
+
+[[derived.exports]]
+name = "FileCard"
+kind = "const"
+signature = "NamedExoticComponent<NodeProps<FileNode>>"
+
+[[derived.exports]]
+name = "DirCard"
+kind = "const"
+signature = "NamedExoticComponent<NodeProps<DirNode>>"
+
+[[derived.exports]]
+name = "FrameCard"
+kind = "const"
+signature = "NamedExoticComponent<NodeProps<FrameNode>>"

@@ -1,0 +1,118 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-effects-table"
+source = "src/effects/table.ts"
+title = ""
+purpose = ""
+side_effects_declared = [ "fs_read" ]
+exports_declared = [ "const DEFAULT_MODULES: Record<string, EffectCategory>", "const GLOBAL_CALLS: Record<string, (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]>", "effectsFor(category: EffectCategory, moduleName: string, member: string): (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]", "interface EffectTable", "loadEffectTable(root: string): EffectTable", "type EffectCategory" ]
+invariants = []
+
+[derived]
+uses = [ "src/types.ts#Effect" ]
+imports = [ "src/types.ts" ]
+external_imports = [ "node:fs", "node:path", "smol-toml" ]
+side_effects = [ "fs_read" ]
+tests = []
+source_hash = "sha256:fbe2257d7adbf3e90953d58f8cfecdbb53603f2b5935529692ed2407d859bd9c"
+
+[[derived.functions]]
+name = "candidates"
+exported = false
+line = 75
+signature = "(moduleName: string): string[]"
+returns = "string[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/effects/table.ts#effectsFor", "src/effects/table.ts#loadEffectTable" ]
+
+[[derived.functions.params]]
+name = "moduleName"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "loadEffectTable"
+exported = true
+line = 88
+signature = "(root: string): EffectTable"
+returns = "EffectTable"
+side_effects = [ "fs_read" ]
+calls = [ "src/effects/table.ts#candidates" ]
+called_by = [ "src/extract/index.ts#extract" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/effects/table.ts#loadEffectTable", "fs.existsSync() at src/effects/table.ts:91" ]
+
+[[derived.functions.return_fields]]
+name = "lookup"
+type = "(moduleName: string) => EffectCategory | undefined"
+optional = false
+
+[[derived.functions]]
+name = "effectsFor"
+exported = true
+line = 124
+signature = "(category: EffectCategory, moduleName: string, member: string): Effect[]"
+returns = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
+side_effects = []
+effect_paths = []
+calls = [ "src/effects/table.ts#candidates" ]
+called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+
+[[derived.functions.params]]
+name = "category"
+type = "EffectCategory"
+optional = false
+
+[[derived.functions.params]]
+name = "moduleName"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "member"
+type = "string"
+optional = false
+
+[[derived.exports]]
+name = "loadEffectTable"
+kind = "function"
+signature = "(root: string): EffectTable"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "effectsFor"
+kind = "function"
+signature = "(category: EffectCategory, moduleName: string, member: string): (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
+
+[[derived.exports]]
+name = "EffectCategory"
+kind = "type"
+
+[[derived.exports]]
+name = "DEFAULT_MODULES"
+kind = "const"
+signature = "Record<string, EffectCategory>"
+
+[[derived.exports]]
+name = "EffectTable"
+kind = "interface"
+
+[[derived.exports]]
+name = "GLOBAL_CALLS"
+kind = "const"
+signature = "Record<string, (\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]>"
+
+[[derived.state_types]]
+name = "EffectCategory"
+values = [ "net_out", "env_read", "process_spawn", "clock", "random", "fs", "db" ]

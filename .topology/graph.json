@@ -1,0 +1,538 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "src-cli",
+      "layer": "contract",
+      "source": "src/cli.ts"
+    },
+    {
+      "id": "src-drift",
+      "layer": "contract",
+      "source": "src/drift.ts"
+    },
+    {
+      "id": "src-effects-table",
+      "layer": "contract",
+      "source": "src/effects/table.ts"
+    },
+    {
+      "id": "src-extract-effects",
+      "layer": "contract",
+      "source": "src/extract/effects.ts"
+    },
+    {
+      "id": "src-extract-exports",
+      "layer": "contract",
+      "source": "src/extract/exports.ts"
+    },
+    {
+      "id": "src-extract-functions",
+      "layer": "contract",
+      "source": "src/extract/functions.ts"
+    },
+    {
+      "id": "src-extract-imports",
+      "layer": "contract",
+      "source": "src/extract/imports.ts"
+    },
+    {
+      "id": "src-extract-index",
+      "layer": "contract",
+      "source": "src/extract/index.ts"
+    },
+    {
+      "id": "src-extract-tests",
+      "layer": "contract",
+      "source": "src/extract/tests.ts"
+    },
+    {
+      "id": "src-program",
+      "layer": "contract",
+      "source": "src/program.ts"
+    },
+    {
+      "id": "src-server-api",
+      "layer": "contract",
+      "source": "src/server/api.ts"
+    },
+    {
+      "id": "src-server-events",
+      "layer": "contract",
+      "source": "src/server/events.ts"
+    },
+    {
+      "id": "src-server-server",
+      "layer": "contract",
+      "source": "src/server/server.ts"
+    },
+    {
+      "id": "src-topology-streams",
+      "layer": "contract",
+      "source": "src/topology/streams.ts"
+    },
+    {
+      "id": "src-topology-write",
+      "layer": "contract",
+      "source": "src/topology/write.ts"
+    },
+    {
+      "id": "src-types",
+      "layer": "contract",
+      "source": "src/types.ts"
+    },
+    {
+      "id": "src-watcher",
+      "layer": "contract",
+      "source": "src/watcher.ts"
+    },
+    {
+      "id": "src-workspace",
+      "layer": "contract",
+      "source": "src/workspace.ts"
+    },
+    {
+      "id": "ui-src-app",
+      "layer": "contract",
+      "source": "ui/src/App.tsx"
+    },
+    {
+      "id": "ui-src-canvas-context",
+      "layer": "contract",
+      "source": "ui/src/canvas-context.ts"
+    },
+    {
+      "id": "ui-src-cards",
+      "layer": "contract",
+      "source": "ui/src/cards.tsx"
+    },
+    {
+      "id": "ui-src-drawer",
+      "layer": "contract",
+      "source": "ui/src/Drawer.tsx"
+    },
+    {
+      "id": "ui-src-effects",
+      "layer": "contract",
+      "source": "ui/src/effects.tsx"
+    },
+    {
+      "id": "ui-src-graph",
+      "layer": "contract",
+      "source": "ui/src/graph.ts"
+    },
+    {
+      "id": "ui-src-layout",
+      "layer": "contract",
+      "source": "ui/src/layout.ts"
+    },
+    {
+      "id": "ui-src-main",
+      "layer": "contract",
+      "source": "ui/src/main.tsx"
+    },
+    {
+      "id": "ui-src-stagedpanel",
+      "layer": "contract",
+      "source": "ui/src/StagedPanel.tsx"
+    }
+  ],
+  "edges": [
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-extract-index",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-server-events",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-server-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-types",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-watcher",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-drift",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-drift",
+      "to": "src-types",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-effects-table",
+      "to": "src-types",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-effects",
+      "to": "src-effects-table",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-effects",
+      "to": "src-program",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-effects",
+      "to": "src-types",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-exports",
+      "to": "src-extract-effects",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-exports",
+      "to": "src-program",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-exports",
+      "to": "src-types",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-functions",
+      "to": "src-extract-effects",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-functions",
+      "to": "src-program",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-functions",
+      "to": "src-types",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-imports",
+      "to": "src-program",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-index",
+      "to": "src-effects-table",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-index",
+      "to": "src-extract-effects",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-index",
+      "to": "src-extract-exports",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-index",
+      "to": "src-extract-functions",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-index",
+      "to": "src-extract-imports",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-index",
+      "to": "src-extract-tests",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-index",
+      "to": "src-program",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-extract-index",
+      "to": "src-types",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-program",
+      "to": "src-workspace",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-api",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-api",
+      "to": "src-types",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-events",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-drift",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-server-events",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-topology-streams",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-topology-streams",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-topology-write",
+      "to": "src-drift",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-topology-write",
+      "to": "src-types",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-watcher",
+      "to": "src-extract-index",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-watcher",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "ui-src-canvas-context",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "ui-src-cards",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "ui-src-drawer",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "ui-src-effects",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "ui-src-graph",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "ui-src-layout",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
+      "to": "ui-src-stagedpanel",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-cards",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-cards",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-cards",
+      "to": "src-types",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-cards",
+      "to": "ui-src-canvas-context",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-cards",
+      "to": "ui-src-effects",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-cards",
+      "to": "ui-src-graph",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-drawer",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-drawer",
+      "to": "src-types",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-drawer",
+      "to": "ui-src-effects",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-drawer",
+      "to": "ui-src-graph",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-effects",
+      "to": "src-types",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-graph",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-graph",
+      "to": "src-types",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-main",
+      "to": "ui-src-app",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-stagedpanel",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-stagedpanel",
+      "to": "src-server-api",
+      "type_only": true
+    }
+  ]
+}

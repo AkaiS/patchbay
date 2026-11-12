@@ -1,0 +1,91 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-topology-streams"
+source = "src/topology/streams.ts"
+title = ""
+purpose = ""
+side_effects_declared = [ "fs_read", "fs_write" ]
+exports_declared = [ "readReverted(root: string): Set<string>", "writeReverted(root: string, ids: Set<string>): void" ]
+invariants = []
+
+[derived]
+uses = [ "src/topology/write.ts#TOPOLOGY_DIR" ]
+imports = [ "src/topology/write.ts" ]
+external_imports = [ "node:fs", "node:path" ]
+side_effects = [ "fs_read", "fs_write" ]
+state_types = []
+tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > gives a barrel's effect diff the cause from the file it re-exports", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes" ]
+source_hash = "sha256:27bb9d9349907819046b5c1b491997d48b8317e88f1ae9263076d57d1c9d3a2a"
+
+[[derived.functions]]
+name = "revertedPath"
+exported = false
+line = 9
+signature = "(root: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "readReverted"
+exported = true
+line = 13
+signature = "(root: string): Set<string>"
+returns = "Set<string>"
+side_effects = [ "fs_read" ]
+calls = [ "src/topology/streams.ts#revertedPath" ]
+called_by = [ "src/server/server.ts#actOnDiffs", "src/server/server.ts#readDrift" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/topology/streams.ts#readReverted", "fs.existsSync() at src/topology/streams.ts:15" ]
+
+[[derived.functions]]
+name = "writeReverted"
+exported = true
+line = 24
+signature = "(root: string, ids: Set<string>): void"
+returns = "void"
+side_effects = [ "fs_write" ]
+calls = [ "src/topology/streams.ts#revertedPath" ]
+called_by = [ "src/server/server.ts#actOnDiffs", "src/server/server.ts#readDrift" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "ids"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/topology/streams.ts#writeReverted", "fs.mkdirSync() at src/topology/streams.ts:26" ]
+
+[[derived.exports]]
+name = "readReverted"
+kind = "function"
+signature = "(root: string): Set<string>"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "writeReverted"
+kind = "function"
+signature = "(root: string, ids: Set<string>): void"
+side_effects = [ "fs_write" ]

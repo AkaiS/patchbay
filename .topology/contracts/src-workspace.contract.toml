@@ -1,0 +1,293 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-workspace"
+source = "src/workspace.ts"
+title = ""
+purpose = ""
+side_effects_declared = [ "fs_read" ]
+exports_declared = [ "findWorkspacePackages(root: string): WorkspacePackage[]", "interface RepoFiles", "interface WorkspacePackage", "isTestPath(rel: string): boolean", "relPath(root: string, abs: string): string", "resolveWorkspaceImport(specifier: string, packages: WorkspacePackage[]): string | undefined", "toPosix(p: string): string", "walkRepo(root: string): RepoFiles" ]
+invariants = []
+
+[derived]
+uses = []
+imports = []
+external_imports = [ "node:fs", "node:path", "yaml" ]
+side_effects = [ "fs_read" ]
+state_types = []
+tests = []
+source_hash = "sha256:68ad3152661bd220a6bb5c460c0b5ded84f1be2c9739413309f80f79100c7740"
+
+[[derived.functions]]
+name = "toPosix"
+exported = true
+line = 42
+signature = "(p: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/program.ts#loadProject", "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#firstExisting", "src/workspace.ts#relPath", "src/workspace.ts#walkRepo" ]
+
+[[derived.functions.params]]
+name = "p"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "relPath"
+exported = true
+line = 46
+signature = "(root: string, abs: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = [ "src/workspace.ts#toPosix" ]
+called_by = [ "src/program.ts#loadProject", "src/workspace.ts#walkRepo" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "abs"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "isTestPath"
+exported = true
+line = 50
+signature = "(rel: string): boolean"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/workspace.ts#walkRepo" ]
+
+[[derived.functions.params]]
+name = "rel"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "walkRepo"
+exported = true
+line = 57
+signature = "(root: string): RepoFiles"
+returns = "RepoFiles"
+side_effects = [ "fs_read" ]
+calls = [ "src/workspace.ts#isTestPath", "src/workspace.ts#relPath", "src/workspace.ts#toPosix" ]
+called_by = [ "src/program.ts#loadProject" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/workspace.ts#walkRepo", "fs.readdirSync() at src/workspace.ts:60" ]
+
+[[derived.functions.return_fields]]
+name = "sources"
+type = "string[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "tests"
+type = "string[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "decls"
+type = "string[]"
+optional = false
+
+[[derived.functions]]
+name = "readJson"
+exported = false
+line = 86
+signature = "(file: string): Record<string, unknown> | undefined"
+returns = "Record<string, unknown> | undefined"
+side_effects = [ "fs_read" ]
+calls = []
+called_by = [ "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#workspaceGlobs" ]
+
+[[derived.functions.params]]
+name = "file"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/workspace.ts#readJson", "fs.readFileSync() at src/workspace.ts:88" ]
+
+[[derived.functions]]
+name = "workspaceGlobs"
+exported = false
+line = 94
+signature = "(root: string): string[]"
+returns = "string[]"
+side_effects = [ "fs_read" ]
+calls = [ "src/workspace.ts#readJson" ]
+called_by = [ "src/workspace.ts#findWorkspacePackages" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/workspace.ts#workspaceGlobs", "fs.existsSync() at src/workspace.ts:96" ]
+
+[[derived.functions]]
+name = "expandGlob"
+exported = false
+line = 109
+signature = "(root: string, glob: string): string[]"
+returns = "string[]"
+side_effects = [ "fs_read" ]
+calls = []
+called_by = [ "src/workspace.ts#findWorkspacePackages" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "glob"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/workspace.ts#expandGlob", "fs.existsSync() at src/workspace.ts:112" ]
+
+[[derived.functions]]
+name = "findWorkspacePackages"
+exported = true
+line = 133
+signature = "(root: string): WorkspacePackage[]"
+returns = "WorkspacePackage[]"
+side_effects = [ "fs_read" ]
+calls = [ "src/workspace.ts#expandGlob", "src/workspace.ts#readJson", "src/workspace.ts#toPosix", "src/workspace.ts#workspaceGlobs" ]
+called_by = [ "src/program.ts#loadProject" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#workspaceGlobs", "fs.existsSync() at src/workspace.ts:96" ]
+
+[[derived.functions]]
+name = "pickExportTarget"
+exported = false
+line = 148
+signature = "(target: unknown): string | undefined"
+returns = "string | undefined"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/workspace.ts#resolveWorkspaceImport" ]
+
+[[derived.functions.params]]
+name = "target"
+type = "unknown"
+optional = false
+
+[[derived.functions]]
+name = "firstExisting"
+exported = false
+line = 165
+signature = "(dir: string, stems: string[]): string | undefined"
+returns = "string | undefined"
+side_effects = [ "fs_read" ]
+calls = [ "src/workspace.ts#toPosix" ]
+called_by = [ "src/workspace.ts#resolveWorkspaceImport" ]
+
+[[derived.functions.params]]
+name = "dir"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "stems"
+type = "string[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/workspace.ts#firstExisting", "fs.existsSync() at src/workspace.ts:169" ]
+
+[[derived.functions]]
+name = "resolveWorkspaceImport"
+exported = true
+line = 179
+signature = "(specifier: string, packages: WorkspacePackage[]): string | undefined"
+returns = "string | undefined"
+side_effects = [ "fs_read" ]
+calls = [ "src/workspace.ts#firstExisting", "src/workspace.ts#pickExportTarget" ]
+called_by = [ "src/program.ts#loadProject" ]
+
+[[derived.functions.params]]
+name = "specifier"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "packages"
+type = "WorkspacePackage[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/workspace.ts#resolveWorkspaceImport", "src/workspace.ts#firstExisting", "fs.existsSync() at src/workspace.ts:169" ]
+
+[[derived.exports]]
+name = "toPosix"
+kind = "function"
+signature = "(p: string): string"
+
+[[derived.exports]]
+name = "relPath"
+kind = "function"
+signature = "(root: string, abs: string): string"
+
+[[derived.exports]]
+name = "isTestPath"
+kind = "function"
+signature = "(rel: string): boolean"
+
+[[derived.exports]]
+name = "walkRepo"
+kind = "function"
+signature = "(root: string): RepoFiles"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "findWorkspacePackages"
+kind = "function"
+signature = "(root: string): WorkspacePackage[]"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "resolveWorkspaceImport"
+kind = "function"
+signature = "(specifier: string, packages: WorkspacePackage[]): string | undefined"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "RepoFiles"
+kind = "interface"
+
+[[derived.exports]]
+name = "WorkspacePackage"
+kind = "interface"

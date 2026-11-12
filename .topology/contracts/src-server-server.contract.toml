@@ -1,0 +1,249 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-server-server"
+source = "src/server/server.ts"
+title = ""
+purpose = ""
+side_effects_declared = [ "fs_read", "fs_write", "clock" ]
+exports_declared = [ "actOnDiffs(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]", "createServer(opts: ServerOptions): Server<typeof IncomingMessage, typeof ServerResponse>", "interface ServerOptions", "listen(server: Server<typeof IncomingMessage, typeof ServerResponse>, port: number, host?: string): Promise<number>", "readGraph(root: string): GraphPayload" ]
+invariants = []
+
+[derived]
+uses = [ "src/drift.ts#computeDrift", "src/drift.ts#contractDrift", "src/server/api.ts#ContractDoc", "src/server/api.ts#DiffAction", "src/server/api.ts#GraphEdge", "src/server/api.ts#GraphPayload", "src/server/api.ts#RawPayload", "src/server/events.ts#EventHub", "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#acceptDiffs" ]
+imports = [ "src/drift.ts", "src/server/api.ts", "src/server/events.ts", "src/topology/streams.ts", "src/topology/write.ts" ]
+external_imports = [ "node:fs", "node:http", "node:path", "smol-toml" ]
+side_effects = [ "fs_read", "fs_write", "clock" ]
+state_types = []
+tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > gives a barrel's effect diff the cause from the file it re-exports", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/" ]
+source_hash = "sha256:03e3317b64fcd8e2fbaa58872d3d6a04e12d3222fe5b42734023687e50905f87"
+
+[[derived.functions]]
+name = "readGraph"
+exported = true
+line = 19
+signature = "(root: string): GraphPayload"
+returns = "GraphPayload"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/server/server.ts#readDrift" ]
+called_by = [ "src/cli.ts#serve", "src/server/server.ts#actOnDiffs", "src/server/server.ts#createServer" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:24" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/server/server.ts#readGraph", "src/server/server.ts#readDrift", "src/topology/streams.ts#writeReverted", "fs.mkdirSync() at src/topology/streams.ts:26" ]
+
+[[derived.functions.return_fields]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "name"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "contracts"
+type = "ContractDoc[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "edges"
+type = "GraphEdge[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "drift"
+type = "Drift"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "stale"
+type = "string[]"
+optional = false
+
+[[derived.functions]]
+name = "readDrift"
+exported = false
+line = 43
+signature = "(root: string, contracts: ContractDoc[]): import(\"/Users/akaisenghor/Projects/patchbay/src/drift\").Drift"
+returns = "Drift"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/drift.ts#computeDrift", "src/drift.ts#contractDrift", "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted" ]
+called_by = [ "src/server/server.ts#readGraph" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "contracts"
+type = "ContractDoc[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/server/server.ts#readDrift", "src/topology/streams.ts#readReverted", "fs.existsSync() at src/topology/streams.ts:15" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/server/server.ts#readDrift", "src/topology/streams.ts#writeReverted", "fs.mkdirSync() at src/topology/streams.ts:26" ]
+
+[[derived.functions.return_fields]]
+name = "staged"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "broken"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions]]
+name = "actOnDiffs"
+exported = true
+line = 52
+signature = "(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]"
+returns = "string[]"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/server/server.ts#readGraph", "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted", "src/topology/write.ts#acceptDiffs" ]
+called_by = [ "src/server/server.ts#createServer" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "action"
+type = "\"accept\" | \"revert\""
+optional = false
+
+[[derived.functions.params]]
+name = "ids"
+type = "string[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/server/server.ts#actOnDiffs", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:24" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/server/server.ts#actOnDiffs", "src/topology/streams.ts#writeReverted", "fs.mkdirSync() at src/topology/streams.ts:26" ]
+
+[[derived.functions]]
+name = "createServer"
+exported = true
+line = 86
+signature = "(opts: ServerOptions): http.Server"
+returns = "http.Server<typeof http.IncomingMessage, typeof http.ServerResponse>"
+side_effects = [ "fs_read", "fs_write", "clock" ]
+calls = [ "src/server/events.ts#EventHub.attach", "src/server/events.ts#EventHub.send", "src/server/server.ts#actOnDiffs", "src/server/server.ts#readGraph" ]
+called_by = [ "src/cli.ts#serve" ]
+
+[[derived.functions.params]]
+name = "opts"
+type = "ServerOptions"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "uiDir"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "port"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "host"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "events"
+type = "EventHub | undefined"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/server/server.ts#createServer", "fs.existsSync() at src/server/server.ts:156" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/server/server.ts#createServer", "src/server/server.ts#readGraph", "src/server/server.ts#readDrift", "src/topology/streams.ts#writeReverted", "fs.mkdirSync() at src/topology/streams.ts:26" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/server/server.ts#createServer", "new Date() at src/server/server.ts:125" ]
+
+[[derived.functions]]
+name = "listen"
+exported = true
+line = 167
+signature = "(server: http.Server, port: number, host?: string): Promise<number>"
+returns = "Promise<number>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/cli.ts#serve" ]
+
+[[derived.functions.params]]
+name = "server"
+type = "http.Server<typeof http.IncomingMessage, typeof http.ServerResponse>"
+optional = false
+
+[[derived.functions.params]]
+name = "port"
+type = "number"
+optional = false
+
+[[derived.functions.params]]
+name = "host"
+type = "string"
+optional = true
+
+[[derived.exports]]
+name = "readGraph"
+kind = "function"
+signature = "(root: string): GraphPayload"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.exports]]
+name = "actOnDiffs"
+kind = "function"
+signature = "(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.exports]]
+name = "createServer"
+kind = "function"
+signature = "(opts: ServerOptions): Server<typeof IncomingMessage, typeof ServerResponse>"
+side_effects = [ "fs_read", "fs_write", "clock" ]
+
+[[derived.exports]]
+name = "listen"
+kind = "function"
+signature = "(server: Server<typeof IncomingMessage, typeof ServerResponse>, port: number, host?: string): Promise<number>"
+
+[[derived.exports]]
+name = "ServerOptions"
+kind = "interface"

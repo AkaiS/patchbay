@@ -1,0 +1,206 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-extract-index"
+source = "src/extract/index.ts"
+title = ""
+purpose = ""
+side_effects_declared = [ "fs_read" ]
+exports_declared = [ "extract(rootDir: string): Extraction" ]
+invariants = []
+
+[derived]
+uses = [ "src/effects/table.ts#loadEffectTable", "src/extract/effects.ts#analyzeEffects", "src/extract/exports.ts#extractExports", "src/extract/functions.ts#extractFunctions", "src/extract/imports.ts#extractImports", "src/extract/tests.ts#extractTestIds", "src/program.ts#Project", "src/program.ts#loadProject", "src/types.ts#Extraction", "src/types.ts#FileExtraction", "src/types.ts#ImportEdge", "src/types.ts#sortEffects" ]
+imports = [ "src/effects/table.ts", "src/extract/effects.ts", "src/extract/exports.ts", "src/extract/functions.ts", "src/extract/imports.ts", "src/extract/tests.ts", "src/program.ts", "src/types.ts" ]
+external_imports = [ "node:crypto", "typescript" ]
+side_effects = [ "fs_read" ]
+state_types = []
+tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > gives a barrel's effect diff the cause from the file it re-exports", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/extract.test.ts > extract: basic fixture > creates one contract per source file and excludes tests, test helpers and .d.ts files", "test/extract.test.ts > extract: basic fixture > credits a barrel that no test imports with the tests of the files it re-exports from", "test/extract.test.ts > extract: basic fixture > credits a test that imports through a barrel to both the barrel and the declaring file", "test/extract.test.ts > extract: basic fixture > detects direct fs effects, including renamed named imports", "test/extract.test.ts > extract: basic fixture > detects global fetch and process.env", "test/extract.test.ts > extract: basic fixture > extracts signatures and state types", "test/extract.test.ts > extract: basic fixture > follows a function passed into a module-level constructed value", "test/extract.test.ts > extract: basic fixture > links test IDs to the source files their test file imports", "test/extract.test.ts > extract: basic fixture > matches methods on typed client instances by the declaring module", "test/extract.test.ts > extract: basic fixture > propagates effects through calls, callbacks passed by reference, and this-methods", "test/extract.test.ts > extract: basic fixture > records re-exports and import edges, marking type-only imports", "test/extract.test.ts > extract: basic fixture > reports pure functions as having no effects", "test/extract.test.ts > extract: basic fixture > traces a client built from an uninstalled module through a local default export", "test/extract.test.ts > extract: function contracts > expands the fields of an awaited object return type", "test/extract.test.ts > extract: function contracts > lists exported and internal functions, including class methods", "test/extract.test.ts > extract: function contracts > records callers and callees, but not imports or re-exports", "test/extract.test.ts > extract: function contracts > records inputs and output", "test/extract.test.ts > extract: function contracts > records the call path that causes each effect, through module-level values", "test/extract.test.ts > extract: function contracts > records the project symbols a file uses, resolved through barrels", "test/extract.test.ts > extract: monorepo fixture > detects effects from an import whose package is not installed", "test/extract.test.ts > extract: monorepo fixture > resolves workspace package imports to source and propagates effects across packages", "test/extract.test.ts > writeTopology > writes contract files and graph.json, and keeps authored fields on re-run", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/" ]
+source_hash = "sha256:3caf42bb5fa47a73eed952e5698605deea566af38dc8692ef605298ee5f293ab"
+
+[[derived.functions]]
+name = "importedSymbols"
+exported = false
+line = 16
+signature = "(sf: ts.SourceFile, project: Project): { file: string; name: string; }[]"
+returns = "{ file: string; name: string; }[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/extract/index.ts#extract" ]
+
+[[derived.functions.params]]
+name = "sf"
+type = "ts.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "ts.SyntaxKind.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "statements"
+type = "ts.NodeArray<ts.Statement>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "endOfFileToken"
+type = "ts.Token<ts.SyntaxKind.EndOfFileToken>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileName"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "amdDependencies"
+type = "readonly ts.AmdDependency[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "moduleName"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "referencedFiles"
+type = "readonly ts.FileReference[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "typeReferenceDirectives"
+type = "readonly ts.FileReference[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "libReferenceDirectives"
+type = "readonly ts.FileReference[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "languageVariant"
+type = "ts.LanguageVariant"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "isDeclarationFile"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "hasNoDefaultLib"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "languageVersion"
+type = "ts.ScriptTarget"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "impliedNodeFormat"
+type = "ts.ResolutionMode"
+optional = true
+
+[[derived.functions.params]]
+name = "project"
+type = "Project"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "program"
+type = "ts.Program"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "checker"
+type = "ts.TypeChecker"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "sources"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "tests"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "workspace"
+type = "WorkspacePackage[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "rel"
+type = "(abs: string) => string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "resolve"
+type = "(specifier: string, containingFile: string) => string | undefined"
+optional = false
+
+[[derived.functions]]
+name = "extract"
+exported = true
+line = 44
+signature = "(rootDir: string): Extraction"
+returns = "Extraction"
+side_effects = [ "fs_read" ]
+calls = [ "src/effects/table.ts#loadEffectTable", "src/extract/effects.ts#analyzeEffects", "src/extract/exports.ts#extractExports", "src/extract/functions.ts#extractFunctions", "src/extract/imports.ts#extractImports", "src/extract/index.ts#importedSymbols", "src/extract/tests.ts#extractTestIds", "src/program.ts#loadProject", "src/types.ts#sortEffects" ]
+called_by = [ "src/cli.ts#init", "src/watcher.ts#refresh" ]
+
+[[derived.functions.params]]
+name = "rootDir"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/extract/index.ts#extract", "src/effects/table.ts#loadEffectTable", "fs.existsSync() at src/effects/table.ts:91" ]
+
+[[derived.functions.return_fields]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "files"
+type = "FileExtraction[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "edges"
+type = "ImportEdge[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "testFiles"
+type = "string[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "testCount"
+type = "number"
+optional = false
+
+[[derived.exports]]
+name = "extract"
+kind = "function"
+signature = "(rootDir: string): Extraction"
+side_effects = [ "fs_read" ]

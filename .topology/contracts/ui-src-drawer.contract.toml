@@ -1,0 +1,434 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-drawer"
+source = "ui/src/Drawer.tsx"
+title = ""
+purpose = ""
+side_effects_declared = [ "net_out" ]
+exports_declared = [ "Drawer(props: DrawerProps): Element", "interface DrawerProps", "type DrawerTarget" ]
+invariants = []
+
+[derived]
+uses = [ "src/server/api.ts#RawPayload", "src/types.ts#FunctionContract", "src/types.ts#ParamInfo", "src/types.ts#TypeField", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#FunctionRef", "ui/src/graph.ts#ModuleContract", "ui/src/graph.ts#functionStatus", "ui/src/graph.ts#splitId" ]
+imports = [ "src/server/api.ts", "src/types.ts", "ui/src/effects.tsx", "ui/src/graph.ts" ]
+external_imports = [ "react" ]
+side_effects = [ "net_out" ]
+state_types = []
+tests = []
+source_hash = "sha256:5763e8adc57a54e559f6f13b1b142b544dabc30ecfc30480f41ce2c9fb8c1dee"
+
+[[derived.functions]]
+name = "FnLink"
+exported = false
+line = 30
+signature = "({ id, fns, open }: { id: string; fns: Map<string, FunctionRef>; open: DrawerProps[\"open\"]; }): import(\"/Users/akaiseng…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/graph.ts#splitId" ]
+called_by = [ "ui/src/Drawer.tsx#FunctionView" ]
+
+[[derived.functions.params]]
+name = "{ id, fns, open }"
+type = "{ id: string; fns: Map<string, FunctionRef>; open: DrawerProps[\"open\"]; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fns"
+type = "Map<string, FunctionRef>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "open"
+type = "(target: DrawerTarget) => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "Fields"
+exported = false
+line = 47
+signature = "({ fields }: { fields?: TypeField[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\")…"
+returns = "React.JSX.Element | null"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#Param" ]
+
+[[derived.functions.params]]
+name = "{ fields }"
+type = "{ fields?: TypeField[]; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fields"
+type = "TypeField[] | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "Param"
+exported = false
+line = 63
+signature = "({ p }: { p: ParamInfo; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/Drawer.tsx#Fields" ]
+called_by = [ "ui/src/Drawer.tsx#FunctionView" ]
+
+[[derived.functions.params]]
+name = "{ p }"
+type = "{ p: ParamInfo; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "p"
+type = "ParamInfo"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "FunctionView"
+exported = false
+line = 75
+signature = "({ fnRef, props }: { fnRef: FunctionRef; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modu…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/Drawer.tsx#Fields", "ui/src/Drawer.tsx#FnLink", "ui/src/Drawer.tsx#Param", "ui/src/Drawer.tsx#SourceLink", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#functionStatus" ]
+called_by = [ "ui/src/Drawer.tsx#Drawer" ]
+
+[[derived.functions.params]]
+name = "{ fnRef, props }"
+type = "{ fnRef: FunctionRef; props: DrawerProps; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fnRef"
+type = "FunctionRef"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "props"
+type = "DrawerProps"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "SourceLink"
+exported = false
+line = 178
+signature = "({ source, props }: { source: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules…"
+returns = "React.JSX.Element | null"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/Drawer.tsx#FunctionView" ]
+
+[[derived.functions.params]]
+name = "{ source, props }"
+type = "{ source: string; props: DrawerProps; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "props"
+type = "DrawerProps"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "ModuleView"
+exported = false
+line = 188
+signature = "({ path, props }: { path: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@ty…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/effects.tsx#EffectChips" ]
+called_by = [ "ui/src/Drawer.tsx#Drawer" ]
+
+[[derived.functions.params]]
+name = "{ path, props }"
+type = "{ path: string; props: DrawerProps; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "path"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "props"
+type = "DrawerProps"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "RawView"
+exported = false
+line = 277
+signature = "({ id, kind, line }: { id: string; kind: \"contract\" | \"source\"; line?: number; }): import(\"/Users/akaisenghor/Projects/…"
+returns = "React.JSX.Element"
+side_effects = [ "net_out" ]
+calls = []
+called_by = [ "ui/src/Drawer.tsx#Drawer" ]
+
+[[derived.functions.params]]
+name = "{ id, kind, line }"
+type = "{ id: string; kind: \"contract\" | \"source\"; line?: number; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "\"source\" | \"contract\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "line"
+type = "number | undefined"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "net_out"
+path = [ "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:284" ]
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "Drawer"
+exported = true
+line = 309
+signature = "(props: DrawerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+returns = "React.JSX.Element"
+side_effects = [ "net_out" ]
+calls = [ "ui/src/Drawer.tsx#ClassOrValueView", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView", "ui/src/Drawer.tsx#RawView", "ui/src/graph.ts#splitId" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "props"
+type = "DrawerProps"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "target"
+type = "DrawerTarget"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fns"
+type = "Map<string, FunctionRef>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "moduleAt"
+type = "(path: string) => ModuleContract"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "moduleOfFile"
+type = "(source: string) => ModuleContract"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contractIdOf"
+type = "(source: string) => string | undefined"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "open"
+type = "(target: DrawerTarget) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "onClose"
+type = "() => void"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "net_out"
+path = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:284" ]
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "ClassOrValueView"
+exported = false
+line = 363
+signature = "({ id, props }: { id: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/graph.ts#splitId" ]
+called_by = [ "ui/src/Drawer.tsx#Drawer" ]
+
+[[derived.functions.params]]
+name = "{ id, props }"
+type = "{ id: string; props: DrawerProps; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "props"
+type = "DrawerProps"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "Drawer"
+kind = "function"
+signature = "(props: DrawerProps): Element"
+side_effects = [ "net_out" ]
+
+[[derived.exports]]
+name = "DrawerTarget"
+kind = "type"
+
+[[derived.exports]]
+name = "DrawerProps"
+kind = "interface"

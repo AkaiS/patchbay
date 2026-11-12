@@ -1,0 +1,121 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-cli"
+source = "src/cli.ts"
+title = ""
+purpose = ""
+side_effects_declared = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+exports_declared = []
+invariants = []
+
+[derived]
+uses = [ "src/extract/index.ts#extract", "src/server/events.ts#EventHub", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#writeTopology", "src/types.ts#EFFECTS", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
+exports = []
+imports = [ "src/extract/index.ts", "src/server/events.ts", "src/server/server.ts", "src/topology/write.ts", "src/types.ts", "src/watcher.ts" ]
+external_imports = [ "node:child_process", "node:fs", "node:path" ]
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+state_types = []
+tests = []
+source_hash = "sha256:f2d0a1c7620d3cbc8865f4b075104eb706584813655e3ee4b1d2930df806cfc1"
+
+[[derived.functions]]
+name = "init"
+exported = false
+line = 19
+signature = "(dir: string): void"
+returns = "void"
+side_effects = [ "fs_read", "fs_write", "clock" ]
+calls = [ "src/extract/index.ts#extract", "src/topology/write.ts#writeTopology" ]
+called_by = [ "src/cli.ts#(top level)", "src/cli.ts#serve" ]
+
+[[derived.functions.params]]
+name = "dir"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:76" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:69" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:20" ]
+
+[[derived.functions]]
+name = "serve"
+exported = false
+line = 44
+signature = "(dir: string, port: number, open: boolean): Promise<void>"
+returns = "Promise<void>"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+calls = [ "src/cli.ts#init", "src/server/events.ts#EventHub.send", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
+called_by = [ "src/cli.ts#(top level)" ]
+
+[[derived.functions.params]]
+name = "dir"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "port"
+type = "number"
+optional = false
+
+[[derived.functions.params]]
+name = "open"
+type = "boolean"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:45" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/cli.ts#serve", "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:69" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:76" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts:20" ]
+
+[[derived.functions]]
+name = "flag"
+exported = false
+line = 81
+signature = "(name: string): true | undefined"
+returns = "true | undefined"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/cli.ts#(top level)" ]
+
+[[derived.functions.params]]
+name = "name"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "option"
+exported = false
+line = 87
+signature = "(name: string): string | undefined"
+returns = "string | undefined"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/cli.ts#(top level)" ]
+
+[[derived.functions.params]]
+name = "name"
+type = "string"
+optional = false

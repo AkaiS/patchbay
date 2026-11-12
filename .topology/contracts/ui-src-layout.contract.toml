@@ -1,0 +1,338 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-layout"
+source = "ui/src/layout.ts"
+title = ""
+purpose = ""
+side_effects_declared = []
+exports_declared = [ "collapseInPlace(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: string[]): Map<string, Pos>", "computeFrames(openFolders: string[], children: (folder: string) => { cards: string[]; folders: string[]; }, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>", "const FRAME_INSET: { left: number; right: number; top: number; bottom: number; }", "expandInPlace(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: string[], internalEdges: { from: string; to: string; }[], kept: string[]): Map<string, Pos>", "interface Box", "interface LayoutLevel", "interface Pos", "layoutLR(boxes: Box[], edges: { from: string; to: string; }[]): Map<string, Pos>", "layoutNested(level: LayoutLevel): Map<string, Pos>", "resizeInPlace(prev: Map<string, Pos>, oldHeight: (key: string) => number, sizeOf: (key: string) => Size, columnOf: (key: string) => { x: number; width: number; }): Map<string, Pos>", "type Rect", "type Size" ]
+invariants = []
+
+[derived]
+uses = []
+imports = []
+external_imports = [ "@dagrejs/dagre" ]
+side_effects = []
+state_types = []
+tests = [ "test/layout.test.ts > collapseInPlace > restores every card's position after expanding and collapsing the same folder", "test/layout.test.ts > expandInPlace > does not move cards above the folder in its column", "test/layout.test.ts > expandInPlace > pushes cards below and to the right past the frame", "test/layout.test.ts > expandInPlace > puts the folder's frame where the folder card was", "test/layout.test.ts > layoutNested > keeps a folder's cards inside its frame and no other card inside it", "test/layout.test.ts > resizeInPlace > clears the whole x-range it is given, e.g. an enclosing frame", "test/layout.test.ts > resizeInPlace > moves cards below a taller card in its column down by the extra height" ]
+source_hash = "sha256:15ec73ef321ed463651baed3f9c1c09ea29be75377b19cabe924745c41a46af5"
+
+[[derived.functions]]
+name = "layoutLR"
+exported = true
+line = 21
+signature = "(boxes: Box[], edges: { from: string; to: string; }[]): Map<string, Pos>"
+returns = "Map<string, Pos>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/layout.ts#normalised" ]
+
+[[derived.functions.params]]
+name = "boxes"
+type = "Box[]"
+optional = false
+
+[[derived.functions.params]]
+name = "edges"
+type = "{ from: string; to: string; }[]"
+optional = false
+
+[[derived.functions]]
+name = "normalised"
+exported = false
+line = 38
+signature = "(boxes: Box[], edges: { from: string; to: string; }[]): { pos: Map<string, Pos>; size: Size; }"
+returns = "{ pos: Map<string, Pos>; size: Size; }"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/layout.ts#layoutLR" ]
+called_by = [ "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested" ]
+
+[[derived.functions.params]]
+name = "boxes"
+type = "Box[]"
+optional = false
+
+[[derived.functions.params]]
+name = "edges"
+type = "{ from: string; to: string; }[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "pos"
+type = "Map<string, Pos>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "size"
+type = "Size"
+optional = false
+
+[[derived.functions]]
+name = "layoutNested"
+exported = true
+line = 70
+signature = "(level: LayoutLevel): Map<string, Pos>"
+returns = "Map<string, Pos>"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/layout.ts#normalised" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "level"
+type = "LayoutLevel"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cards"
+type = "Box[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "blocks"
+type = "{ key: string; level: LayoutLevel; }[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "edges"
+type = "{ from: string; to: string; }[]"
+optional = false
+
+[[derived.functions]]
+name = "computeFrames"
+exported = true
+line = 118
+signature = "(openFolders: string[], children: (folder: string) => { cards: string[]; folders: string[]; }, positions: Map<string, P…"
+returns = "Map<string, Rect>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#framesOf" ]
+
+[[derived.functions.params]]
+name = "openFolders"
+type = "string[]"
+optional = false
+
+[[derived.functions.params]]
+name = "children"
+type = "(folder: string) => { cards: string[]; folders: string[]; }"
+optional = false
+
+[[derived.functions.params]]
+name = "positions"
+type = "Map<string, Pos>"
+optional = false
+
+[[derived.functions.params]]
+name = "sizeOf"
+type = "(key: string) => Size"
+optional = false
+
+[[derived.functions]]
+name = "shiftAround"
+exported = false
+line = 156
+signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, kept: string[], from: Rect, dx: number, dy: number): Map<string…"
+returns = "Map<string, Pos>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/layout.ts#expandInPlace" ]
+
+[[derived.functions.params]]
+name = "prev"
+type = "Map<string, Pos>"
+optional = false
+
+[[derived.functions.params]]
+name = "sizeOf"
+type = "(key: string) => Size"
+optional = false
+
+[[derived.functions.params]]
+name = "kept"
+type = "string[]"
+optional = false
+
+[[derived.functions.params]]
+name = "from"
+type = "Rect"
+optional = false
+
+[[derived.functions.params]]
+name = "dx"
+type = "number"
+optional = false
+
+[[derived.functions.params]]
+name = "dy"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "expandInPlace"
+exported = true
+line = 184
+signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: string[], internalEdges: { from: string;…"
+returns = "Map<string, Pos>"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/layout.ts#normalised", "ui/src/layout.ts#shiftAround" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "prev"
+type = "Map<string, Pos>"
+optional = false
+
+[[derived.functions.params]]
+name = "sizeOf"
+type = "(key: string) => Size"
+optional = false
+
+[[derived.functions.params]]
+name = "anchor"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "added"
+type = "string[]"
+optional = false
+
+[[derived.functions.params]]
+name = "internalEdges"
+type = "{ from: string; to: string; }[]"
+optional = false
+
+[[derived.functions.params]]
+name = "kept"
+type = "string[]"
+optional = false
+
+[[derived.functions]]
+name = "collapseInPlace"
+exported = true
+line = 212
+signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: string[]): Map<string, …"
+returns = "Map<string, Pos>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "prev"
+type = "Map<string, Pos>"
+optional = false
+
+[[derived.functions.params]]
+name = "sizeOf"
+type = "(key: string) => Size"
+optional = false
+
+[[derived.functions.params]]
+name = "frame"
+type = "Rect"
+optional = false
+
+[[derived.functions.params]]
+name = "replacement"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "kept"
+type = "string[]"
+optional = false
+
+[[derived.functions]]
+name = "resizeInPlace"
+exported = true
+line = 248
+signature = "(prev: Map<string, Pos>, oldHeight: (key: string) => number, sizeOf: (key: string) => Size, columnOf: (key: string) => …"
+returns = "Map<string, Pos>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "prev"
+type = "Map<string, Pos>"
+optional = false
+
+[[derived.functions.params]]
+name = "oldHeight"
+type = "(key: string) => number"
+optional = false
+
+[[derived.functions.params]]
+name = "sizeOf"
+type = "(key: string) => Size"
+optional = false
+
+[[derived.functions.params]]
+name = "columnOf"
+type = "(key: string) => { x: number; width: number; }"
+optional = false
+
+[[derived.exports]]
+name = "layoutLR"
+kind = "function"
+signature = "(boxes: Box[], edges: { from: string; to: string; }[]): Map<string, Pos>"
+
+[[derived.exports]]
+name = "layoutNested"
+kind = "function"
+signature = "(level: LayoutLevel): Map<string, Pos>"
+
+[[derived.exports]]
+name = "computeFrames"
+kind = "function"
+signature = "(openFolders: string[], children: (folder: string) => { cards: string[]; folders: string[]; }, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>"
+
+[[derived.exports]]
+name = "expandInPlace"
+kind = "function"
+signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: string[], internalEdges: { from: string; to: string; }[], kept: string[]): Map<string, Pos>"
+
+[[derived.exports]]
+name = "collapseInPlace"
+kind = "function"
+signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: string[]): Map<string, Pos>"
+
+[[derived.exports]]
+name = "resizeInPlace"
+kind = "function"
+signature = "(prev: Map<string, Pos>, oldHeight: (key: string) => number, sizeOf: (key: string) => Size, columnOf: (key: string) => { x: number; width: number; }): Map<string, Pos>"
+
+[[derived.exports]]
+name = "Box"
+kind = "interface"
+
+[[derived.exports]]
+name = "Pos"
+kind = "interface"
+
+[[derived.exports]]
+name = "Size"
+kind = "type"
+
+[[derived.exports]]
+name = "Rect"
+kind = "type"
+
+[[derived.exports]]
+name = "FRAME_INSET"
+kind = "const"
+signature = "{ left: number; right: number; top: number; bottom: number; }"
+
+[[derived.exports]]
+name = "LayoutLevel"
+kind = "interface"

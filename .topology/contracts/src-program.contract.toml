@@ -1,0 +1,199 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-program"
+source = "src/program.ts"
+title = ""
+purpose = ""
+side_effects_declared = [ "fs_read" ]
+exports_declared = [ "interface Project", "loadProject(rootDir: string): Project" ]
+invariants = []
+
+[derived]
+uses = [ "src/workspace.ts#WorkspacePackage", "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#relPath", "src/workspace.ts#resolveWorkspaceImport", "src/workspace.ts#toPosix", "src/workspace.ts#walkRepo" ]
+imports = [ "src/workspace.ts" ]
+external_imports = [ "node:fs", "node:path", "typescript" ]
+side_effects = [ "fs_read" ]
+state_types = []
+tests = []
+source_hash = "sha256:4c4cec484aaac1b0784c7ee333e28e3d13d6e13154eab379b3031164f4f6da4c"
+
+[[derived.functions]]
+name = "extensionOf"
+exported = false
+line = 27
+signature = "(file: string): ts.Extension"
+returns = "ts.Extension"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/program.ts#loadProject" ]
+
+[[derived.functions.params]]
+name = "file"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "compilerOptionsFor"
+exported = false
+line = 34
+signature = "(root: string): ts.CompilerOptions"
+returns = "ts.CompilerOptions"
+side_effects = [ "fs_read" ]
+calls = []
+called_by = [ "src/program.ts#loadProject" ]
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/program.ts#compilerOptionsFor", "fs.existsSync() at src/program.ts:37" ]
+
+[[derived.functions.return_fields]]
+name = "allowImportingTsExtensions"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "allowJs"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "allowArbitraryExtensions"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "allowSyntheticDefaultImports"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "allowUmdGlobalAccess"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "allowUnreachableCode"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "allowUnusedLabels"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "alwaysStrict"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "baseUrl"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "charset"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "checkJs"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "customConditions"
+type = "string[] | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "declaration"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "declarationMap"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "emitDeclarationOnly"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions]]
+name = "loadProject"
+exported = true
+line = 61
+signature = "(rootDir: string): Project"
+returns = "Project"
+side_effects = [ "fs_read" ]
+calls = [ "src/program.ts#compilerOptionsFor", "src/program.ts#extensionOf", "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#relPath", "src/workspace.ts#resolveWorkspaceImport", "src/workspace.ts#toPosix", "src/workspace.ts#walkRepo" ]
+called_by = [ "src/extract/index.ts#extract" ]
+
+[[derived.functions.params]]
+name = "rootDir"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/program.ts#loadProject", "src/workspace.ts#walkRepo", "fs.readdirSync() at src/workspace.ts:60" ]
+
+[[derived.functions.return_fields]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "program"
+type = "ts.Program"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "checker"
+type = "ts.TypeChecker"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "sources"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "tests"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "workspace"
+type = "WorkspacePackage[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "rel"
+type = "(abs: string) => string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "resolve"
+type = "(specifier: string, containingFile: string) => string | undefined"
+optional = false
+
+[[derived.exports]]
+name = "loadProject"
+kind = "function"
+signature = "(rootDir: string): Project"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "Project"
+kind = "interface"

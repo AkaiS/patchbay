@@ -2,6 +2,21 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "patchbay-self",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "tsx",
+        "watch",
+        "--clear-screen=false",
+        "src/cli.ts",
+        ".",
+        "--port",
+        "4871",
+        "--no-open"
+      ],
+      "port": 4871
+    },
+    {
       "name": "patchbay-changesets",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

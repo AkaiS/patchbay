@@ -1,0 +1,191 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-extract-imports"
+source = "src/extract/imports.ts"
+title = ""
+purpose = ""
+side_effects_declared = []
+exports_declared = [ "extractImports(sf: SourceFile, project: Project): FileImports", "interface FileImports" ]
+invariants = []
+
+[derived]
+uses = [ "src/program.ts#Project" ]
+imports = [ "src/program.ts" ]
+external_imports = [ "node:module", "typescript" ]
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:a2698a0b2bdc26ab4291b50ed126d3539d28cee3868a55dd7fcba6e4724aa78d"
+
+[[derived.functions]]
+name = "packageName"
+exported = false
+line = 14
+signature = "(specifier: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/extract/imports.ts#extractImports" ]
+
+[[derived.functions.params]]
+name = "specifier"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "extractImports"
+exported = true
+line = 21
+signature = "(sf: ts.SourceFile, project: Project): FileImports"
+returns = "FileImports"
+side_effects = []
+effect_paths = []
+calls = [ "src/extract/imports.ts#packageName" ]
+called_by = [ "src/extract/index.ts#extract" ]
+
+[[derived.functions.params]]
+name = "sf"
+type = "ts.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "ts.SyntaxKind.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "statements"
+type = "ts.NodeArray<ts.Statement>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "endOfFileToken"
+type = "ts.Token<ts.SyntaxKind.EndOfFileToken>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "fileName"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "amdDependencies"
+type = "readonly ts.AmdDependency[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "moduleName"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "referencedFiles"
+type = "readonly ts.FileReference[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "typeReferenceDirectives"
+type = "readonly ts.FileReference[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "libReferenceDirectives"
+type = "readonly ts.FileReference[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "languageVariant"
+type = "ts.LanguageVariant"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "isDeclarationFile"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "hasNoDefaultLib"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "languageVersion"
+type = "ts.ScriptTarget"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "impliedNodeFormat"
+type = "ts.ResolutionMode"
+optional = true
+
+[[derived.functions.params]]
+name = "project"
+type = "Project"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "program"
+type = "ts.Program"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "checker"
+type = "ts.TypeChecker"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "sources"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "tests"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "workspace"
+type = "WorkspacePackage[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "rel"
+type = "(abs: string) => string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "resolve"
+type = "(specifier: string, containingFile: string) => string | undefined"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "local"
+type = "Map<string, boolean>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "external"
+type = "string[]"
+optional = false
+
+[[derived.exports]]
+name = "extractImports"
+kind = "function"
+signature = "(sf: SourceFile, project: Project): FileImports"
+
+[[derived.exports]]
+name = "FileImports"
+kind = "interface"

@@ -1,0 +1,168 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-stagedpanel"
+source = "ui/src/StagedPanel.tsx"
+title = ""
+purpose = ""
+side_effects_declared = []
+exports_declared = [ "StagedPanel(props: StagedPanelProps): Element", "interface StagedPanelProps" ]
+invariants = []
+
+[derived]
+uses = [ "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#ContractDoc" ]
+imports = [ "src/drift.ts", "src/server/api.ts" ]
+external_imports = []
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:4fd3825dcdc78839a1ca1ba69316f159f4c7f10262891c8580c0cbfeed863493"
+
+[[derived.functions]]
+name = "shortName"
+exported = false
+line = 20
+signature = "(step: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/StagedPanel.tsx#Line" ]
+
+[[derived.functions.params]]
+name = "step"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "Line"
+exported = false
+line = 22
+signature = "({ d, broken, props }: { d: StagedDiff; broken: boolean; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projec…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/StagedPanel.tsx#shortName" ]
+called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
+
+[[derived.functions.params]]
+name = "{ d, broken, props }"
+type = "{ d: StagedDiff; broken: boolean; props: StagedPanelProps; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "d"
+type = "StagedDiff"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "broken"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "props"
+type = "StagedPanelProps"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "causeGroups"
+exported = false
+line = 49
+signature = "(staged: StagedDiff[]): Group[]"
+returns = "Group[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
+
+[[derived.functions.params]]
+name = "staged"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions]]
+name = "StagedPanel"
+exported = true
+line = 62
+signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/StagedPanel.tsx#Line", "ui/src/StagedPanel.tsx#causeGroups" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+
+[[derived.functions.params]]
+name = "props"
+type = "StagedPanelProps"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "drift"
+type = "Drift"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "contracts"
+type = "Map<string, ContractDoc>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "accept"
+type = "(ids: string[]) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "revert"
+type = "(ids: string[]) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "reveal"
+type = "(contractId: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "onClose"
+type = "() => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "StagedPanel"
+kind = "function"
+signature = "(props: StagedPanelProps): Element"
+
+[[derived.exports]]
+name = "StagedPanelProps"
+kind = "interface"

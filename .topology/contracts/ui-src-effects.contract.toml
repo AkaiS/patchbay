@@ -1,0 +1,112 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-effects"
+source = "ui/src/effects.tsx"
+title = ""
+purpose = ""
+side_effects_declared = []
+exports_declared = [ "EffectChips({ effects, empty }: { effects: string[]; empty?: string | undefined; }): Element", "MiniEffects({ effects }: { effects: string[]; }): Element", "const EFFECT_LEGEND: { group: string; label: string; }[]" ]
+invariants = []
+
+[derived]
+uses = [ "src/types.ts#Effect" ]
+imports = [ "src/types.ts" ]
+external_imports = []
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:29c6819467520e9fedcaf2cc9eff458503a880d166fe0e76acc09e3108727a72"
+
+[[derived.functions]]
+name = "EffectChips"
+exported = true
+line = 27
+signature = "({ effects, empty }: { effects: string[]; empty?: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView" ]
+
+[[derived.functions.params]]
+name = "{ effects, empty = \"no side effects\" }"
+type = "{ effects: string[]; empty?: string; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "effects"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "empty"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "MiniEffects"
+exported = true
+line = 53
+signature = "({ effects }: { effects: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").J…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/cards.tsx#Rows" ]
+
+[[derived.functions.params]]
+name = "{ effects }"
+type = "{ effects: string[]; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "effects"
+type = "string[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "EffectChips"
+kind = "function"
+signature = "({ effects, empty }: { effects: string[]; empty?: string | undefined; }): Element"
+
+[[derived.exports]]
+name = "MiniEffects"
+kind = "function"
+signature = "({ effects }: { effects: string[]; }): Element"
+
+[[derived.exports]]
+name = "EFFECT_LEGEND"
+kind = "const"
+signature = "{ group: string; label: string; }[]"

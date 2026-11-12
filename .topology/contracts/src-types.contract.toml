@@ -1,0 +1,101 @@
+# Patchbay Contract Node.
+# Authored fields (above [derived]) change only through accepted staged diffs.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-types"
+source = "src/types.ts"
+title = ""
+purpose = ""
+side_effects_declared = []
+exports_declared = [ "const EFFECTS: readonly [\"db_read\", \"db_write\", \"net_out\", \"fs_read\", \"fs_write\", \"env_read\", \"process_spawn\", \"clock\", \"random\"]", "interface ContractDerived", "interface EffectPath", "interface ExportInfo", "interface Extraction", "interface FileExtraction", "interface FunctionContract", "interface ImportEdge", "interface ParamInfo", "interface StateType", "interface TypeField", "sortEffects(effects: Iterable<\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\">): (\"db_read\" | \"db_write\" | ... 6 more ... | \"random\")[]", "type Effect", "type ExportKind" ]
+invariants = []
+
+[derived]
+uses = []
+imports = []
+external_imports = []
+side_effects = []
+tests = [ "test/extract.test.ts > extract: basic fixture > creates one contract per source file and excludes tests, test helpers and .d.ts files", "test/extract.test.ts > extract: basic fixture > credits a barrel that no test imports with the tests of the files it re-exports from", "test/extract.test.ts > extract: basic fixture > credits a test that imports through a barrel to both the barrel and the declaring file", "test/extract.test.ts > extract: basic fixture > detects direct fs effects, including renamed named imports", "test/extract.test.ts > extract: basic fixture > detects global fetch and process.env", "test/extract.test.ts > extract: basic fixture > extracts signatures and state types", "test/extract.test.ts > extract: basic fixture > follows a function passed into a module-level constructed value", "test/extract.test.ts > extract: basic fixture > links test IDs to the source files their test file imports", "test/extract.test.ts > extract: basic fixture > matches methods on typed client instances by the declaring module", "test/extract.test.ts > extract: basic fixture > propagates effects through calls, callbacks passed by reference, and this-methods", "test/extract.test.ts > extract: basic fixture > records re-exports and import edges, marking type-only imports", "test/extract.test.ts > extract: basic fixture > reports pure functions as having no effects", "test/extract.test.ts > extract: basic fixture > traces a client built from an uninstalled module through a local default export", "test/extract.test.ts > extract: function contracts > expands the fields of an awaited object return type", "test/extract.test.ts > extract: function contracts > lists exported and internal functions, including class methods", "test/extract.test.ts > extract: function contracts > records callers and callees, but not imports or re-exports", "test/extract.test.ts > extract: function contracts > records inputs and output", "test/extract.test.ts > extract: function contracts > records the call path that causes each effect, through module-level values", "test/extract.test.ts > extract: function contracts > records the project symbols a file uses, resolved through barrels", "test/extract.test.ts > extract: monorepo fixture > detects effects from an import whose package is not installed", "test/extract.test.ts > extract: monorepo fixture > resolves workspace package imports to source and propagates effects across packages", "test/extract.test.ts > writeTopology > writes contract files and graph.json, and keeps authored fields on re-run" ]
+source_hash = "sha256:069174fff1bccba3d79c02cdb597e5dcf3a7ea20d8e92f2421d78c794562c3e4"
+
+[[derived.functions]]
+name = "sortEffects"
+exported = true
+line = 111
+signature = "(effects: Iterable<Effect>): Effect[]"
+returns = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/extract/exports.ts#extractExports", "src/extract/functions.ts#extractFunctions", "src/extract/index.ts#extract" ]
+
+[[derived.functions.params]]
+name = "effects"
+type = "Iterable<\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random…"
+optional = false
+
+[[derived.exports]]
+name = "sortEffects"
+kind = "function"
+signature = "(effects: Iterable<\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\">): (\"db_read\" | \"db_write\" | ... 6 more ... | \"random\")[]"
+
+[[derived.exports]]
+name = "EFFECTS"
+kind = "const"
+signature = "readonly [\"db_read\", \"db_write\", \"net_out\", \"fs_read\", \"fs_write\", \"env_read\", \"process_spawn\", \"clock\", \"random\"]"
+
+[[derived.exports]]
+name = "Effect"
+kind = "type"
+
+[[derived.exports]]
+name = "ExportKind"
+kind = "type"
+
+[[derived.exports]]
+name = "ExportInfo"
+kind = "interface"
+
+[[derived.exports]]
+name = "StateType"
+kind = "interface"
+
+[[derived.exports]]
+name = "TypeField"
+kind = "interface"
+
+[[derived.exports]]
+name = "ParamInfo"
+kind = "interface"
+
+[[derived.exports]]
+name = "EffectPath"
+kind = "interface"
+
+[[derived.exports]]
+name = "FunctionContract"
+kind = "interface"
+
+[[derived.exports]]
+name = "ContractDerived"
+kind = "interface"
+
+[[derived.exports]]
+name = "FileExtraction"
+kind = "interface"
+
+[[derived.exports]]
+name = "ImportEdge"
+kind = "interface"
+
+[[derived.exports]]
+name = "Extraction"
+kind = "interface"
+
+[[derived.state_types]]
+name = "Effect"
+values = [ "db_read", "db_write", "net_out", "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
+
+[[derived.state_types]]
+name = "ExportKind"
+values = [ "function", "class", "type", "interface", "enum", "const", "namespace", "unknown" ]
