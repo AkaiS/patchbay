@@ -7,7 +7,7 @@ id = "src-drift"
 source = "src/drift.ts"
 title = ""
 intent = []
-exports_declared = [ "applyDiffs(current: string[], field: \"side_effects_declared\" | \"exports_declared\", diffs: StagedDiff[]): string[]", "computeDrift(contracts: ContractDoc[], reverted: Set<string>): Drift", "const DRIFT_FIELDS: readonly [\"side_effects_declared\", \"exports_declared\"]", "contractDrift(c: ContractDoc): StagedDiff[]", "declaredExports(exports: ExportInfo[]): string[]", "diffId(node: string, field: \"side_effects_declared\" | \"exports_declared\", op: \"add\" | \"remove\", value: string): string", "exportLine(e: ExportInfo): string", "interface Drift", "interface StagedDiff", "type DriftField" ]
+exports_declared = [ "applyDiffs(current: string[], field: \"effects_declared\" | \"exports_declared\", diffs: StagedDiff[]): string[]", "applyEffectDiffs(current: Record<string, string[]>, diffs: StagedDiff[]): Record<string, string[]>", "computeDrift(contracts: ContractDoc[], reverted: Set<string>): Drift", "const DRIFT_FIELDS: readonly [\"effects_declared\", \"exports_declared\"]", "const FILE_UNIT: \"(file)\"", "contractDrift(c: ContractDoc, reexported?: ((source: string) => string[] | undefined) | undefined): StagedDiff[]", "declaredExports(exports: ExportInfo[]): string[]", "diffId(node: string, field: \"effects_declared\" | \"exports_declared\", op: \"add\" | \"remove\", value: string, unit?: string | undefined): string", "exportLine(e: ExportInfo): string", "interface Drift", "interface StagedDiff", "type DriftField", "unitEffects(derived: ContractDerived, reexported?: (source: string) => string[] | undefined): Record<string, string[]>" ]
 invariants = []
 
 [effects_declared]

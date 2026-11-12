@@ -21,6 +21,8 @@
     "@xyflow/react": "12.3.6",
     "react": "18.3.1",
     "react-dom": "18.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
     "smol-toml": "1.9.1",
     "typescript": "5.9.3",
     "yaml": "2.6.1"

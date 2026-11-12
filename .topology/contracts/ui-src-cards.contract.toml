@@ -7,7 +7,7 @@ id = "ui-src-cards"
 source = "ui/src/cards.tsx"
 title = ""
 intent = []
-exports_declared = [ "const CARD_WIDTH: 320", "const DirCard: NamedExoticComponent<NodeProps<DirNode>>", "const FileCard: NamedExoticComponent<NodeProps<FileNode>>", "const FrameCard: NamedExoticComponent<NodeProps<FrameNode>>", "dirCardModel(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }, purposes?: PurposeIndex | undefined): Di…", "fileCardModel(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift, purposes?: PurposeIndex | undefined): F…", "type CardDrift", "type DirCardModel", "type DirNode", "type FileCardModel", "type FileNode", "type FnRow", "type FrameModel", "type FrameNode" ]
+exports_declared = [ "const CARD_WIDTH: 320", "const DirCard: NamedExoticComponent<NodeProps<DirNode>>", "const FileCard: NamedExoticComponent<NodeProps<FileNode>>", "const FrameCard: NamedExoticComponent<NodeProps<FrameNode>>", "diffLabel(d: StagedDiff): string", "dirCardModel(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }, purposes?: PurposeIndex | undefined): Di…", "fileCardModel(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift, purposes?: PurposeIndex | undefined): F…", "type CardDrift", "type DirCardModel", "type DirNode", "type FileCardModel", "type FileNode", "type FnRow", "type FrameModel", "type FrameNode" ]
 invariants = []
 
 [effects_declared]

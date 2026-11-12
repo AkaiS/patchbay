@@ -7,24 +7,24 @@ id = "ui-src-intentlayer"
 source = "ui/src/IntentLayer.tsx"
 title = ""
 intent = []
-exports_declared = []
+exports_declared = [ "IntentLayer(props: IntentLayerProps): Element", "interface IntentLayerProps" ]
 invariants = []
 
 [effects_declared]
 [derived]
 uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode" ]
 imports = [ "src/drift.ts", "src/server/api.ts" ]
-external_imports = [ "react" ]
+external_imports = [ "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:a01512a5d98d7702176aa51cdda9e6f542d54df79268e07c5677e3d4b37764d5"
+source_hash = "sha256:9bfeee6fed68b379becaaa350344d1abff23f58804df3d6204e2d7135056b0e6"
 
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 28
-end_line = 82
+line = 30
+end_line = 84
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -71,8 +71,8 @@ optional = false
 [[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 84
-end_line = 135
+line = 86
+end_line = 137
 signature = "({ node, diffs, graph, setActive, setStatus }: { node: IntentNode; diffs: StagedDiff[]; graph: GraphPayload; } & Intent…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -104,8 +104,8 @@ optional = false
 [[derived.functions]]
 name = "sections"
 exported = false
-line = 144
-end_line = 154
+line = 146
+end_line = 156
 signature = "(md: string, title: string): Section[]"
 returns = "Section[]"
 side_effects = []
@@ -127,15 +127,15 @@ optional = false
 [[derived.functions]]
 name = "DocCard"
 exported = false
-line = 157
-end_line = 195
+line = 159
+end_line = 204
 signature = "({ node, graph }: { node: IntentNode; graph: GraphPayload; }): import(\"/Users/akaisenghor/Projects/patchbay/node_module…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/IntentLayer.tsx#sections" ]
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:bd44c47f1377cbee"
+source_hash = "sha256:0a01a129f2734ce8"
 
 [[derived.functions.params]]
 name = "{ node, graph }"
@@ -170,8 +170,8 @@ optional = false
 [[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 197
-end_line = 265
+line = 206
+end_line = 274
 signature = "({ node, graph }: { node: IntentNode; graph: GraphPayload; }): import(\"/Users/akaisenghor/Projects/patchbay/node_module…"
 returns = "React.JSX.Element"
 side_effects = []

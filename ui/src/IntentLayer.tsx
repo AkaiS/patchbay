@@ -1,4 +1,6 @@
 import { useState } from "react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import type { StagedDiff } from "../../src/drift.ts";
 import type { GraphPayload, IntentKind, IntentNode } from "../../src/server/api.ts";
 
@@ -183,9 +185,16 @@ function DocCard({ node, graph }: { node: IntentNode; graph: GraphPayload }) {
           p.depth === 1 && i === 0 && !p.text ? null : (
             <li key={i} className={`depth-${p.depth}${open.has(i) ? " is-open" : ""}`}>
               <button className="ghost" onClick={() => toggle(i)} disabled={!p.text} title={p.text ? undefined : "Empty section"}>
-                {p.heading}
+                <Markdown allowedElements={["code", "strong", "em"]} unwrapDisallowed>
+                  {/* "11. Deviations" would parse as a numbered list and lose its number. */}
+                  {p.heading.replace(/^(\d+)\.(\s)/, "$1\\.$2")}
+                </Markdown>
               </button>
-              {open.has(i) && <div className="doc-text">{p.text}</div>}
+              {open.has(i) && (
+                <div className="doc-text markdown">
+                  <Markdown remarkPlugins={[remarkGfm]}>{p.text}</Markdown>
+                </div>
+              )}
             </li>
           ),
         )}

@@ -7,10 +7,13 @@ id = "src-usage"
 source = "src/usage.ts"
 title = ""
 intent = []
-exports_declared = []
+exports_declared = [ "appendUsage(root: string, record: UsageRecord): void", "interface CallUsage", "interface UsageRecord", "readUsage(root: string): UsageRecord[]", "usageTotals(records: UsageRecord[]): UsageTotals" ]
 invariants = []
 
 [effects_declared]
+appendUsage = [ "fs_write" ]
+readUsage = [ "fs_read" ]
+
 [derived]
 uses = [ "src/server/api.ts#UsageTotals", "src/topology/write.ts#TOPOLOGY_DIR" ]
 imports = [ "src/server/api.ts", "src/topology/write.ts" ]

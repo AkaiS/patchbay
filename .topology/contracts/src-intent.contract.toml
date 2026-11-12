@@ -7,10 +7,17 @@ id = "src-intent"
 source = "src/intent.ts"
 title = ""
 intent = []
-exports_declared = []
+exports_declared = [ "activeRequest(root: string): string | null", "const INTENT_KINDS: readonly IntentKind[]", "parseIntent(name: string, text: string): IntentNode", "readIntent(root: string): { nodes: IntentNode[]; errors: { file: string; message: string; }[]; }", "recordOrigins(root: string, ids: string[]): Map<string, string | null>", "setActiveRequest(root: string, id: string | null): boolean", "setRequestStatus(root: string, id: string, status: \"open\" | \"done\"): boolean", "startRequest(root: string, title: string, text?: string, now?: Date): string" ]
 invariants = []
 
 [effects_declared]
+activeRequest = [ "fs_read" ]
+readIntent = [ "fs_read" ]
+recordOrigins = [ "fs_read", "fs_write" ]
+setActiveRequest = [ "fs_read", "fs_write" ]
+setRequestStatus = [ "fs_read", "fs_write" ]
+startRequest = [ "fs_read", "fs_write", "clock" ]
+
 [derived]
 uses = [ "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode", "src/topology/write.ts#TOPOLOGY_DIR" ]
 imports = [ "src/server/api.ts", "src/topology/write.ts" ]

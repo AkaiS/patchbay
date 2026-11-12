@@ -11,12 +11,12 @@ exports_declared = [ "applySummaryAction(root: string, contracts: ContractDoc[],
 invariants = []
 
 [effects_declared]
+"SummaryWorker.kick" = [ "fs_read", "fs_write", "clock" ]
+"SummaryWorker.setEnabled" = [ "fs_read", "fs_write", "clock" ]
+applySummaryAction = [ "fs_read", "fs_write" ]
 readModuleSummaries = [ "fs_read" ]
 summaryTargets = [ "fs_read" ]
 writeSummary = [ "fs_read", "fs_write" ]
-applySummaryAction = [ "fs_read", "fs_write" ]
-"SummaryWorker.setEnabled" = [ "fs_read", "fs_write" ]
-"SummaryWorker.kick" = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Computes summary targets for functions, files and modules with basis hashes and model prompts, reports pending and stale-override targets, stores summaries in contract and module TOML files, applies user summary actions, and provides SummaryWorker to write pending summaries concurrently."
