@@ -5,7 +5,7 @@ import type { CallUsage } from "./usage.ts";
 /** Model used by `serve` unless `--summary-model` names another. */
 export const SUMMARY_MODEL = "claude-opus-5-5";
 
-/** Models the summarizer is configured for. `evals/summaries/` compares them. */
+/** Models the summarizer can be configured for. */
 export const SUMMARY_MODELS = ["claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"] as const;
 
 /**
