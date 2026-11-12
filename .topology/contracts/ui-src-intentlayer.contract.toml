@@ -12,60 +12,19 @@ invariants = []
 
 [effects_declared]
 [derived]
-uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode" ]
-imports = [ "src/drift.ts", "src/server/api.ts" ]
+uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors" ]
+imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/intent-tree.ts" ]
 external_imports = [ "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:faa44a174125451a32ac5796bf6fae3432d2716d76b03f23ea377f0451acf417"
-
-[[derived.functions]]
-name = "nestingParents"
-exported = false
-line = 31
-end_line = 44
-signature = "(nodes: IntentNode[]): Map<string, string | undefined>"
-returns = "Map<string, string | undefined>"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:667f95837cde6df9"
-
-[[derived.functions.params]]
-name = "nodes"
-type = "IntentNode[]"
-optional = false
-
-[[derived.functions]]
-name = "descendants"
-exported = false
-line = 47
-end_line = 49
-signature = "(children: Map<string, IntentNode[]>, id: string): IntentNode[]"
-returns = "IntentNode[]"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:6921322f88161a2d"
-
-[[derived.functions.params]]
-name = "children"
-type = "Map<string, IntentNode[]>"
-optional = false
-
-[[derived.functions.params]]
-name = "id"
-type = "string"
-optional = false
+source_hash = "sha256:e2f571cd9d37aa12b59511e630160cc73c5b82cb49318264bab86a3808508d63"
 
 [[derived.functions]]
 name = "countLine"
 exported = false
-line = 52
-end_line = 58
+line = 32
+end_line = 38
 signature = "(nodes: IntentNode[]): string"
 returns = "string"
 side_effects = []
@@ -82,8 +41,8 @@ optional = false
 [[derived.functions]]
 name = "headingNumber"
 exported = false
-line = 61
-end_line = 61
+line = 41
+end_line = 41
 signature = "(h: string): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -100,8 +59,8 @@ optional = false
 [[derived.functions]]
 name = "sectionMatches"
 exported = true
-line = 64
-end_line = 67
+line = 44
+end_line = 47
 signature = "(heading: string, section: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -123,15 +82,15 @@ optional = false
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 86
-end_line = 153
+line = 66
+end_line = 134
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#byOrder", "ui/src/IntentLayer.tsx#descendants", "ui/src/IntentLayer.tsx#nestingParents" ]
+calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#byOrder", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:ed6059e4460c52f2"
+source_hash = "sha256:94d6b8b2e9935922"
 
 [[derived.functions.params]]
 name = "props"
@@ -158,6 +117,11 @@ name = "actIntent"
 type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
 optional = false
 
+[[derived.functions.params.fields]]
+name = "showOnCanvas"
+type = "(id: string) => void"
+optional = false
+
 [[derived.functions.return_fields]]
 name = "type"
 type = "any"
@@ -176,8 +140,8 @@ optional = false
 [[derived.functions]]
 name = "byOrder"
 exported = false
-line = 156
-end_line = 162
+line = 137
+end_line = 143
 signature = "(active: string | null): (a: IntentNode, b: IntentNode) => number"
 returns = "(a: IntentNode, b: IntentNode) => number"
 side_effects = []
@@ -194,15 +158,15 @@ optional = false
 [[derived.functions]]
 name = "Branch"
 exported = false
-line = 165
+line = 146
 end_line = 189
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#descendants", "ui/src/IntentLayer.tsx#sectionOf" ]
+calls = [ "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionOf", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#diffsUnder" ]
 called_by = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:c4c422e5b9ab086f"
+source_hash = "sha256:0a94073817df6b1f"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"

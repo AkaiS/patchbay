@@ -37,19 +37,19 @@ basis = "sha256:365e363f6df7dcff"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#ContractDoc", "src/server/api.ts#IntentNode", "ui/src/cards.tsx#diffLabel" ]
-imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/cards.tsx" ]
+uses = [ "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#ContractDoc", "src/server/api.ts#IntentNode", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#diffLabel" ]
+imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/canvas-context.ts", "ui/src/cards.tsx" ]
 external_imports = []
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:5bd203adfe2fa1ace6291eb488f0f2fab705eb604eca58765a3600752b014d8f"
+source_hash = "sha256:ea337a6685cebcdc08f98464f6c709990db7f48eb81737a72cb7d3f2604894a6"
 
 [[derived.functions]]
 name = "IntentLines"
 exported = false
-line = 22
-end_line = 57
+line = 23
+end_line = 58
 signature = "({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/nod…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -91,8 +91,8 @@ optional = false
 [[derived.functions]]
 name = "shortName"
 exported = false
-line = 61
-end_line = 61
+line = 62
+end_line = 62
 signature = "(step: string): string"
 returns = "string"
 side_effects = []
@@ -109,15 +109,15 @@ optional = false
 [[derived.functions]]
 name = "Line"
 exported = false
-line = 63
-end_line = 82
+line = 64
+end_line = 84
 signature = "({ d, broken, props }: { d: StagedDiff; broken: boolean; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projec…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/StagedPanel.tsx#shortName", "ui/src/cards.tsx#diffLabel" ]
+calls = [ "ui/src/StagedPanel.tsx#shortName", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#diffLabel" ]
 called_by = [ "ui/src/StagedPanel.tsx#DiffSections" ]
-source_hash = "sha256:ad6e30492e3f2301"
+source_hash = "sha256:b4342bbfc5c5b902"
 
 [[derived.functions.params]]
 name = "{ d, broken, props }"
@@ -157,8 +157,8 @@ optional = false
 [[derived.functions]]
 name = "causeGroups"
 exported = false
-line = 90
-end_line = 100
+line = 92
+end_line = 102
 signature = "(staged: StagedDiff[]): Group[]"
 returns = "Group[]"
 side_effects = []
@@ -175,8 +175,8 @@ optional = false
 [[derived.functions]]
 name = "DiffSections"
 exported = false
-line = 103
-end_line = 164
+line = 105
+end_line = 166
 signature = "({ staged, broken, props }: { staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps; }): import(\"/Users/a…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -223,15 +223,15 @@ optional = false
 [[derived.functions]]
 name = "StagedPanel"
 exported = true
-line = 170
-end_line = 244
+line = 172
+end_line = 257
 signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#IntentLines" ]
+calls = [ "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#IntentLines", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:7de73680e3f73e26"
+source_hash = "sha256:cc1e3c9ac14e9e55"
 
 [[derived.functions.params]]
 name = "props"

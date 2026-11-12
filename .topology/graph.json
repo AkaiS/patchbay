@@ -152,6 +152,11 @@
       "source": "ui/src/graph.ts"
     },
     {
+      "id": "ui-src-intent-tree",
+      "layer": "contract",
+      "source": "ui/src/intent-tree.ts"
+    },
+    {
       "id": "ui-src-intentlayer",
       "layer": "contract",
       "source": "ui/src/IntentLayer.tsx"
@@ -601,6 +606,12 @@
     {
       "kind": "imports",
       "from": "ui-src-app",
+      "to": "ui-src-intent-tree",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
       "to": "ui-src-intentlayer",
       "type_only": false
     },
@@ -714,6 +725,18 @@
     },
     {
       "kind": "imports",
+      "from": "ui-src-intent-tree",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intent-tree",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
       "from": "ui-src-intentlayer",
       "to": "src-drift",
       "type_only": true
@@ -723,6 +746,12 @@
       "from": "ui-src-intentlayer",
       "to": "src-server-api",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentlayer",
+      "to": "ui-src-intent-tree",
+      "type_only": false
     },
     {
       "kind": "imports",
@@ -753,6 +782,12 @@
       "from": "ui-src-stagedpanel",
       "to": "src-server-api",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-stagedpanel",
+      "to": "ui-src-canvas-context",
+      "type_only": false
     },
     {
       "kind": "imports",

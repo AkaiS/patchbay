@@ -1,6 +1,7 @@
 import type { Drift, StagedDiff } from "../../src/drift.ts";
 import type { ContractDoc, IntentNode } from "../../src/server/api.ts";
-import { diffLabel } from "./cards.tsx";
+import { useCanvas } from "./canvas-context.ts";
+import { diffLabel, RequestDot } from "./cards.tsx";
 
 export interface StagedPanelProps {
   drift: Drift;
@@ -64,6 +65,7 @@ function Line({ d, broken, props }: { d: StagedDiff; broken: boolean; props: Sta
   return (
     <>
       <div className={`diff-line is-${d.op}${broken ? " is-broken" : ""}`} title={d.cause ? d.cause.path.join(" → ") : undefined}>
+        <RequestDot request={d.request} />
         <span className="diff-sign">{broken ? "✕" : d.op === "add" ? "+" : "−"}</span>
         <span className="diff-field">{diffLabel(d)}</span>
         <span className="diff-value">{d.value}</span>
@@ -168,6 +170,7 @@ function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken:
  * request that was active when each was first seen (SPEC §3.2.1), then by Contract Node.
  */
 export function StagedPanel(props: StagedPanelProps) {
+  const canvas = useCanvas();
   const all = [...props.drift.staged, ...props.drift.broken];
   const keyOf = (d: StagedDiff) => d.request ?? "";
   const proposed = props.intent.filter((n) => n.staged);
@@ -212,13 +215,23 @@ export function StagedPanel(props: StagedPanelProps) {
                       <span className="muted">Not linked to a request</span>
                     ) : (
                       <>
-                        <span className="request-kind">request</span> <strong title={req?.body || undefined}>{req?.title ?? key}</strong>
+                        <RequestDot request={key} /> <span className="request-kind">request</span>{" "}
+                        <strong title={req?.body || undefined}>{req?.title ?? key}</strong>
                         {key === props.activeRequest && <span className="request-active"> · active</span>}
                         {req?.status === "done" && <span className="muted"> · done</span>}
                       </>
                     )}{" "}
                     <span className="muted">· {staged.length + broken.length + nodes.length}</span>
                   </span>
+                  {key !== "" && staged.length + broken.length > 0 && (
+                    <button
+                      className={`ghost${canvas.intentFocus?.id === key ? " is-on" : ""}`}
+                      onClick={() => canvas.focusIntent(canvas.intentFocus?.id === key ? null : key)}
+                      title="Highlight this request's staged diffs on the canvas"
+                    >
+                      {canvas.intentFocus?.id === key ? "Highlighted" : "Highlight"}
+                    </button>
+                  )}
                   {staged.length + nodes.length > 1 && (
                     <button
                       className="ghost"

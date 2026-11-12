@@ -1,0 +1,180 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-intent-tree"
+source = "ui/src/intent-tree.ts"
+title = ""
+intent = []
+exports_declared = []
+invariants = []
+
+[effects_declared]
+[derived]
+uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#IntentNode" ]
+imports = [ "src/drift.ts", "src/server/api.ts" ]
+external_imports = []
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:11d335bba39aa768981212b3ea19a373f025a65608d14827c3e340ce1c7eb0bc"
+
+[[derived.functions]]
+name = "nestingParents"
+exported = true
+line = 13
+end_line = 26
+signature = "(nodes: IntentNode[]): Map<string, string | undefined>"
+returns = "Map<string, string | undefined>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/intent-tree.ts#childrenOf" ]
+source_hash = "sha256:3cd4604e57d78282"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions]]
+name = "childrenOf"
+exported = true
+line = 29
+end_line = 37
+signature = "(nodes: IntentNode[]): Map<string, IntentNode[]>"
+returns = "Map<string, IntentNode[]>"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/intent-tree.ts#nestingParents" ]
+called_by = [ "ui/src/intent-tree.ts#requestsUnder" ]
+source_hash = "sha256:a8ac20f2dc68739e"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions]]
+name = "descendants"
+exported = true
+line = 40
+end_line = 42
+signature = "(children: Map<string, IntentNode[]>, id: string): IntentNode[]"
+returns = "IntentNode[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/intent-tree.ts#requestsUnder" ]
+source_hash = "sha256:03bc778d78b39eca"
+
+[[derived.functions.params]]
+name = "children"
+type = "Map<string, IntentNode[]>"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "requestsUnder"
+exported = true
+line = 45
+end_line = 49
+signature = "(nodes: IntentNode[], id: string): Set<string>"
+returns = "Set<string>"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/intent-tree.ts#childrenOf", "ui/src/intent-tree.ts#descendants" ]
+called_by = [ "ui/src/intent-tree.ts#diffsUnder" ]
+source_hash = "sha256:144a4195a28eb2ef"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "diffsUnder"
+exported = true
+line = 52
+end_line = 55
+signature = "(nodes: IntentNode[], diffs: StagedDiff[], id: string): StagedDiff[]"
+returns = "StagedDiff[]"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/intent-tree.ts#requestsUnder" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/IntentLayer.tsx#Branch" ]
+source_hash = "sha256:a170f485f595f212"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params]]
+name = "diffs"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "requestColors"
+exported = true
+line = 64
+end_line = 67
+signature = "(nodes: IntentNode[]): Map<string, string>"
+returns = "Map<string, string>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:d49e7f9f50b0e3eb"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.exports]]
+name = "nestingParents"
+kind = "function"
+signature = "(nodes: IntentNode[]): Map<string, string | undefined>"
+
+[[derived.exports]]
+name = "childrenOf"
+kind = "function"
+signature = "(nodes: IntentNode[]): Map<string, IntentNode[]>"
+
+[[derived.exports]]
+name = "descendants"
+kind = "function"
+signature = "(children: Map<string, IntentNode[]>, id: string): IntentNode[]"
+
+[[derived.exports]]
+name = "requestsUnder"
+kind = "function"
+signature = "(nodes: IntentNode[], id: string): Set<string>"
+
+[[derived.exports]]
+name = "diffsUnder"
+kind = "function"
+signature = "(nodes: IntentNode[], diffs: StagedDiff[], id: string): StagedDiff[]"
+
+[[derived.exports]]
+name = "requestColors"
+kind = "function"
+signature = "(nodes: IntentNode[]): Map<string, string>"
+

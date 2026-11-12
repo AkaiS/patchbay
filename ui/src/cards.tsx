@@ -199,12 +199,13 @@ export function dirCardModel(
 }
 
 function useCardClass(id: string, kind: string): string {
-  const { spot, selected } = useCanvas();
+  const { spot, selected, intentFocus } = useCanvas();
   return [
     "card",
     `card-${kind}`,
-    spot && !spot.nodes.has(id) && "is-dimmed",
+    ((spot && !spot.nodes.has(id)) || (intentFocus && !intentFocus.nodes.has(id))) && "is-dimmed",
     spot && spot.nodes.has(id) && "is-spotlit",
+    intentFocus && intentFocus.nodes.has(id) && "is-focused",
     selected.has(id) && "is-selected",
   ]
     .filter(Boolean)
@@ -323,11 +324,35 @@ function diffTitle(d: StagedDiff, broken: boolean): string {
     : `The code no longer has ${d.value}. Accept removes it from ${what}; Revert keeps it.`;
 }
 
+/**
+ * The request a diff came from, as a colored dot: diffs with the same color came from the
+ * same request. Click it to highlight every diff from that request; click again to clear.
+ */
+export function RequestDot({ request }: { request: string | null | undefined }) {
+  const ctx = useCanvas();
+  const r = ctx.requestOf(request);
+  if (!request || !r) {
+    return <span className="request-dot is-none" title="Not linked to a request: first seen while none was active" />;
+  }
+  const on = ctx.intentFocus?.id === request;
+  return (
+    <button
+      className={`request-dot${on ? " is-on" : ""}`}
+      style={{ background: r.color }}
+      onClick={stop(() => ctx.focusIntent(on ? null : request))}
+      title={`From request: ${r.title}\n${on ? "Click to stop highlighting" : "Click to highlight every diff from this request"}`}
+    />
+  );
+}
+
 /** Staged diffs on a card: + / − lines with Accept (✓) and Revert (↺), and Accept all. */
 function DiffBlock({ drift }: { drift: CardDrift }) {
   const ctx = useCanvas();
-  const lines = [...drift.staged.map((d) => ({ d, broken: false })), ...drift.broken.map((d) => ({ d, broken: true }))];
-  if (lines.length === 0) return null;
+  const all = [...drift.staged.map((d) => ({ d, broken: false })), ...drift.broken.map((d) => ({ d, broken: true }))];
+  if (all.length === 0) return null;
+  // With an intent focus, its diffs come first so they are not hidden behind "+N more".
+  const focus = ctx.intentFocus;
+  const lines = focus ? [...all.filter((l) => focus.diffs.has(l.d.id)), ...all.filter((l) => !focus.diffs.has(l.d.id))] : all;
   const shown = lines.slice(0, MAX_DIFF_LINES);
   return (
     <div className="diffs nodrag">
@@ -346,9 +371,10 @@ function DiffBlock({ drift }: { drift: CardDrift }) {
       {shown.map(({ d, broken }) => (
         <div
           key={d.id}
-          className={`diff-line is-${d.op}${broken ? " is-broken" : ""}`}
+          className={`diff-line is-${d.op}${broken ? " is-broken" : ""}${focus ? (focus.diffs.has(d.id) ? " is-focused" : " is-dimmed") : ""}`}
           title={diffTitle(d, broken) + (d.cause ? `\nCaused by: ${d.cause.path.join(" → ")}` : "")}
         >
+          <RequestDot request={d.request} />
           <span className="diff-sign">{broken ? "✕" : d.op === "add" ? "+" : "−"}</span>
           <span className="diff-field">{diffLabel(d)}</span>
           <span className="diff-value">{d.value}</span>

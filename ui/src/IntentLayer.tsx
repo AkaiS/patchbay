@@ -3,6 +3,7 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { StagedDiff } from "../../src/drift.ts";
 import type { GraphPayload, IntentKind, IntentNode } from "../../src/server/api.ts";
+import { descendants, diffsUnder, nestingParents, requestColors } from "./intent-tree.ts";
 
 export interface IntentLayerProps {
   graph: GraphPayload;
@@ -10,11 +11,14 @@ export interface IntentLayerProps {
   setStatus(id: string, status: "open" | "done"): Promise<void>;
   /** Accept or revert staged Intent Nodes. */
   actIntent(action: "accept" | "revert", ids: string[]): void;
+  /** Switch to the Contract tab with this node's staged diffs highlighted. */
+  showOnCanvas(id: string): void;
 }
 
 /** What every card needs to render itself and its nested nodes. */
 interface Ctx extends IntentLayerProps {
   diffs: StagedDiff[];
+  colors: Map<string, string>;
   /** Nodes nested under each node id (SPEC §3.2: by `parent`). */
   children: Map<string, IntentNode[]>;
   /** Whether a node's nested nodes are shown. */
@@ -23,30 +27,6 @@ interface Ctx extends IntentLayerProps {
 }
 
 const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "tickets", invariant: "invariants", request: "requests" };
-
-/**
- * The parent each node is nested under, or none: a node whose parent is missing, or whose
- * parents lead back to it, is shown at the top level (readIntent reports it).
- */
-function nestingParents(nodes: IntentNode[]): Map<string, string | undefined> {
-  const byId = new Map(nodes.map((n) => [n.id, n]));
-  const out = new Map<string, string | undefined>();
-  for (const n of nodes) {
-    const seen = new Set([n.id]);
-    let ok = !!n.parent && byId.has(n.parent);
-    for (let p = n.parent; ok && p; p = byId.get(p)?.parent) {
-      if (seen.has(p)) ok = false;
-      seen.add(p);
-    }
-    out.set(n.id, ok ? n.parent : undefined);
-  }
-  return out;
-}
-
-/** Ids of every node nested under `id`, at any depth. */
-function descendants(children: Map<string, IntentNode[]>, id: string): IntentNode[] {
-  return (children.get(id) ?? []).flatMap((c) => [c, ...descendants(children, c.id)]);
-}
 
 /** "3 tickets, 1 request", for a collapsed node. */
 function countLine(nodes: IntentNode[]): string {
@@ -99,6 +79,7 @@ export function IntentLayer(props: IntentLayerProps) {
   const ctx: Ctx = {
     ...props,
     diffs,
+    colors: requestColors(graph.intent),
     children,
     isOpen: (id) => openByDefault(id) !== flipped.has(id),
     toggle: (id) =>
@@ -168,14 +149,33 @@ function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const loose = node.source ? all.filter((c) => !c.section || !sectionOf(node, c)) : all;
   const open = ctx.isOpen(node.id);
   const staged = loose.flatMap((c) => [c, ...descendants(ctx.children, c.id)]).filter((n) => n.staged).length;
+  const linked = diffsUnder(ctx.graph.intent, ctx.diffs, node.id);
   return (
     <div className={`intent-branch${open && loose.length ? " is-open" : ""}`}>
       <NodeCard node={node} ctx={ctx} />
-      {loose.length > 0 && (
-        <button className="ghost intent-toggle" onClick={() => ctx.toggle(node.id)} title={open ? "Hide nested nodes" : "Show nested nodes"}>
-          {open ? "▾" : "▸"} {countLine(loose)}
-          {staged > 0 && <span className="staged-note"> · {staged} staged</span>}
-        </button>
+      {(loose.length > 0 || linked.length > 0) && (
+        <div className="intent-branch-actions">
+          {loose.length > 0 && (
+            <button className="ghost intent-toggle" onClick={() => ctx.toggle(node.id)} title={open ? "Hide nested nodes" : "Show nested nodes"}>
+              {open ? "▾" : "▸"} {countLine(loose)}
+              {staged > 0 && <span className="staged-note"> · {staged} staged</span>}
+            </button>
+          )}
+          {linked.length > 0 && (
+            <button
+              className="ghost intent-toggle"
+              onClick={() => ctx.showOnCanvas(node.id)}
+              title={
+                node.kind === "request"
+                  ? "Highlight this request's staged diffs on the Contract tab"
+                  : "Highlight the staged diffs of every request nested under this node on the Contract tab"
+              }
+            >
+              {node.kind === "request" && <span className="request-dot is-static" style={{ background: ctx.colors.get(node.id) }} />} Show{" "}
+              {linked.length} staged {linked.length === 1 ? "diff" : "diffs"} on Contract →
+            </button>
+          )}
+        </div>
       )}
       {open && loose.length > 0 && (
         <div className="intent-children">

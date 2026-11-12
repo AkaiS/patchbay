@@ -31,6 +31,7 @@ import {
 } from "./cards.tsx";
 import { Drawer, type DrawerTarget } from "./Drawer.tsx";
 import { IntentLayer } from "./IntentLayer.tsx";
+import { diffsUnder, requestColors } from "./intent-tree.ts";
 import { EFFECT_LEGEND } from "./effects.tsx";
 import { StagedPanel } from "./StagedPanel.tsx";
 import {
@@ -110,6 +111,8 @@ export function App() {
   const [graph, setGraph] = useState<GraphPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [layer, setLayer] = useState<Layer>("contract");
+  /** The intent focus: the Intent Node whose staged diffs the Contract canvas highlights. */
+  const [intentFocus, setIntentFocus] = useState<string | null>(null);
   const [status, setStatus] = useState<WatchStatus>({ state: "connecting" });
   const lastText = useRef("");
   const lastLoad = useRef(0);
@@ -248,11 +251,28 @@ export function App() {
       </header>
       {/* Kept mounted while hidden so expanded folders and the camera survive tab switches. */}
       <div className="layer" hidden={layer !== "contract"}>
-        <ContractCanvas graph={graph} act={act} actIntent={actIntent} summarize={summarize} />
+        <ContractCanvas
+          graph={graph}
+          act={act}
+          actIntent={actIntent}
+          summarize={summarize}
+          intentFocus={intentFocus}
+          setIntentFocus={setIntentFocus}
+          active={layer === "contract"}
+        />
       </div>
       {layer === "intent" && (
         <div className="layer layer-scroll">
-          <IntentLayer graph={graph} setActive={setActiveRequest} setStatus={setRequestStatus} actIntent={actIntent} />
+          <IntentLayer
+            graph={graph}
+            setActive={setActiveRequest}
+            setStatus={setRequestStatus}
+            actIntent={actIntent}
+            showOnCanvas={(id) => {
+              setIntentFocus(id);
+              setLayer("contract");
+            }}
+          />
         </div>
       )}
       {layer === "data" && (
@@ -457,8 +477,15 @@ function ContractCanvas({
   act,
   actIntent,
   summarize,
+  intentFocus,
+  setIntentFocus,
+  active,
 }: {
   graph: GraphPayload;
+  intentFocus: string | null;
+  setIntentFocus: (id: string | null) => void;
+  /** Whether the Contract tab is showing; the canvas stays mounted while hidden. */
+  active: boolean;
   act: (action: "accept" | "revert", ids: string[]) => void;
   actIntent: (action: "accept" | "revert", ids: string[]) => void;
   summarize: (action: SummaryAction) => Promise<void>;
@@ -674,7 +701,49 @@ function ContractCanvas({
     setFocus([key]);
   };
 
+  const colors = useMemo(() => requestColors(graph.intent), [graph.intent]);
+  const focusInfo = useMemo(() => {
+    const node = intentFocus ? graph.intent.find((n) => n.id === intentFocus) : undefined;
+    if (!node) return null;
+    const ds = diffsUnder(graph.intent, [...graph.drift.staged, ...graph.drift.broken], node.id);
+    const nodes = new Set<string>();
+    for (const d of ds) {
+      const k = fileKey(d.node);
+      nodes.add(k);
+      for (const p of ancestorsOf(tree, k)) nodes.add(dirKey(p));
+    }
+    return { id: node.id, title: node.title, kind: node.kind, diffs: new Set(ds.map((d) => d.id)), nodes, files: [...new Set(ds.map((d) => d.node))] };
+  }, [intentFocus, graph, tree]);
+
+  /** Open every folder down to the cards holding the focused diffs, then frame them. */
+  const revealFocus = () => {
+    if (!focusInfo || focusInfo.files.length === 0) return;
+    const keys = focusInfo.files.map(fileKey);
+    let v = view;
+    for (const key of keys) for (const p of ancestorsOf(tree, key)) if (!v.expanded.has(p)) v = expandStep(v, p).view;
+    setHovered(null);
+    setView(v);
+    setFocus(keys);
+  };
+  // Reveal when the focus is set or changed, and when the tab is shown with a new focus.
+  const revealed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!active || !focusInfo || revealed.current === focusInfo.id) return;
+    revealed.current = focusInfo.id;
+    revealFocus();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, focusInfo?.id]);
+  useEffect(() => {
+    if (!intentFocus) revealed.current = null;
+  }, [intentFocus]);
+
   const ctx: CanvasCtx = {
+    intentFocus: focusInfo,
+    focusIntent: setIntentFocus,
+    requestOf: (id) => {
+      const n = id ? graph.intent.find((x) => x.id === id) : undefined;
+      return n && colors.has(n.id) ? { color: colors.get(n.id)!, title: n.title } : undefined;
+    },
     spot: hovered && visible.some((n) => n.key === hovered) ? oneHop(edges, hovered) : null,
     selected,
     expand: (path) => {
@@ -748,7 +817,8 @@ function ContractCanvas({
     () =>
       edges.map((e) => {
         const lit = !!ctx.spot && ctx.spot.edges.has(e.key);
-        const dim = !!ctx.spot && !lit;
+        const offFocus = !!focusInfo && !(focusInfo.nodes.has(e.from) && focusInfo.nodes.has(e.to));
+        const dim = (!!ctx.spot && !lit) || offFocus;
         return {
           id: e.key,
           source: e.from,
@@ -764,7 +834,7 @@ function ContractCanvas({
       }),
     // ctx.spot is recomputed each render; key the memo on what it is derived from.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [edges, hovered, visible],
+    [edges, hovered, visible, focusInfo],
   );
 
   // Frame focused nodes using layout positions (React Flow may not have measured them yet).
@@ -794,6 +864,7 @@ function ContractCanvas({
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (drawer) setDrawer(null);
+      else if (selected.size === 0 && intentFocus) setIntentFocus(null);
       else setSelected(new Set());
     };
     window.addEventListener("keydown", onKey);
@@ -909,6 +980,31 @@ function ContractCanvas({
               {visible.length} cards · {edges.length} edges
             </span>
           </Panel>
+          {focusInfo && (
+            <Panel position="bottom-center" className="focus-bar" style={selected.size > 0 ? { marginBottom: 56 } : undefined}>
+              {focusInfo.kind === "request" && colors.has(focusInfo.id) && (
+                <span className="request-dot is-static" style={{ background: colors.get(focusInfo.id) }} />
+              )}
+              <span className="grow">
+                <span className="muted">{focusInfo.kind}</span> <strong>{focusInfo.title}</strong>
+                <span className="muted">
+                  {" "}
+                  ·{" "}
+                  {focusInfo.diffs.size === 0
+                    ? "no staged diffs"
+                    : `${focusInfo.diffs.size} staged ${focusInfo.diffs.size === 1 ? "diff" : "diffs"} in ${focusInfo.files.length} ${focusInfo.files.length === 1 ? "file" : "files"}`}
+                </span>
+              </span>
+              {focusInfo.files.length > 0 && (
+                <button onClick={revealFocus} title="Open the folders down to these cards and frame them">
+                  Show all
+                </button>
+              )}
+              <button onClick={() => setIntentFocus(null)} title="Stop highlighting (Esc)">
+                ✕
+              </button>
+            </Panel>
+          )}
           {selected.size > 0 && (
             <Panel position="bottom-center" className="selection-bar">
               <span>

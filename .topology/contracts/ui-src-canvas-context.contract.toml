@@ -28,20 +28,20 @@ external_imports = [ "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:61c5cc8e95832367ae9d61a057b2ea9595909c505a4fba7bbf369a3b54fb7004"
+source_hash = "sha256:744f6c9c6718e4721a08c4112c425ee954b3a53ea708622b91448eead76761b5"
 
 [[derived.functions]]
 name = "useCanvas"
 exported = true
-line = 33
-end_line = 37
+line = 42
+end_line = 46
 signature = "(): CanvasCtx"
 params = []
 returns = "CanvasCtx"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#useCardClass" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#useCardClass" ]
 source_hash = "sha256:cc016aea18f9f075"
 
 [[derived.functions.return_fields]]
@@ -97,6 +97,21 @@ optional = false
 [[derived.functions.return_fields]]
 name = "showStaged"
 type = "() => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "intentFocus"
+type = "{ id: string; title: string; diffs: Set<string>; nodes: Set<string>; } | null"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "focusIntent"
+type = "(id: string | null) => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "requestOf"
+type = "(id: string | null | undefined) => { color: string; title: string; } | undefined"
 optional = false
 
 [[derived.exports]]

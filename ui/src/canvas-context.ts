@@ -26,6 +26,15 @@ export interface CanvasCtx {
   revert(ids: string[]): void;
   /** Open the list of every staged diff. */
   showStaged(): void;
+  /**
+   * The intent focus: the Intent Node whose staged diffs are highlighted, with the ids of
+   * those diffs and the keys of the cards that hold them (files, and folders around them).
+   */
+  intentFocus: { id: string; title: string; diffs: Set<string>; nodes: Set<string> } | null;
+  /** Highlight the staged diffs of a request (or a ticket or PRD, through its requests); null clears. */
+  focusIntent(id: string | null): void;
+  /** Request color and title for a diff's `request`, to mark diffs from the same request. */
+  requestOf(id: string | null | undefined): { color: string; title: string } | undefined;
 }
 
 export const CanvasContext = createContext<CanvasCtx | null>(null);

@@ -78,7 +78,7 @@ external_imports = [ "@xyflow/react", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:8e453c7028124aa872752d1563b0841cd88f39dcedb00b065e56385a91ff1ed7"
+source_hash = "sha256:d7f1a175fea500bece39b8f683d6a4bb6339981bb3985c5f9a66a732775d83b5"
 
 [[derived.functions]]
 name = "driftHeight"
@@ -711,14 +711,14 @@ optional = false
 name = "useCardClass"
 exported = false
 line = 201
-end_line = 212
+end_line = 213
 signature = "(id: string, kind: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:d1027a1033b45bfc"
+source_hash = "sha256:134cae9030da58b4"
 
 [[derived.functions.params]]
 name = "id"
@@ -733,14 +733,14 @@ optional = false
 [[derived.functions]]
 name = "stop"
 exported = false
-line = 214
-end_line = 219
+line = 215
+end_line = 220
 signature = "(fn: () => void): (e: MouseEvent) => void"
 returns = "(e: MouseEvent) => void"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#Rows" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#Rows" ]
 source_hash = "sha256:aba4133aa882247f"
 
 [[derived.functions.params]]
@@ -751,8 +751,8 @@ optional = false
 [[derived.functions]]
 name = "PurposeLine"
 exported = false
-line = 236
-end_line = 246
+line = 237
+end_line = 247
 signature = "({ p }: { p?: Purpose; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -789,8 +789,8 @@ optional = false
 [[derived.functions]]
 name = "Rows"
 exported = false
-line = 248
-end_line = 270
+line = 249
+end_line = 271
 signature = "({ rows }: { rows: FnRow[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Elem…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -827,8 +827,8 @@ optional = false
 [[derived.functions]]
 name = "Actions"
 exported = false
-line = 272
-end_line = 301
+line = 273
+end_line = 302
 signature = "({ id, parent, expand, raw }: { id: string; parent: string | null; expand?: { path: string; files: number; }; raw?: { c…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -880,8 +880,8 @@ optional = false
 [[derived.functions]]
 name = "diffLabel"
 exported = true
-line = 304
-end_line = 307
+line = 305
+end_line = 308
 signature = "(d: StagedDiff): string"
 returns = "string"
 side_effects = []
@@ -948,8 +948,8 @@ optional = true
 [[derived.functions]]
 name = "diffTitle"
 exported = false
-line = 309
-end_line = 324
+line = 310
+end_line = 325
 signature = "(d: StagedDiff, broken: boolean): string"
 returns = "string"
 side_effects = []
@@ -1019,17 +1019,55 @@ type = "boolean"
 optional = false
 
 [[derived.functions]]
+name = "RequestDot"
+exported = true
+line = 331
+end_line = 346
+signature = "({ request }: { request: string | null | undefined; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@type…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop" ]
+called_by = [ "ui/src/StagedPanel.tsx#Line", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/cards.tsx#DiffBlock" ]
+source_hash = "sha256:5119cf24977b000c"
+
+[[derived.functions.params]]
+name = "{ request }"
+type = "{ request: string | null | undefined; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "request"
+type = "string | null | undefined"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
 name = "DiffBlock"
 exported = false
-line = 327
-end_line = 372
+line = 349
+end_line = 398
 signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/cards.tsx#stop" ]
+calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:6af96d033400e944"
+source_hash = "sha256:66e22b13ae2fef7d"
 
 [[derived.functions.params]]
 name = "{ drift }"
@@ -1070,6 +1108,11 @@ signature = "(label: string, path: string, parent: string | null, stats: DirStat
 name = "diffLabel"
 kind = "function"
 signature = "(d: StagedDiff): string"
+
+[[derived.exports]]
+name = "RequestDot"
+kind = "function"
+signature = "({ request }: { request: string | null | undefined; }): Element"
 
 [[derived.exports]]
 name = "CARD_WIDTH"
