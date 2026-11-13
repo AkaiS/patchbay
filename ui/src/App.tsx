@@ -735,14 +735,13 @@ function ContractCanvas({
 
   /**
    * The subgraph view (SPEC §4.6): only the `core` files (and, with `neighbors`, every file
-   * one call away), laid out on their own. The whole graph keeps its layout while it shows;
-   * `subShown` switches between the two.
+   * one call away), laid out on their own. The whole graph keeps its layout while it shows.
+   * A subgraph exists only while it is on screen: leaving it clears it (`leaveSub`).
    */
   const [sub, setSub] = useState<{ title: string; core: string[]; neighbors: boolean } | null>(null);
-  const [subShown, setSubShown] = useState(false);
   const fileEdges = useMemo(() => aggregateEdges(tree, new Set(tree.dirs.keys()), calls), [tree, calls]);
   const subView = useMemo(() => {
-    if (!sub || !subShown) return null;
+    if (!sub) return null;
     const core = sub.core.filter((k) => tree.contracts.has(k.slice(2)));
     const s = subgraph(fileEdges, core, sub.neighbors);
     const members = [...s.members].sort();
@@ -751,18 +750,28 @@ function ContractCanvas({
       s.edges,
     );
     return { core: new Set(core), members: new Set(members), edges: s.edges, positions };
-  }, [sub, subShown, fileEdges, tree, sizeOf]);
+  }, [sub, fileEdges, tree, sizeOf]);
   const shownEdges = subView ? subView.edges : edges;
   const openSubgraph = (title: string, core: string[]) => {
     setSub({ title, core, neighbors: sub?.neighbors ?? true });
-    setSubShown(true);
+    setSelected(new Set());
     setHovered(null);
     setFocus("all");
   };
-  const showSub = (shown: boolean) => {
-    setSubShown(shown);
+  /**
+   * Back to the whole graph, with the subgraph's core files open, selected and framed, so
+   * Subgraph on the selection bar opens the same subgraph again.
+   */
+  const leaveSub = () => {
+    if (!sub) return;
+    const keys = sub.core.filter((k) => tree.contracts.has(k.slice(2)));
+    let v = view;
+    for (const key of keys) for (const p of ancestorsOf(tree, key)) if (!v.expanded.has(p)) v = expandStep(v, p).view;
+    setSub(null);
     setHovered(null);
-    setFocus("all");
+    setView(v);
+    setSelected(new Set(keys));
+    setFocus(keys.length > 0 ? keys : "all");
   };
 
   // Frames around open folders, from card positions.
@@ -816,7 +825,7 @@ function ContractCanvas({
       setFocus([key]);
       return;
     }
-    setSubShown(false);
+    setSub(null);
     let v = view;
     for (const p of ancestorsOf(tree, key)) if (!v.expanded.has(p)) v = expandStep(v, p).view;
     setHovered(null);
@@ -1017,13 +1026,13 @@ function ContractCanvas({
       if (e.key !== "Escape") return;
       if (drawer) setDrawer(null);
       else if (selected.size > 0) setSelected(new Set());
-      else if (subShown) showSub(false);
+      else if (sub) leaveSub();
       else if (intentFocus) setIntentFocus(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [drawer, selected, subShown, intentFocus]);
+  }, [drawer, selected, sub, intentFocus]);
 
   const selectedFiles = [...selected].flatMap((k) =>
     k.startsWith("f:") ? [k.slice(2)] : filesUnder(tree, k.slice(2)),
@@ -1116,19 +1125,13 @@ function ContractCanvas({
             </span>
           </Panel>
           <Panel position="top-left" className="toolbar">
-            {sub && (
-              <span className="view-toggle" role="group" aria-label="View">
-                <button className={subShown ? "" : "is-on"} onClick={() => showSub(false)} title="Every file, in its folders (Esc)">
-                  Whole graph
-                </button>
-                <button className={subShown ? "is-on" : ""} onClick={() => showSub(true)} title={`Only ${sub.title}, laid out on its own`}>
-                  Subgraph
-                </button>
-              </span>
-            )}
             {subView ? (
               <>
+                <button onClick={leaveSub} title="Back to every file, in its folders, with these files selected (Esc)">
+                  ← Whole graph
+                </button>
                 <span className="subgraph-title" title={sub!.title}>
+                  <span className="muted">Subgraph:</span> 
                   {sub!.title}
                 </span>
                 <label className="subgraph-option" title="Also show every file that calls into or is called by these files">
@@ -1142,9 +1145,6 @@ function ContractCanvas({
                   />
                   connected files
                 </label>
-                <button onClick={() => { setSub(null); showSub(false); }} title="Close the subgraph">
-                  ✕
-                </button>
               </>
             ) : (
               <>

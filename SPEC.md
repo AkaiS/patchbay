@@ -309,7 +309,8 @@ The Contract canvas has two views: the **whole graph** (every file in its folder
 
 - "Subgraph" on the selection bar opens it for the selected files (a selected folder stands for every file under it). "Subgraph" on the intent focus bar opens it for the files holding the focused diffs.
 - The subgraph shows those files (the **core**), and, with "connected files" on (the default), every file one call away from a core file. It is laid out left to right with dagre, without folder frames. Every call between two shown files is drawn; calls into and out of core files are always lit. Connected files are faded; hover works as on the whole graph.
-- The toolbar's "Whole graph | Subgraph" switch moves between the two views without losing either: the whole graph keeps its open folders and camera layout. Esc (with nothing selected) returns to the whole graph; ✕ closes the subgraph.
+- There is at most one subgraph, and it exists only while it is on screen. The toolbar names it ("Subgraph: src/cli.ts"). Subgraph on the selection bar, inside the subgraph too, replaces it with the selected files' subgraph.
+- "← Whole graph" on the toolbar, or Esc with nothing selected, clears the subgraph and returns to the whole graph with its open folders and layout kept. The subgraph's core files are opened, selected and framed there, so Subgraph on the selection bar opens the same subgraph again.
 - The intent focus applies in both views. "Show" in the Staged list frames a card in the subgraph when it is there, and otherwise returns to the whole graph.
 
 ## 5. Extractor (bottom-up)
