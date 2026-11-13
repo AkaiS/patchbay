@@ -33,7 +33,9 @@ The primary goal is that the user does not lose track of the codebase's structur
 - **Authored field** — a field written by the user or an agent, changed only through an accepted staged diff.
 - **Staged diff** — a proposed `+` / `−` change to one authored field of one node. Stored in `.topology/.streams/` until accepted or reverted. Drift diffs are not stored: they are recomputed from the contract files on every read, and only the ids of reverted ones are stored (`.streams/reverted.json`).
 - **Drift** — a state where an authored field contradicts a derived field (e.g. `effects_declared` lists no `net_out` for `ping`, but the derived effects of `ping` include it).
-- **Discussion** — a multi-turn agent conversation bound to a set of nodes. Ends with Resolve or Clear.
+- **Discussion** — a multi-turn agent conversation bound to a set of nodes, or to the whole project. Ends with Resolve or Clear.
+- **Invariant** — a condition on the system's state or behavior that must hold in every state the system can reach, e.g. "submitting the same order twice creates one order" or "`Discussions.say` refuses a message while the Discussion is `running`". Checked by the tests in its `enforced_by` (§6). A rule about how the code is written (a convention, a key binding, a naming scheme) is not an invariant: if it is broken, the code is inconsistent, but no state is wrong. Such a rule is a design choice and belongs in an ADR.
+- **ADR** — an Intent Node that records a decision: what it is for (`purpose`), what was `chosen`, what was `rejected`, and when to revisit it (`drop_dead`). It may give rise to invariants but does not need any.
 - **Async Worker** — a background agent task that writes its result to a new or existing node.
 - **Collapse level** — the directory depth at which Contract Nodes are grouped on the canvas.
 - **Function contract** — one function's inputs (parameters with their types expanded one level), output, side effects with the call path that causes each, callers, and calls. Derived. Keyed `<source path>#<name>`; class methods are `Class.method`.
