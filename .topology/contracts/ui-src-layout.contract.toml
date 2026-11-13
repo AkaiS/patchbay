@@ -75,7 +75,7 @@ returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/IntentCanvas.tsx#IntentFlow", "ui/src/layout.ts#normalised" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/IntentCanvas.tsx#IntentFlow", "ui/src/layout.ts#normalised" ]
 source_hash = "sha256:7625066feacc7cef"
 
 [[derived.functions.params]]

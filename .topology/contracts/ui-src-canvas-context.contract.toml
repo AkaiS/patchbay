@@ -28,13 +28,13 @@ external_imports = [ "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:554a135a936b09b791730b9247ed0ff166fad3091b3cea5db512a7193145d89a"
+source_hash = "sha256:22f94b7258684e8e62b02619b7cd16312d0509df6fdc290ee66b8f058137b685"
 
 [[derived.functions]]
 name = "useCanvas"
 exported = true
-line = 53
-end_line = 57
+line = 55
+end_line = 59
 signature = "(): CanvasCtx"
 params = []
 returns = "CanvasCtx"
@@ -52,6 +52,11 @@ optional = false
 [[derived.functions.return_fields]]
 name = "selected"
 type = "Set<string>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "subgraphCore"
+type = "Set<string> | null"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -112,11 +117,6 @@ optional = false
 [[derived.functions.return_fields]]
 name = "requestOf"
 type = "(id: string | null | undefined) => { color: string; title: string; } | undefined"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "testResults"
-type = "TestResults | null"
 optional = false
 
 [[derived.exports]]

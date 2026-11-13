@@ -80,7 +80,7 @@ external_imports = [ "@xyflow/react", "react" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:4062cb039817c6ca62b4d1341d9e6364cc839b832319f64d0dcd4e015eed6207"
+source_hash = "sha256:c820a694b2a48c111d30046492d6c2f3c431afbd3bdb54ede4485765af24e22d"
 
 [[derived.functions]]
 name = "driftHeight"
@@ -713,14 +713,14 @@ optional = false
 name = "useCardClass"
 exported = false
 line = 203
-end_line = 215
+end_line = 216
 signature = "(id: string, kind: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:134cae9030da58b4"
+source_hash = "sha256:be85e1936eb60943"
 
 [[derived.functions.params]]
 name = "id"
@@ -735,8 +735,8 @@ optional = false
 [[derived.functions]]
 name = "stop"
 exported = false
-line = 217
-end_line = 222
+line = 218
+end_line = 223
 signature = "(fn: () => void): (e: MouseEvent) => void"
 returns = "(e: MouseEvent) => void"
 side_effects = []
@@ -753,8 +753,8 @@ optional = false
 [[derived.functions]]
 name = "PurposeLine"
 exported = false
-line = 239
-end_line = 249
+line = 240
+end_line = 250
 signature = "({ p }: { p?: Purpose; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -791,8 +791,8 @@ optional = false
 [[derived.functions]]
 name = "Rows"
 exported = false
-line = 251
-end_line = 273
+line = 252
+end_line = 274
 signature = "({ rows }: { rows: FnRow[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Elem…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -829,8 +829,8 @@ optional = false
 [[derived.functions]]
 name = "Actions"
 exported = false
-line = 275
-end_line = 304
+line = 276
+end_line = 305
 signature = "({ id, parent, expand, raw }: { id: string; parent: string | null; expand?: { path: string; files: number; }; raw?: { c…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -882,8 +882,8 @@ optional = false
 [[derived.functions]]
 name = "diffLabel"
 exported = true
-line = 310
-end_line = 315
+line = 311
+end_line = 316
 signature = "(d: StagedDiff): string"
 returns = "string"
 side_effects = []
@@ -960,8 +960,8 @@ optional = true
 [[derived.functions]]
 name = "diffTitle"
 exported = true
-line = 317
-end_line = 343
+line = 318
+end_line = 344
 signature = "(d: StagedDiff, broken: boolean): string"
 returns = "string"
 side_effects = []
@@ -1043,8 +1043,8 @@ optional = false
 [[derived.functions]]
 name = "RequestDot"
 exported = true
-line = 349
-end_line = 364
+line = 350
+end_line = 365
 signature = "({ request }: { request: string | null | undefined; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@type…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -1081,8 +1081,8 @@ optional = false
 [[derived.functions]]
 name = "DiffBlock"
 exported = false
-line = 367
-end_line = 416
+line = 368
+end_line = 417
 signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -1119,8 +1119,8 @@ optional = false
 [[derived.functions]]
 name = "LinkBadges"
 exported = false
-line = 432
-end_line = 470
+line = 433
+end_line = 471
 signature = "({ contractIds }: { contractIds: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/i…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -1157,8 +1157,8 @@ optional = false
 [[derived.functions]]
 name = "DirTestsFoot"
 exported = false
-line = 473
-end_line = 477
+line = 474
+end_line = 478
 signature = "({ path }: { path: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -1198,8 +1198,8 @@ optional = false
 [[derived.functions]]
 name = "TestsFoot"
 exported = false
-line = 480
-end_line = 497
+line = 481
+end_line = 498
 signature = "({ tests }: { tests: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.E…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
