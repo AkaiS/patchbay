@@ -1,8 +1,8 @@
-import type { ContractDoc } from "./server/api.ts";
+import type { ContractDoc, IntentNode } from "./server/api.ts";
 import { EFFECTS, type ContractDerived, type ExportInfo } from "./types.ts";
 
 /** Authored fields the extractor checks against derived fields (SPEC §5.4). */
-export const DRIFT_FIELDS = ["effects_declared", "exports_declared"] as const;
+export const DRIFT_FIELDS = ["effects_declared", "exports_declared", "enforced_by"] as const;
 export type DriftField = (typeof DRIFT_FIELDS)[number];
 
 /**
@@ -49,11 +49,13 @@ export function unitEffects(
 export interface StagedDiff {
   /** Stable id: the same drift always gets the same id. */
   id: string;
-  /** Contract id. */
+  /** Contract id, or for `enforced_by` the id of the Intent Node holding the invariant. */
   node: string;
   field: DriftField;
-  /** For `effects_declared`: the exported function the effect belongs to, or `(file)`. */
+  /** For `effects_declared`: the exported function the effect belongs to, or `(file)`. For `enforced_by`: the invariant id. */
   unit?: string;
+  /** For `enforced_by`: up to 3 test ids in the same test file that no invariant lists, closest first, e.g. the test after a rename. */
+  candidates?: string[];
   op: "add" | "remove";
   value: string;
   source: "extractor";
@@ -146,20 +148,59 @@ export function contractDrift(c: ContractDoc, reexported?: (source: string) => s
 }
 
 /**
+ * `enforced_by` drift (SPEC §6): a test id an invariant lists that the extractor no longer
+ * finds is staged as `−`. Accept removes it from `enforced_by`; Revert keeps it, which
+ * leaves the invariant claiming a test that does not exist, so it breaks the contract.
+ * `testIds` is every test id the extractor found.
+ */
+export function intentDrift(nodes: IntentNode[], testIds: Set<string>): StagedDiff[] {
+  const listed = new Set(nodes.flatMap((n) => n.invariants.flatMap((i) => i.enforced_by)));
+  const out: StagedDiff[] = [];
+  for (const n of nodes) {
+    for (const inv of n.invariants) {
+      for (const test of inv.enforced_by) {
+        if (testIds.has(test)) continue;
+        const file = test.split(" > ")[0];
+        const shared = (t: string) => {
+          let i = 0;
+          while (i < t.length && t[i] === test[i]) i++;
+          return i;
+        };
+        const candidates = [...testIds]
+          .filter((t) => t.startsWith(`${file} > `) && !listed.has(t))
+          .sort((a, b) => shared(b) - shared(a) || a.localeCompare(b))
+          .slice(0, 3);
+        out.push({
+          id: diffId(n.id, "enforced_by", "remove", test, inv.id),
+          node: n.id,
+          field: "enforced_by",
+          unit: inv.id,
+          op: "remove",
+          value: test,
+          source: "extractor",
+          breaks: true,
+          ...(candidates.length ? { candidates } : {}),
+        });
+      }
+    }
+  }
+  return out;
+}
+
+/**
  * Compare every contract's authored fields to its derived fields. `reverted` holds ids
  * of diffs the user reverted: they leave `staged`, and the ones that break the contract
  * are listed in `broken`.
  */
-export function computeDrift(contracts: ContractDoc[], reverted: Set<string>): Drift {
+export function computeDrift(contracts: ContractDoc[], reverted: Set<string>, intent: IntentNode[] = []): Drift {
   const staged: StagedDiff[] = [];
   const broken: StagedDiff[] = [];
   const bySource = new Map(contracts.map((c) => [c.source, c]));
   const reexported = (src: string) => bySource.get(src)?.derived.side_effects;
-  for (const c of contracts) {
-    for (const d of contractDrift(c, reexported)) {
-      if (!reverted.has(d.id)) staged.push(d);
-      else if (d.breaks) broken.push(d);
-    }
+  const testIds = new Set(contracts.flatMap((c) => c.derived.tests));
+  for (const d of [...contracts.flatMap((c) => contractDrift(c, reexported)), ...intentDrift(intent, testIds)]) {
+    if (!reverted.has(d.id)) staged.push(d);
+    else if (d.breaks) broken.push(d);
   }
   return { staged, broken };
 }
@@ -174,7 +215,7 @@ export function applyDiffs(current: string[], field: DriftField, diffs: StagedDi
     if (d.op === "add") next.add(d.value);
     else next.delete(d.value);
   }
-  return field === "effects_declared" ? byVocabulary(next) : [...next].sort();
+  return field === "effects_declared" ? byVocabulary(next) : field === "exports_declared" ? [...next].sort() : [...next];
 }
 
 /** `effects_declared` after accepting `diffs` for one node. Empty units are dropped. */

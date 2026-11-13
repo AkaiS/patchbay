@@ -15,6 +15,8 @@ export interface IntentLayerProps {
   showOnCanvas(id: string): void;
   /** Put accepted Intent Nodes back in the Staged list (SPEC §3.2). */
   unacceptIntent(ids: string[]): void;
+  /** Accept or revert staged diffs, e.g. an `enforced_by` test that no longer exists. */
+  actDiffs(action: "accept" | "revert", ids: string[]): void;
 }
 
 /** What every card needs to render itself and its nested nodes. */
@@ -203,7 +205,7 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
     ) : node.source ? (
       <DocCard node={node} ctx={ctx} />
     ) : (
-      <IntentCard node={node} graph={ctx.graph} />
+      <IntentCard node={node} ctx={ctx} />
     );
   if (!node.staged) {
     if (node.kind === "request" || (!node.request && !node.accepted)) return card;
@@ -402,9 +404,12 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   );
 }
 
-function IntentCard({ node, graph }: { node: IntentNode; graph: GraphPayload }) {
+function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
+  const { graph } = ctx;
   const linked = graph.contracts.filter((c) => c.intent?.includes(node.id)).map((c) => c.source);
   const tests = new Set(graph.contracts.flatMap((c) => c.derived.tests));
+  const missing = (inv: string, test: string) =>
+    ctx.diffs.find((d) => d.field === "enforced_by" && d.node === node.id && d.unit === inv && d.value === test);
   return (
     <article className="intent-card">
       <header>
@@ -444,6 +449,34 @@ function IntentCard({ node, graph }: { node: IntentNode; graph: GraphPayload }) 
             <span className="muted">
               · {inv.enforced_by.filter((t) => tests.has(t)).length}/{inv.enforced_by.length} tests found
             </span>
+          )}
+          {inv.enforced_by.length > 0 && (
+            <ul className="intent-tests">
+              {inv.enforced_by.map((t) => {
+                const d = missing(inv.id, t);
+                return (
+                  <li key={t} className={d ? "is-missing" : undefined}>
+                    <code>{t}</code>
+                    {d && (
+                      <>
+                        {" "}
+                        <span className="warn" title={d.candidates?.length ? `Same file, not listed: ${d.candidates.join("; ")}` : undefined}>
+                          {graph.drift.broken.includes(d) ? "missing, kept" : "no test has this id"}
+                        </span>{" "}
+                        <button className="ghost" onClick={() => ctx.actDiffs("accept", [d.id])} title="Remove this test from enforced_by">
+                          Remove
+                        </button>
+                        {!graph.drift.broken.includes(d) && (
+                          <button className="ghost" onClick={() => ctx.actDiffs("revert", [d.id])} title="Keep it listed: the invariant stays broken">
+                            Keep
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           )}
         </div>
       ))}

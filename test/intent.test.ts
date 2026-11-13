@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { extract } from "../src/extract/index.ts";
-import { activeRequest, actOnIntent, addIntent, nestingParent, parseIntent, unacceptIntent, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../src/intent.ts";
+import { acceptEnforcedBy, activeRequest, actOnIntent, addIntent, nestingParent, parseIntent, unacceptIntent, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../src/intent.ts";
 import type { GraphPayload } from "../src/server/api.ts";
 import { createServer, listen, readGraph } from "../src/server/server.ts";
 import { writeTopology } from "../src/topology/write.ts";
@@ -249,5 +249,53 @@ describe("request endpoints", () => {
     expect(await (await post("/api/intent/revert", { ids: [b, a] })).json()).toEqual({ reverted: [b] });
     const g = (await (await fetch(`${base}/api/graph`)).json()) as GraphPayload;
     expect(g.intent.filter((n) => n.kind === "ticket").map((n) => [n.id, n.staged])).toEqual([[a, undefined]]);
+  });
+});
+
+describe("enforced_by drift", () => {
+  const INV = `---
+rule: A saved value reads back unchanged.
+enforced_by:
+  - "src/store.test.ts > store > load > reads it back"
+  - "src/store.test.ts > store > load > reads it back again"
+---
+`;
+
+  it("stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", () => {
+    const root = freshRepo();
+    fs.writeFileSync(path.join(root, ".topology/intent/inv-store-roundtrip.invariant.md"), INV);
+    const node = readIntent(root).nodes.find((n) => n.id === "inv-store-roundtrip")!;
+    expect(node.invariants).toEqual([
+      { id: "inv-store-roundtrip", rule: "A saved value reads back unchanged.", enforced_by: [
+        "src/store.test.ts > store > load > reads it back",
+        "src/store.test.ts > store > load > reads it back again",
+      ] },
+    ]);
+    const drift = readGraph(root).drift.staged.filter((d) => d.field === "enforced_by");
+    expect(drift).toHaveLength(1);
+    expect(drift[0]).toMatchObject({
+      node: "inv-store-roundtrip",
+      unit: "inv-store-roundtrip",
+      op: "remove",
+      value: "src/store.test.ts > store > load > reads it back again",
+      breaks: true,
+      candidates: ["src/store.test.ts > store > load > handles missing files", "src/store.test.ts > store > saves a value"],
+    });
+    expect(acceptEnforcedBy(root, drift)).toEqual(["inv-store-roundtrip"]);
+    expect(readIntent(root).nodes.find((n) => n.id === "inv-store-roundtrip")!.invariants[0].enforced_by).toEqual([
+      "src/store.test.ts > store > load > reads it back",
+    ]);
+    expect(readGraph(root).drift.staged.filter((d) => d.field === "enforced_by")).toEqual([]);
+  });
+
+  it("edits an ADR's invariants list", () => {
+    const root = freshRepo();
+    fs.writeFileSync(path.join(root, ".topology/intent/adr-0003-invoice-is-pure.adr.md"), ADR);
+    const [d] = readGraph(root).drift.staged.filter((x) => x.field === "enforced_by");
+    expect(d).toMatchObject({ node: "adr-0003-invoice-is-pure", unit: "inv-invoice-total-nonneg" });
+    acceptEnforcedBy(root, [d]);
+    const text = fs.readFileSync(path.join(root, ".topology/intent/adr-0003-invoice-is-pure.adr.md"), "utf8");
+    expect(text).toContain("enforced_by: []");
+    expect(text).toContain("Free-form notes.");
   });
 });

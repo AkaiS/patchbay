@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
+import type { StagedDiff } from "./drift.ts";
 import type { IntentNode, IntentKind } from "./server/api.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";
 
@@ -36,6 +37,10 @@ export function parseIntent(name: string, text: string): IntentNode {
         inv && typeof inv.id === "string" ? [{ id: inv.id, rule: str(inv.rule) ?? "", enforced_by: strings(inv.enforced_by) }] : [],
       )
     : [];
+  // An invariant node states its own rule and tests at the top level.
+  if (kind === "invariant" && (meta.rule !== undefined || meta.enforced_by !== undefined)) {
+    invariants.unshift({ id: id!, rule: str(meta.rule) ?? "", enforced_by: strings(meta.enforced_by) });
+  }
   return {
     id,
     kind,
@@ -209,6 +214,32 @@ export function unacceptIntent(root: string, ids: string[], linked: Set<string>)
     unaccepted.push(id);
   }
   return { unaccepted, refused };
+}
+
+/**
+ * Accept `enforced_by` diffs: remove the missing tests from each invariant's list, in
+ * `invariants[].enforced_by` or, for an invariant node, its top-level `enforced_by`.
+ * Returns the Intent Node ids written.
+ */
+export function acceptEnforcedBy(root: string, diffs: StagedDiff[]): string[] {
+  const { nodes } = readIntent(root);
+  const written: string[] = [];
+  for (const id of new Set(diffs.map((d) => d.node))) {
+    const node = nodes.find((n) => n.id === id);
+    if (!node) continue;
+    const drop = (inv: string, tests: unknown) =>
+      strings(tests).filter((t) => !diffs.some((d) => d.node === id && d.unit === inv && d.value === t));
+    const file = path.join(root, node.file);
+    const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
+    const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
+    if (Array.isArray(meta.invariants)) {
+      for (const inv of meta.invariants as Record<string, unknown>[]) if (inv && typeof inv.id === "string") inv.enforced_by = drop(inv.id, inv.enforced_by);
+    }
+    if (node.kind === "invariant" && meta.enforced_by !== undefined) meta.enforced_by = drop(node.id, meta.enforced_by);
+    fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
+    written.push(id);
+  }
+  return written.sort();
 }
 
 /** The file of a staged Intent Node, or undefined. */

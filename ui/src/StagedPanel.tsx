@@ -134,16 +134,19 @@ function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken:
       {nodes.map((node) => {
         const s = staged.filter((d) => d.node === node);
         const b = broken.filter((d) => d.node === node);
-        const source = props.contracts.get(node)?.source ?? node;
+        const contract = props.contracts.get(node);
+        const source = contract?.source ?? node;
         return (
           <section key={node} className="staged-group">
             <div className="staged-group-head">
               <code className="grow" title={source}>
                 {source}
               </code>
-              <button className="ghost" onClick={() => props.reveal(node)} title="Open the folders down to this card">
-                Show
-              </button>
+              {contract && (
+                <button className="ghost" onClick={() => props.reveal(node)} title="Open the folders down to this card">
+                  Show
+                </button>
+              )}
               {s.length > 1 && (
                 <button className="ghost" onClick={() => props.accept(s.map((d) => d.id))}>
                   Accept all

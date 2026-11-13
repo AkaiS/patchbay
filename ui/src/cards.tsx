@@ -304,10 +304,17 @@ function Actions({ id, parent, expand, raw }: { id: string; parent: string | nul
 /** `effect · persist`, `effect · file` (top-level code), or `export`. */
 export function diffLabel(d: StagedDiff): string {
   if (d.field === "exports_declared") return "export";
+  if (d.field === "enforced_by") return `test · ${d.unit}`;
   return d.unit === undefined || d.unit === "(file)" ? "effect · file" : `effect · ${d.unit}`;
 }
 
 function diffTitle(d: StagedDiff, broken: boolean): string {
+  if (d.field === "enforced_by") {
+    const renamed = d.candidates?.length ? ` Tests in the same file that no invariant lists: ${d.candidates.join("; ")}.` : "";
+    return broken
+      ? `Reverted. ${d.unit} lists ${d.value} in enforced_by, and no test has that id, so the invariant is not enforced by it. Accept to remove it.${renamed}`
+      : `No test has the id ${d.value}: it was renamed or deleted. Accept removes it from ${d.unit}'s enforced_by; Revert keeps it.${renamed}`;
+  }
   const what =
     d.field === "effects_declared"
       ? d.unit === "(file)"

@@ -6,9 +6,9 @@ import { computeDrift } from "../drift.ts";
 import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides, summaryTargets } from "../summaries.ts";
 import { readReverted, writeReverted } from "../topology/streams.ts";
 import { readUsage, usageTotals } from "../usage.ts";
-import { activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
+import { acceptEnforcedBy, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
-import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
+import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
 
 const MIME: Record<string, string> = {
@@ -48,7 +48,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
     name: path.basename(root),
     contracts,
     edges: graph.edges,
-    drift: readDrift(root, contracts),
+    drift: readDrift(root, contracts, intent.nodes),
     stale,
     summaries: readSummaries(root, contracts, worker),
     intent: intent.nodes,
@@ -73,13 +73,13 @@ function readSummaries(root: string, contracts: ContractDoc[], worker: WorkerSta
  * Drift for `contracts`. Forgets reverted ids whose drift is gone, so a recurrence is
  * staged again, and links each diff to the request active when it was first seen.
  */
-function readDrift(root: string, contracts: ContractDoc[]) {
+function readDrift(root: string, contracts: ContractDoc[], intent: IntentNode[]) {
   const reverted = readReverted(root);
-  const current = computeDrift(contracts, new Set()).staged.map((d) => d.id);
+  const current = computeDrift(contracts, new Set(), intent).staged.map((d) => d.id);
   const kept = new Set(current.filter((id) => reverted.has(id)));
   if (kept.size !== reverted.size) writeReverted(root, kept);
   const origins = recordOrigins(root, current);
-  const drift = computeDrift(contracts, kept);
+  const drift = computeDrift(contracts, kept, intent);
   for (const d of [...drift.staged, ...drift.broken]) d.request = origins.get(d.id) ?? null;
   return drift;
 }
@@ -91,7 +91,7 @@ export function actOnDiffs(root: string, action: "accept" | "revert", ids: strin
   // A reverted diff that breaks the contract can still be accepted later.
   const diffs = [...drift.staged, ...drift.broken].filter((d) => wanted.has(d.id));
   if (action === "accept") {
-    const written = acceptDiffs(root, diffs);
+    const written = [...acceptDiffs(root, diffs.filter((d) => d.field !== "enforced_by")), ...acceptEnforcedBy(root, diffs.filter((d) => d.field === "enforced_by"))];
     const reverted = readReverted(root);
     diffs.forEach((d) => reverted.delete(d.id));
     writeReverted(root, reverted);
