@@ -11,9 +11,9 @@ exports_declared = [ "actOnDiffs(root: string, action: \"accept\" | \"revert\", 
 invariants = []
 
 [effects_declared]
-readGraph = [ "fs_read", "fs_write" ]
-actOnDiffs = [ "fs_read", "fs_write" ]
+actOnDiffs = [ "fs_read", "fs_write", "clock" ]
 createServer = [ "fs_read", "fs_write", "clock" ]
+readGraph = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Provides the Patchbay HTTP server for a target repo: createServer serves the graph, raw files, events, diff accept/revert and summary endpoints plus the UI; listen binds the next free port; readGraph and actOnDiffs read the topology and write contract/reverted files."

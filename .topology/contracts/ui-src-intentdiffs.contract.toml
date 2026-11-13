@@ -7,7 +7,7 @@ id = "ui-src-intentdiffs"
 source = "ui/src/IntentDiffs.tsx"
 title = ""
 intent = []
-exports_declared = []
+exports_declared = [ "IntentDiffs(props: IntentDiffsProps): Element", "interface IntentDiffsProps" ]
 invariants = []
 
 [effects_declared]

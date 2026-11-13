@@ -7,7 +7,7 @@ id = "src-server-api"
 source = "src/server/api.ts"
 title = ""
 intent = []
-exports_declared = [ "const FILE_KEY: \"(file)\"", "interface ContractDoc", "interface DiffAction", "interface GraphEdge", "interface GraphPayload", "interface IntentNode", "interface RawPayload", "interface StartRequest", "interface Summary", "interface SummaryAction", "interface SummaryState", "interface TestResults", "interface UsageCount", "interface UsageTotals", "type IntentKind", "type ServerEvent", "type TestStatus" ]
+exports_declared = [ "const FILE_KEY: \"(file)\"", "interface AcceptedDiff", "interface ContractDoc", "interface DiffAction", "interface GraphEdge", "interface GraphPayload", "interface IntentNode", "interface RawPayload", "interface StartRequest", "interface Summary", "interface SummaryAction", "interface SummaryState", "interface TestResults", "interface UsageCount", "interface UsageTotals", "type IntentKind", "type ServerEvent", "type TestStatus" ]
 invariants = []
 
 [effects_declared]
