@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import Markdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import type { Discussion, GraphPayload } from "../../src/server/api.ts";
 
 export interface DiscussionPanelProps {
@@ -160,8 +162,17 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
       </div>
       <div className="discussion-messages">
         {d.messages.map((m, i) => (
-          <div key={i} className={`discussion-msg is-${m.role}`}>
-            {m.role === "tool" ? <code>{m.text}</code> : m.text}
+          <div key={i} className={`discussion-msg is-${m.role}${m.role === "assistant" ? " markdown" : ""}`}>
+            {m.role === "tool" ? (
+              <code>{m.text}</code>
+            ) : m.role === "assistant" ? (
+              // The agent answers in Markdown; links open outside Patchbay.
+              <Markdown remarkPlugins={[remarkGfm]} components={{ a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer">{children}</a> }}>
+                {m.text}
+              </Markdown>
+            ) : (
+              m.text
+            )}
           </div>
         ))}
         {running && <div className="discussion-msg is-tool muted">thinking…</div>}

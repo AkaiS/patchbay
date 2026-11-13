@@ -589,3 +589,5 @@ button.is-on { color: var(--accent); }
 .discussion-toggle .count { margin-left: 4px; }
 .discussion-toggle { margin-left: 12px; font-weight: 400; letter-spacing: 0; }
 .discussion-toggle.on { color: var(--text); border-color: var(--accent); }
+.discussion-msg.markdown { white-space: normal; }
+.discussion-msg.markdown h1, .discussion-msg.markdown h2, .discussion-msg.markdown h3 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
