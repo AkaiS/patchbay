@@ -22,26 +22,26 @@ basis = "sha256:3ce14164e8ac20f7"
 status = "unreviewed"
 
 [derived]
-uses = []
-imports = []
+uses = [ "src/server/api.ts#TestResults", "ui/src/intent-tree.ts#CrossLink" ]
+imports = [ "src/server/api.ts", "ui/src/intent-tree.ts" ]
 external_imports = [ "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:744f6c9c6718e4721a08c4112c425ee954b3a53ea708622b91448eead76761b5"
+source_hash = "sha256:25e49efc1c115989f957c86d2b91a6e1257af4f7e3854317c2aee76441ce667f"
 
 [[derived.functions]]
 name = "useCanvas"
 exported = true
-line = 42
-end_line = 46
+line = 50
+end_line = 54
 signature = "(): CanvasCtx"
 params = []
 returns = "CanvasCtx"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#useCardClass" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#LinkBadges", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#TestsFoot", "ui/src/cards.tsx#useCardClass" ]
 source_hash = "sha256:cc016aea18f9f075"
 
 [[derived.functions.return_fields]]
@@ -112,6 +112,11 @@ optional = false
 [[derived.functions.return_fields]]
 name = "requestOf"
 type = "(id: string | null | undefined) => { color: string; title: string; } | undefined"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "testResults"
+type = "TestResults | null"
 optional = false
 
 [[derived.exports]]

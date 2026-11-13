@@ -1,0 +1,104 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-intentdiffs"
+source = "ui/src/IntentDiffs.tsx"
+title = ""
+intent = []
+exports_declared = []
+invariants = []
+
+[effects_declared]
+[derived]
+uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#AcceptedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentNode", "ui/src/cards.tsx#diffLabel", "ui/src/intent-tree.ts#requestsUnder" ]
+imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/cards.tsx", "ui/src/intent-tree.ts" ]
+external_imports = []
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:89496a2343c9928011530e8120c2e881254d373c3266bd418d06296bdab0344e"
+
+[[derived.functions]]
+name = "IntentDiffs"
+exported = true
+line = 25
+end_line = 133
+signature = "(props: IntentDiffsProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/cards.tsx#diffLabel", "ui/src/intent-tree.ts#requestsUnder" ]
+called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:12bb5372fca4cf6b"
+
+[[derived.functions.params]]
+name = "props"
+type = "IntentDiffsProps"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "graph"
+type = "GraphPayload"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "node"
+type = "IntentNode"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "colors"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "actDiffs"
+type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "showOnCanvas"
+type = "(id: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "showContract"
+type = "(contractId: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "showIntent"
+type = "(id: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "onClose"
+type = "() => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "IntentDiffs"
+kind = "function"
+signature = "(props: IntentDiffsProps): Element"
+
+[[derived.exports]]
+name = "IntentDiffsProps"
+kind = "interface"
+

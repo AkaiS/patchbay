@@ -11,20 +11,22 @@ exports_declared = [ "IntentLayer(props: IntentLayerProps): Element", "interface
 invariants = []
 
 [effects_declared]
+IntentLayer = [ "clock" ]
+
 [derived]
-uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors" ]
-imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/intent-tree.ts" ]
+uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode", "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors", "ui/src/test-status.ts#OUTCOME_MARK", "ui/src/test-status.ts#outcome", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
+imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/IntentDiffs.tsx", "ui/src/intent-tree.ts", "ui/src/test-status.ts" ]
 external_imports = [ "react", "react-markdown", "remark-gfm" ]
-side_effects = []
+side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:1e45c5a6b21949e242abe407064d9b8d717ca43713285d2103b2eaeefe0541a7"
+source_hash = "sha256:4383559deb969530af4d2082f340d9b836108f1cdd4eddfaad3b7ebcb1e81253"
 
 [[derived.functions]]
 name = "countLine"
 exported = false
-line = 34
-end_line = 40
+line = 51
+end_line = 57
 signature = "(nodes: IntentNode[]): string"
 returns = "string"
 side_effects = []
@@ -41,8 +43,8 @@ optional = false
 [[derived.functions]]
 name = "headingNumber"
 exported = false
-line = 43
-end_line = 43
+line = 60
+end_line = 60
 signature = "(h: string): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -59,8 +61,8 @@ optional = false
 [[derived.functions]]
 name = "sectionMatches"
 exported = true
-line = 46
-end_line = 49
+line = 63
+end_line = 66
 signature = "(heading: string, section: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -82,15 +84,14 @@ optional = false
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 68
-end_line = 136
+line = 85
+end_line = 202
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
-side_effects = []
-effect_paths = []
-calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#byOrder", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors" ]
+side_effects = [ "clock" ]
+calls = [ "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#byOrder", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:94d6b8b2e9935922"
+source_hash = "sha256:a746bd0b5e18baf5"
 
 [[derived.functions.params]]
 name = "props"
@@ -127,6 +128,30 @@ name = "unacceptIntent"
 type = "(ids: string[]) => void"
 optional = false
 
+[[derived.functions.params.fields]]
+name = "actDiffs"
+type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "target"
+type = "{ id: string; n: number; } | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "showContract"
+type = "(contractId: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "showIntent"
+type = "(id: string) => void"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+
 [[derived.functions.return_fields]]
 name = "type"
 type = "any"
@@ -145,8 +170,8 @@ optional = false
 [[derived.functions]]
 name = "byOrder"
 exported = false
-line = 139
-end_line = 145
+line = 205
+end_line = 211
 signature = "(active: string | null): (a: IntentNode, b: IntentNode) => number"
 returns = "(a: IntentNode, b: IntentNode) => number"
 side_effects = []
@@ -163,15 +188,14 @@ optional = false
 [[derived.functions]]
 name = "Branch"
 exported = false
-line = 148
-end_line = 191
+line = 214
+end_line = 268
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
-side_effects = []
-effect_paths = []
+side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionOf", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#diffsUnder" ]
 called_by = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:0a94073817df6b1f"
+source_hash = "sha256:750d30f6be3d450b"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -187,6 +211,10 @@ optional = false
 name = "ctx"
 type = "Ctx"
 optional = false
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -206,8 +234,8 @@ optional = false
 [[derived.functions]]
 name = "sectionOf"
 exported = false
-line = 194
-end_line = 197
+line = 271
+end_line = 274
 signature = "(doc: IntentNode, child: IntentNode): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -379,15 +407,14 @@ optional = true
 [[derived.functions]]
 name = "NodeCard"
 exported = false
-line = 199
-end_line = 254
+line = 276
+end_line = 331
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
-side_effects = []
-effect_paths = []
+side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/IntentLayer.tsx#RequestCard" ]
 called_by = [ "ui/src/IntentLayer.tsx#Branch" ]
-source_hash = "sha256:47730b8d20e807f3"
+source_hash = "sha256:7d5e3ca0cce192a2"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -402,6 +429,58 @@ optional = false
 [[derived.functions.params.fields]]
 name = "ctx"
 type = "Ctx"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "FileLink"
+exported = false
+line = 334
+end_line = 341
+signature = "({ id, source, show }: { id: string; source?: string; show(id: string): void; }): import(\"/Users/akaisenghor/Projects/p…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/IntentLayer.tsx#RequestCard" ]
+source_hash = "sha256:772b3df521e5210f"
+
+[[derived.functions.params]]
+name = "{ id, source, show }"
+type = "{ id: string; source?: string; show(id: string): void; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "show"
+type = "(id: string) => void"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -422,18 +501,18 @@ optional = false
 [[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 256
-end_line = 307
-signature = "({ node, diffs, graph, setActive, setStatus }: { node: IntentNode; diffs: StagedDiff[]; } & IntentLayerProps): import(\"…"
+line = 343
+end_line = 394
+signature = "({ node, diffs, graph, setActive, setStatus, showContract }: { node: IntentNode; diffs: StagedDiff[]; } & IntentLayerPr…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = []
+calls = [ "ui/src/IntentLayer.tsx#FileLink" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:8c611472d0fad987"
+source_hash = "sha256:5edac2f032c33151"
 
 [[derived.functions.params]]
-name = "{ node, diffs, graph, setActive, setStatus }"
+name = "{ node, diffs, graph, setActive, setStatus, showContract }"
 type = "{ node: IntentNode; diffs: StagedDiff[]; } & IntentLayerProps"
 optional = false
 
@@ -455,8 +534,8 @@ optional = false
 [[derived.functions]]
 name = "sections"
 exported = false
-line = 316
-end_line = 326
+line = 403
+end_line = 413
 signature = "(md: string, title: string): Section[]"
 returns = "Section[]"
 side_effects = []
@@ -478,15 +557,14 @@ optional = false
 [[derived.functions]]
 name = "DocCard"
 exported = false
-line = 329
-end_line = 403
+line = 416
+end_line = 497
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
-side_effects = []
-effect_paths = []
+side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:b1cde8469e23ad02"
+source_hash = "sha256:a7cc4770e4843800"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -502,6 +580,10 @@ optional = false
 name = "ctx"
 type = "Ctx"
 optional = false
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -521,19 +603,18 @@ optional = false
 [[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 405
-end_line = 473
-signature = "({ node, graph }: { node: IntentNode; graph: GraphPayload; }): import(\"/Users/akaisenghor/Projects/patchbay/node_module…"
+line = 499
+end_line = 611
+signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
-side_effects = []
-effect_paths = []
-calls = []
+side_effects = [ "clock" ]
+calls = [ "ui/src/IntentLayer.tsx#FileLink", "ui/src/test-status.ts#outcome", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:583cef6269f00161"
+source_hash = "sha256:d5fc778c22a6bc63"
 
 [[derived.functions.params]]
-name = "{ node, graph }"
-type = "{ node: IntentNode; graph: GraphPayload; }"
+name = "{ node, ctx }"
+type = "{ node: IntentNode; ctx: Ctx; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -542,9 +623,13 @@ type = "IntentNode"
 optional = false
 
 [[derived.functions.params.fields]]
-name = "graph"
-type = "GraphPayload"
+name = "ctx"
+type = "Ctx"
 optional = false
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -570,6 +655,7 @@ signature = "(heading: string, section: string): boolean"
 name = "IntentLayer"
 kind = "function"
 signature = "(props: IntentLayerProps): Element"
+side_effects = [ "clock" ]
 
 [[derived.exports]]
 name = "IntentLayerProps"

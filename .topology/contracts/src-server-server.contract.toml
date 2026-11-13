@@ -51,25 +51,25 @@ basis = "sha256:211f64ed9289f091"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/drift.ts#computeDrift", "src/intent.ts#actOnIntent", "src/intent.ts#activeRequest", "src/intent.ts#readIntent", "src/intent.ts#recordOrigins", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/intent.ts#unacceptIntent", "src/server/api.ts#ContractDoc", "src/server/api.ts#DiffAction", "src/server/api.ts#GraphEdge", "src/server/api.ts#GraphPayload", "src/server/api.ts#RawPayload", "src/server/api.ts#StartRequest", "src/server/api.ts#SummaryAction", "src/server/api.ts#SummaryState", "src/server/events.ts#EventHub", "src/summaries.ts#applySummaryAction", "src/summaries.ts#pendingTargets", "src/summaries.ts#readModuleSummaries", "src/summaries.ts#staleOverrides", "src/summaries.ts#summaryTargets", "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#acceptDiffs", "src/usage.ts#readUsage", "src/usage.ts#usageTotals" ]
-imports = [ "src/drift.ts", "src/intent.ts", "src/server/api.ts", "src/server/events.ts", "src/summaries.ts", "src/topology/streams.ts", "src/topology/write.ts", "src/usage.ts" ]
+uses = [ "src/drift.ts#computeDrift", "src/intent.ts#acceptEnforcedBy", "src/intent.ts#actOnIntent", "src/intent.ts#activeRequest", "src/intent.ts#readIntent", "src/intent.ts#recordAccepted", "src/intent.ts#recordOrigins", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/intent.ts#unacceptIntent", "src/server/api.ts#ContractDoc", "src/server/api.ts#DiffAction", "src/server/api.ts#GraphEdge", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentNode", "src/server/api.ts#RawPayload", "src/server/api.ts#StartRequest", "src/server/api.ts#SummaryAction", "src/server/api.ts#SummaryState", "src/server/events.ts#EventHub", "src/summaries.ts#applySummaryAction", "src/summaries.ts#pendingTargets", "src/summaries.ts#readModuleSummaries", "src/summaries.ts#staleOverrides", "src/summaries.ts#summaryTargets", "src/test-results.ts#readTestResults", "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#acceptDiffs", "src/usage.ts#readUsage", "src/usage.ts#usageTotals" ]
+imports = [ "src/drift.ts", "src/intent.ts", "src/server/api.ts", "src/server/events.ts", "src/summaries.ts", "src/test-results.ts", "src/topology/streams.ts", "src/topology/write.ts", "src/usage.ts" ]
 external_imports = [ "node:fs", "node:http", "node:path", "smol-toml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 state_types = []
-tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:9cfadbf3f5719458aff9b57d2b88b64e5fa4f85f5758cea7e379151fe1c876c6"
+tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
+source_hash = "sha256:d67c10e72b149c53d2005bec8be9880e0060f681fc27b3d2bffe1f868389fc9e"
 
 [[derived.functions]]
 name = "readGraph"
 exported = true
-line = 25
-end_line = 58
+line = 26
+end_line = 60
 signature = "(root: string, worker?: WorkerStatus): GraphPayload"
 returns = "GraphPayload"
 side_effects = [ "fs_read", "fs_write" ]
-calls = [ "src/intent.ts#activeRequest", "src/intent.ts#readIntent", "src/server/server.ts#readDrift", "src/server/server.ts#readSummaries" ]
+calls = [ "src/intent.ts#activeRequest", "src/intent.ts#readIntent", "src/server/server.ts#readDrift", "src/server/server.ts#readSummaries", "src/test-results.ts#readTestResults" ]
 called_by = [ "src/cli.ts#serve", "src/server/server.ts#actOnDiffs", "src/server/server.ts#createServer" ]
-source_hash = "sha256:832744c213f118a1"
+source_hash = "sha256:4e9cef82c6c162d4"
 
 [[derived.functions.params]]
 name = "root"
@@ -93,7 +93,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:30" ]
+path = [ "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:31" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -149,11 +149,16 @@ name = "activeRequest"
 type = "string | null"
 optional = false
 
+[[derived.functions.return_fields]]
+name = "testResults"
+type = "TestResults | null"
+optional = false
+
 [[derived.functions]]
 name = "readSummaries"
 exported = false
-line = 61
-end_line = 70
+line = 63
+end_line = 72
 signature = "(root: string, contracts: ContractDoc[], worker: WorkerStatus): SummaryState"
 returns = "SummaryState"
 side_effects = [ "fs_read" ]
@@ -223,14 +228,14 @@ optional = false
 [[derived.functions]]
 name = "readDrift"
 exported = false
-line = 76
-end_line = 85
-signature = "(root: string, contracts: ContractDoc[]): import(\"/Users/akaisenghor/Projects/patchbay/src/drift\").Drift"
+line = 78
+end_line = 87
+signature = "(root: string, contracts: ContractDoc[], intent: IntentNode[]): import(\"/Users/akaisenghor/Projects/patchbay/src/drift\"…"
 returns = "Drift"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/drift.ts#computeDrift", "src/intent.ts#recordOrigins", "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted" ]
 called_by = [ "src/server/server.ts#readGraph" ]
-source_hash = "sha256:10011b6a99036526"
+source_hash = "sha256:3414e91078d4b839"
 
 [[derived.functions.params]]
 name = "root"
@@ -240,6 +245,11 @@ optional = false
 [[derived.functions.params]]
 name = "contracts"
 type = "ContractDoc[]"
+optional = false
+
+[[derived.functions.params]]
+name = "intent"
+type = "IntentNode[]"
 optional = false
 
 [[derived.functions.effect_paths]]
@@ -263,14 +273,14 @@ optional = false
 [[derived.functions]]
 name = "actOnDiffs"
 exported = true
-line = 88
-end_line = 104
+line = 90
+end_line = 107
 signature = "(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]"
 returns = "string[]"
-side_effects = [ "fs_read", "fs_write" ]
-calls = [ "src/server/server.ts#readGraph", "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted", "src/topology/write.ts#acceptDiffs" ]
+side_effects = [ "fs_read", "fs_write", "clock" ]
+calls = [ "src/intent.ts#acceptEnforcedBy", "src/intent.ts#recordAccepted", "src/server/server.ts#readGraph", "src/topology/streams.ts#readReverted", "src/topology/streams.ts#writeReverted", "src/topology/write.ts#acceptDiffs" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:cc538f37ba72f28e"
+source_hash = "sha256:cb60716d4c387670"
 
 [[derived.functions.params]]
 name = "root"
@@ -289,17 +299,21 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/server/server.ts#actOnDiffs", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:30" ]
+path = [ "src/server/server.ts#actOnDiffs", "src/intent.ts#recordAccepted", "fs.readFileSync() at src/intent.ts:85" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/server/server.ts#actOnDiffs", "src/topology/streams.ts#writeReverted", "fs.mkdirSync() at src/topology/streams.ts:26" ]
+path = [ "src/server/server.ts#actOnDiffs", "src/intent.ts#recordAccepted", "fs.writeFileSync() at src/intent.ts:92" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/server/server.ts#actOnDiffs", "src/intent.ts#recordAccepted", "new Date() at src/intent.ts:78" ]
 
 [[derived.functions]]
 name = "createServer"
 exported = true
-line = 135
-end_line = 302
+line = 138
+end_line = 305
 signature = "(opts: ServerOptions): http.Server"
 returns = "http.Server<typeof http.IncomingMessage, typeof http.ServerResponse>"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -354,7 +368,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/server/server.ts#createServer", "fs.existsSync() at src/server/server.ts:294" ]
+path = [ "src/server/server.ts#createServer", "fs.existsSync() at src/server/server.ts:297" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -362,13 +376,13 @@ path = [ "src/server/server.ts#createServer", "src/server/server.ts#readGraph", 
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/server/server.ts#createServer", "new Date() at src/server/server.ts:184" ]
+path = [ "src/server/server.ts#createServer", "new Date() at src/server/server.ts:187" ]
 
 [[derived.functions]]
 name = "listen"
 exported = true
-line = 305
-end_line = 316
+line = 308
+end_line = 319
 signature = "(server: http.Server, port: number, host?: string): Promise<number>"
 returns = "Promise<number>"
 side_effects = []
@@ -402,7 +416,7 @@ side_effects = [ "fs_read", "fs_write" ]
 name = "actOnDiffs"
 kind = "function"
 signature = "(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]"
-side_effects = [ "fs_read", "fs_write" ]
+side_effects = [ "fs_read", "fs_write", "clock" ]
 
 [[derived.exports]]
 name = "createServer"

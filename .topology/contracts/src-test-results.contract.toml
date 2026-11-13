@@ -1,0 +1,252 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-test-results"
+source = "src/test-results.ts"
+title = ""
+intent = []
+exports_declared = [ "detectRunner(root: string): Runner | null", "parseRunnerJson(root: string, json: RunnerJson, runner: Runner, ranAt: string): TestResults", "readTestResults(root: string): TestResults | null", "runTests(root: string, runner: Runner, extraArgs?: string[]): Promise<{ results: TestResults; exitCode: number; }>", "testResultsFile(root: string): string", "type Runner" ]
+invariants = []
+
+[effects_declared]
+detectRunner = [ "fs_read" ]
+readTestResults = [ "fs_read" ]
+runTests = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+
+[derived]
+uses = [ "src/server/api.ts#TestResults", "src/server/api.ts#TestStatus", "src/topology/write.ts#TOPOLOGY_DIR" ]
+imports = [ "src/server/api.ts", "src/topology/write.ts" ]
+external_imports = [ "node:child_process", "node:fs", "node:os", "node:path" ]
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+tests = [ "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it" ]
+source_hash = "sha256:1039ae2d240ef2dafe3efef526f2b02c1d2f9ab81e2f22657f7b3a4b5ad4bf59"
+
+[[derived.functions]]
+name = "testResultsFile"
+exported = true
+line = 9
+end_line = 9
+signature = "(root: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/cli.ts#test", "src/test-results.ts#readTestResults", "src/test-results.ts#runTests" ]
+source_hash = "sha256:9bb62917d2599f31"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "detectRunner"
+exported = true
+line = 14
+end_line = 25
+signature = "(root: string): Runner | null"
+returns = "Runner | null"
+side_effects = [ "fs_read" ]
+calls = []
+called_by = [ "src/cli.ts#test" ]
+source_hash = "sha256:3a239acdd5fe421c"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/test-results.ts#detectRunner", "fs.readFileSync() at src/test-results.ts:17" ]
+
+[[derived.functions]]
+name = "parseRunnerJson"
+exported = true
+line = 43
+end_line = 58
+signature = "(root: string, json: RunnerJson, runner: Runner, ranAt: string): TestResults"
+returns = "TestResults"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/test-results.ts#runTests" ]
+source_hash = "sha256:19efb0f467545b47"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "json"
+type = "RunnerJson"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "testResults"
+type = "{ name: string; message?: string; assertionResults?: { ancestorTitles?: string[]; title: string; status: string; durati…"
+optional = true
+
+[[derived.functions.params]]
+name = "runner"
+type = "Runner"
+optional = false
+
+[[derived.functions.params]]
+name = "ranAt"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "ranAt"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "runner"
+type = "\"vitest\" | \"jest\""
+optional = false
+
+[[derived.functions.return_fields]]
+name = "results"
+type = "Record<string, { status: TestStatus; ms?: number; message?: string; }>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "failedFiles"
+type = "Record<string, string>"
+optional = false
+
+[[derived.functions]]
+name = "readTestResults"
+exported = true
+line = 60
+end_line = 66
+signature = "(root: string): TestResults | null"
+returns = "TestResults | null"
+side_effects = [ "fs_read" ]
+calls = [ "src/test-results.ts#testResultsFile" ]
+called_by = [ "src/server/server.ts#readGraph" ]
+source_hash = "sha256:74d3aa4dc5df5633"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/test-results.ts#readTestResults", "fs.readFileSync() at src/test-results.ts:62" ]
+
+[[derived.functions.return_fields]]
+name = "ranAt"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "runner"
+type = "\"vitest\" | \"jest\""
+optional = false
+
+[[derived.functions.return_fields]]
+name = "results"
+type = "Record<string, { status: TestStatus; ms?: number; message?: string; }>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "failedFiles"
+type = "Record<string, string>"
+optional = false
+
+[[derived.functions]]
+name = "runTests"
+exported = true
+line = 73
+end_line = 95
+signature = "(root: string, runner: Runner, extraArgs?: string[]): Promise<{ results: TestResults; exitCode: number; }>"
+returns = "Promise<{ results: TestResults; exitCode: number; }>"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+calls = [ "src/test-results.ts#parseRunnerJson", "src/test-results.ts#testResultsFile" ]
+called_by = [ "src/cli.ts#test" ]
+source_hash = "sha256:c51aeb74c095afc5"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "runner"
+type = "Runner"
+optional = false
+
+[[derived.functions.params]]
+name = "extraArgs"
+type = "string[]"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/test-results.ts#runTests", "fs.existsSync() at src/test-results.ts:87" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/test-results.ts#runTests", "fs.mkdirSync() at src/test-results.ts:89" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/test-results.ts#runTests", "child.on() at src/test-results.ts:83" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/test-results.ts#runTests", "new Date() at src/test-results.ts:80" ]
+
+[[derived.functions.return_fields]]
+name = "results"
+type = "TestResults"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "exitCode"
+type = "number"
+optional = false
+
+[[derived.exports]]
+name = "detectRunner"
+kind = "function"
+signature = "(root: string): Runner | null"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "parseRunnerJson"
+kind = "function"
+signature = "(root: string, json: RunnerJson, runner: Runner, ranAt: string): TestResults"
+
+[[derived.exports]]
+name = "readTestResults"
+kind = "function"
+signature = "(root: string): TestResults | null"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "runTests"
+kind = "function"
+signature = "(root: string, runner: Runner, extraArgs?: string[]): Promise<{ results: TestResults; exitCode: number; }>"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+
+[[derived.exports]]
+name = "testResultsFile"
+kind = "function"
+signature = "(root: string): string"
+
+[[derived.exports]]
+name = "Runner"
+kind = "type"
+
+[[derived.state_types]]
+name = "Runner"
+values = [ "vitest", "jest" ]
+

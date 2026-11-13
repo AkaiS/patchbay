@@ -1,0 +1,189 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-test-status"
+source = "ui/src/test-status.ts"
+title = ""
+intent = []
+exports_declared = [ "const OUTCOME_MARK: Record<Outcome, string>", "outcome(results: TestResults | null, id: string): Outcome", "ranLabel(results: TestResults | null): string", "tally(results: TestResults | null, ids: string[]): { counts: Record<Outcome, number>; failed: string[]; }", "type Outcome" ]
+invariants = []
+
+[effects_declared]
+ranLabel = [ "clock" ]
+
+[derived]
+uses = [ "src/server/api.ts#TestResults", "src/server/api.ts#TestStatus" ]
+imports = [ "src/server/api.ts" ]
+external_imports = []
+side_effects = [ "clock" ]
+tests = []
+source_hash = "sha256:f3d82428c4a25171ed274b163de0dfa908e5582ecad77c355d009844f181f9a1"
+
+[[derived.functions]]
+name = "outcome"
+exported = true
+line = 6
+end_line = 8
+signature = "(results: TestResults | null, id: string): Outcome"
+returns = "Outcome"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#tally" ]
+source_hash = "sha256:5fbb0929f3171c05"
+
+[[derived.functions.params]]
+name = "results"
+type = "TestResults | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "ranAt"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "runner"
+type = "\"vitest\" | \"jest\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "results"
+type = "Record<string, { status: TestStatus; ms?: number; message?: string; }>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "failedFiles"
+type = "Record<string, string>"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "tally"
+exported = true
+line = 13
+end_line = 22
+signature = "(results: TestResults | null, ids: string[]): { counts: Record<Outcome, number>; failed: string[]; }"
+returns = "{ counts: Record<Outcome, number>; failed: string[]; }"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/test-status.ts#outcome" ]
+called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/cards.tsx#TestsFoot" ]
+source_hash = "sha256:016a095e993352e3"
+
+[[derived.functions.params]]
+name = "results"
+type = "TestResults | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "ranAt"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "runner"
+type = "\"vitest\" | \"jest\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "results"
+type = "Record<string, { status: TestStatus; ms?: number; message?: string; }>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "failedFiles"
+type = "Record<string, string>"
+optional = false
+
+[[derived.functions.params]]
+name = "ids"
+type = "string[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "counts"
+type = "Record<Outcome, number>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "failed"
+type = "string[]"
+optional = false
+
+[[derived.functions]]
+name = "ranLabel"
+exported = true
+line = 25
+end_line = 30
+signature = "(results: TestResults | null): string"
+returns = "string"
+side_effects = [ "clock" ]
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/cards.tsx#TestsFoot" ]
+source_hash = "sha256:de256acf76abd2b3"
+
+[[derived.functions.params]]
+name = "results"
+type = "TestResults | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "ranAt"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "runner"
+type = "\"vitest\" | \"jest\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "results"
+type = "Record<string, { status: TestStatus; ms?: number; message?: string; }>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "failedFiles"
+type = "Record<string, string>"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+
+[[derived.exports]]
+name = "outcome"
+kind = "function"
+signature = "(results: TestResults | null, id: string): Outcome"
+
+[[derived.exports]]
+name = "tally"
+kind = "function"
+signature = "(results: TestResults | null, ids: string[]): { counts: Record<Outcome, number>; failed: string[]; }"
+
+[[derived.exports]]
+name = "ranLabel"
+kind = "function"
+signature = "(results: TestResults | null): string"
+side_effects = [ "clock" ]
+
+[[derived.exports]]
+name = "Outcome"
+kind = "type"
+
+[[derived.exports]]
+name = "OUTCOME_MARK"
+kind = "const"
+signature = "Record<Outcome, string>"
+
+[[derived.state_types]]
+name = "Outcome"
+values = [ "passed", "failed", "skipped", "not run" ]
+

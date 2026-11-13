@@ -92,6 +92,11 @@
       "source": "src/summarizer.ts"
     },
     {
+      "id": "src-test-results",
+      "layer": "contract",
+      "source": "src/test-results.ts"
+    },
+    {
       "id": "src-topology-streams",
       "layer": "contract",
       "source": "src/topology/streams.ts"
@@ -157,6 +162,11 @@
       "source": "ui/src/intent-tree.ts"
     },
     {
+      "id": "ui-src-intentdiffs",
+      "layer": "contract",
+      "source": "ui/src/IntentDiffs.tsx"
+    },
+    {
       "id": "ui-src-intentlayer",
       "layer": "contract",
       "source": "ui/src/IntentLayer.tsx"
@@ -180,6 +190,11 @@
       "id": "ui-src-stagedpanel",
       "layer": "contract",
       "source": "ui/src/StagedPanel.tsx"
+    },
+    {
+      "id": "ui-src-test-status",
+      "layer": "contract",
+      "source": "ui/src/test-status.ts"
     }
   ],
   "edges": [
@@ -229,6 +244,12 @@
       "kind": "imports",
       "from": "src-cli",
       "to": "src-summarizer",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-test-results",
       "type_only": false
     },
     {
@@ -378,6 +399,12 @@
     {
       "kind": "imports",
       "from": "src-intent",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-intent",
       "to": "src-server-api",
       "type_only": true
     },
@@ -456,6 +483,12 @@
     {
       "kind": "imports",
       "from": "src-server-server",
+      "to": "src-test-results",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
       "to": "src-topology-streams",
       "type_only": false
     },
@@ -512,6 +545,18 @@
       "from": "src-summarizer",
       "to": "src-usage",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-test-results",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-test-results",
+      "to": "src-topology-write",
+      "type_only": false
     },
     {
       "kind": "imports",
@@ -635,6 +680,18 @@
     },
     {
       "kind": "imports",
+      "from": "ui-src-canvas-context",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-canvas-context",
+      "to": "ui-src-intent-tree",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
       "from": "ui-src-cards",
       "to": "src-drift",
       "type_only": true
@@ -672,8 +729,20 @@
     {
       "kind": "imports",
       "from": "ui-src-cards",
+      "to": "ui-src-intent-tree",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-cards",
       "to": "ui-src-purpose",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-cards",
+      "to": "ui-src-test-status",
+      "type_only": false
     },
     {
       "kind": "imports",
@@ -737,6 +806,30 @@
     },
     {
       "kind": "imports",
+      "from": "ui-src-intentdiffs",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentdiffs",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentdiffs",
+      "to": "ui-src-cards",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentdiffs",
+      "to": "ui-src-intent-tree",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "ui-src-intentlayer",
       "to": "src-drift",
       "type_only": true
@@ -751,6 +844,18 @@
       "kind": "imports",
       "from": "ui-src-intentlayer",
       "to": "ui-src-intent-tree",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentlayer",
+      "to": "ui-src-intentdiffs",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentlayer",
+      "to": "ui-src-test-status",
       "type_only": false
     },
     {
@@ -794,6 +899,12 @@
       "from": "ui-src-stagedpanel",
       "to": "ui-src-cards",
       "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-test-status",
+      "to": "src-server-api",
+      "type_only": true
     }
   ]
 }

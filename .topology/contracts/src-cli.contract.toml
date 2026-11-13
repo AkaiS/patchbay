@@ -39,20 +39,20 @@ basis = "sha256:d8a7e3b0c31b82c1"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/extract/index.ts#extract", "src/intent.ts#INTENT_KINDS", "src/intent.ts#NewIntent", "src/intent.ts#activeRequest", "src/intent.ts#addIntent", "src/intent.ts#readIntent", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/server/api.ts#SummaryState", "src/server/events.ts#EventHub", "src/server/server.ts#WorkerStatus", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker", "src/summarizer.ts#SUMMARY_MODEL", "src/summarizer.ts#SUMMARY_MODELS", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#writeTopology", "src/types.ts#EFFECTS", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
+uses = [ "src/extract/index.ts#extract", "src/intent.ts#INTENT_KINDS", "src/intent.ts#NewIntent", "src/intent.ts#activeRequest", "src/intent.ts#addIntent", "src/intent.ts#readIntent", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/server/api.ts#SummaryState", "src/server/events.ts#EventHub", "src/server/server.ts#WorkerStatus", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker", "src/summarizer.ts#SUMMARY_MODEL", "src/summarizer.ts#SUMMARY_MODELS", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/test-results.ts#detectRunner", "src/test-results.ts#runTests", "src/test-results.ts#testResultsFile", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#writeTopology", "src/types.ts#EFFECTS", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
 exports = []
-imports = [ "src/extract/index.ts", "src/intent.ts", "src/server/api.ts", "src/server/events.ts", "src/server/server.ts", "src/settings.ts", "src/summaries.ts", "src/summarizer.ts", "src/topology/write.ts", "src/types.ts", "src/watcher.ts" ]
+imports = [ "src/extract/index.ts", "src/intent.ts", "src/server/api.ts", "src/server/events.ts", "src/server/server.ts", "src/settings.ts", "src/summaries.ts", "src/summarizer.ts", "src/test-results.ts", "src/topology/write.ts", "src/types.ts", "src/watcher.ts" ]
 external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:de2b030a2e53b38a437eb3ea3e1f754f6da5bbc17b948971b52ef1129864c6cb"
+source_hash = "sha256:541aaf41621602f1751b2022cfd8c1fca6a4ef84887aa239d0aa1fbf46550203"
 
 [[derived.functions]]
 name = "init"
 exported = false
-line = 38
-end_line = 61
+line = 44
+end_line = 67
 signature = "(dir: string): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -75,13 +75,13 @@ path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:39" ]
+path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:45" ]
 
 [[derived.functions]]
 name = "serve"
 exported = false
-line = 63
-end_line = 153
+line = 69
+end_line = 159
 signature = "(dir: string, port: number, open: boolean, summaries: boolean, model: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -116,7 +116,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:64" ]
+path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:70" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -128,17 +128,17 @@ path = [ "src/cli.ts#serve", "src/settings.ts#summariesEnabled", "src/settings.t
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:151" ]
+path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:157" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts:39" ]
+path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts:45" ]
 
 [[derived.functions]]
 name = "intent"
 exported = false
-line = 156
-end_line = 177
+line = 162
+end_line = 183
 signature = "(rest: string[], o: { dir?: string; text?: string; parent?: string; section?: string; purpose?: string; }): number"
 returns = "number"
 side_effects = [ "fs_read", "fs_write" ]
@@ -183,17 +183,17 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:137" ]
+path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:172" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:135" ]
+path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:170" ]
 
 [[derived.functions]]
 name = "request"
 exported = false
-line = 183
-end_line = 222
+line = 189
+end_line = 228
 signature = "(rest: string[], dirOption: string | undefined, text: string | undefined, parent: string | undefined): number"
 returns = "number"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -223,21 +223,59 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#request", "src/intent.ts#readIntent", "fs.existsSync() at src/intent.ts:66" ]
+path = [ "src/cli.ts#request", "src/intent.ts#readIntent", "fs.existsSync() at src/intent.ts:101" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:286" ]
+path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:347" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#request", "new Date() at src/cli.ts:197" ]
+path = [ "src/cli.ts#request", "new Date() at src/cli.ts:203" ]
+
+[[derived.functions]]
+name = "test"
+exported = false
+line = 230
+end_line = 251
+signature = "(root: string, extra: string[]): Promise<number>"
+returns = "Promise<number>"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+calls = [ "src/test-results.ts#detectRunner", "src/test-results.ts#runTests", "src/test-results.ts#testResultsFile" ]
+called_by = [ "src/cli.ts#(top level)" ]
+source_hash = "sha256:a83149c8be32ac1d"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "extra"
+type = "string[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/cli.ts#test", "src/test-results.ts#detectRunner", "fs.readFileSync() at src/test-results.ts:17" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/cli.ts#test", "src/test-results.ts#runTests", "fs.mkdirSync() at src/test-results.ts:89" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/cli.ts#test", "src/test-results.ts#runTests", "child.on() at src/test-results.ts:83" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/cli.ts#test", "src/test-results.ts#runTests", "new Date() at src/test-results.ts:80" ]
 
 [[derived.functions]]
 name = "flag"
 exported = false
-line = 225
-end_line = 230
+line = 254
+end_line = 259
 signature = "(name: string): true | undefined"
 returns = "true | undefined"
 side_effects = []
@@ -254,8 +292,8 @@ optional = false
 [[derived.functions]]
 name = "option"
 exported = false
-line = 231
-end_line = 236
+line = 260
+end_line = 265
 signature = "(name: string): string | undefined"
 returns = "string | undefined"
 side_effects = []

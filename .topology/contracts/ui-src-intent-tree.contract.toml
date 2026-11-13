@@ -7,7 +7,7 @@ id = "ui-src-intent-tree"
 source = "ui/src/intent-tree.ts"
 title = ""
 intent = []
-exports_declared = [ "childrenOf(nodes: IntentNode[]): Map<string, IntentNode[]>", "descendants(children: Map<string, IntentNode[]>, id: string): IntentNode[]", "diffsUnder(nodes: IntentNode[], diffs: StagedDiff[], id: string): StagedDiff[]", "nestingParents(nodes: IntentNode[]): Map<string, string | undefined>", "requestColors(nodes: IntentNode[]): Map<string, string>", "requestsUnder(nodes: IntentNode[], id: string): Set<string>" ]
+exports_declared = [ "childrenOf(nodes: IntentNode[]): Map<string, IntentNode[]>", "crossLinks(contracts: { id: string; intent?: string[] | undefined; invariants?: string[] | undefined; }[], nodes: IntentNode[], diffs: StagedDiff[]): { toIntent: Map<string, CrossLink[]>; toContract: Map<...>;…", "descendants(children: Map<string, IntentNode[]>, id: string): IntentNode[]", "diffsUnder(nodes: IntentNode[], diffs: StagedDiff[], id: string): StagedDiff[]", "interface CrossLink", "nestingParents(nodes: IntentNode[]): Map<string, string | undefined>", "requestColors(nodes: IntentNode[]): Map<string, string>", "requestsUnder(nodes: IntentNode[], id: string): Set<string>", "type LinkVia" ]
 invariants = []
 
 [effects_declared]
@@ -16,9 +16,8 @@ uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#IntentNode" ]
 imports = [ "src/drift.ts", "src/server/api.ts" ]
 external_imports = []
 side_effects = []
-state_types = []
-tests = []
-source_hash = "sha256:11d335bba39aa768981212b3ea19a373f025a65608d14827c3e340ce1c7eb0bc"
+tests = [ "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it" ]
+source_hash = "sha256:339a0a09048d4f91ec8e94444ec22397c3f7fd48f7192337f027dfa92abad910"
 
 [[derived.functions]]
 name = "nestingParents"
@@ -89,7 +88,7 @@ returns = "Set<string>"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/intent-tree.ts#childrenOf", "ui/src/intent-tree.ts#descendants" ]
-called_by = [ "ui/src/intent-tree.ts#diffsUnder" ]
+called_by = [ "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/intent-tree.ts#diffsUnder" ]
 source_hash = "sha256:144a4195a28eb2ef"
 
 [[derived.functions.params]]
@@ -148,6 +147,44 @@ name = "nodes"
 type = "IntentNode[]"
 optional = false
 
+[[derived.functions]]
+name = "crossLinks"
+exported = true
+line = 84
+end_line = 107
+signature = "(contracts: { id: string; intent?: string[]; invariants?: string[]; }[], nodes: IntentNode[], diffs: StagedDiff[]): { t…"
+returns = "{ toIntent: Map<string, CrossLink[]>; toContract: Map<string, Set<string>>; }"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:ca9517850958cda3"
+
+[[derived.functions.params]]
+name = "contracts"
+type = "{ id: string; intent?: string[]; invariants?: string[]; }[]"
+optional = false
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params]]
+name = "diffs"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "toIntent"
+type = "Map<string, CrossLink[]>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "toContract"
+type = "Map<string, Set<string>>"
+optional = false
+
 [[derived.exports]]
 name = "nestingParents"
 kind = "function"
@@ -177,4 +214,21 @@ signature = "(nodes: IntentNode[], diffs: StagedDiff[], id: string): StagedDiff[
 name = "requestColors"
 kind = "function"
 signature = "(nodes: IntentNode[]): Map<string, string>"
+
+[[derived.exports]]
+name = "crossLinks"
+kind = "function"
+signature = "(contracts: { id: string; intent?: string[] | undefined; invariants?: string[] | undefined; }[], nodes: IntentNode[], diffs: StagedDiff[]): { toIntent: Map<string, CrossLink[]>; toContract: Map<...>;…"
+
+[[derived.exports]]
+name = "LinkVia"
+kind = "type"
+
+[[derived.exports]]
+name = "CrossLink"
+kind = "interface"
+
+[[derived.state_types]]
+name = "LinkVia"
+values = [ "request", "invariant", "intent" ]
 
