@@ -7,7 +7,7 @@ id = "ui-src-cards"
 source = "ui/src/cards.tsx"
 title = ""
 intent = []
-exports_declared = [ "RequestDot({ request }: { request: string | null | undefined; }): Element", "const CARD_WIDTH: 320", "const DirCard: NamedExoticComponent<NodeProps<DirNode>>", "const FileCard: NamedExoticComponent<NodeProps<FileNode>>", "const FrameCard: NamedExoticComponent<NodeProps<FrameNode>>", "diffLabel(d: StagedDiff): string", "dirCardModel(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }, purposes?: PurposeIndex | undefined): Di…", "fileCardModel(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift, purposes?: PurposeIndex | undefined): F…", "type CardDrift", "type DirCardModel", "type DirNode", "type FileCardModel", "type FileNode", "type FnRow", "type FrameModel", "type FrameNode" ]
+exports_declared = [ "RequestDot({ request }: { request: string | null | undefined; }): Element", "const CARD_WIDTH: 320", "const DirCard: NamedExoticComponent<NodeProps<DirNode>>", "const FileCard: NamedExoticComponent<NodeProps<FileNode>>", "const FrameCard: NamedExoticComponent<NodeProps<FrameNode>>", "diffLabel(d: StagedDiff): string", "diffTitle(d: StagedDiff, broken: boolean): string", "dirCardModel(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: { staged: number; broken: number; files: number; }, purposes?: PurposeIndex | undefined): Di…", "fileCardModel(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, module: ModuleContract, drift?: CardDrift, purposes?: PurposeIndex | undefined): F…", "type CardDrift", "type DirCardModel", "type DirNode", "type FileCardModel", "type FileNode", "type FnRow", "type FrameModel", "type FrameNode" ]
 invariants = []
 
 [effects_declared]
@@ -80,7 +80,7 @@ external_imports = [ "@xyflow/react", "react" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:5d569809bb6f6c1d06f49f989a359fb222111b09c3709968bba260e85976f2b2"
+source_hash = "sha256:4062cb039817c6ca62b4d1341d9e6364cc839b832319f64d0dcd4e015eed6207"
 
 [[derived.functions]]
 name = "driftHeight"
@@ -225,7 +225,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
+type = "\"running\" | \"error\" | \"idle\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.params.fields]]
@@ -433,7 +433,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
+type = "\"running\" | \"error\" | \"idle\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.params.fields]]
@@ -636,7 +636,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "worker"
-type = "\"error\" | \"idle\" | \"running\" | \"no-login\" | \"paused\" | \"off\""
+type = "\"running\" | \"error\" | \"idle\" | \"no-login\" | \"paused\" | \"off\""
 optional = false
 
 [[derived.functions.params.fields]]
@@ -882,15 +882,15 @@ optional = false
 [[derived.functions]]
 name = "diffLabel"
 exported = true
-line = 307
-end_line = 311
+line = 310
+end_line = 315
 signature = "(d: StagedDiff): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/StagedPanel.tsx#Line", "ui/src/cards.tsx#DiffBlock" ]
-source_hash = "sha256:1aa831b13881021e"
+source_hash = "sha256:b5d3a8d98ca66a17"
 
 [[derived.functions.params]]
 name = "d"
@@ -909,7 +909,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "field"
-type = "\"effects_declared\" | \"exports_declared\" | \"enforced_by\""
+type = "DiffField"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -934,8 +934,13 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "source"
-type = "\"extractor\""
+type = "\"extractor\" | \"agent\""
 optional = false
+
+[[derived.functions.params.fields]]
+name = "rationale"
+type = "string | undefined"
+optional = true
 
 [[derived.functions.params.fields]]
 name = "request"
@@ -949,21 +954,21 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "cause"
-type = "{ path: string[]; site: string; } | undefined"
+type = "{ path: string[]; site: string; edge?: { from: string; to: string; }; } | undefined"
 optional = true
 
 [[derived.functions]]
 name = "diffTitle"
-exported = false
-line = 313
-end_line = 334
+exported = true
+line = 317
+end_line = 343
 signature = "(d: StagedDiff, broken: boolean): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/cards.tsx#DiffBlock" ]
-source_hash = "sha256:f1af443d55a4caf5"
+called_by = [ "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/StagedPanel.tsx#Line", "ui/src/cards.tsx#DiffBlock" ]
+source_hash = "sha256:a07c3afd556f4280"
 
 [[derived.functions.params]]
 name = "d"
@@ -982,7 +987,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "field"
-type = "\"effects_declared\" | \"exports_declared\" | \"enforced_by\""
+type = "DiffField"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -1007,8 +1012,13 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "source"
-type = "\"extractor\""
+type = "\"extractor\" | \"agent\""
 optional = false
+
+[[derived.functions.params.fields]]
+name = "rationale"
+type = "string | undefined"
+optional = true
 
 [[derived.functions.params.fields]]
 name = "request"
@@ -1022,7 +1032,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "cause"
-type = "{ path: string[]; site: string; } | undefined"
+type = "{ path: string[]; site: string; edge?: { from: string; to: string; }; } | undefined"
 optional = true
 
 [[derived.functions.params]]
@@ -1033,8 +1043,8 @@ optional = false
 [[derived.functions]]
 name = "RequestDot"
 exported = true
-line = 340
-end_line = 355
+line = 349
+end_line = 364
 signature = "({ request }: { request: string | null | undefined; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@type…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -1071,8 +1081,8 @@ optional = false
 [[derived.functions]]
 name = "DiffBlock"
 exported = false
-line = 358
-end_line = 407
+line = 367
+end_line = 416
 signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -1109,25 +1119,66 @@ optional = false
 [[derived.functions]]
 name = "LinkBadges"
 exported = false
-line = 423
-end_line = 459
-signature = "({ contractId }: { contractId: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index…"
+line = 432
+end_line = 470
+signature = "({ contractIds }: { contractIds: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/i…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:204ba8d86ae267ab"
+source_hash = "sha256:24a0a50e91d0d153"
 
 [[derived.functions.params]]
-name = "{ contractId }"
-type = "{ contractId: string; }"
+name = "{ contractIds }"
+type = "{ contractIds: string[]; }"
 optional = false
 
 [[derived.functions.params.fields]]
-name = "contractId"
+name = "contractIds"
+type = "string[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "DirTestsFoot"
+exported = false
+line = 473
+end_line = 477
+signature = "({ path }: { path: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
+returns = "React.JSX.Element"
+side_effects = [ "clock" ]
+calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#TestsFoot" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+source_hash = "sha256:c46ed755fe7c60ef"
+
+[[derived.functions.params]]
+name = "{ path }"
+type = "{ path: string; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "path"
 type = "string"
 optional = false
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "ui/src/cards.tsx#DirTestsFoot", "ui/src/cards.tsx#TestsFoot", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -1147,13 +1198,13 @@ optional = false
 [[derived.functions]]
 name = "TestsFoot"
 exported = false
-line = 462
-end_line = 479
+line = 480
+end_line = 497
 signature = "({ tests }: { tests: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.E…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
-called_by = [ "ui/src/App.tsx#ContractCanvas" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/cards.tsx#DirTestsFoot" ]
 source_hash = "sha256:c884061b1a83c540"
 
 [[derived.functions.params]]
@@ -1199,6 +1250,11 @@ signature = "(label: string, path: string, parent: string | null, stats: DirStat
 name = "diffLabel"
 kind = "function"
 signature = "(d: StagedDiff): string"
+
+[[derived.exports]]
+name = "diffTitle"
+kind = "function"
+signature = "(d: StagedDiff, broken: boolean): string"
 
 [[derived.exports]]
 name = "RequestDot"
@@ -1252,6 +1308,7 @@ side_effects = [ "clock" ]
 name = "DirCard"
 kind = "const"
 signature = "NamedExoticComponent<NodeProps<DirNode>>"
+side_effects = [ "clock" ]
 
 [[derived.exports]]
 name = "FrameCard"

@@ -1,0 +1,194 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-mcp-server"
+source = "src/mcp/server.ts"
+title = ""
+intent = []
+exports_declared = [ "const MCP_NAME: \"patchbay\"", "sdkMcpServer(root: string, include?: (t: PatchbayTool) => boolean, opts?: ToolOptions): McpSdkServerConfigWithInstance", "sdkToolName(name: string): string", "serveStdio(root: string): Promise<void>" ]
+invariants = []
+
+[effects_declared]
+sdkMcpServer = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+serveStdio = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+
+[derived]
+uses = [ "src/mcp/tools.ts#PatchbayTool", "src/mcp/tools.ts#ToolOptions", "src/mcp/tools.ts#patchbayTools" ]
+imports = [ "src/mcp/tools.ts" ]
+external_imports = [ "@anthropic-ai/claude-agent-sdk", "@modelcontextprotocol/sdk" ]
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+state_types = []
+tests = []
+source_hash = "sha256:33bdd756d0fc9df338e1560b49b3235c26c304f775f6bfeaf11dc9da98319a84"
+
+[[derived.functions]]
+name = "textResult"
+exported = false
+line = 10
+end_line = 16
+signature = "(t: PatchbayTool, args: Record<string, unknown>): Promise<{ content: { type: \"text\"; text: string; }[]; isError?: undef…"
+returns = "Promise<{ content: { type: \"text\"; text: string; }[]; isError?: undefined; } | { content: { type: \"text\"; text: string;…"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/server.ts#serveStdio" ]
+source_hash = "sha256:968b4f0ad8f418f6"
+
+[[derived.functions.params]]
+name = "t"
+type = "PatchbayTool"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "name"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "description"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "shape"
+type = "Readonly<{ [k: string]: $ZodType<unknown, unknown, $ZodTypeInternals<unknown, unknown>>; }>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "readOnly"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "handler"
+type = "(args: Record<string, unknown>) => Promise<string>"
+optional = false
+
+[[derived.functions.params]]
+name = "args"
+type = "Record<string, unknown>"
+optional = false
+
+[[derived.functions]]
+name = "sdkToolName"
+exported = true
+line = 19
+end_line = 19
+signature = "(name: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/discussions.ts#Discussions.options" ]
+source_hash = "sha256:956f5726991126f1"
+
+[[derived.functions.params]]
+name = "name"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "sdkMcpServer"
+exported = true
+line = 25
+end_line = 33
+signature = "(root: string, include?: (t: PatchbayTool) => boolean, opts?: ToolOptions): McpSdkServerConfigWithInstance"
+returns = "McpSdkServerConfigWithInstance"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+calls = [ "src/mcp/server.ts#textResult", "src/mcp/tools.ts#patchbayTools" ]
+called_by = [ "src/discussions.ts#Discussions.options" ]
+source_hash = "sha256:ffd247f65c9b02e1"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "include"
+type = "(t: PatchbayTool) => boolean"
+optional = true
+
+[[derived.functions.params]]
+name = "opts"
+type = "ToolOptions"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "request"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:354" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:346" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/mcp/tools.ts#run", "child.stdout.on() at src/mcp/tools.ts:104" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:312" ]
+
+[[derived.functions]]
+name = "serveStdio"
+exported = true
+line = 36
+end_line = 46
+signature = "(root: string): Promise<void>"
+returns = "Promise<void>"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+calls = [ "src/mcp/server.ts#textResult", "src/mcp/tools.ts#patchbayTools" ]
+called_by = [ "src/cli.ts#(top level)" ]
+source_hash = "sha256:90662b0eae2c5e03"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:354" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:346" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/mcp/tools.ts#run", "child.stdout.on() at src/mcp/tools.ts:104" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:312" ]
+
+[[derived.exports]]
+name = "sdkMcpServer"
+kind = "function"
+signature = "(root: string, include?: (t: PatchbayTool) => boolean, opts?: ToolOptions): McpSdkServerConfigWithInstance"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+
+[[derived.exports]]
+name = "serveStdio"
+kind = "function"
+signature = "(root: string): Promise<void>"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+
+[[derived.exports]]
+name = "MCP_NAME"
+kind = "const"
+signature = "\"patchbay\""
+
+[[derived.exports]]
+name = "sdkToolName"
+kind = "function"
+signature = "(name: string): string"
+

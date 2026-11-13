@@ -7,7 +7,7 @@ id = "src-intent"
 source = "src/intent.ts"
 title = ""
 intent = []
-exports_declared = [ "acceptEnforcedBy(root: string, diffs: StagedDiff[]): string[]", "actOnIntent(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]", "activeRequest(root: string): string | null", "addIntent(root: string, n: NewIntent): string", "const INTENT_KINDS: readonly IntentKind[]", "interface NewIntent", "nestingParent(nodes: IntentNode[], node: IntentNode): string | undefined", "parseIntent(name: string, text: string): IntentNode", "readIntent(root: string): { nodes: IntentNode[]; errors: { file: string; message: string; }[]; }", "recordAccepted(root: string, diffs: StagedDiff[], now?: Date): void", "recordOrigins(root: string, ids: string[]): Map<string, string | null>", "setActiveRequest(root: string, id: string | null): boolean", "setRequestStatus(root: string, id: string, status: \"open\" | \"done\"): boolean", "startRequest(root: string, title: string, text?: string, now?: Date, parent?: string | undefined): string", "unacceptBlocker(nodes: IntentNode[], id: string, linked: Set<string>): string | undefined", "unacceptIntent(root: string, ids: string[], linked: Set<string>): { unaccepted: string[]; refused: { id: string; reason: string; }[]; }" ]
+exports_declared = [ "acceptEnforcedBy(root: string, diffs: StagedDiff[]): string[]", "actOnIntent(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]", "activeRequest(root: string): string | null", "addIntent(root: string, n: NewIntent, request?: string | null): string", "appendRequestBody(root: string, id: string, text: string): boolean", "const INTENT_KINDS: readonly IntentKind[]", "interface NewIntent", "nestingParent(nodes: IntentNode[], node: IntentNode): string | undefined", "parseIntent(name: string, text: string): IntentNode", "readIntent(root: string): { nodes: IntentNode[]; errors: { file: string; message: string; }[]; }", "recordAccepted(root: string, diffs: StagedDiff[], now?: Date): void", "recordOrigins(root: string, ids: string[]): Map<string, string | null>", "relinkOrigins(root: string, ids: Set<string>, request: string | null): string[]", "requestExists(root: string, id: string): boolean", "setActiveRequest(root: string, id: string | null): boolean", "setRequestStatus(root: string, id: string, status: \"open\" | \"done\"): boolean", "startRequest(root: string, title: string, text?: string, now?: Date, parent?: string | undefined): string", "unacceptBlocker(nodes: IntentNode[], id: string, linked: Set<string>): string | undefined", "unacceptIntent(root: string, ids: string[], linked: Set<string>): { unaccepted: string[]; refused: { id: string; reason: string; }[]; }", "writeRequest(root: string, title: string, text?: string, now?: Date, parent?: string | undefined): string" ]
 invariants = []
 
 [effects_declared]
@@ -15,13 +15,17 @@ acceptEnforcedBy = [ "fs_read", "fs_write" ]
 actOnIntent = [ "fs_read", "fs_write", "clock" ]
 activeRequest = [ "fs_read" ]
 addIntent = [ "fs_read", "fs_write" ]
+appendRequestBody = [ "fs_read", "fs_write" ]
 readIntent = [ "fs_read" ]
 recordAccepted = [ "fs_read", "fs_write", "clock" ]
 recordOrigins = [ "fs_read", "fs_write" ]
+relinkOrigins = [ "fs_read", "fs_write" ]
+requestExists = [ "fs_read" ]
 setActiveRequest = [ "fs_read", "fs_write" ]
 setRequestStatus = [ "fs_read", "fs_write" ]
 startRequest = [ "fs_read", "fs_write", "clock" ]
 unacceptIntent = [ "fs_read", "fs_write" ]
+writeRequest = [ "fs_read", "fs_write", "clock" ]
 
 [derived]
 uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#AcceptedDiff", "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode", "src/topology/write.ts#TOPOLOGY_DIR" ]
@@ -29,8 +33,8 @@ imports = [ "src/drift.ts", "src/server/api.ts", "src/topology/write.ts" ]
 external_imports = [ "node:fs", "node:path", "yaml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 state_types = []
-tests = [ "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it" ]
-source_hash = "sha256:50d8532d9ca350fd082f3a82c01267790f424d470c0287d44d2f90ca3bf7188b"
+tests = [ "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it" ]
+source_hash = "sha256:962e5f275f9947c90cd5ece4486c5b2a1fa3696d4bbf8899631d1806ce1a212b"
 
 [[derived.functions]]
 name = "intentDir"
@@ -60,7 +64,7 @@ returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "src/intent.ts#activeRequest", "src/intent.ts#recordOrigins", "src/intent.ts#setActiveRequest" ]
+called_by = [ "src/intent.ts#activeRequest", "src/intent.ts#recordOrigins", "src/intent.ts#relinkOrigins", "src/intent.ts#setActiveRequest" ]
 source_hash = "sha256:fe381659351f64c3"
 
 [[derived.functions.params]]
@@ -273,7 +277,7 @@ signature = "(root: string): { nodes: IntentNode[]; errors: { file: string; mess
 returns = "{ nodes: IntentNode[]; errors: { file: string; message: string; }[]; }"
 side_effects = [ "fs_read" ]
 calls = [ "src/intent.ts#cyclic", "src/intent.ts#intentDir", "src/intent.ts#parseIntent", "src/intent.ts#readSource" ]
-called_by = [ "src/cli.ts#request", "src/intent.ts#acceptEnforcedBy", "src/intent.ts#actOnIntent", "src/intent.ts#addIntent", "src/intent.ts#recordAccepted", "src/intent.ts#stagedFile", "src/intent.ts#unacceptIntent", "src/server/server.ts#readGraph" ]
+called_by = [ "src/cli.ts#request", "src/discussions.ts#Discussions.writeRequest", "src/intent.ts#acceptEnforcedBy", "src/intent.ts#actOnIntent", "src/intent.ts#addIntent", "src/intent.ts#recordAccepted", "src/intent.ts#stagedFile", "src/intent.ts#unacceptIntent", "src/server/server.ts#readGraph" ]
 source_hash = "sha256:3134aea4a07d01da"
 
 [[derived.functions.params]]
@@ -527,7 +531,7 @@ returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "src/intent.ts#addIntent", "src/intent.ts#startRequest" ]
+called_by = [ "src/intent.ts#addIntent", "src/intent.ts#writeRequest" ]
 source_hash = "sha256:b4d15dfc335c14fe"
 
 [[derived.functions.params]]
@@ -539,13 +543,13 @@ optional = false
 name = "startRequest"
 exported = true
 line = 160
-end_line = 165
+end_line = 164
 signature = "(root: string, title: string, text?: string, now?: Date, parent?: string): string"
 returns = "string"
 side_effects = [ "fs_read", "fs_write", "clock" ]
-calls = [ "src/intent.ts#setActiveRequest", "src/intent.ts#slug", "src/intent.ts#writeNode" ]
-called_by = [ "src/cli.ts#request", "src/server/server.ts#createServer" ]
-source_hash = "sha256:d31ad0043fd97fb5"
+calls = [ "src/intent.ts#setActiveRequest", "src/intent.ts#writeRequest" ]
+called_by = [ "src/cli.ts#request", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#createServer" ]
+source_hash = "sha256:9d74b7c7e99673f2"
 
 [[derived.functions.params]]
 name = "root"
@@ -574,26 +578,110 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#startRequest", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:172" ]
+path = [ "src/intent.ts#startRequest", "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:336" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#startRequest", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:347" ]
+path = [ "src/intent.ts#startRequest", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:365" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
 path = [ "src/intent.ts#startRequest", "new Date() at src/intent.ts:160" ]
 
 [[derived.functions]]
+name = "writeRequest"
+exported = true
+line = 167
+end_line = 170
+signature = "(root: string, title: string, text?: string, now?: Date, parent?: string): string"
+returns = "string"
+side_effects = [ "fs_read", "fs_write", "clock" ]
+calls = [ "src/intent.ts#slug", "src/intent.ts#writeNode" ]
+called_by = [ "src/discussions.ts#Discussions.writeRequest", "src/intent.ts#startRequest" ]
+source_hash = "sha256:591b3233e85b75c9"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "title"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "text"
+type = "string"
+optional = true
+
+[[derived.functions.params]]
+name = "now"
+type = "Date"
+optional = true
+
+[[derived.functions.params]]
+name = "parent"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/intent.ts#writeRequest", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:188" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/intent.ts#writeRequest", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:186" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/intent.ts#writeRequest", "new Date() at src/intent.ts:167" ]
+
+[[derived.functions]]
+name = "appendRequestBody"
+exported = true
+line = 173
+end_line = 181
+signature = "(root: string, id: string, text: string): boolean"
+returns = "boolean"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/intent.ts#requestFile" ]
+called_by = [ "src/discussions.ts#Discussions.resolve" ]
+source_hash = "sha256:d389e7523f0b67e6"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "text"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/intent.ts#appendRequestBody", "fs.readFileSync() at src/intent.ts:176" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/intent.ts#appendRequestBody", "fs.writeFileSync() at src/intent.ts:179" ]
+
+[[derived.functions]]
 name = "writeNode"
 exported = false
-line = 168
-end_line = 176
+line = 184
+end_line = 192
 signature = "(root: string, base: string, kind: IntentKind, fields: Record<string, unknown>, body: string): string"
 returns = "string"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/intent.ts#intentDir" ]
-called_by = [ "src/intent.ts#addIntent", "src/intent.ts#startRequest" ]
+called_by = [ "src/intent.ts#addIntent", "src/intent.ts#writeRequest" ]
 source_hash = "sha256:b90110f3991ab38a"
 
 [[derived.functions.params]]
@@ -623,23 +711,23 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:172" ]
+path = [ "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:188" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:170" ]
+path = [ "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:186" ]
 
 [[derived.functions]]
 name = "addIntent"
 exported = true
-line = 192
-end_line = 205
-signature = "(root: string, n: NewIntent): string"
+line = 208
+end_line = 220
+signature = "(root: string, n: NewIntent, request?: string | null): string"
 returns = "string"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/intent.ts#activeRequest", "src/intent.ts#readIntent", "src/intent.ts#slug", "src/intent.ts#writeNode" ]
-called_by = [ "src/cli.ts#intent" ]
-source_hash = "sha256:a8d3bf6643596269"
+called_by = [ "src/cli.ts#intent", "src/mcp/tools.ts#patchbayTools" ]
+source_hash = "sha256:07a257d0a15a485e"
 
 [[derived.functions.params]]
 name = "root"
@@ -681,19 +769,24 @@ name = "body"
 type = "string | undefined"
 optional = true
 
+[[derived.functions.params]]
+name = "request"
+type = "string | null"
+optional = true
+
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:172" ]
+path = [ "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:188" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:170" ]
+path = [ "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:186" ]
 
 [[derived.functions]]
 name = "unacceptBlocker"
 exported = true
-line = 214
-end_line = 223
+line = 229
+end_line = 238
 signature = "(nodes: IntentNode[], id: string, linked: Set<string>): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -720,8 +813,8 @@ optional = false
 [[derived.functions]]
 name = "unacceptIntent"
 exported = true
-line = 229
-end_line = 247
+line = 244
+end_line = 262
 signature = "(root: string, ids: string[], linked: Set<string>): { unaccepted: string[]; refused: { id: string; reason: string; }[];…"
 returns = "{ unaccepted: string[]; refused: { id: string; reason: string; }[]; }"
 side_effects = [ "fs_read", "fs_write" ]
@@ -746,11 +839,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#unacceptIntent", "fs.readFileSync() at src/intent.ts:240" ]
+path = [ "src/intent.ts#unacceptIntent", "fs.readFileSync() at src/intent.ts:255" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#unacceptIntent", "fs.writeFileSync() at src/intent.ts:243" ]
+path = [ "src/intent.ts#unacceptIntent", "fs.writeFileSync() at src/intent.ts:258" ]
 
 [[derived.functions.return_fields]]
 name = "unaccepted"
@@ -765,8 +858,8 @@ optional = false
 [[derived.functions]]
 name = "acceptEnforcedBy"
 exported = true
-line = 254
-end_line = 273
+line = 269
+end_line = 288
 signature = "(root: string, diffs: StagedDiff[]): string[]"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write" ]
@@ -786,17 +879,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#acceptEnforcedBy", "fs.readFileSync() at src/intent.ts:263" ]
+path = [ "src/intent.ts#acceptEnforcedBy", "fs.readFileSync() at src/intent.ts:278" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#acceptEnforcedBy", "fs.writeFileSync() at src/intent.ts:269" ]
+path = [ "src/intent.ts#acceptEnforcedBy", "fs.writeFileSync() at src/intent.ts:284" ]
 
 [[derived.functions]]
 name = "stagedFile"
 exported = false
-line = 276
-end_line = 279
+line = 291
+end_line = 294
 signature = "(root: string, id: string): string | undefined"
 returns = "string | undefined"
 side_effects = [ "fs_read" ]
@@ -821,8 +914,8 @@ path = [ "src/intent.ts#stagedFile", "src/intent.ts#readIntent", "fs.existsSync(
 [[derived.functions]]
 name = "actOnIntent"
 exported = true
-line = 287
-end_line = 314
+line = 302
+end_line = 329
 signature = "(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -847,26 +940,52 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#actOnIntent", "fs.readFileSync() at src/intent.ts:307" ]
+path = [ "src/intent.ts#actOnIntent", "fs.readFileSync() at src/intent.ts:322" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#actOnIntent", "fs.rmSync() at src/intent.ts:304" ]
+path = [ "src/intent.ts#actOnIntent", "fs.rmSync() at src/intent.ts:319" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/intent.ts#actOnIntent", "new Date() at src/intent.ts:310" ]
+path = [ "src/intent.ts#actOnIntent", "new Date() at src/intent.ts:325" ]
+
+[[derived.functions]]
+name = "requestExists"
+exported = true
+line = 332
+end_line = 332
+signature = "(root: string, id: string): boolean"
+returns = "boolean"
+side_effects = [ "fs_read" ]
+calls = [ "src/intent.ts#requestFile" ]
+called_by = [ "src/server/server.ts#createServer" ]
+source_hash = "sha256:be56c94a4a960b11"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:336" ]
 
 [[derived.functions]]
 name = "requestFile"
 exported = false
-line = 316
-end_line = 319
+line = 334
+end_line = 337
 signature = "(root: string, id: string): string | undefined"
 returns = "string | undefined"
 side_effects = [ "fs_read" ]
 calls = [ "src/intent.ts#intentDir" ]
-called_by = [ "src/intent.ts#activeRequest", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus" ]
+called_by = [ "src/intent.ts#activeRequest", "src/intent.ts#appendRequestBody", "src/intent.ts#requestExists", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus" ]
 source_hash = "sha256:63f1d7cd67f17b4d"
 
 [[derived.functions.params]]
@@ -881,18 +1000,18 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:318" ]
+path = [ "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:336" ]
 
 [[derived.functions]]
 name = "setRequestStatus"
 exported = true
-line = 322
-end_line = 331
+line = 340
+end_line = 349
 signature = "(root: string, id: string, status: \"open\" | \"done\"): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/intent.ts#activeRequest", "src/intent.ts#requestFile", "src/intent.ts#setActiveRequest" ]
-called_by = [ "src/cli.ts#request", "src/server/server.ts#createServer" ]
+called_by = [ "src/cli.ts#request", "src/discussions.ts#Discussions.resolve", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#createServer" ]
 source_hash = "sha256:c88756137ade100a"
 
 [[derived.functions.params]]
@@ -912,22 +1031,22 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#setRequestStatus", "fs.readFileSync() at src/intent.ts:325" ]
+path = [ "src/intent.ts#setRequestStatus", "fs.readFileSync() at src/intent.ts:343" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:328" ]
+path = [ "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:346" ]
 
 [[derived.functions]]
 name = "activeRequest"
 exported = true
-line = 334
-end_line = 341
+line = 352
+end_line = 359
 signature = "(root: string): string | null"
 returns = "string | null"
 side_effects = [ "fs_read" ]
 calls = [ "src/intent.ts#requestFile", "src/intent.ts#streamsFile" ]
-called_by = [ "src/cli.ts#intent", "src/cli.ts#request", "src/intent.ts#addIntent", "src/intent.ts#recordOrigins", "src/intent.ts#setRequestStatus", "src/server/server.ts#readGraph" ]
+called_by = [ "src/agent-diffs.ts#stageAgentDiff", "src/cli.ts#intent", "src/cli.ts#request", "src/intent.ts#addIntent", "src/intent.ts#recordOrigins", "src/intent.ts#setRequestStatus", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph" ]
 source_hash = "sha256:b5ba2a0a6652517b"
 
 [[derived.functions.params]]
@@ -937,18 +1056,18 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:336" ]
+path = [ "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:354" ]
 
 [[derived.functions]]
 name = "setActiveRequest"
 exported = true
-line = 344
-end_line = 350
+line = 362
+end_line = 368
 signature = "(root: string, id: string | null): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/intent.ts#requestFile", "src/intent.ts#streamsFile" ]
-called_by = [ "src/cli.ts#request", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/server/server.ts#createServer" ]
+called_by = [ "src/cli.ts#request", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#createServer" ]
 source_hash = "sha256:0fb3706f499f2dd3"
 
 [[derived.functions.params]]
@@ -963,17 +1082,52 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:318" ]
+path = [ "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:336" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:347" ]
+path = [ "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:365" ]
+
+[[derived.functions]]
+name = "relinkOrigins"
+exported = true
+line = 375
+end_line = 389
+signature = "(root: string, ids: Set<string>, request: string | null): string[]"
+returns = "string[]"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/intent.ts#streamsFile" ]
+called_by = [ "src/server/server.ts#createServer" ]
+source_hash = "sha256:2e8574a1c445bac1"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "ids"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.params]]
+name = "request"
+type = "string | null"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/intent.ts#relinkOrigins", "fs.readFileSync() at src/intent.ts:379" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/intent.ts#relinkOrigins", "fs.writeFileSync() at src/intent.ts:386" ]
 
 [[derived.functions]]
 name = "recordOrigins"
 exported = true
-line = 359
-end_line = 377
+line = 398
+end_line = 416
 signature = "(root: string, ids: string[]): Map<string, string | null>"
 returns = "Map<string, string | null>"
 side_effects = [ "fs_read", "fs_write" ]
@@ -993,11 +1147,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#recordOrigins", "fs.readFileSync() at src/intent.ts:363" ]
+path = [ "src/intent.ts#recordOrigins", "fs.readFileSync() at src/intent.ts:402" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#recordOrigins", "fs.mkdirSync() at src/intent.ts:372" ]
+path = [ "src/intent.ts#recordOrigins", "fs.mkdirSync() at src/intent.ts:411" ]
 
 [[derived.exports]]
 name = "parseIntent"
@@ -1028,9 +1182,21 @@ signature = "(root: string, title: string, text?: string, now?: Date, parent?: s
 side_effects = [ "fs_read", "fs_write", "clock" ]
 
 [[derived.exports]]
+name = "writeRequest"
+kind = "function"
+signature = "(root: string, title: string, text?: string, now?: Date, parent?: string | undefined): string"
+side_effects = [ "fs_read", "fs_write", "clock" ]
+
+[[derived.exports]]
+name = "appendRequestBody"
+kind = "function"
+signature = "(root: string, id: string, text: string): boolean"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.exports]]
 name = "addIntent"
 kind = "function"
-signature = "(root: string, n: NewIntent): string"
+signature = "(root: string, n: NewIntent, request?: string | null): string"
 side_effects = [ "fs_read", "fs_write" ]
 
 [[derived.exports]]
@@ -1075,6 +1241,12 @@ signature = "(root: string, id: string | null): boolean"
 side_effects = [ "fs_read", "fs_write" ]
 
 [[derived.exports]]
+name = "relinkOrigins"
+kind = "function"
+signature = "(root: string, ids: Set<string>, request: string | null): string[]"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.exports]]
 name = "recordOrigins"
 kind = "function"
 signature = "(root: string, ids: string[]): Map<string, string | null>"
@@ -1088,4 +1260,10 @@ signature = "readonly IntentKind[]"
 [[derived.exports]]
 name = "NewIntent"
 kind = "interface"
+
+[[derived.exports]]
+name = "requestExists"
+kind = "function"
+signature = "(root: string, id: string): boolean"
+side_effects = [ "fs_read" ]
 

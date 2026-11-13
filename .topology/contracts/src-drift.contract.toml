@@ -7,7 +7,7 @@ id = "src-drift"
 source = "src/drift.ts"
 title = ""
 intent = []
-exports_declared = [ "applyDiffs(current: string[], field: \"effects_declared\" | \"exports_declared\" | \"enforced_by\", diffs: StagedDiff[]): string[]", "applyEffectDiffs(current: Record<string, string[]>, diffs: StagedDiff[]): Record<string, string[]>", "computeDrift(contracts: ContractDoc[], reverted: Set<string>, intent?: IntentNode[]): Drift", "const DRIFT_FIELDS: readonly [\"effects_declared\", \"exports_declared\", \"enforced_by\"]", "const FILE_UNIT: \"(file)\"", "contractDrift(c: ContractDoc, reexported?: ((source: string) => string[] | undefined) | undefined): StagedDiff[]", "declaredExports(exports: ExportInfo[]): string[]", "diffId(node: string, field: \"effects_declared\" | \"exports_declared\" | \"enforced_by\", op: \"add\" | \"remove\", value: string, unit?: string | undefined): string", "exportLine(e: ExportInfo): string", "intentDrift(nodes: IntentNode[], testIds: Set<string>): StagedDiff[]", "interface Drift", "interface StagedDiff", "type DriftField", "unitEffects(derived: ContractDerived, reexported?: (source: string) => string[] | undefined): Record<string, string[]>" ]
+exports_declared = [ "applyDiffs(current: string[], field: DiffField, diffs: StagedDiff[]): string[]", "applyEffectDiffs(current: Record<string, string[]>, diffs: StagedDiff[]): Record<string, string[]>", "computeDrift(contracts: ContractDoc[], reverted: Set<string>, intent?: IntentNode[]): Drift", "const AGENT_FIELDS: readonly [\"effects_declared\", \"intent\", \"invariants\"]", "const DRIFT_FIELDS: readonly [\"effects_declared\", \"exports_declared\", \"enforced_by\"]", "const FILE_UNIT: \"(file)\"", "contractDrift(c: ContractDoc, reexported?: ((source: string) => string[] | undefined) | undefined, declares?: Declares): StagedDiff[]", "declaredExports(exports: ExportInfo[]): string[]", "declaresIn(contracts: ContractDoc[]): Declares", "diffId(node: string, field: DiffField, op: \"add\" | \"remove\", value: string, unit?: string | undefined): string", "exportLine(e: ExportInfo): string", "intentDrift(nodes: IntentNode[], testIds: Set<string>): StagedDiff[]", "interface Drift", "interface StagedDiff", "type AgentField", "type Declares", "type DiffField", "type DriftField", "unitEffects(derived: ContractDerived, reexported?: (source: string) => string[] | undefined): Record<string, string[]>" ]
 invariants = []
 
 [effects_declared]
@@ -76,14 +76,14 @@ uses = [ "src/server/api.ts#ContractDoc", "src/server/api.ts#IntentNode", "src/t
 imports = [ "src/server/api.ts", "src/types.ts" ]
 external_imports = []
 side_effects = []
-tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes" ]
-source_hash = "sha256:342ef0bd0a2136959a080c9524522cff169b311fd3daa15dc922f5f58fb7c5f6"
+tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes" ]
+source_hash = "sha256:a7ab6aea9ffa9fb03f8665e07a453a8b27e64f5560a5bd05253b626fde1ede25"
 
 [[derived.functions]]
 name = "byVocabulary"
 exported = false
-line = 14
-end_line = 17
+line = 23
+end_line = 26
 signature = "(effects: Iterable<string>): string[]"
 returns = "string[]"
 side_effects = []
@@ -100,8 +100,8 @@ optional = false
 [[derived.functions]]
 name = "unitEffects"
 exported = true
-line = 26
-end_line = 43
+line = 35
+end_line = 52
 signature = "(derived: ContractDerived, reexported?: (source: string) => string[] | undefined): Record<string, string[]>"
 returns = "Record<string, string[]>"
 side_effects = []
@@ -168,8 +168,8 @@ optional = true
 [[derived.functions]]
 name = "exportLine"
 exported = true
-line = 91
-end_line = 95
+line = 109
+end_line = 113
 signature = "(e: ExportInfo): string"
 returns = "string"
 side_effects = []
@@ -211,8 +211,8 @@ optional = true
 [[derived.functions]]
 name = "declaredExports"
 exported = true
-line = 97
-end_line = 99
+line = 115
+end_line = 117
 signature = "(exports: ExportInfo[]): string[]"
 returns = "string[]"
 side_effects = []
@@ -229,15 +229,15 @@ optional = false
 [[derived.functions]]
 name = "diffId"
 exported = true
-line = 101
-end_line = 103
-signature = "(node: string, field: DriftField, op: \"add\" | \"remove\", value: string, unit?: string): string"
+line = 119
+end_line = 121
+signature = "(node: string, field: DiffField, op: \"add\" | \"remove\", value: string, unit?: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "src/drift.ts#intentDrift", "src/drift.ts#setDiff" ]
-source_hash = "sha256:63c91307cdcf7005"
+called_by = [ "src/agent-diffs.ts#stageAgentDiff", "src/drift.ts#intentDrift", "src/drift.ts#setDiff" ]
+source_hash = "sha256:03362cd320c3e3fc"
 
 [[derived.functions.params]]
 name = "node"
@@ -246,7 +246,7 @@ optional = false
 
 [[derived.functions.params]]
 name = "field"
-type = "\"effects_declared\" | \"exports_declared\" | \"enforced_by\""
+type = "DiffField"
 optional = false
 
 [[derived.functions.params]]
@@ -267,8 +267,8 @@ optional = true
 [[derived.functions]]
 name = "setDiff"
 exported = false
-line = 105
-end_line = 117
+line = 123
+end_line = 135
 signature = "(node: string, field: DriftField, authored: string[], derived: string[], removeBreaks: boolean, unit?: string): StagedD…"
 returns = "StagedDiff[]"
 side_effects = []
@@ -310,15 +310,15 @@ optional = true
 [[derived.functions]]
 name = "causeOf"
 exported = false
-line = 120
-end_line = 129
-signature = "(c: ContractDoc, effect: string, unit: string): StagedDiff[\"cause\"]"
-returns = "{ path: string[]; site: string; } | undefined"
+line = 138
+end_line = 153
+signature = "(c: ContractDoc, effect: string, unit: string, declares: Declares): StagedDiff[\"cause\"]"
+returns = "{ path: string[]; site: string; edge?: { from: string; to: string; }; } | undefined"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/drift.ts#contractDrift" ]
-source_hash = "sha256:2d82e8fc0ce03828"
+source_hash = "sha256:4e07713437938316"
 
 [[derived.functions.params]]
 name = "c"
@@ -385,6 +385,11 @@ name = "unit"
 type = "string"
 optional = false
 
+[[derived.functions.params]]
+name = "declares"
+type = "Declares"
+optional = false
+
 [[derived.functions.return_fields]]
 name = "path"
 type = "string[]"
@@ -395,18 +400,41 @@ name = "site"
 type = "string"
 optional = false
 
+[[derived.functions.return_fields]]
+name = "edge"
+type = "{ from: string; to: string; } | undefined"
+optional = true
+
+[[derived.functions]]
+name = "declaresIn"
+exported = true
+line = 159
+end_line = 166
+signature = "(contracts: ContractDoc[]): Declares"
+returns = "Declares"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/drift.ts#computeDrift", "src/drift.ts#contractDrift" ]
+source_hash = "sha256:26a60b0d17d1cf79"
+
+[[derived.functions.params]]
+name = "contracts"
+type = "ContractDoc[]"
+optional = false
+
 [[derived.functions]]
 name = "contractDrift"
 exported = true
-line = 135
-end_line = 148
-signature = "(c: ContractDoc, reexported?: (source: string) => string[] | undefined): StagedDiff[]"
+line = 172
+end_line = 189
+signature = "(c: ContractDoc, reexported?: (source: string) => string[] | undefined, declares?: Declares): StagedDiff[]"
 returns = "StagedDiff[]"
 side_effects = []
 effect_paths = []
-calls = [ "src/drift.ts#causeOf", "src/drift.ts#declaredExports", "src/drift.ts#setDiff", "src/drift.ts#unitEffects" ]
+calls = [ "src/drift.ts#causeOf", "src/drift.ts#declaredExports", "src/drift.ts#declaresIn", "src/drift.ts#setDiff", "src/drift.ts#unitEffects" ]
 called_by = [ "src/drift.ts#computeDrift" ]
-source_hash = "sha256:0978be605d611b9e"
+source_hash = "sha256:8b47768c75b3d7bd"
 
 [[derived.functions.params]]
 name = "c"
@@ -468,11 +496,16 @@ name = "reexported"
 type = "((source: string) => string[] | undefined) | undefined"
 optional = true
 
+[[derived.functions.params]]
+name = "declares"
+type = "Declares"
+optional = true
+
 [[derived.functions]]
 name = "intentDrift"
 exported = true
-line = 156
-end_line = 188
+line = 197
+end_line = 229
 signature = "(nodes: IntentNode[], testIds: Set<string>): StagedDiff[]"
 returns = "StagedDiff[]"
 side_effects = []
@@ -494,15 +527,15 @@ optional = false
 [[derived.functions]]
 name = "computeDrift"
 exported = true
-line = 195
-end_line = 206
+line = 236
+end_line = 248
 signature = "(contracts: ContractDoc[], reverted: Set<string>, intent?: IntentNode[]): Drift"
 returns = "Drift"
 side_effects = []
 effect_paths = []
-calls = [ "src/drift.ts#contractDrift", "src/drift.ts#intentDrift" ]
+calls = [ "src/drift.ts#contractDrift", "src/drift.ts#declaresIn", "src/drift.ts#intentDrift" ]
 called_by = [ "src/server/server.ts#readDrift" ]
-source_hash = "sha256:e828001cc176382a"
+source_hash = "sha256:20c502028d8768b6"
 
 [[derived.functions.params]]
 name = "contracts"
@@ -532,15 +565,15 @@ optional = false
 [[derived.functions]]
 name = "applyDiffs"
 exported = true
-line = 212
-end_line = 219
-signature = "(current: string[], field: DriftField, diffs: StagedDiff[]): string[]"
+line = 254
+end_line = 261
+signature = "(current: string[], field: DiffField, diffs: StagedDiff[]): string[]"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#byVocabulary" ]
 called_by = [ "src/drift.ts#applyEffectDiffs", "src/topology/write.ts#acceptDiffs" ]
-source_hash = "sha256:18c5f07e3c9ec400"
+source_hash = "sha256:599eb147daddc103"
 
 [[derived.functions.params]]
 name = "current"
@@ -549,7 +582,7 @@ optional = false
 
 [[derived.functions.params]]
 name = "field"
-type = "\"effects_declared\" | \"exports_declared\" | \"enforced_by\""
+type = "DiffField"
 optional = false
 
 [[derived.functions.params]]
@@ -560,8 +593,8 @@ optional = false
 [[derived.functions]]
 name = "applyEffectDiffs"
 exported = true
-line = 222
-end_line = 228
+line = 264
+end_line = 270
 signature = "(current: Record<string, string[]>, diffs: StagedDiff[]): Record<string, string[]>"
 returns = "Record<string, string[]>"
 side_effects = []
@@ -598,12 +631,17 @@ signature = "(exports: ExportInfo[]): string[]"
 [[derived.exports]]
 name = "diffId"
 kind = "function"
-signature = "(node: string, field: \"effects_declared\" | \"exports_declared\" | \"enforced_by\", op: \"add\" | \"remove\", value: string, unit?: string | undefined): string"
+signature = "(node: string, field: DiffField, op: \"add\" | \"remove\", value: string, unit?: string | undefined): string"
+
+[[derived.exports]]
+name = "declaresIn"
+kind = "function"
+signature = "(contracts: ContractDoc[]): Declares"
 
 [[derived.exports]]
 name = "contractDrift"
 kind = "function"
-signature = "(c: ContractDoc, reexported?: ((source: string) => string[] | undefined) | undefined): StagedDiff[]"
+signature = "(c: ContractDoc, reexported?: ((source: string) => string[] | undefined) | undefined, declares?: Declares): StagedDiff[]"
 
 [[derived.exports]]
 name = "intentDrift"
@@ -618,7 +656,7 @@ signature = "(contracts: ContractDoc[], reverted: Set<string>, intent?: IntentNo
 [[derived.exports]]
 name = "applyDiffs"
 kind = "function"
-signature = "(current: string[], field: \"effects_declared\" | \"exports_declared\" | \"enforced_by\", diffs: StagedDiff[]): string[]"
+signature = "(current: string[], field: DiffField, diffs: StagedDiff[]): string[]"
 
 [[derived.exports]]
 name = "applyEffectDiffs"
@@ -635,6 +673,19 @@ name = "DriftField"
 kind = "type"
 
 [[derived.exports]]
+name = "AGENT_FIELDS"
+kind = "const"
+signature = "readonly [\"effects_declared\", \"intent\", \"invariants\"]"
+
+[[derived.exports]]
+name = "AgentField"
+kind = "type"
+
+[[derived.exports]]
+name = "DiffField"
+kind = "type"
+
+[[derived.exports]]
 name = "FILE_UNIT"
 kind = "const"
 signature = "\"(file)\""
@@ -647,7 +698,19 @@ kind = "interface"
 name = "Drift"
 kind = "interface"
 
+[[derived.exports]]
+name = "Declares"
+kind = "type"
+
 [[derived.state_types]]
 name = "DriftField"
 values = [ "effects_declared", "exports_declared", "enforced_by" ]
+
+[[derived.state_types]]
+name = "AgentField"
+values = [ "effects_declared", "intent", "invariants" ]
+
+[[derived.state_types]]
+name = "DiffField"
+values = [ "effects_declared", "exports_declared", "enforced_by", "intent", "invariants" ]
 

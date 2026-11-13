@@ -75,7 +75,7 @@ external_imports = [ "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:cb53a65aff3c6fd0ef0ea54c591f26c814ac45597f930b948b20815d44598dc6"
+source_hash = "sha256:c0ba2cca70adc013f8074764ca9926949acd47f42cab3f0d813336db0e7a65db"
 
 [[derived.functions]]
 name = "PurposeSection"
@@ -377,13 +377,13 @@ optional = false
 name = "RawView"
 exported = false
 line = 386
-end_line = 415
+end_line = 418
 signature = "({ id, kind, line }: { id: string; kind: \"contract\" | \"source\"; line?: number; }): import(\"/Users/akaisenghor/Projects/…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = []
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:fceb928ec2d7968a"
+source_hash = "sha256:84e9426e39624f16"
 
 [[derived.functions.params]]
 name = "{ id, kind, line }"
@@ -427,8 +427,8 @@ optional = false
 [[derived.functions]]
 name = "Drawer"
 exported = true
-line = 418
-end_line = 475
+line = 421
+end_line = 478
 signature = "(props: DrawerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -508,8 +508,8 @@ optional = false
 [[derived.functions]]
 name = "ClassOrValueView"
 exported = false
-line = 478
-end_line = 504
+line = 481
+end_line = 507
 signature = "({ id, props }: { id: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/…"
 returns = "React.JSX.Element"
 side_effects = []

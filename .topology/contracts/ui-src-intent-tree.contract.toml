@@ -29,7 +29,7 @@ returns = "Map<string, string | undefined>"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/intent-tree.ts#childrenOf" ]
+called_by = [ "ui/src/IntentCanvas.tsx#IntentFlow", "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/intent-tree.ts#childrenOf" ]
 source_hash = "sha256:3cd4604e57d78282"
 
 [[derived.functions.params]]
@@ -47,7 +47,7 @@ returns = "Map<string, IntentNode[]>"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/intent-tree.ts#nestingParents" ]
-called_by = [ "ui/src/intent-tree.ts#requestsUnder" ]
+called_by = [ "ui/src/IntentCanvas.tsx#IntentFlow", "ui/src/intent-tree.ts#requestsUnder" ]
 source_hash = "sha256:a8ac20f2dc68739e"
 
 [[derived.functions.params]]
@@ -111,7 +111,7 @@ returns = "StagedDiff[]"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/intent-tree.ts#requestsUnder" ]
-called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/IntentLayer.tsx#Branch" ]
+called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/IntentCanvas.tsx#IntentFlow", "ui/src/IntentLayer.tsx#Branch" ]
 source_hash = "sha256:a170f485f595f212"
 
 [[derived.functions.params]]
@@ -230,5 +230,5 @@ kind = "interface"
 
 [[derived.state_types]]
 name = "LinkVia"
-values = [ "request", "invariant", "intent" ]
+values = [ "intent", "request", "invariant" ]
 

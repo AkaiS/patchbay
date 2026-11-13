@@ -1,0 +1,147 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-intentcanvas"
+source = "ui/src/IntentCanvas.tsx"
+title = ""
+intent = []
+exports_declared = [ "IntentCanvas(props: IntentCanvasProps): Element", "interface IntentCanvasProps" ]
+invariants = []
+
+[effects_declared]
+[derived]
+uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentNode", "ui/src/intent-tree.ts#childrenOf", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/layout.ts#layoutLR" ]
+imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/intent-tree.ts", "ui/src/layout.ts" ]
+external_imports = [ "@xyflow/react", "react" ]
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:950911463cf073ee8d685b84affebccf9c77027b6e00290088319fbb6d061040"
+
+[[derived.functions]]
+name = "IntentCanvas"
+exported = true
+line = 65
+end_line = 72
+signature = "(props: IntentCanvasProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/IntentCanvas.tsx#IntentFlow" ]
+called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:471ffbab9be423c1"
+
+[[derived.functions.params]]
+name = "props"
+type = "IntentCanvasProps"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "graph"
+type = "GraphPayload"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "diffs"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "colors"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "selected"
+type = "string | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "select"
+type = "(id: string | null) => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "IntentFlow"
+exported = false
+line = 74
+end_line = 134
+signature = "({ graph, diffs, colors, selected, select }: IntentCanvasProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modu…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/intent-tree.ts#childrenOf", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/layout.ts#layoutLR" ]
+called_by = [ "ui/src/IntentCanvas.tsx#IntentCanvas" ]
+source_hash = "sha256:c18abeda62c76454"
+
+[[derived.functions.params]]
+name = "{ graph, diffs, colors, selected, select }"
+type = "IntentCanvasProps"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "graph"
+type = "GraphPayload"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "diffs"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "colors"
+type = "Map<string, string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "selected"
+type = "string | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "select"
+type = "(id: string | null) => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "IntentCanvas"
+kind = "function"
+signature = "(props: IntentCanvasProps): Element"
+
+[[derived.exports]]
+name = "IntentCanvasProps"
+kind = "interface"
+

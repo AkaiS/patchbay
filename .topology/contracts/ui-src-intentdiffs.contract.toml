@@ -12,26 +12,26 @@ invariants = []
 
 [effects_declared]
 [derived]
-uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#AcceptedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentNode", "ui/src/cards.tsx#diffLabel", "ui/src/intent-tree.ts#requestsUnder" ]
+uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#AcceptedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentNode", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/intent-tree.ts#requestsUnder" ]
 imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/cards.tsx", "ui/src/intent-tree.ts" ]
 external_imports = []
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:89496a2343c9928011530e8120c2e881254d373c3266bd418d06296bdab0344e"
+source_hash = "sha256:6218b3c5be867818e70039c6f01412e0619d15f064c4dec5e702b768e9bee564"
 
 [[derived.functions]]
 name = "IntentDiffs"
 exported = true
-line = 25
-end_line = 133
+line = 26
+end_line = 137
 signature = "(props: IntentDiffsProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/cards.tsx#diffLabel", "ui/src/intent-tree.ts#requestsUnder" ]
+calls = [ "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/intent-tree.ts#requestsUnder" ]
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:12bb5372fca4cf6b"
+source_hash = "sha256:8daad4cfd2bbb4a1"
 
 [[derived.functions.params]]
 name = "props"
@@ -71,6 +71,11 @@ optional = false
 [[derived.functions.params.fields]]
 name = "showIntent"
 type = "(id: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "discuss"
+type = "(nodes: string[]) => void"
 optional = false
 
 [[derived.functions.params.fields]]

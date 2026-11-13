@@ -1,0 +1,320 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-agent-diffs"
+source = "src/agent-diffs.ts"
+title = ""
+intent = []
+exports_declared = [ "dropAgentDiffs(root: string, ids: Set<string>): void", "interface StageDiffInput", "readAgentDiffs(root: string): StagedDiff[]", "relinkAgentDiffs(root: string, ids: Set<string>, request: string | null): string[]", "stageAgentDiff(root: string, input: StageDiffInput, contracts: ContractDoc[], intent: IntentNode[], request?: string | null): StagedDiff" ]
+invariants = []
+
+[effects_declared]
+dropAgentDiffs = [ "fs_read", "fs_write" ]
+readAgentDiffs = [ "fs_read" ]
+relinkAgentDiffs = [ "fs_read", "fs_write" ]
+stageAgentDiff = [ "fs_read", "fs_write" ]
+
+[derived]
+uses = [ "src/drift.ts#AGENT_FIELDS", "src/drift.ts#AgentField", "src/drift.ts#FILE_UNIT", "src/drift.ts#StagedDiff", "src/drift.ts#diffId", "src/intent.ts#activeRequest", "src/server/api.ts#ContractDoc", "src/server/api.ts#IntentNode", "src/topology/write.ts#TOPOLOGY_DIR", "src/types.ts#EFFECTS" ]
+imports = [ "src/drift.ts", "src/intent.ts", "src/server/api.ts", "src/topology/write.ts", "src/types.ts" ]
+external_imports = [ "node:fs", "node:path" ]
+side_effects = [ "fs_read", "fs_write" ]
+state_types = []
+tests = [ "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it" ]
+source_hash = "sha256:120bc116739af5daca8982c85ddeac2b3129fd4f447c378fc0a370422a121b85"
+
+[[derived.functions]]
+name = "storeFile"
+exported = false
+line = 15
+end_line = 15
+signature = "(root: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/agent-diffs.ts#readAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs" ]
+source_hash = "sha256:a826cde5cf7dd1c5"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "readAgentDiffs"
+exported = true
+line = 17
+end_line = 24
+signature = "(root: string): StagedDiff[]"
+returns = "StagedDiff[]"
+side_effects = [ "fs_read" ]
+calls = [ "src/agent-diffs.ts#storeFile" ]
+called_by = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#stageAgentDiff", "src/server/server.ts#readDrift" ]
+source_hash = "sha256:c05817798063483e"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:19" ]
+
+[[derived.functions]]
+name = "writeAgentDiffs"
+exported = false
+line = 26
+end_line = 29
+signature = "(root: string, diffs: StagedDiff[]): void"
+returns = "void"
+side_effects = [ "fs_write" ]
+calls = [ "src/agent-diffs.ts#storeFile" ]
+called_by = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#stageAgentDiff" ]
+source_hash = "sha256:4d3651d5d16332a4"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "diffs"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:27" ]
+
+[[derived.functions]]
+name = "stageAgentDiff"
+exported = true
+line = 46
+end_line = 95
+signature = "(root: string, input: StageDiffInput, contracts: ContractDoc[], intent: IntentNode[], request?: string | null): StagedD…"
+returns = "StagedDiff"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/agent-diffs.ts#readAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs", "src/drift.ts#diffId", "src/intent.ts#activeRequest" ]
+called_by = [ "src/mcp/tools.ts#patchbayTools" ]
+source_hash = "sha256:414986d9e3adc31b"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "input"
+type = "StageDiffInput"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "node"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "field"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "op"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "value"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "rationale"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "unit"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params]]
+name = "contracts"
+type = "ContractDoc[]"
+optional = false
+
+[[derived.functions.params]]
+name = "intent"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params]]
+name = "request"
+type = "string | null"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:354" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/agent-diffs.ts#stageAgentDiff", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:27" ]
+
+[[derived.functions.return_fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "node"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "field"
+type = "DiffField"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "unit"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "candidates"
+type = "string[] | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "op"
+type = "\"add\" | \"remove\""
+optional = false
+
+[[derived.functions.return_fields]]
+name = "value"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "source"
+type = "\"extractor\" | \"agent\""
+optional = false
+
+[[derived.functions.return_fields]]
+name = "rationale"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "request"
+type = "string | null | undefined"
+optional = true
+
+[[derived.functions.return_fields]]
+name = "breaks"
+type = "boolean"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "cause"
+type = "{ path: string[]; site: string; edge?: { from: string; to: string; }; } | undefined"
+optional = true
+
+[[derived.functions]]
+name = "dropAgentDiffs"
+exported = true
+line = 98
+end_line = 102
+signature = "(root: string, ids: Set<string>): void"
+returns = "void"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/agent-diffs.ts#readAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs" ]
+called_by = [ "src/server/server.ts#actOnDiffs" ]
+source_hash = "sha256:1cf0a59a9f03434c"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "ids"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:19" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:27" ]
+
+[[derived.functions]]
+name = "relinkAgentDiffs"
+exported = true
+line = 105
+end_line = 110
+signature = "(root: string, ids: Set<string>, request: string | null): string[]"
+returns = "string[]"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/agent-diffs.ts#readAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs" ]
+called_by = [ "src/server/server.ts#createServer" ]
+source_hash = "sha256:e55221f0b2dc4b81"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "ids"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.params]]
+name = "request"
+type = "string | null"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:19" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:27" ]
+
+[[derived.exports]]
+name = "readAgentDiffs"
+kind = "function"
+signature = "(root: string): StagedDiff[]"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "stageAgentDiff"
+kind = "function"
+signature = "(root: string, input: StageDiffInput, contracts: ContractDoc[], intent: IntentNode[], request?: string | null): StagedDiff"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.exports]]
+name = "dropAgentDiffs"
+kind = "function"
+signature = "(root: string, ids: Set<string>): void"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.exports]]
+name = "relinkAgentDiffs"
+kind = "function"
+signature = "(root: string, ids: Set<string>, request: string | null): string[]"
+side_effects = [ "fs_read", "fs_write" ]
+
+[[derived.exports]]
+name = "StageDiffInput"
+kind = "interface"
+

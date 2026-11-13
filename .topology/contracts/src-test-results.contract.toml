@@ -50,7 +50,7 @@ signature = "(root: string): Runner | null"
 returns = "Runner | null"
 side_effects = [ "fs_read" ]
 calls = []
-called_by = [ "src/cli.ts#test" ]
+called_by = [ "src/cli.ts#test", "src/mcp/tools.ts#patchbayTools" ]
 source_hash = "sha256:3a239acdd5fe421c"
 
 [[derived.functions.params]]
@@ -170,7 +170,7 @@ signature = "(root: string, runner: Runner, extraArgs?: string[]): Promise<{ res
 returns = "Promise<{ results: TestResults; exitCode: number; }>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/test-results.ts#parseRunnerJson", "src/test-results.ts#testResultsFile" ]
-called_by = [ "src/cli.ts#test" ]
+called_by = [ "src/cli.ts#test", "src/mcp/tools.ts#patchbayTools" ]
 source_hash = "sha256:c51aeb74c095afc5"
 
 [[derived.functions.params]]

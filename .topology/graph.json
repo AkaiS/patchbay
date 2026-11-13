@@ -2,9 +2,19 @@
   "version": 1,
   "nodes": [
     {
+      "id": "src-agent-diffs",
+      "layer": "contract",
+      "source": "src/agent-diffs.ts"
+    },
+    {
       "id": "src-cli",
       "layer": "contract",
       "source": "src/cli.ts"
+    },
+    {
+      "id": "src-discussions",
+      "layer": "contract",
+      "source": "src/discussions.ts"
     },
     {
       "id": "src-drift",
@@ -50,6 +60,16 @@
       "id": "src-intent",
       "layer": "contract",
       "source": "src/intent.ts"
+    },
+    {
+      "id": "src-mcp-server",
+      "layer": "contract",
+      "source": "src/mcp/server.ts"
+    },
+    {
+      "id": "src-mcp-tools",
+      "layer": "contract",
+      "source": "src/mcp/tools.ts"
     },
     {
       "id": "src-modules",
@@ -142,6 +162,11 @@
       "source": "ui/src/cards.tsx"
     },
     {
+      "id": "ui-src-discussionpanel",
+      "layer": "contract",
+      "source": "ui/src/DiscussionPanel.tsx"
+    },
+    {
       "id": "ui-src-drawer",
       "layer": "contract",
       "source": "ui/src/Drawer.tsx"
@@ -160,6 +185,11 @@
       "id": "ui-src-intent-tree",
       "layer": "contract",
       "source": "ui/src/intent-tree.ts"
+    },
+    {
+      "id": "ui-src-intentcanvas",
+      "layer": "contract",
+      "source": "ui/src/IntentCanvas.tsx"
     },
     {
       "id": "ui-src-intentdiffs",
@@ -200,6 +230,42 @@
   "edges": [
     {
       "kind": "imports",
+      "from": "src-agent-diffs",
+      "to": "src-drift",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-agent-diffs",
+      "to": "src-intent",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-agent-diffs",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-agent-diffs",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-agent-diffs",
+      "to": "src-types",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-discussions",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "src-cli",
       "to": "src-extract-index",
       "type_only": false
@@ -208,6 +274,12 @@
       "kind": "imports",
       "from": "src-cli",
       "to": "src-intent",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-mcp-server",
       "type_only": false
     },
     {
@@ -268,6 +340,36 @@
       "kind": "imports",
       "from": "src-cli",
       "to": "src-watcher",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-discussions",
+      "to": "src-intent",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-discussions",
+      "to": "src-mcp-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-discussions",
+      "to": "src-mcp-tools",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-discussions",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-discussions",
+      "to": "src-topology-write",
       "type_only": false
     },
     {
@@ -416,6 +518,42 @@
     },
     {
       "kind": "imports",
+      "from": "src-mcp-server",
+      "to": "src-mcp-tools",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-mcp-tools",
+      "to": "src-agent-diffs",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-mcp-tools",
+      "to": "src-intent",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-mcp-tools",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-mcp-tools",
+      "to": "src-server-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-mcp-tools",
+      "to": "src-test-results",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "src-modules",
       "to": "src-server-api",
       "type_only": true
@@ -448,6 +586,18 @@
       "kind": "imports",
       "from": "src-server-events",
       "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-agent-diffs",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-discussions",
       "type_only": true
     },
     {
@@ -633,6 +783,12 @@
     {
       "kind": "imports",
       "from": "ui-src-app",
+      "to": "ui-src-discussionpanel",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
       "to": "ui-src-drawer",
       "type_only": false
     },
@@ -746,6 +902,12 @@
     },
     {
       "kind": "imports",
+      "from": "ui-src-discussionpanel",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
       "from": "ui-src-drawer",
       "to": "src-modules",
       "type_only": false
@@ -806,6 +968,30 @@
     },
     {
       "kind": "imports",
+      "from": "ui-src-intentcanvas",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentcanvas",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentcanvas",
+      "to": "ui-src-intent-tree",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentcanvas",
+      "to": "ui-src-layout",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "ui-src-intentdiffs",
       "to": "src-drift",
       "type_only": true
@@ -844,6 +1030,12 @@
       "kind": "imports",
       "from": "ui-src-intentlayer",
       "to": "ui-src-intent-tree",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentlayer",
+      "to": "ui-src-intentcanvas",
       "type_only": false
     },
     {
