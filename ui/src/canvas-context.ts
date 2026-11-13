@@ -12,6 +12,8 @@ export interface CanvasCtx {
   /** Keys lit by the 1-hop spotlight, or null when nothing is hovered. */
   spot: { nodes: Set<string>; edges: Set<string> } | null;
   selected: Set<string>;
+  /** In the subgraph view, the keys of the files it was opened for; other cards there are their neighbors. */
+  subgraphCore: Set<string> | null;
   expand(path: string): void;
   /** Collapse the folder at `path` (the folder a card is in). */
   collapse(path: string): void;

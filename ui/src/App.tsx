@@ -46,12 +46,13 @@ import {
   type ModuleContract,
   type Tree,
 } from "../../src/modules.ts";
-import { aggregateEdges, defaultExpanded, dirKey, fileKey, oneHop, visibleNodes } from "./graph.ts";
+import { aggregateEdges, defaultExpanded, dirKey, fileKey, oneHop, subgraph, visibleNodes } from "./graph.ts";
 import { purposeIndex } from "./purpose.ts";
 import {
   collapseInPlace,
   computeFrames,
   expandInPlace,
+  layoutLR,
   layoutNested,
   resizeInPlace,
   type LayoutLevel,
@@ -732,6 +733,38 @@ function ContractCanvas({
   const visible = useMemo(() => visibleNodes(tree, view.expanded), [tree, view.expanded]);
   const edges = useMemo(() => aggregateEdges(tree, view.expanded, calls), [tree, view.expanded, calls]);
 
+  /**
+   * The subgraph view (SPEC §4.6): only the `core` files (and, with `neighbors`, every file
+   * one call away), laid out on their own. The whole graph keeps its layout while it shows;
+   * `subShown` switches between the two.
+   */
+  const [sub, setSub] = useState<{ title: string; core: string[]; neighbors: boolean } | null>(null);
+  const [subShown, setSubShown] = useState(false);
+  const fileEdges = useMemo(() => aggregateEdges(tree, new Set(tree.dirs.keys()), calls), [tree, calls]);
+  const subView = useMemo(() => {
+    if (!sub || !subShown) return null;
+    const core = sub.core.filter((k) => tree.contracts.has(k.slice(2)));
+    const s = subgraph(fileEdges, core, sub.neighbors);
+    const members = [...s.members].sort();
+    const positions = layoutLR(
+      members.map((key) => ({ key, ...sizeOf(key) })),
+      s.edges,
+    );
+    return { core: new Set(core), members: new Set(members), edges: s.edges, positions };
+  }, [sub, subShown, fileEdges, tree, sizeOf]);
+  const shownEdges = subView ? subView.edges : edges;
+  const openSubgraph = (title: string, core: string[]) => {
+    setSub({ title, core, neighbors: sub?.neighbors ?? true });
+    setSubShown(true);
+    setHovered(null);
+    setFocus("all");
+  };
+  const showSub = (shown: boolean) => {
+    setSubShown(shown);
+    setHovered(null);
+    setFocus("all");
+  };
+
   // Frames around open folders, from card positions.
   const frames = useMemo(() => framesOf(tree, view.expanded, view.positions, sizeOf), [view, tree, sizeOf]);
 
@@ -778,6 +811,12 @@ function ContractCanvas({
   /** Open every folder down to a contract's card, then select and frame it. */
   const reveal = (contractId: string) => {
     const key = fileKey(contractId);
+    if (subView?.members.has(key)) {
+      setSelected(new Set([key]));
+      setFocus([key]);
+      return;
+    }
+    setSubShown(false);
     let v = view;
     for (const p of ancestorsOf(tree, key)) if (!v.expanded.has(p)) v = expandStep(v, p).view;
     setHovered(null);
@@ -846,7 +885,11 @@ function ContractCanvas({
       const n = id ? graph.intent.find((x) => x.id === id) : undefined;
       return n && colors.has(n.id) ? { color: colors.get(n.id)!, title: n.title } : undefined;
     },
-    spot: hovered && visible.some((n) => n.key === hovered) ? oneHop(edges, hovered) : null,
+    spot:
+      hovered && (subView ? subView.members.has(hovered) : visible.some((n) => n.key === hovered))
+        ? oneHop(shownEdges, hovered)
+        : null,
+    subgraphCore: subView?.core ?? null,
     selected,
     expand: (path) => {
       if (!view.expanded.has(path)) changeExpanded(new Set(view.expanded).add(path), "expand", path);
@@ -854,7 +897,7 @@ function ContractCanvas({
     collapse: (path) => {
       if (path !== ROOT) changeExpanded(collapseSet(tree, view.expanded, path), "collapse", path);
     },
-    neighbors: (key) => setSelected((prev) => new Set([...prev, ...oneHop(edges, key).nodes])),
+    neighbors: (key) => setSelected((prev) => new Set([...prev, ...oneHop(shownEdges, key).nodes])),
     raw: (id, source) => setDrawer({ kind: "file", id, source }),
     openFunction: (id) => setDrawer({ kind: "function", id }),
     openModule: (path) => setDrawer({ kind: "module", path }),
@@ -865,6 +908,11 @@ function ContractCanvas({
 
   // Node objects depend only on layout and data, never on hover or selection.
   const computedNodes = useMemo<CanvasNode[]>(() => {
+    if (subView) {
+      return [...subView.members].map(
+        (key): FileNode => ({ id: key, type: "file", position: subView.positions.get(key)!, zIndex: CARD_Z, data: fileModels.get(key.slice(2))! }),
+      );
+    }
     const frameNodes: FrameNode[] = [...frames].map(([path, r]: [string, Rect]) => {
       const dir = tree.dirs.get(path)!;
       const mod = modules.get(path)!;
@@ -899,7 +947,7 @@ function ContractCanvas({
       return [{ id: n.key, type: "dir", position, zIndex: CARD_Z, data: dirModels.get(n.path)! }];
     });
     return [...frameNodes, ...cardNodes];
-  }, [frames, visible, view.positions, tree, modules, fileModels, dirModels, purposes]);
+  }, [frames, visible, view.positions, tree, modules, fileModels, dirModels, purposes, subView]);
 
   // React Flow stores each node's measured size on the node object through onNodesChange.
   // Carry measurements over to the recomputed nodes so existing cards are not re-hidden.
@@ -917,8 +965,9 @@ function ContractCanvas({
 
   const rfEdges = useMemo<Edge[]>(
     () =>
-      edges.map((e) => {
-        const lit = !!ctx.spot && ctx.spot.edges.has(e.key);
+      shownEdges.map((e) => {
+        // In the subgraph, calls into and out of the core files are always lit.
+        const lit = ctx.spot ? ctx.spot.edges.has(e.key) : !!subView && (subView.core.has(e.from) || subView.core.has(e.to));
         const offFocus = !!focusInfo && !(focusInfo.nodes.has(e.from) && focusInfo.nodes.has(e.to));
         const dim = (!!ctx.spot && !lit) || offFocus;
         return {
@@ -936,15 +985,16 @@ function ContractCanvas({
       }),
     // ctx.spot is recomputed each render; key the memo on what it is derived from.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [edges, hovered, visible, focusInfo],
+    [shownEdges, hovered, visible, focusInfo, subView],
   );
 
   // Frame focused nodes using layout positions (React Flow may not have measured them yet).
   useEffect(() => {
     if (!focus) return;
-    const keys = focus === "all" ? [...view.positions.keys()] : focus;
+    const positions = subView?.positions ?? view.positions;
+    const keys = focus === "all" ? [...positions.keys()] : focus;
     const boxes = keys.flatMap((key) => {
-      const p = view.positions.get(key);
+      const p = positions.get(key);
       if (!p) return [];
       const s = sizeOf(key);
       return [{ x0: p.x, y0: p.y, x1: p.x + s.width, y1: p.y + s.height }];
@@ -960,18 +1010,20 @@ function ContractCanvas({
       height: Math.max(...boxes.map((b) => b.y1)) - y,
     };
     requestAnimationFrame(() => flow.fitBounds(rect, { duration: focus === "all" ? 0 : 400, padding: 0.1 }));
-  }, [focus, view.positions, sizeOf, flow]);
+  }, [focus, view.positions, subView, sizeOf, flow]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (drawer) setDrawer(null);
-      else if (selected.size === 0 && intentFocus) setIntentFocus(null);
-      else setSelected(new Set());
+      else if (selected.size > 0) setSelected(new Set());
+      else if (subShown) showSub(false);
+      else if (intentFocus) setIntentFocus(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [drawer]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [drawer, selected, subShown, intentFocus]);
 
   const selectedFiles = [...selected].flatMap((k) =>
     k.startsWith("f:") ? [k.slice(2)] : filesUnder(tree, k.slice(2)),
@@ -1064,12 +1116,46 @@ function ContractCanvas({
             </span>
           </Panel>
           <Panel position="top-left" className="toolbar">
-            <button onClick={() => relayout(defaultExpanded(tree))}>Reset view</button>
-            <button onClick={() => relayout(view.expanded)} title="Re-run the layout for the folders that are open now">
-              Tidy layout
-            </button>
-            <button onClick={() => relayout(new Set([ROOT]))}>Collapse all</button>
-            <button onClick={() => relayout(new Set(tree.dirs.keys()))}>Expand all</button>
+            {sub && (
+              <span className="view-toggle" role="group" aria-label="View">
+                <button className={subShown ? "" : "is-on"} onClick={() => showSub(false)} title="Every file, in its folders (Esc)">
+                  Whole graph
+                </button>
+                <button className={subShown ? "is-on" : ""} onClick={() => showSub(true)} title={`Only ${sub.title}, laid out on its own`}>
+                  Subgraph
+                </button>
+              </span>
+            )}
+            {subView ? (
+              <>
+                <span className="subgraph-title" title={sub!.title}>
+                  {sub!.title}
+                </span>
+                <label className="subgraph-option" title="Also show every file that calls into or is called by these files">
+                  <input
+                    type="checkbox"
+                    checked={sub!.neighbors}
+                    onChange={(e) => {
+                      setSub({ ...sub!, neighbors: e.target.checked });
+                      setFocus("all");
+                    }}
+                  />
+                  connected files
+                </label>
+                <button onClick={() => { setSub(null); showSub(false); }} title="Close the subgraph">
+                  ✕
+                </button>
+              </>
+            ) : (
+              <>
+                <button onClick={() => relayout(defaultExpanded(tree))}>Reset view</button>
+                <button onClick={() => relayout(view.expanded)} title="Re-run the layout for the folders that are open now">
+                  Tidy layout
+                </button>
+                <button onClick={() => relayout(new Set([ROOT]))}>Collapse all</button>
+                <button onClick={() => relayout(new Set(tree.dirs.keys()))}>Expand all</button>
+              </>
+            )}
             <button
               className={graph.drift.staged.length + stagedIntent > 0 ? "staged-button has-staged" : "staged-button"}
               onClick={() => setDrawer({ kind: "staged" })}
@@ -1079,7 +1165,9 @@ function ContractCanvas({
               {graph.drift.broken.length > 0 && <span className="diff-broken-label"> · {graph.drift.broken.length} ✕</span>}
             </button>
             <span className="muted">
-              {visible.length} cards · {edges.length} edges
+              {subView
+                ? `${subView.core.size} files${sub!.neighbors ? ` + ${subView.members.size - subView.core.size} connected` : ""} · ${shownEdges.length} edges`
+                : `${visible.length} cards · ${edges.length} edges`}
             </span>
           </Panel>
           {focusInfo && (
@@ -1102,6 +1190,14 @@ function ContractCanvas({
                   Show all
                 </button>
               )}
+              {focusInfo.files.length > 0 && (
+                <button
+                  onClick={() => openSubgraph(focusInfo.title, focusInfo.files.map(fileKey))}
+                  title="Show only these files and the files they call or are called by, laid out together"
+                >
+                  Subgraph
+                </button>
+              )}
               <button onClick={() => setIntentFocus(null)} title="Stop highlighting (Esc)">
                 ✕
               </button>
@@ -1114,6 +1210,17 @@ function ContractCanvas({
               </span>
               <button onClick={() => discuss(selectedFiles.slice(0, 20))} title="Ask the agent about the selected files (at most 20)">
                 Discuss
+              </button>
+              <button
+                onClick={() => {
+                  const ids = [...new Set(selectedFiles)];
+                  const title = ids.length === 1 ? tree.contracts.get(ids[0])!.source : `${ids.length} selected files`;
+                  setSelected(new Set());
+                  openSubgraph(title, ids.map(fileKey));
+                }}
+                title="Show only the selected files and the files they call or are called by, laid out together"
+              >
+                Subgraph
               </button>
               <button onClick={() => setSelected(new Set())}>Clear</button>
             </Panel>

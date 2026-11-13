@@ -201,7 +201,7 @@ export function dirCardModel(
 }
 
 function useCardClass(id: string, kind: string): string {
-  const { spot, selected, intentFocus } = useCanvas();
+  const { spot, selected, intentFocus, subgraphCore } = useCanvas();
   return [
     "card",
     `card-${kind}`,
@@ -209,6 +209,7 @@ function useCardClass(id: string, kind: string): string {
     spot && spot.nodes.has(id) && "is-spotlit",
     intentFocus && intentFocus.nodes.has(id) && "is-focused",
     selected.has(id) && "is-selected",
+    subgraphCore && !subgraphCore.has(id) && "is-context",
   ]
     .filter(Boolean)
     .join(" ");

@@ -303,6 +303,15 @@ A combined view is deferred until the tabs have been used on a real repository.
 
 Lists Discussions and Async Workers with state `running`, `awaiting_review`, or `idle`. Clicking an entry selects its bound nodes and pans/zooms to frame them. So far the list is the top of the Discussions panel (§7.3): clicking an entry opens its transcript, and its bound nodes are links to their cards. Discussions are never `idle`; that state is for Async Workers.
 
+### 4.6 Subgraph view
+
+The Contract canvas has two views: the **whole graph** (every file in its folders, §4.2) and a **subgraph**, which shows only some files, laid out on their own so the cards and calls between them sit together.
+
+- "Subgraph" on the selection bar opens it for the selected files (a selected folder stands for every file under it). "Subgraph" on the intent focus bar opens it for the files holding the focused diffs.
+- The subgraph shows those files (the **core**), and, with "connected files" on (the default), every file one call away from a core file. It is laid out left to right with dagre, without folder frames. Every call between two shown files is drawn; calls into and out of core files are always lit. Connected files are faded; hover works as on the whole graph.
+- The toolbar's "Whole graph | Subgraph" switch moves between the two views without losing either: the whole graph keeps its open folders and camera layout. Esc (with nothing selected) returns to the whole graph; ✕ closes the subgraph.
+- The intent focus applies in both views. "Show" in the Staged list frames a card in the subgraph when it is there, and otherwise returns to the whole graph.
+
 ## 5. Extractor (bottom-up)
 
 ### 5.1 Trigger

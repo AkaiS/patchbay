@@ -106,3 +106,24 @@ export function oneHop(edges: AggregatedEdge[], key: string): { nodes: Set<strin
   }
   return { nodes, edges: edgeKeys };
 }
+
+/**
+ * The subgraph view's cards and edges: the `core` cards, plus every card one edge away
+ * from any of them when `neighbors` is true, and every edge between two of those cards.
+ * `edges` are file-level edges (`aggregateEdges` with every folder open).
+ */
+export function subgraph(
+  edges: AggregatedEdge[],
+  core: string[],
+  neighbors: boolean,
+): { members: Set<string>; edges: AggregatedEdge[] } {
+  const coreSet = new Set(core);
+  const members = new Set(core);
+  if (neighbors) {
+    for (const e of edges) {
+      if (coreSet.has(e.from)) members.add(e.to);
+      if (coreSet.has(e.to)) members.add(e.from);
+    }
+  }
+  return { members, edges: edges.filter((e) => members.has(e.from) && members.has(e.to)) };
+}

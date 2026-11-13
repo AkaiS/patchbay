@@ -593,3 +593,11 @@ button.is-on { color: var(--accent); }
 .discussion-msg.markdown h1, .discussion-msg.markdown h2, .discussion-msg.markdown h3 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
 .link-select { font: inherit; font-size: 11px; color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 3px 4px; max-width: 120px; cursor: pointer; }
 .link-select:hover { color: var(--text); border-color: var(--border-strong); }
+
+/* Subgraph view (SPEC §4.6) */
+.view-toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.toolbar .view-toggle button { border: 0; border-radius: 0; }
+.toolbar .view-toggle button.is-on { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); }
+.subgraph-title { font-weight: 600; max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.subgraph-option { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.card.is-context:not(.is-spotlit):not(.is-dimmed) { opacity: 0.62; }

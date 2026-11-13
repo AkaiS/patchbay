@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ContractDoc, GraphEdge } from "../src/server/api.ts";
 import { buildTree, callEdges, dirStats, functionIndex, functionStatus, moduleContract } from "../src/modules.ts";
-import { aggregateEdges, defaultExpanded, dirKey, fileKey, representative, visibleNodes } from "../ui/src/graph.ts";
+import { aggregateEdges, defaultExpanded, dirKey, fileKey, representative, subgraph, visibleNodes, type AggregatedEdge } from "../ui/src/graph.ts";
 
 function contract(source: string, extra: Partial<ContractDoc["derived"]> = {}): ContractDoc {
   const id = source.replace(/\.ts$/, "").replace(/\//g, "-");
@@ -175,5 +175,23 @@ describe("callEdges", () => {
   it("counts the pairs on the aggregated edge", () => {
     const [edge] = aggregateEdges(tree, new Set(["", "packages", "packages/cli/src", "packages/git/src"]), callEdges(tree));
     expect(edge.count).toBe(3);
+  });
+});
+
+describe("subgraph", () => {
+  const e = (from: string, to: string): AggregatedEdge => ({ key: `${from}->${to}`, from, to, count: 1, typeOnly: false });
+  // a → b → c → d, and e → b
+  const edges = [e("a", "b"), e("b", "c"), e("c", "d"), e("e", "b")];
+
+  it("keeps the core cards, the cards one edge away, and every edge between them", () => {
+    const s = subgraph(edges, ["b"], true);
+    expect([...s.members].sort()).toEqual(["a", "b", "c", "e"]);
+    expect(s.edges.map((x) => x.key)).toEqual(["a->b", "b->c", "e->b"]);
+  });
+
+  it("keeps only edges among the core cards without neighbors", () => {
+    const s = subgraph(edges, ["a", "c", "d"], false);
+    expect([...s.members].sort()).toEqual(["a", "c", "d"]);
+    expect(s.edges.map((x) => x.key)).toEqual(["c->d"]);
   });
 });
