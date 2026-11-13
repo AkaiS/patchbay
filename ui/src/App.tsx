@@ -776,6 +776,8 @@ function ContractCanvas({
   const ctx: CanvasCtx = {
     testResults: graph.testResults,
     links: (id) => links.get(id) ?? [],
+    filesUnder: (path) => filesUnder(tree, path),
+    contract: (id) => tree.contracts.get(id),
     showIntent,
     intentFocus: focusInfo,
     focusIntent: setIntentFocus,

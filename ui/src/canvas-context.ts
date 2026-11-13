@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { TestResults } from "../../src/server/api.ts";
+import type { ContractDoc, TestResults } from "../../src/server/api.ts";
 import type { CrossLink } from "./intent-tree.ts";
 
 /**
@@ -43,6 +43,9 @@ export interface CanvasCtx {
   links(contractId: string): CrossLink[];
   /** Switch to the Intent tab and center this Intent Node. */
   showIntent(id: string): void;
+  /** Contract ids anywhere under a folder, for its test results and badges. */
+  filesUnder(path: string): string[];
+  contract(id: string): ContractDoc | undefined;
 }
 
 export const CanvasContext = createContext<CanvasCtx | null>(null);

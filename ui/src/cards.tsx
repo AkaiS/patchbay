@@ -420,13 +420,15 @@ const VIA_WORD: Record<LinkVia, string> = { intent: "for", invariant: "constrain
  * One badge per link reason and Intent Node kind. Clicking a badge with one node switches
  * to the Intent tab and centers it; with several, it lists them to pick from.
  */
-function LinkBadges({ contractId }: { contractId: string }) {
+function LinkBadges({ contractIds }: { contractIds: string[] }) {
   const { links, showIntent } = useCanvas();
   const [open, setOpen] = useState<string | null>(null);
+  // A folder's badges are its files' links, each Intent Node counted once per reason.
   const groups = new Map<string, CrossLink[]>();
-  for (const l of links(contractId)) {
+  for (const l of contractIds.flatMap(links)) {
     const k = `${l.via}:${l.node.kind}`;
-    groups.set(k, [...(groups.get(k) ?? []), l]);
+    const list = groups.get(k) ?? [];
+    if (!list.some((x) => x.node.id === l.node.id)) groups.set(k, [...list, l]);
   }
   if (groups.size === 0) return null;
   return (
@@ -456,6 +458,13 @@ function LinkBadges({ contractId }: { contractId: string }) {
       })}
     </span>
   );
+}
+
+/** A folder's tests: every test id of the files under it, against the last run. */
+function DirTestsFoot({ path }: { path: string }) {
+  const ctx = useCanvas();
+  const tests = [...new Set(ctx.filesUnder(path).flatMap((id) => ctx.contract(id)?.derived.tests ?? []))];
+  return <TestsFoot tests={tests} />;
 }
 
 /** "12 tests · 1 failed", from the last `patchbay test` run (SPEC §6). */
@@ -515,7 +524,7 @@ export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>
       </div>
       <div className="card-foot">
         <TestsFoot tests={d.tests} />
-        <LinkBadges contractId={c.id} />
+        <LinkBadges contractIds={[c.id]} />
         {d.state_types.length > 0 && <span>{d.state_types.length} state types</span>}
       </div>
       <Actions id={id} parent={data.parent} raw={{ contractId: c.id, source: c.source }} />
@@ -563,8 +572,9 @@ export const DirCard = memo(function DirCard({ id, data }: NodeProps<DirNode>) {
         <EffectChips effects={stats.sideEffects} />
       </div>
       <div className="card-foot">
-        <span>{stats.tests} tests</span>
+        <DirTestsFoot path={data.path} />
         {stats.untested > 0 && <span className="warn">{stats.untested} files untested</span>}
+        <LinkBadges contractIds={useCanvas().filesUnder(data.path)} />
       </div>
       <Actions id={id} parent={data.parent} expand={{ path: data.path, files: stats.files }} />
       <Handle type="source" position={Position.Right} />
