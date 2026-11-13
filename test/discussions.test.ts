@@ -111,7 +111,20 @@ describe("Discussions", () => {
     await ds.clear(id);
     expect(ds.get(id)).toBeNull();
     expect(readGraph(root).drift.staged.filter((x) => x.source === "agent")).toEqual([]);
-    expect(() => ds.start([], "x")).toThrow("at least one node");
+    expect(() => ds.start(["src/store.ts"], "  ")).toThrow("empty message");
+  });
+
+  it("discusses the whole project when no nodes are bound", async () => {
+    const root = freshRepo();
+    const agent = fakeAgent(root, () => "ok");
+    const ds = new Discussions(root, { run: agent.run, deleteSession: async () => {} });
+    const { id, done } = ds.start([], "What does this repo do?");
+    await done;
+    expect(ds.get(id)).toMatchObject({ nodes: [], state: "awaiting_review" });
+    expect(agent.calls[0].prompt).toBe("Bound nodes: none. This discussion is about the whole project.\n\nWhat does this repo do?");
+    await ds.resolve(id);
+    const req = readIntent(root).nodes.find((n) => n.title === "Discussion: What does this repo do?")!;
+    expect(req.body).toContain("Bound nodes: none (the whole project)");
   });
 
   it("a failed Resolve keeps the discussion", async () => {
@@ -150,7 +163,8 @@ describe("discussion endpoints", () => {
     const post = (p: string, body: unknown) =>
       fetch(`${base}/api/discussions${p}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
     try {
-      expect((await post("", { nodes: [], text: "x" })).status).toBe(400);
+      expect((await post("", { nodes: [], text: " " })).status).toBe(400);
+      expect((await post("", { text: "x" })).status).toBe(400);
       const { id } = (await (await post("", { nodes: ["src/store.ts"], text: "Why?" })).json()) as { id: string };
       expect((await post("/say", { id, text: "more" })).status).toBe(409);
       expect((await post("/say", { id: "disc-nope", text: "more" })).status).toBe(404);

@@ -14,7 +14,7 @@ import {
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drift } from "../../src/drift.ts";
 import type { Discussion, DiscussionsPayload, GraphPayload, ServerEvent, SummaryAction, SummaryState } from "../../src/server/api.ts";
-import { DiscussionPanel } from "./DiscussionPanel.tsx";
+import { DiscussionComposer, DiscussionPanel } from "./DiscussionPanel.tsx";
 import { CanvasContext, type CanvasCtx } from "./canvas-context.ts";
 import {
   CARD_WIDTH,
@@ -130,7 +130,12 @@ export function App() {
   const [status, setStatus] = useState<WatchStatus>({ state: "connecting" });
   // Discussions (SPEC §7.3): the list, the panel, and the nodes for a new one.
   const [discussions, setDiscussions] = useState<Discussion[]>([]);
-  const [discussionPanel, setDiscussionPanel] = useState<{ open: string | null; draft: string[] | null } | null>(null);
+  /**
+   * `window`: the floating Discussions window is open (else the composer bubble shows).
+   * `open`: the Discussion shown in the window and replied to from the bubble.
+   * `draft`: nodes for a new Discussion; [] is the whole project.
+   */
+  const [disc, setDisc] = useState<{ window: boolean; open: string | null; draft: string[] | null }>({ window: false, open: null, draft: null });
   const loadDiscussions = useCallback(
     () =>
       fetch("/api/discussions")
@@ -140,7 +145,22 @@ export function App() {
     [],
   );
   useEffect(() => void loadDiscussions(), [loadDiscussions]);
-  const discuss = useCallback((nodes: string[]) => setDiscussionPanel({ open: null, draft: nodes }), []);
+  const discuss = useCallback((nodes: string[]) => setDisc({ window: true, open: null, draft: nodes }), []);
+  const startDiscussion = (nodes: string[], text: string) =>
+    fetch("/api/discussions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nodes, text }) })
+      .then((r) => r.json().then((b) => (r.ok ? b : Promise.reject(new Error(b.error)))))
+      .then((b: { id: string }) => {
+        setDisc((p) => ({ ...p, open: b.id, draft: null }));
+        return loadDiscussions();
+      });
+  const actDiscussion = (action: "say" | "resolve" | "clear", id: string, text?: string) =>
+    fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text }) })
+      .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+      .then(() => {
+        if (action === "clear") setDisc((p) => ({ ...p, open: null, draft: null }));
+        return loadDiscussions();
+      });
+  const openDiscussion = disc.open ? discussions.find((d) => d.id === disc.open) : undefined;
   const lastText = useRef("");
   const lastLoad = useRef(0);
   const trailing = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -246,14 +266,14 @@ export function App() {
   if (!graph) return <div className="empty">Loading…</div>;
 
   return (
-    <div className="app">
+    <div className={disc.window ? "app" : "app has-composer"}>
       <header className="topbar">
         <div className="brand">
           <span className="logo">◇</span> patchbay <span className="muted">/ {graph.name}</span>
           <button
-            className={`ghost discussion-toggle${discussionPanel ? " on" : ""}`}
-            onClick={() => setDiscussionPanel((p) => (p ? null : { open: discussions[0]?.id ?? null, draft: null }))}
-            title="Discussions with the agent about selected nodes"
+            className={`ghost discussion-toggle${disc.window ? " on" : ""}`}
+            onClick={() => setDisc((p) => ({ ...p, window: !p.window, draft: null }))}
+            title="Discussions with the agent about the project or selected nodes"
           >
             Discussions
             {discussions.length > 0 && <span className="count">{discussions.length}</span>}
@@ -322,32 +342,28 @@ export function App() {
           />
         </div>
       )}
-      {discussionPanel && (
+      {disc.window ? (
         <DiscussionPanel
           graph={graph}
           discussions={discussions}
-          draft={discussionPanel.draft}
-          open={discussionPanel.open}
-          setOpen={(id) => setDiscussionPanel({ open: id, draft: null })}
-          onClose={() => setDiscussionPanel(null)}
-          start={(nodes, text) =>
-            fetch("/api/discussions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nodes, text }) })
-              .then((r) => r.json().then((b) => (r.ok ? b : Promise.reject(new Error(b.error)))))
-              .then((b: { id: string }) => {
-                setDiscussionPanel({ open: b.id, draft: null });
-                return loadDiscussions();
-              })
-          }
-          act={(action, id, text) =>
-            fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text }) })
-              .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
-              .then(() => {
-                if (action === "clear") setDiscussionPanel((p) => (p ? { open: null, draft: null } : p));
-                return loadDiscussions();
-              })
-          }
+          draft={disc.draft}
+          open={disc.open}
+          setOpen={(id) => setDisc({ window: true, open: id, draft: null })}
+          onClose={() => setDisc((p) => ({ ...p, window: false, draft: null }))}
+          newProject={() => setDisc({ window: true, open: null, draft: [] })}
+          start={startDiscussion}
+          act={actDiscussion}
           showContract={showContract}
           showIntent={showIntent}
+        />
+      ) : (
+        <DiscussionComposer
+          target={openDiscussion}
+          running={discussions.filter((d) => d.state === "running").length}
+          start={startDiscussion}
+          say={(id, text) => actDiscussion("say", id, text)}
+          detach={() => setDisc((p) => ({ ...p, open: null }))}
+          expand={() => setDisc((p) => ({ ...p, window: true, draft: null }))}
         />
       )}
       {layer === "data" && (

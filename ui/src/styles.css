@@ -558,10 +558,33 @@ button.is-on { color: var(--accent); }
 
 /* Discussions (SPEC §7.3) and the Streams dock list (§4.5) */
 .discussion-panel {
-  position: fixed; top: 48px; right: 0; bottom: 0; width: min(460px, 100%);
-  display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--border);
-  box-shadow: -24px 0 48px rgba(0, 0, 0, 0.4); z-index: 30; animation: slide-in 160ms ease-out;
+  position: fixed; display: flex; flex-direction: column; background: var(--panel);
+  border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; resize: both;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5); z-index: 40;
 }
+.discussion-head { cursor: grab; user-select: none; gap: 6px; }
+.discussion-head:active { cursor: grabbing; }
+/* The chat bubble while the Discussions window is minimized. */
+.discussion-composer {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 40;
+  width: min(640px, calc(100vw - 32px)); background: var(--panel); border: 1px solid var(--border-strong);
+  border-radius: 14px; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45); padding: 6px 8px;
+}
+.discussion-composer-row { display: flex; align-items: center; gap: 6px; }
+.discussion-composer textarea {
+  flex: 1; min-width: 0; resize: none; font: inherit; font-size: 13px; color: var(--text);
+  background: transparent; border: 0; outline: none; padding: 6px 4px; max-height: 120px; field-sizing: content;
+}
+.discussion-composer button.primary { border: 1px solid var(--accent); background: var(--accent); color: var(--bg); border-radius: 8px; padding: 3px 10px; cursor: pointer; }
+.discussion-composer button:disabled { opacity: 0.45; cursor: default; }
+.discussion-composer-target { display: inline-flex; align-items: center; gap: 2px; max-width: 45%; min-width: 0; }
+.discussion-composer-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; font: inherit; font-size: 12px; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 999px; padding: 2px 8px 2px 3px; cursor: pointer; }
+.discussion-composer-title .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.discussion-composer-x { padding: 2px 6px; }
+.discussion-composer-new { flex: none; padding-left: 4px; }
+.discussion-composer-error { padding: 2px 6px 4px; }
+/* Canvas bars at the bottom center sit above the bubble. */
+.has-composer .react-flow__panel.bottom.center { bottom: 58px; }
 .discussion-list { list-style: none; margin: 0; padding: 6px; border-bottom: 1px solid var(--border); max-height: 30%; overflow-y: auto; flex: none; }
 .discussion-item { width: 100%; display: flex; gap: 8px; align-items: center; text-align: left; font: inherit; color: var(--text); background: transparent; border: 0; border-radius: 6px; padding: 5px 8px; cursor: pointer; }
 .discussion-item:hover { background: var(--card-hover); }

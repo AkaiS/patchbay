@@ -206,8 +206,9 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/discussions" && discussions) {
         return postJson(req, res, (body) => {
           const { nodes, text } = body as { nodes?: unknown; text?: unknown };
-          if (!Array.isArray(nodes) || nodes.length === 0 || !nodes.every((n) => typeof n === "string") || typeof text !== "string" || !text.trim()) {
-            return json(res, 400, { error: "expected { nodes: string[] (at least one), text: string }" });
+          // No nodes: a discussion about the whole project.
+          if (!Array.isArray(nodes) || !nodes.every((n) => typeof n === "string") || typeof text !== "string" || !text.trim()) {
+            return json(res, 400, { error: "expected { nodes: string[] (empty for the whole project), text: string }" });
           }
           const { id } = discussions.start(nodes, text);
           json(res, 200, { id });

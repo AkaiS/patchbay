@@ -20,14 +20,14 @@ const readTools = (t: PatchbayTool) => t.readOnly;
 /** Tools during Resolve: the read tools plus the two that only propose changes. */
 const resolveTools = (t: PatchbayTool) => t.readOnly || t.name === "stage_diff" || t.name === "add_intent";
 
-export const DISCUSSION_PROMPT = `You discuss one part of a TypeScript codebase with its developer inside Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declared and actual side effects, tests, linked intent) and Intent Nodes (PRD, ADRs, tickets, invariants, requests). The discussion is bound to the nodes listed in the first message.
+export const DISCUSSION_PROMPT = `You discuss one part of a TypeScript codebase with its developer inside Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declared and actual side effects, tests, linked intent) and Intent Nodes (PRD, ADRs, tickets, invariants, requests). The discussion is bound to the nodes listed in the first message, or, when the first message lists none, to the whole project: then start from search_nodes and read_node to find the parts the developer asks about.
 
 Read what you need with the patchbay tools (read_node, search_nodes, list_neighbors, read_source, run_tests, typecheck) before you answer. You cannot change files. Answer the developer's question directly and name things by their names in the code: file paths, function names, node ids.
 
 When the developer presses Resolve, you get one last message asking you to turn the outcome into proposals. Only then can you call stage_diff and add_intent. Both only propose: the developer accepts or reverts each one in Patchbay.`;
 
 export const RESOLVE_PROMPT = `The developer pressed Resolve. Turn what this discussion decided into proposals:
-- stage_diff for each change to an authored field of a bound node (effects_declared, intent, invariants), with a rationale that says what in the discussion led to it;
+- stage_diff for each change to an authored field of a node the discussion was about (effects_declared, intent, invariants), with a rationale that says what in the discussion led to it;
 - add_intent for a new Intent Node if the discussion made a decision worth recording (an ADR) or found work to do (a ticket).
 Propose only what the discussion settled. If it settled nothing that fits, propose nothing. End with one line per proposal, or "Nothing to propose." and why.`;
 
@@ -116,9 +116,11 @@ export class Discussions {
     this.opts.onChange?.();
   }
 
-  /** Start a Discussion bound to `nodes` with the user's first message. Its first turn runs in the background. */
+  /**
+   * Start a Discussion bound to `nodes` with the user's first message, or about the whole
+   * project when `nodes` is empty. Its first turn runs in the background.
+   */
   start(nodes: string[], text: string): { id: string; done: Promise<void> } {
-    if (nodes.length === 0) throw new Error("select at least one node to discuss");
     if (!text.trim()) throw new Error("empty message");
     const tools = new Map(patchbayTools(this.root).map((t) => [t.name, t]));
     const read = tools.get("read_node")!;
@@ -138,7 +140,8 @@ export class Discussions {
     const done = (async () => {
       // The bound nodes go in the first prompt, so the first answer needs no lookup.
       const bound = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((e: Error) => e.message)}\n</node>`));
-      await this.turn(d.id, `Bound nodes:\n${bound.join("\n")}\n\n${text}`, readTools);
+      const head = nodes.length > 0 ? `Bound nodes:\n${bound.join("\n")}` : "Bound nodes: none. This discussion is about the whole project.";
+      await this.turn(d.id, `${head}\n\n${text}`, readTools);
     })();
     return { id: d.id, done };
   }
@@ -185,7 +188,7 @@ export class Discussions {
     const intent = new Map(readIntent(this.root).nodes.map((n) => [n.id, n]));
     const parent = d.nodes.find((n) => intent.has(n) && intent.get(n)!.kind !== "request");
     const first = d.messages.find((m) => m.role === "user")?.text ?? "";
-    return writeRequest(this.root, `Discussion: ${d.title}`, `${first}\n\nBound nodes: ${d.nodes.join(", ")}`, new Date(), parent);
+    return writeRequest(this.root, `Discussion: ${d.title}`, `${first}\n\nBound nodes: ${d.nodes.length > 0 ? d.nodes.join(", ") : "none (the whole project)"}`, new Date(), parent);
   }
 
   /** Stop any running turn and delete the Discussion and its SDK session. Nothing is staged. */

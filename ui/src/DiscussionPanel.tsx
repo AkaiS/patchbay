@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Discussion, GraphPayload } from "../../src/server/api.ts";
@@ -10,7 +10,10 @@ export interface DiscussionPanelProps {
   draft: string[] | null;
   open: string | null;
   setOpen(id: string | null): void;
+  /** Minimize the window into the composer bubble. */
   onClose(): void;
+  /** Start drafting a Discussion about the whole project. */
+  newProject(): void;
   start(nodes: string[], text: string): Promise<void>;
   act(action: "say" | "resolve" | "clear", id: string, text?: string): Promise<void>;
   showContract(contractId: string): void;
@@ -23,12 +26,76 @@ const STATE_LABEL: Record<Discussion["state"], string> = {
   error: "error",
 };
 
+type Box = { x: number; y: number; w: number; h: number };
+const BOX_KEY = "patchbay.discussionWindow";
+
+/** Keep at least the header on screen. */
+function clamp(b: Box): Box {
+  const w = Math.min(Math.max(b.w, 320), window.innerWidth - 16);
+  const h = Math.min(Math.max(b.h, 260), window.innerHeight - 16);
+  return { w, h, x: Math.min(Math.max(b.x, 8), window.innerWidth - w - 8), y: Math.min(Math.max(b.y, 8), window.innerHeight - 48) };
+}
+
+function initialBox(): Box {
+  try {
+    const saved = JSON.parse(localStorage.getItem(BOX_KEY) ?? "null") as Box | null;
+    if (saved && [saved.x, saved.y, saved.w, saved.h].every(Number.isFinite)) return clamp(saved);
+  } catch {
+    // No storage (private window): use the default place.
+  }
+  const w = 440;
+  return clamp({ w, h: Math.min(640, window.innerHeight - 140), x: window.innerWidth - w - 16, y: 60 });
+}
+
+function saveBox(b: Box) {
+  try {
+    localStorage.setItem(BOX_KEY, JSON.stringify(b));
+  } catch {
+    // Not saved; the window opens at the default place next time.
+  }
+}
+
 /**
- * Discussions (SPEC §7.3) and the Streams dock list (§4.5) in one right-hand panel: the
- * list of open Discussions with their state, then either the form for a new one (bound to
- * the selected nodes) or the open one's transcript, with Send, Resolve and Clear.
+ * Discussions (SPEC §7.3) and the Streams dock list (§4.5) in one floating window, moved
+ * by its header and resized from its corner: the list of open Discussions with their
+ * state, then either the form for a new one (bound to the selected nodes, or to the
+ * whole project) or the open one's transcript, with Send, Resolve and Clear.
  */
 export function DiscussionPanel(props: DiscussionPanelProps) {
+  const [box, setBox] = useState<Box>(initialBox);
+  const ref = useRef<HTMLElement>(null);
+  // The browser resizes the window (CSS resize); keep its size in `box`.
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => {
+      setBox((b) => {
+        const next = { ...b, w: el.offsetWidth, h: el.offsetHeight };
+        if (next.w === b.w && next.h === b.h) return b;
+        saveBox(next);
+        return next;
+      });
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const drag = (e: React.PointerEvent) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    e.preventDefault();
+    const start = { px: e.clientX, py: e.clientY, ...box };
+    let last = box;
+    const move = (ev: PointerEvent) => {
+      last = clamp({ ...start, x: start.x + ev.clientX - start.px, y: start.y + ev.clientY - start.py });
+      setBox(last);
+    };
+    const up = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      saveBox(last);
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
   const { graph, discussions } = props;
   const current = props.open ? discussions.find((d) => d.id === props.open) : undefined;
   const contractBySource = new Map(graph.contracts.map((c) => [c.source, c.id]));
@@ -54,13 +121,22 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
   };
 
   return (
-    <aside className="discussion-panel" role="dialog" aria-label="Discussions">
-      <div className="drawer-head">
-        <strong>
+    <aside
+      ref={ref}
+      className="discussion-panel"
+      role="dialog"
+      aria-label="Discussions"
+      style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
+    >
+      <div className="drawer-head discussion-head" onPointerDown={drag} title="Drag to move">
+        <strong className="grow">
           Discussions <span className="muted">· {discussions.length}</span>
         </strong>
-        <button className="ghost" onClick={props.onClose} title="Close">
-          ✕
+        <button className="ghost" onClick={props.newProject} title="Start a discussion about the whole project">
+          + New
+        </button>
+        <button className="ghost" onClick={props.onClose} title="Minimize to the chat bubble">
+          —
         </button>
       </div>
       {discussions.length > 0 && (
@@ -82,7 +158,8 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
         <Transcript d={current} NodeChip={NodeChip} act={props.act} />
       ) : (
         <p className="muted small discussion-empty">
-          Select cards on the Contract tab, or an Intent Node, and press Discuss to ask the agent about them. The agent reads the
+          Press + New to ask about the whole project, or select cards on the Contract tab, or an Intent Node, and press Discuss to
+          ask about them. The agent reads the
           repo through Patchbay's tools and cannot change files. Resolve turns the outcome into staged diffs for you to accept; Clear
           deletes the discussion.
         </p>
@@ -92,6 +169,84 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
 }
 
 type Chip = (p: { id: string }) => React.JSX.Element;
+
+function About({ nodes, NodeChip }: { nodes: string[]; NodeChip: Chip }) {
+  return (
+    <div className="discussion-nodes">
+      <span className="muted small">About</span>
+      {nodes.length === 0 ? <span className="chip">the whole project</span> : nodes.map((n) => <NodeChip key={n} id={n} />)}
+    </div>
+  );
+}
+
+/**
+ * The chat bubble at the bottom of the window while the Discussions window is minimized
+ * (SPEC §7.3). Enter sends: a reply to `target`, or the first message of a new Discussion
+ * about the whole project. The turn runs in the background; the bubble shows its state.
+ */
+export function DiscussionComposer(props: {
+  target: Discussion | undefined;
+  running: number;
+  start(nodes: string[], text: string): Promise<void>;
+  say(id: string, text: string): Promise<void>;
+  /** Stop replying to `target`: the next message starts a new Discussion. */
+  detach(): void;
+  expand(): void;
+}) {
+  const { target } = props;
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const running = target?.state === "running";
+  const send = () => {
+    if (!text.trim() || busy || running) return;
+    setBusy(true);
+    setError(null);
+    (target ? props.say(target.id, text) : props.start([], text))
+      .then(() => setText(""))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <div className="discussion-composer" role="region" aria-label="Chat with the agent">
+      {error && <div className="discussion-composer-error warn small">{error}</div>}
+      <div className="discussion-composer-row">
+        {target ? (
+          <span className="discussion-composer-target">
+            <button className="discussion-composer-title" onClick={props.expand} title={`Open “${target.title}”`}>
+              <span className={`discussion-state is-${target.state}`}>{STATE_LABEL[target.state]}</span>
+              <span className="grow">{target.title}</span>
+            </button>
+            <button className="ghost discussion-composer-x" onClick={props.detach} title="Start a new discussion instead">
+              ✕
+            </button>
+          </span>
+        ) : (
+          <span className="muted small discussion-composer-new">New · whole project</span>
+        )}
+        <textarea
+          rows={1}
+          value={text}
+          disabled={running}
+          placeholder={running ? "The agent is answering…" : target ? "Reply… (Enter to send)" : "Ask about this project… (Enter to send)"}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              send();
+            }
+          }}
+        />
+        <button className="primary" disabled={!text.trim() || busy || running} onClick={send} title="Send (Enter)">
+          ↑
+        </button>
+        <button className="ghost" onClick={props.expand} title="Open the Discussions window">
+          ⤢{props.running > 0 && <span className="count"> {props.running} running</span>}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 function NewDiscussion({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: Chip; start: DiscussionPanelProps["start"] }) {
   const [text, setText] = useState("");
@@ -108,12 +263,7 @@ function NewDiscussion({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: 
   };
   return (
     <div className="discussion-body">
-      <div className="discussion-nodes">
-        <span className="muted small">About</span>
-        {nodes.map((n) => (
-          <NodeChip key={n} id={n} />
-        ))}
-      </div>
+      <About nodes={nodes} NodeChip={NodeChip} />
       <textarea
         autoFocus
         rows={4}
@@ -154,12 +304,7 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
   };
   return (
     <div className="discussion-body">
-      <div className="discussion-nodes">
-        <span className="muted small">About</span>
-        {d.nodes.map((n) => (
-          <NodeChip key={n} id={n} />
-        ))}
-      </div>
+      <About nodes={d.nodes} NodeChip={NodeChip} />
       <div className="discussion-messages">
         {d.messages.map((m, i) => (
           <div key={i} className={`discussion-msg is-${m.role}${m.role === "assistant" ? " markdown" : ""}`}>
