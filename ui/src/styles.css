@@ -555,3 +555,37 @@ button.is-on { color: var(--accent); }
 .intent-flow-id, .intent-flow-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .intent-flow-meta { display: flex; gap: 8px; color: var(--muted); }
 .react-flow__edge.is-staged path { stroke-dasharray: 4 3; }
+
+/* Discussions (SPEC §7.3) and the Streams dock list (§4.5) */
+.discussion-panel {
+  position: fixed; top: 48px; right: 0; bottom: 0; width: min(460px, 100%);
+  display: flex; flex-direction: column; background: var(--panel); border-left: 1px solid var(--border);
+  box-shadow: -24px 0 48px rgba(0, 0, 0, 0.4); z-index: 30; animation: slide-in 160ms ease-out;
+}
+.discussion-list { list-style: none; margin: 0; padding: 6px; border-bottom: 1px solid var(--border); max-height: 30%; overflow-y: auto; flex: none; }
+.discussion-item { width: 100%; display: flex; gap: 8px; align-items: center; text-align: left; font: inherit; color: var(--text); background: transparent; border: 0; border-radius: 6px; padding: 5px 8px; cursor: pointer; }
+.discussion-item:hover { background: var(--card-hover); }
+.discussion-item.is-open { background: var(--card); box-shadow: inset 2px 0 0 var(--accent); }
+.discussion-item .grow { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.discussion-state { flex: none; font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.discussion-state.is-running { color: var(--accent); border-color: var(--accent); }
+.discussion-state.is-awaiting_review { color: var(--c-add); border-color: var(--c-add); }
+.discussion-state.is-error { color: var(--c-remove); border-color: var(--c-remove); }
+.discussion-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; }
+.discussion-empty { padding: 12px; }
+.discussion-nodes { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.discussion-chip { cursor: pointer; background: transparent; font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.discussion-chip:hover { color: var(--accent); border-color: var(--accent); }
+.discussion-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.discussion-msg { white-space: pre-wrap; font-size: 12.5px; line-height: 1.5; padding: 6px 9px; border-radius: 8px; }
+.discussion-msg.is-user { align-self: flex-end; max-width: 85%; background: var(--card); border: 1px solid var(--border); }
+.discussion-msg.is-assistant { background: transparent; }
+.discussion-msg.is-tool { padding: 0 9px; font-size: 11px; color: var(--faint); }
+.discussion-msg.is-error { color: var(--c-remove); border: 1px solid var(--c-remove); }
+.discussion-panel textarea { font: inherit; font-size: 12.5px; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; resize: vertical; }
+.discussion-actions { display: flex; gap: 6px; align-items: center; }
+.discussion-actions button.primary { border: 1px solid var(--accent); background: var(--accent); color: var(--bg); border-radius: 6px; padding: 4px 12px; cursor: pointer; }
+.discussion-actions button:disabled { opacity: 0.45; cursor: default; }
+.discussion-toggle .count { margin-left: 4px; }
+.discussion-toggle { margin-left: 12px; font-weight: 400; letter-spacing: 0; }
+.discussion-toggle.on { color: var(--text); border-color: var(--accent); }

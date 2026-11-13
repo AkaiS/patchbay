@@ -24,6 +24,8 @@ export interface IntentLayerProps {
   target: { id: string; n: number } | null;
   /** Switch to the Contract tab and reveal this contract's card. */
   showContract(contractId: string): void;
+  /** Open a new Discussion about these nodes (SPEC §7.3). */
+  discuss(nodes: string[]): void;
   /** Center an Intent Node on this tab. */
   showIntent(id: string): void;
 }
@@ -186,6 +188,7 @@ export function IntentLayer(props: IntentLayerProps) {
       showOnCanvas={props.showOnCanvas}
       showContract={props.showContract}
       showIntent={props.showIntent}
+      discuss={props.discuss}
       onClose={() => setSelected(null)}
     />
   );

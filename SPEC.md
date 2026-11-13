@@ -301,7 +301,7 @@ A combined view is deferred until the tabs have been used on a real repository.
 
 ### 4.5 Streams dock (right sidebar)
 
-Lists Discussions and Async Workers with state `running`, `awaiting_review`, or `idle`. Clicking an entry selects its bound nodes and pans/zooms to frame them.
+Lists Discussions and Async Workers with state `running`, `awaiting_review`, or `idle`. Clicking an entry selects its bound nodes and pans/zooms to frame them. So far the list is the top of the Discussions panel (§7.3): clicking an entry opens its transcript, and its bound nodes are links to their cards. Discussions are never `idle`; that state is for Async Workers.
 
 ## 5. Extractor (bottom-up)
 
@@ -359,10 +359,12 @@ The server's instructions tell the agent to start a request before changing code
 
 ### 7.3 Discussion
 
-- Started from the command bar with one or more selected nodes.
-- Multi-turn. The agent can read anything; it can call `stage_diff` only after Resolve.
-- **Resolve**: the agent converts the discussion's outcome into staged diffs on the bound nodes (and may propose a new Intent Node, e.g. an ADR). The transcript is then deleted.
-- **Clear**: the transcript is deleted; nothing is staged.
+- Started with **Discuss** on the Contract tab's selection bar (the selected files, at most 20) or in an Intent Node's panel. The Discussions panel opens from the top bar.
+- Multi-turn. The agent can read anything through the read-only tools of §7.2; it can call `stage_diff` and `add_intent` only during Resolve. It has no built-in tools (no file edits, no shell) and loads no settings, hooks or CLAUDE.md files. The first prompt carries `read_node` of each bound node.
+- Each message is one Agent SDK `query()` with the user's Claude Code login (model `claude-opus-5-5`); turns after the first resume the same SDK session. The transcript (messages, tool calls as one line each, state) is stored in `.topology/.streams/discussions/<id>.json`. States: `running`, `awaiting_review` (the agent answered; the next message is the user's), `error` (the turn failed, or Patchbay stopped during it; the user can send another message). A message sent while a turn runs is refused.
+- **Resolve**: one last turn with `RESOLVE_PROMPT`: the agent converts the discussion's outcome into staged diffs on the bound nodes (and may propose a new Intent Node, e.g. an ADR). The transcript and the SDK session are then deleted. If the turn fails, the discussion stays, with the error.
+- **Clear**: stops a running turn; the transcript and the SDK session are deleted; nothing is staged.
+- API: `GET /api/discussions`, `POST /api/discussions` with `{ "nodes", "text" }`, `POST /api/discussions/say` with `{ "id", "text" }` (409 while a turn runs), `POST /api/discussions/resolve` and `POST /api/discussions/clear` with `{ "id" }`. Turns run in the background; a `discussions` server event announces each change.
 
 ### 7.4 Async Worker
 
@@ -396,7 +398,7 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
   intent/*.adr.md | *.prd.md
   manifests/*.manifest.toml
   .streams/               # gitignored: reverted diff ids (reverted.json), the active request and diff origins
-                          # (active-request.json, diff-origins.json), purpose usage, transcripts, test results,
+                          # (active-request.json, diff-origins.json), purpose usage, Discussion transcripts (discussions/), test results,
                           # diffs staged by agents (agent-diffs.json)
 ```
 
@@ -414,7 +416,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 3. **(Done 2026-11-11)** **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert (§4.4, §5.1, §5.4). Known issues: a new file re-runs the layout for open folders, so cards move; after many height changes the layout has gaps until "Tidy layout"; signature drift does not see changes inside type bodies.
    **(Done 2026-11-12)** **Purposes** as summarized fields (§3.1.2), written through the Agent SDK. Deviates from rev 2 (§11). Known issues: an eval comparing Opus 5.5, Sonnet 5.5 and Haiku 5.5 was run with subagents and judged not representative, so the model choice is not measured.
 4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards. Done 2026-11-12: Intent Nodes are read and listed, and requests group staged diffs (§3.2.1). Nodes can stand for existing docs (`source`); this repo's `SPEC.md` is `prd-patchbay`. Intent Nodes nest by `parent` and `section`, and new ones are staged (§3.2). `enforced_by` drift (§5.4). `patchbay test` and test results on file cards and invariants (§6). Cross-layer badges between the Contract and Intent tabs (§4.1), on file and folder cards. The Intent tab as a canvas, beside the list (§4.1). Step 4 is done.
-5. **Discussions** (Resolve/Clear) and the Patchbay MCP server. MCP server done 2026-11-13 (§7.2): read tools, `stage_diff` for `effects_declared`, `intent` and `invariants`, `add_intent`, requests; `patchbay mcp` over stdio.
+5. **Discussions** (Resolve/Clear) and the Patchbay MCP server. MCP server done 2026-11-13 (§7.2): read tools, `stage_diff` for `effects_declared`, `intent` and `invariants`, `add_intent`, requests; `patchbay mcp` over stdio. Discussions done 2026-11-13 (§7.3), tested with a stubbed `query` only: no real agent turn has run yet. Step 5 is done.
 6. **Top-down code changes** gated by §7.5.
 7. **Async Workers, Data tab.**
 

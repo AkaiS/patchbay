@@ -12,6 +12,7 @@ export interface IntentDiffsProps {
   showOnCanvas(id: string): void;
   showContract(contractId: string): void;
   showIntent(id: string): void;
+  discuss(nodes: string[]): void;
   onClose(): void;
 }
 
@@ -42,6 +43,9 @@ export function IntentDiffs(props: IntentDiffsProps) {
           </div>
           <strong>{node.title}</strong>
         </div>
+        <button className="ghost" onClick={() => props.discuss([node.id])} title="Ask the agent about this node">
+          Discuss
+        </button>
         <button className="ghost" onClick={props.onClose} title="Close (Esc)">
           ✕
         </button>

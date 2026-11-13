@@ -174,11 +174,42 @@ export interface DiffAction {
 }
 
 /** Server-sent event on `GET /api/events`. */
+/**
+ * `running`: a turn is in progress. `awaiting_review`: the agent answered and the next
+ * message is the user's. `error`: the last turn failed; the user can send another message.
+ */
+export type DiscussionState = "running" | "awaiting_review" | "error";
+
+export interface DiscussionMessage {
+  role: "user" | "assistant" | "tool";
+  text: string;
+  at: string;
+}
+
+export interface Discussion {
+  id: string;
+  title: string;
+  /** Bound nodes: Contract Node ids, source paths or Intent Node ids. */
+  nodes: string[];
+  state: DiscussionState;
+  error?: string;
+  /** Agent SDK session, resumed by every turn after the first. */
+  sessionId: string | null;
+  created: string;
+  messages: DiscussionMessage[];
+}
+
+/** Response of `GET /api/discussions`, newest first. */
+export interface DiscussionsPayload {
+  discussions: Discussion[];
+}
+
 export type ServerEvent =
   | { type: "extracting" }
   | { type: "updated"; at: string; ms: number; changed: string[] }
   | { type: "error"; message: string }
-  | { type: "summaries"; pending: number; worker: SummaryState["worker"] };
+  | { type: "summaries"; pending: number; worker: SummaryState["worker"] }
+  | { type: "discussions" };
 
 /** Response of `GET /api/raw?id=<contract id>&kind=contract|source`. */
 export interface RawPayload {

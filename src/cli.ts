@@ -5,6 +5,7 @@ import { extract } from "./extract/index.ts";
 import { EventHub } from "./server/events.ts";
 import type { SummaryState } from "./server/api.ts";
 import { createServer, listen, readGraph, type WorkerStatus } from "./server/server.ts";
+import { Discussions } from "./discussions.ts";
 import { activeRequest, addIntent, INTENT_KINDS, readIntent, setActiveRequest, setRequestStatus, startRequest, type NewIntent } from "./intent.ts";
 import { setSummariesEnabled, summariesEnabled } from "./settings.ts";
 import { SummaryWorker } from "./summaries.ts";
@@ -121,6 +122,7 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
     uiDir: UI_DIR,
     port,
     events,
+    discussions: new Discussions(dir, { onChange: () => events.send({ type: "discussions" }) }),
     workerStatus: () => ({ ...status }),
     onSummaryChange: kick,
     setSummariesEnabled: (enabled) => {

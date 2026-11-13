@@ -395,7 +395,10 @@ function RawView({ id, kind, line }: { id: string; kind: "contract" | "source"; 
       .then(setRaw)
       .catch((e: Error) => setError(e.message));
   }, [id, kind]);
-  useEffect(() => lineRef.current?.scrollIntoView({ block: "center" }), [raw]);
+  // A block body: scrollIntoView returns a Promise in newer Chrome, and React would call it as the cleanup.
+  useEffect(() => {
+    lineRef.current?.scrollIntoView({ block: "center" });
+  }, [raw]);
   if (error) return <div className="warn">{error}</div>;
   if (!raw) return <div className="muted">Loading…</div>;
   const lines = raw.text.replace(/\n$/, "").split("\n");

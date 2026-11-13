@@ -13,7 +13,8 @@ import {
 } from "@xyflow/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drift } from "../../src/drift.ts";
-import type { GraphPayload, ServerEvent, SummaryAction, SummaryState } from "../../src/server/api.ts";
+import type { Discussion, DiscussionsPayload, GraphPayload, ServerEvent, SummaryAction, SummaryState } from "../../src/server/api.ts";
+import { DiscussionPanel } from "./DiscussionPanel.tsx";
 import { CanvasContext, type CanvasCtx } from "./canvas-context.ts";
 import {
   CARD_WIDTH,
@@ -126,6 +127,19 @@ export function App() {
   /** The intent focus: the Intent Node whose staged diffs the Contract canvas highlights. */
   const [intentFocus, setIntentFocus] = useState<string | null>(null);
   const [status, setStatus] = useState<WatchStatus>({ state: "connecting" });
+  // Discussions (SPEC §7.3): the list, the panel, and the nodes for a new one.
+  const [discussions, setDiscussions] = useState<Discussion[]>([]);
+  const [discussionPanel, setDiscussionPanel] = useState<{ open: string | null; draft: string[] | null } | null>(null);
+  const loadDiscussions = useCallback(
+    () =>
+      fetch("/api/discussions")
+        .then((r) => (r.ok ? (r.json() as Promise<DiscussionsPayload>) : { discussions: [] }))
+        .then((p) => setDiscussions(p.discussions))
+        .catch(() => {}),
+    [],
+  );
+  useEffect(() => void loadDiscussions(), [loadDiscussions]);
+  const discuss = useCallback((nodes: string[]) => setDiscussionPanel({ open: null, draft: nodes }), []);
   const lastText = useRef("");
   const lastLoad = useRef(0);
   const trailing = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -166,10 +180,11 @@ export function App() {
         setStatus({ state: "idle", at: ev.at, ms: ev.ms || undefined });
         load();
       } else if (ev.type === "summaries") loadSoon();
+      else if (ev.type === "discussions") void loadDiscussions();
     };
     es.onerror = () => setStatus({ state: "offline" });
     return () => es.close();
-  }, [load, loadSoon]);
+  }, [load, loadSoon, loadDiscussions]);
 
   const act = useCallback(
     (action: "accept" | "revert", ids: string[]) => {
@@ -234,6 +249,15 @@ export function App() {
       <header className="topbar">
         <div className="brand">
           <span className="logo">◇</span> patchbay <span className="muted">/ {graph.name}</span>
+          <button
+            className={`ghost discussion-toggle${discussionPanel ? " on" : ""}`}
+            onClick={() => setDiscussionPanel((p) => (p ? null : { open: discussions[0]?.id ?? null, draft: null }))}
+            title="Discussions with the agent about selected nodes"
+          >
+            Discussions
+            {discussions.length > 0 && <span className="count">{discussions.length}</span>}
+            {discussions.some((d) => d.state === "running") && <span className="count"> · running</span>}
+          </button>
         </div>
         <nav className="tabs">
           {(["intent", "contract", "data"] as Layer[]).map((l) => (
@@ -273,6 +297,7 @@ export function App() {
           active={layer === "contract"}
           showIntent={showIntent}
           target={contractTarget}
+          discuss={discuss}
         />
       </div>
       {layer === "intent" && (
@@ -286,6 +311,7 @@ export function App() {
             target={intentTarget}
             showContract={showContract}
             showIntent={showIntent}
+            discuss={discuss}
             unacceptIntent={(ids) => void post("/api/intent/unaccept", { ids }).catch((e: Error) => setError(e.message))}
             showOnCanvas={(id) => {
               setIntentFocus(id);
@@ -293,6 +319,34 @@ export function App() {
             }}
           />
         </div>
+      )}
+      {discussionPanel && (
+        <DiscussionPanel
+          graph={graph}
+          discussions={discussions}
+          draft={discussionPanel.draft}
+          open={discussionPanel.open}
+          setOpen={(id) => setDiscussionPanel({ open: id, draft: null })}
+          onClose={() => setDiscussionPanel(null)}
+          start={(nodes, text) =>
+            fetch("/api/discussions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nodes, text }) })
+              .then((r) => r.json().then((b) => (r.ok ? b : Promise.reject(new Error(b.error)))))
+              .then((b: { id: string }) => {
+                setDiscussionPanel({ open: b.id, draft: null });
+                return loadDiscussions();
+              })
+          }
+          act={(action, id, text) =>
+            fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text }) })
+              .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+              .then(() => {
+                if (action === "clear") setDiscussionPanel((p) => (p ? { open: null, draft: null } : p));
+                return loadDiscussions();
+              })
+          }
+          showContract={showContract}
+          showIntent={showIntent}
+        />
       )}
       {layer === "data" && (
         <div className="empty">
@@ -501,9 +555,12 @@ function ContractCanvas({
   active,
   showIntent,
   target,
+  discuss,
 }: {
   graph: GraphPayload;
   showIntent: (id: string) => void;
+  /** Open a new Discussion about the selected files (SPEC §7.3). */
+  discuss: (nodes: string[]) => void;
   /** A contract to reveal when the tab is shown, from an Intent card's file link. */
   target: { id: string; n: number } | null;
   intentFocus: string | null;
@@ -1051,6 +1108,9 @@ function ContractCanvas({
               <span>
                 {selected.size} selected · {selectedFiles.length} files
               </span>
+              <button onClick={() => discuss(selectedFiles.slice(0, 20))} title="Ask the agent about the selected files (at most 20)">
+                Discuss
+              </button>
               <button onClick={() => setSelected(new Set())}>Clear</button>
             </Panel>
           )}

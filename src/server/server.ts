@@ -7,6 +7,7 @@ import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides
 import { readReverted, writeReverted } from "../topology/streams.ts";
 import { readUsage, usageTotals } from "../usage.ts";
 import { dropAgentDiffs, readAgentDiffs } from "../agent-diffs.ts";
+import type { Discussions } from "../discussions.ts";
 import { readTestResults } from "../test-results.ts";
 import { acceptEnforcedBy, recordAccepted, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
@@ -129,6 +130,8 @@ export interface ServerOptions {
    * Returns false when it cannot be changed: patchbay was started with `--no-summaries`.
    */
   setSummariesEnabled?: (enabled: boolean) => boolean;
+  /** Discussions (SPEC §7.3). Without it, `/api/discussions*` returns 404. */
+  discussions?: Discussions;
 }
 
 /**
@@ -140,6 +143,7 @@ export interface ServerOptions {
  * `POST /api/requests*` endpoints and `POST /api/intent/accept|revert|unaccept`, which write or
  * delete files in `.topology/intent/` and `.topology/.streams/`.
  * `POST /api/summaries/enabled` writes the user's settings file outside the repo.
+ * `POST /api/discussions*` write `.streams/discussions/` and start Agent SDK turns.
  */
 export function createServer(opts: ServerOptions): http.Server {
   const root = path.resolve(opts.root);
@@ -192,6 +196,38 @@ export function createServer(opts: ServerOptions): http.Server {
           const touched = actOnDiffs(root, diffAction, ids);
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: touched });
           json(res, 200, { touched });
+        });
+      }
+
+      if (url.pathname === "/api/discussions" && opts.discussions && req.method === "GET") {
+        return json(res, 200, { discussions: opts.discussions.list() });
+      }
+      const discussions = opts.discussions;
+      if (url.pathname === "/api/discussions" && discussions) {
+        return postJson(req, res, (body) => {
+          const { nodes, text } = body as { nodes?: unknown; text?: unknown };
+          if (!Array.isArray(nodes) || nodes.length === 0 || !nodes.every((n) => typeof n === "string") || typeof text !== "string" || !text.trim()) {
+            return json(res, 400, { error: "expected { nodes: string[] (at least one), text: string }" });
+          }
+          const { id } = discussions.start(nodes, text);
+          json(res, 200, { id });
+        });
+      }
+      const discussionAction = url.pathname.match(/^\/api\/discussions\/(say|resolve|clear)$/)?.[1];
+      if (discussionAction && discussions) {
+        return postJson(req, res, (body) => {
+          const { id, text } = body as { id?: unknown; text?: unknown };
+          if (typeof id !== "string" || !discussions.get(id)) return json(res, 404, { error: "unknown discussion" });
+          if (discussionAction === "say" && (typeof text !== "string" || !text.trim())) return json(res, 400, { error: "expected { id, text: string }" });
+          try {
+            // Turns run in the background; the UI follows them through `discussions` events.
+            const work =
+              discussionAction === "say" ? discussions.say(id, text as string) : discussionAction === "resolve" ? discussions.resolve(id) : discussions.clear(id);
+            void Promise.resolve(work).catch((e) => console.error(`  discussion ${id}: ${e}`));
+          } catch (e) {
+            return json(res, 409, { error: (e as Error).message });
+          }
+          json(res, 200, { ok: true });
         });
       }
 
