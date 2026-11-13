@@ -195,6 +195,8 @@ export interface Discussion {
   error?: string;
   /** Agent SDK session, resumed by every turn after the first. */
   sessionId: string | null;
+  /** The request Resolve links its proposals to, written when Resolve first runs. */
+  request?: string;
   created: string;
   messages: DiscussionMessage[];
 }

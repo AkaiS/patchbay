@@ -8,6 +8,7 @@ import { extract } from "../src/extract/index.ts";
 import { activeRequest, addIntent, actOnIntent, readIntent } from "../src/intent.ts";
 import { actOnDiffs, readGraph } from "../src/server/server.ts";
 import { writeTopology } from "../src/topology/write.ts";
+import { patchbayTools } from "../src/mcp/tools.ts";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures/basic");
 const CLI = path.join(import.meta.dirname, "../src/cli.ts");
@@ -105,5 +106,33 @@ describe("agent diffs", () => {
     const after = readGraph(root);
     expect(after.drift.staged.filter((x) => x.source === "agent")).toEqual([]);
     expect(after.drift.broken).toEqual([]);
+  });
+});
+
+describe("linking staged diffs to a request", () => {
+  it("relinks extractor and agent diffs, and leaves other ids alone", async () => {
+    const root = freshRepo();
+    const { relinkAgentDiffs } = await import("../src/agent-diffs.ts");
+    const { relinkOrigins, startRequest, setActiveRequest } = await import("../src/intent.ts");
+    const { refresh } = await import("../src/watcher.ts");
+    // A source change seen while no request is active.
+    fs.appendFileSync(path.join(root, "src/store.ts"), "\nexport function stamp() { return Date.now(); }\n");
+    refresh(root);
+    const tools = new Map(patchbayTools(root).map((t) => [t.name, t]));
+    await tools.get("stage_diff")!.handler({ node_id: "src/store.ts", field: "effects_declared", unit: "save", op: "add", value: "net_out", rationale: "r" });
+    const before = readGraph(root).drift.staged;
+    expect(before.length).toBeGreaterThan(1);
+    expect(before.every((d) => d.request === null)).toBe(true);
+
+    const req = startRequest(root, "Store stamps");
+    setActiveRequest(root, null);
+    const ids = new Set([...before.map((d) => d.id), "not-a-diff"]);
+    const changed = [...relinkOrigins(root, ids, req), ...relinkAgentDiffs(root, ids, req)];
+    expect(changed.sort()).toEqual(before.map((d) => d.id).sort());
+    expect(readGraph(root).drift.staged.every((d) => d.request === req)).toBe(true);
+    // Back to none.
+    relinkOrigins(root, ids, null);
+    relinkAgentDiffs(root, ids, null);
+    expect(readGraph(root).drift.staged.every((d) => d.request === null)).toBe(true);
   });
 });

@@ -8,6 +8,8 @@ export interface StagedPanelProps {
   contracts: Map<string, ContractDoc>;
   accept(ids: string[]): void;
   revert(ids: string[]): void;
+  /** Link staged diffs to another request, or to none (`null`). */
+  link(ids: string[], request: string | null): void;
   /** Expand the folders down to a contract's card, select it and frame it. */
   reveal(contractId: string): void;
   /** Switch to the Intent tab and center an Intent Node, for diffs on one (`enforced_by`). */
@@ -102,6 +104,33 @@ function causeGroups(staged: StagedDiff[]): Group[] {
     groups.get(key)!.diffs.push(d);
   }
   return [...groups.values()].filter((g) => g.diffs.length > 1).sort((a, b) => b.diffs.length - a.diffs.length);
+}
+
+/**
+ * Move a request group's staged diffs to another request: "Link to…" for diffs first
+ * seen while no request was active, "Move to…" otherwise. Open requests are listed first.
+ */
+function LinkSelect({ from, requests, onPick }: { from: string; requests: Map<string, IntentNode>; onPick(request: string | null): void }) {
+  const options = [...requests.values()]
+    .filter((r) => r.id !== from)
+    .sort((a, b) => (a.status === b.status ? (b.created ?? "").localeCompare(a.created ?? "") : a.status === "done" ? 1 : -1));
+  return (
+    <select
+      className="link-select"
+      value=""
+      onChange={(e) => onPick(e.target.value === "\u0000" ? null : e.target.value)}
+      title={from ? "Move these diffs to another request" : "Link these diffs to a request"}
+    >
+      <option value="">{from ? "Move to…" : "Link to…"}</option>
+      {options.map((r) => (
+        <option key={r.id} value={r.id}>
+          {r.title}
+          {r.status === "done" ? " (done)" : ""}
+        </option>
+      ))}
+      {from && <option value={"\u0000"}>No request</option>}
+    </select>
+  );
 }
 
 /** Cause groups, then one section per Contract Node, for one request's diffs. */
@@ -215,7 +244,7 @@ export function StagedPanel(props: StagedPanelProps) {
           const broken = props.drift.broken.filter((d) => keyOf(d) === key);
           const nodes = proposed.filter((n) => (n.request ?? "") === key);
           const req = key ? props.requests.get(key) : undefined;
-          const only = keys.length === 1 && key === "";
+          const only = keys.length === 1 && key === "" && props.requests.size === 0;
           return (
             <section key={key || "none"} className="request-group">
               {!only && (
@@ -233,6 +262,13 @@ export function StagedPanel(props: StagedPanelProps) {
                     )}{" "}
                     <span className="muted">· {staged.length + broken.length + nodes.length}</span>
                   </span>
+                  {staged.length + broken.length > 0 && (
+                    <LinkSelect
+                      from={key}
+                      requests={props.requests}
+                      onPick={(r) => props.link([...staged, ...broken].map((d) => d.id), r)}
+                    />
+                  )}
                   {key !== "" && staged.length + broken.length > 0 && (
                     <button
                       className={`ghost${canvas.intentFocus?.id === key ? " is-on" : ""}`}

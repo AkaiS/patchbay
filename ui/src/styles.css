@@ -591,3 +591,5 @@ button.is-on { color: var(--accent); }
 .discussion-toggle.on { color: var(--text); border-color: var(--accent); }
 .discussion-msg.markdown { white-space: normal; }
 .discussion-msg.markdown h1, .discussion-msg.markdown h2, .discussion-msg.markdown h3 { font-size: 13px; font-weight: 600; margin: 14px 0 6px; }
+.link-select { font: inherit; font-size: 11px; color: var(--muted); background: transparent; border: 1px solid var(--border); border-radius: 6px; padding: 3px 4px; max-width: 120px; cursor: pointer; }
+.link-select:hover { color: var(--text); border-color: var(--border-strong); }

@@ -158,10 +158,26 @@ const slug = (s: string) =>
  * their words; `title` is a short name for it. Returns the new request's id.
  */
 export function startRequest(root: string, title: string, text = "", now = new Date(), parent?: string): string {
-  const base = `req-${now.toISOString().slice(0, 10).replace(/-/g, "")}-${slug(title) || "request"}`;
-  const id = writeNode(root, base, "request", { title, status: "open", created: now.toISOString(), ...(parent ? { parent } : {}) }, text);
+  const id = writeRequest(root, title, text, now, parent);
   setActiveRequest(root, id);
   return id;
+}
+
+/** Write an open request without making it active, e.g. for a Discussion's Resolve. Returns its id. */
+export function writeRequest(root: string, title: string, text = "", now = new Date(), parent?: string): string {
+  const base = `req-${now.toISOString().slice(0, 10).replace(/-/g, "")}-${slug(title) || "request"}`;
+  return writeNode(root, base, "request", { title, status: "open", created: now.toISOString(), ...(parent ? { parent } : {}) }, text);
+}
+
+/** Append a paragraph to a request's body. Returns false for an unknown request. */
+export function appendRequestBody(root: string, id: string, text: string): boolean {
+  const file = requestFile(root, id);
+  if (!file) return false;
+  const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
+  if (!m) return false;
+  const body = m[2].trim();
+  fs.writeFileSync(file, `---\n${m[1]}\n---\n${body ? `${body}\n\n` : ""}${text.trim()}\n`);
+  return true;
 }
 
 /** Write `<id>.<kind>.md`, adding -2, -3... to `base` until the file name is free. Returns the id. */
@@ -189,10 +205,9 @@ export interface NewIntent {
  * Staged list shows it under the active request until the user accepts or reverts it.
  * Throws on an unknown parent. Returns the new id.
  */
-export function addIntent(root: string, n: NewIntent): string {
+export function addIntent(root: string, n: NewIntent, request: string | null = activeRequest(root)): string {
   const { nodes } = readIntent(root);
   if (n.parent && !nodes.some((x) => x.id === n.parent)) throw new Error(`unknown parent "${n.parent}"`);
-  const request = activeRequest(root);
   const fields = {
     title: n.title,
     ...(n.parent ? { parent: n.parent } : {}),
@@ -313,6 +328,9 @@ export function actOnIntent(root: string, action: "accept" | "revert", ids: stri
   return [...targets].sort();
 }
 
+/** Whether a request with this id exists. */
+export const requestExists = (root: string, id: string): boolean => requestFile(root, id) !== undefined;
+
 function requestFile(root: string, id: string): string | undefined {
   const file = path.join(intentDir(root), `${id}.request.md`);
   return fs.existsSync(file) ? file : undefined;
@@ -347,6 +365,27 @@ export function setActiveRequest(root: string, id: string | null): boolean {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify({ id }, null, 2) + "\n");
   return true;
+}
+
+/**
+ * Link extractor diffs to another request (or to none), e.g. diffs first seen while no
+ * request was active. Only ids already in `.streams/diff-origins.json` change, so an
+ * id that is not a current diff is ignored. Returns the ids changed.
+ */
+export function relinkOrigins(root: string, ids: Set<string>, request: string | null): string[] {
+  const file = streamsFile(root, "diff-origins.json");
+  let origins: Record<string, string | null>;
+  try {
+    origins = (JSON.parse(fs.readFileSync(file, "utf8")) as { origins?: Record<string, string | null> }).origins ?? {};
+  } catch {
+    return [];
+  }
+  const changed = Object.keys(origins).filter((id) => ids.has(id) && origins[id] !== request);
+  if (changed.length > 0) {
+    for (const id of changed) origins[id] = request;
+    fs.writeFileSync(file, JSON.stringify({ origins }, null, 2) + "\n");
+  }
+  return changed;
 }
 
 /**

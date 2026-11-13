@@ -4,6 +4,7 @@ import { deleteSession, query, type Options, type SDKMessage } from "@anthropic-
 import { MCP_NAME, sdkMcpServer, sdkToolName } from "./mcp/server.ts";
 import { patchbayTools, type PatchbayTool } from "./mcp/tools.ts";
 import type { Discussion, DiscussionMessage } from "./server/api.ts";
+import { appendRequestBody, readIntent, setRequestStatus, writeRequest } from "./intent.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";
 
 export type { Discussion, DiscussionMessage, DiscussionState } from "./server/api.ts";
@@ -159,6 +160,9 @@ export class Discussions {
    */
   resolve(id: string): Promise<{ ok: boolean; error?: string }> {
     const d = this.need(id);
+    // Proposals are linked to a request of the Discussion's own, not to whichever request
+    // is active, and the active request is left as it is. A retried Resolve reuses it.
+    d.request ??= this.writeRequest(d);
     d.messages.push({ role: "user", text: "Resolve", at: now() });
     d.state = "running";
     delete d.error;
@@ -167,9 +171,21 @@ export class Discussions {
       await this.turn(id, RESOLVE_PROMPT, resolveTools);
       const after = this.get(id);
       if (!after || after.state === "error") return { ok: false, error: after?.error };
+      // The transcript is deleted, so the request keeps the agent's summary of what it proposed.
+      const summary = [...after.messages].reverse().find((m) => m.role === "assistant")?.text;
+      if (summary) appendRequestBody(this.root, after.request!, `Resolved:\n\n${summary}`);
+      setRequestStatus(this.root, after.request!, "done");
       await this.remove(after);
       return { ok: true };
     })();
+  }
+
+  /** `Discussion: <title>`, nested under the first bound Intent Node that is not a request. */
+  private writeRequest(d: Discussion): string {
+    const intent = new Map(readIntent(this.root).nodes.map((n) => [n.id, n]));
+    const parent = d.nodes.find((n) => intent.has(n) && intent.get(n)!.kind !== "request");
+    const first = d.messages.find((m) => m.role === "user")?.text ?? "";
+    return writeRequest(this.root, `Discussion: ${d.title}`, `${first}\n\nBound nodes: ${d.nodes.join(", ")}`, new Date(), parent);
   }
 
   /** Stop any running turn and delete the Discussion and its SDK session. Nothing is staged. */
@@ -202,7 +218,7 @@ export class Discussions {
       systemPrompt: DISCUSSION_PROMPT,
       cwd: this.root,
       tools: [],
-      mcpServers: { [MCP_NAME]: sdkMcpServer(this.root, include) },
+      mcpServers: { [MCP_NAME]: sdkMcpServer(this.root, include, d.request ? { request: d.request } : {}) },
       strictMcpConfig: true,
       allowedTools: allowed,
       // Anything not in allowedTools is denied without asking: there is no one to ask.

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { createServer, listen, readGraph } from "../src/server/server.ts";
 import { Discussions, RESOLVE_PROMPT, discussionsDir } from "../src/discussions.ts";
 import { extract } from "../src/extract/index.ts";
-import { patchbayTools } from "../src/mcp/tools.ts";
+import { activeRequest, readIntent, startRequest } from "../src/intent.ts";
 import { writeTopology } from "../src/topology/write.ts";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures/basic");
@@ -28,8 +28,12 @@ function fakeAgent(root: string, reply: (call: Call) => string, fail?: (call: Ca
     return (async function* () {
       yield { type: "system", subtype: "init", session_id: "sess-1" };
       if (params.prompt === RESOLVE_PROMPT) {
-        const stage = patchbayTools(root).find((t) => t.name === "stage_diff")!;
-        await stage.handler({ node_id: "src/store.ts", field: "effects_declared", unit: "save", op: "add", value: "net_out", rationale: "we agreed save posts to the backup service" });
+        // Through the MCP server the session was given, as the agent would call it.
+        const server = (params.options.mcpServers!.patchbay as unknown as { instance: { _registeredTools: Record<string, { handler(a: unknown, extra: unknown): Promise<unknown> }> } }).instance;
+        await server._registeredTools.stage_diff.handler(
+          { node_id: "src/store.ts", field: "effects_declared", unit: "save", op: "add", value: "net_out", rationale: "we agreed save posts to the backup service" },
+          {},
+        );
       }
       yield {
         type: "assistant",
@@ -52,6 +56,7 @@ describe("Discussions", () => {
     const deleted: string[] = [];
     let changes = 0;
     const ds = new Discussions(root, { run: agent.run, deleteSession: async (id) => void deleted.push(id), onChange: () => changes++ });
+    const mine = startRequest(root, "Unrelated work");
     const { id, done } = ds.start(["src/store.ts"], "Does save write files?");
     expect(ds.get(id)!.state).toBe("running");
     await done;
@@ -82,7 +87,13 @@ describe("Discussions", () => {
     expect(deleted).toEqual(["sess-1"]);
     const staged = readGraph(root).drift.staged.filter((x) => x.source === "agent");
     expect(staged).toHaveLength(1);
-    expect(staged[0]).toMatchObject({ field: "effects_declared", unit: "save", value: "net_out" });
+    // Linked to the Discussion's own request, which keeps the summary; the active request is untouched.
+    const req = readIntent(root).nodes.find((n) => n.title === "Discussion: Does save write files?")!;
+    expect(staged[0]).toMatchObject({ field: "effects_declared", unit: "save", value: "net_out", request: req.id });
+    expect(req).toMatchObject({ kind: "request", status: "done" });
+    expect(req.body).toContain("Bound nodes: src/store.ts");
+    expect(req.body).toContain(`Resolved:\n\nanswer ${RESOLVE_PROMPT.length}`);
+    expect(activeRequest(root)).toBe(mine);
   });
 
   it("keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", async () => {
@@ -111,6 +122,11 @@ describe("Discussions", () => {
     await done;
     expect(await ds.resolve(id)).toEqual({ ok: false, error: "rate limited" });
     expect(ds.get(id)!.state).toBe("error");
+    // A retry reuses the request written by the first try.
+    const req = ds.get(id)!.request;
+    expect(req).toBeTruthy();
+    await ds.resolve(id).catch(() => {});
+    expect(readIntent(root).nodes.filter((n) => n.title.startsWith("Discussion:")).map((n) => n.id)).toEqual([req]);
   });
 });
 

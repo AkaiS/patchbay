@@ -298,6 +298,7 @@ export function App() {
           showIntent={showIntent}
           target={contractTarget}
           discuss={discuss}
+          link={(ids, request) => void post("/api/diffs/link", { ids, request }).catch((e: Error) => setError(e.message))}
         />
       </div>
       {layer === "intent" && (
@@ -556,8 +557,11 @@ function ContractCanvas({
   showIntent,
   target,
   discuss,
+  link,
 }: {
   graph: GraphPayload;
+  /** Link staged diffs to another request, or to none. */
+  link: (ids: string[], request: string | null) => void;
   showIntent: (id: string) => void;
   /** Open a new Discussion about the selected files (SPEC §7.3). */
   discuss: (nodes: string[]) => void;
@@ -1121,6 +1125,7 @@ function ContractCanvas({
             contracts={tree.contracts}
             accept={(ids) => act("accept", ids)}
             revert={(ids) => act("revert", ids)}
+            link={link}
             reveal={reveal}
             showIntent={showIntent}
             intent={graph.intent}

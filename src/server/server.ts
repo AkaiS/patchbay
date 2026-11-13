@@ -6,10 +6,10 @@ import { computeDrift } from "../drift.ts";
 import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides, summaryTargets } from "../summaries.ts";
 import { readReverted, writeReverted } from "../topology/streams.ts";
 import { readUsage, usageTotals } from "../usage.ts";
-import { dropAgentDiffs, readAgentDiffs } from "../agent-diffs.ts";
+import { dropAgentDiffs, readAgentDiffs, relinkAgentDiffs } from "../agent-diffs.ts";
 import type { Discussions } from "../discussions.ts";
 import { readTestResults } from "../test-results.ts";
-import { acceptEnforcedBy, recordAccepted, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
+import { acceptEnforcedBy, recordAccepted, relinkOrigins, requestExists, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
@@ -228,6 +228,20 @@ export function createServer(opts: ServerOptions): http.Server {
             return json(res, 409, { error: (e as Error).message });
           }
           json(res, 200, { ok: true });
+        });
+      }
+
+      if (url.pathname === "/api/diffs/link") {
+        return postJson(req, res, (body) => {
+          const { ids, request } = body as { ids?: unknown; request?: unknown };
+          if (!Array.isArray(ids) || !ids.every((i) => typeof i === "string") || (request !== null && typeof request !== "string")) {
+            return json(res, 400, { error: "expected { ids: string[], request: string | null }" });
+          }
+          if (request !== null && !requestExists(root, request)) return json(res, 404, { error: "unknown request" });
+          const set = new Set(ids);
+          const linked = [...relinkOrigins(root, set, request), ...relinkAgentDiffs(root, set, request)];
+          opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+          json(res, 200, { linked });
         });
       }
 

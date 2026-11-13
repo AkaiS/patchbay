@@ -43,7 +43,13 @@ export interface StageDiffInput {
  * a message the agent can act on when the node, field, op or value is not valid, or when
  * the diff changes nothing. Staging the same diff twice keeps one, with the new rationale.
  */
-export function stageAgentDiff(root: string, input: StageDiffInput, contracts: ContractDoc[], intent: IntentNode[]): StagedDiff {
+export function stageAgentDiff(
+  root: string,
+  input: StageDiffInput,
+  contracts: ContractDoc[],
+  intent: IntentNode[],
+  request: string | null = activeRequest(root),
+): StagedDiff {
   const c = contracts.find((x) => x.id === input.node || x.source === input.node);
   if (!c) throw new Error(`no Contract Node "${input.node}" (pass a contract id or source path)`);
   if (!(AGENT_FIELDS as readonly string[]).includes(input.field)) {
@@ -81,7 +87,7 @@ export function stageAgentDiff(root: string, input: StageDiffInput, contracts: C
     value,
     source: "agent",
     rationale: input.rationale.trim(),
-    request: activeRequest(root),
+    request,
     breaks: false,
   };
   writeAgentDiffs(root, [...readAgentDiffs(root).filter((d) => d.id !== diff.id), diff]);
@@ -93,4 +99,12 @@ export function dropAgentDiffs(root: string, ids: Set<string>): void {
   const all = readAgentDiffs(root);
   const kept = all.filter((d) => !ids.has(d.id));
   if (kept.length !== all.length) writeAgentDiffs(root, kept);
+}
+
+/** Link stored agent diffs to another request (or to none). Returns the ids changed. */
+export function relinkAgentDiffs(root: string, ids: Set<string>, request: string | null): string[] {
+  const all = readAgentDiffs(root);
+  const changed = all.filter((d) => ids.has(d.id) && d.request !== request).map((d) => d.id);
+  if (changed.length > 0) writeAgentDiffs(root, all.map((d) => (ids.has(d.id) ? { ...d, request } : d)));
+  return changed;
 }

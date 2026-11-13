@@ -110,7 +110,16 @@ function run(cmd: string, args: string[], cwd: string): Promise<{ code: number; 
 
 const str = (v: unknown) => (typeof v === "string" ? v : undefined);
 
-export function patchbayTools(root: string): PatchbayTool[] {
+export interface ToolOptions {
+  /**
+   * The request that `stage_diff` and `add_intent` link to. Unset: the active request.
+   * A Discussion's Resolve sets it to the Discussion's own request.
+   */
+  request?: string;
+}
+
+export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayTool[] {
+  const linkTo = () => (opts.request !== undefined ? opts.request : activeRequest(root));
   const graph = () => readGraph(root);
   return [
     {
@@ -263,6 +272,7 @@ export function patchbayTools(root: string): PatchbayTool[] {
           { node: String(a.node_id), field: String(a.field), op: String(a.op), value: String(a.value), rationale: String(a.rationale), unit: str(a.unit) },
           g.contracts,
           g.intent,
+          linkTo(),
         );
         return `Staged ${d.id}${d.request ? ` (request ${d.request})` : ""}. The user accepts or reverts it in Patchbay.`;
       },
@@ -288,7 +298,7 @@ export function patchbayTools(root: string): PatchbayTool[] {
           body: str(a.body),
           parent: str(a.parent),
           section: str(a.section),
-        });
+        }, linkTo());
         return `Staged Intent Node ${id}. The user accepts or reverts it in Patchbay.`;
       },
     },

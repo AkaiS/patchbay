@@ -1,7 +1,7 @@
 import { createSdkMcpServer, tool, type McpSdkServerConfigWithInstance } from "@anthropic-ai/claude-agent-sdk";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { patchbayTools, type PatchbayTool } from "./tools.ts";
+import { patchbayTools, type PatchbayTool, type ToolOptions } from "./tools.ts";
 
 export const MCP_NAME = "patchbay";
 
@@ -22,8 +22,8 @@ export const sdkToolName = (name: string) => `mcp__${MCP_NAME}__${name}`;
  * The tools as an in-process Agent SDK MCP server, for Discussions (SPEC §7.3).
  * `include` filters them, e.g. read-only tools until Resolve.
  */
-export function sdkMcpServer(root: string, include: (t: PatchbayTool) => boolean = () => true): McpSdkServerConfigWithInstance {
-  const tools = patchbayTools(root).filter(include);
+export function sdkMcpServer(root: string, include: (t: PatchbayTool) => boolean = () => true, opts: ToolOptions = {}): McpSdkServerConfigWithInstance {
+  const tools = patchbayTools(root, opts).filter(include);
   return createSdkMcpServer({
     name: MCP_NAME,
     version: "0.0.1",
