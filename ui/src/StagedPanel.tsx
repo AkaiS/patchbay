@@ -64,6 +64,23 @@ function IntentLines({ nodes, props }: { nodes: IntentNode[]; props: StagedPanel
 
 /** `a/b.ts#fn` -> `fn`; call sites (`Date.now() at a/b.ts:13`) stay as they are. */
 const shortName = (step: string) => (step.includes("#") ? step.slice(step.lastIndexOf("#") + 1) : step);
+const fileOf = (step: string) => step.slice(0, step.lastIndexOf("#"));
+
+/** The cause path, with the new call (`cause.edge`) in bold. */
+function CausePath({ cause }: { cause: NonNullable<StagedDiff["cause"]> }) {
+  const at = cause.edge ? cause.path.indexOf(cause.edge.to) : -1;
+  return (
+    <div className="diff-cause">
+      via{" "}
+      {cause.path.map((step, i) => (
+        <span key={i}>
+          {i > 0 && (i === at ? <strong> → </strong> : " → ")}
+          {i === at - 1 || i === at ? <strong>{shortName(step)}</strong> : shortName(step)}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 function Line({ d, broken, props }: { d: StagedDiff; broken: boolean; props: StagedPanelProps }) {
   return (
@@ -82,25 +99,27 @@ function Line({ d, broken, props }: { d: StagedDiff; broken: boolean; props: Sta
           </button>
         )}
       </div>
-      {d.cause && <div className="diff-cause">via {d.cause.path.map(shortName).join(" → ")}</div>}
+      {d.cause && <CausePath cause={d.cause} />}
       {d.rationale && <div className="diff-cause">why: {d.rationale}</div>}
     </>
   );
 }
 
-type Group = { key: string; op: StagedDiff["op"]; effect: string; site?: string; diffs: StagedDiff[] };
+type Group = { key: string; op: StagedDiff["op"]; effect: string; cause?: StagedDiff["cause"]; diffs: StagedDiff[] };
 
 /**
- * Effect diffs that come from one change in the code: added effects that share a call
- * site, and removals of the same effect. Only groups of two or more are shown.
+ * Effect diffs that come from one change in the code: added effects that share a new call
+ * (`cause.edge`), or, when the whole path is new, a call site; and removals of the same
+ * effect. Only groups of two or more are shown.
  */
 function causeGroups(staged: StagedDiff[]): Group[] {
   const groups = new Map<string, Group>();
   for (const d of staged) {
     if (d.field !== "effects_declared") continue;
     if (d.op === "add" && !d.cause) continue;
-    const key = d.op === "add" ? `+|${d.value}|${d.cause!.site}` : `-|${d.value}`;
-    if (!groups.has(key)) groups.set(key, { key, op: d.op, effect: d.value, site: d.cause?.site, diffs: [] });
+    const edge = d.cause?.edge;
+    const key = d.op === "add" ? `+|${d.value}|${edge ? `${edge.from}>${edge.to}` : d.cause!.site}` : `-|${d.value}`;
+    if (!groups.has(key)) groups.set(key, { key, op: d.op, effect: d.value, cause: d.cause, diffs: [] });
     groups.get(key)!.diffs.push(d);
   }
   return [...groups.values()].filter((g) => g.diffs.length > 1).sort((a, b) => b.diffs.length - a.diffs.length);
@@ -145,8 +164,19 @@ function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken:
           <div className="staged-group-head">
             {g.op === "add" ? (
               <span className="grow">
-                <span className="diff-sign is-add">+</span> <strong>{g.effect}</strong> in {g.diffs.length} places, caused by{" "}
-                <code title={g.site}>{g.site}</code>
+                <span className="diff-sign is-add">+</span> <strong>{g.effect}</strong> in {g.diffs.length} places,{" "}
+                {g.cause!.edge ? (
+                  <>
+                    because <code title={g.cause!.edge.from}>{shortName(g.cause!.edge.from)}</code> now calls{" "}
+                    <code title={g.cause!.edge.to}>{shortName(g.cause!.edge.to)}</code>
+                    {fileOf(g.cause!.edge.to) !== fileOf(g.cause!.edge.from) && <span className="muted"> ({fileOf(g.cause!.edge.to)})</span>}, which
+                    already has it
+                  </>
+                ) : (
+                  <>
+                    caused by <code title={g.cause!.site}>{g.cause!.site}</code>
+                  </>
+                )}
               </span>
             ) : (
               <span className="grow">

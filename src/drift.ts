@@ -87,9 +87,15 @@ export interface StagedDiff {
    * (`effect_paths`, SPEC §3.1.1), or the shortest path from any function in the file
    * for `(file)`. The last entry is the call site,
    * e.g. `Date.now() at src/x.ts:13`. One call site often adds the same effect to every
-   * file that reaches it, so the UI groups diffs by `cause.site`.
+   * file that reaches it.
+   *
+   * `edge` is the call that is new: the step in `path` into the first function whose
+   * accepted contract already declares the effect, e.g. `{from: "src/mcp/tools.ts#patchbayTools",
+   * to: "src/intent.ts#setRequestStatus"}`. The site is often old code in another file;
+   * the edge is where the change is. Missing when no function on the path declares the
+   * effect, which means the whole path is new. The UI groups diffs by `edge`, else `site`.
    */
-  cause?: { path: string[]; site: string };
+  cause?: { path: string[]; site: string; edge?: { from: string; to: string } };
 }
 
 export interface Drift {
@@ -129,7 +135,7 @@ function setDiff(node: string, field: DriftField, authored: string[], derived: s
 }
 
 /** The shortest path from `unit` (any function for `(file)`) to a call that causes `effect`. */
-function causeOf(c: ContractDoc, effect: string, unit: string): StagedDiff["cause"] {
+function causeOf(c: ContractDoc, effect: string, unit: string, declares: Declares): StagedDiff["cause"] {
   let best: string[] | undefined;
   for (const fn of c.derived.functions) {
     if (unit !== FILE_UNIT && fn.name !== unit) continue;
@@ -137,14 +143,37 @@ function causeOf(c: ContractDoc, effect: string, unit: string): StagedDiff["caus
       if (p.effect === effect && p.path.length > 0 && (!best || p.path.length < best.length)) best = p.path;
     }
   }
-  return best ? { path: best, site: best[best.length - 1] } : undefined;
+  if (!best) return undefined;
+  const path = best;
+  const cause: NonNullable<StagedDiff["cause"]> = { path, site: path[path.length - 1] };
+  // The last entry is the call site, not a function.
+  const at = path.findIndex((fn, i) => i > 0 && i < path.length - 1 && declares(fn, effect));
+  if (at > 0) cause.edge = { from: path[at - 1], to: path[at] };
+  return cause;
+}
+
+/** Whether the accepted contract for `fn` (`src/x.ts#name`) declares `effect` for it. */
+export type Declares = (fn: string, effect: string) => boolean;
+
+/** `Declares` over a set of contracts. */
+export function declaresIn(contracts: ContractDoc[]): Declares {
+  const bySource = new Map(contracts.map((c) => [c.source, c]));
+  return (fn, effect) => {
+    const hash = fn.lastIndexOf("#");
+    if (hash < 0) return false;
+    return bySource.get(fn.slice(0, hash))?.effects_declared?.[fn.slice(hash + 1)]?.includes(effect) ?? false;
+  };
 }
 
 /**
  * Drift diffs for one contract, before reverts are applied. `reexported` gives the
  * derived effects of files this one re-exports from (see `unitEffects`).
  */
-export function contractDrift(c: ContractDoc, reexported?: (source: string) => string[] | undefined): StagedDiff[] {
+export function contractDrift(
+  c: ContractDoc,
+  reexported?: (source: string) => string[] | undefined,
+  declares: Declares = declaresIn([c]),
+): StagedDiff[] {
   const declared = c.effects_declared ?? {};
   const derived = unitEffects(c.derived, reexported);
   const effects: StagedDiff[] = [];
@@ -153,7 +182,7 @@ export function contractDrift(c: ContractDoc, reexported?: (source: string) => s
   }
   for (const d of effects) {
     if (d.op !== "add") continue;
-    const cause = causeOf(c, d.value, d.unit!);
+    const cause = causeOf(c, d.value, d.unit!, declares);
     if (cause) d.cause = cause;
   }
   return [...effects, ...setDiff(c.id, "exports_declared", c.exports_declared ?? [], declaredExports(c.derived.exports), true)];
@@ -210,7 +239,8 @@ export function computeDrift(contracts: ContractDoc[], reverted: Set<string>, in
   const bySource = new Map(contracts.map((c) => [c.source, c]));
   const reexported = (src: string) => bySource.get(src)?.derived.side_effects;
   const testIds = new Set(contracts.flatMap((c) => c.derived.tests));
-  for (const d of [...contracts.flatMap((c) => contractDrift(c, reexported)), ...intentDrift(intent, testIds)]) {
+  const declares = declaresIn(contracts);
+  for (const d of [...contracts.flatMap((c) => contractDrift(c, reexported, declares)), ...intentDrift(intent, testIds)]) {
     if (!reverted.has(d.id)) staged.push(d);
     else if (d.breaks) broken.push(d);
   }

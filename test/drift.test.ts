@@ -90,6 +90,20 @@ describe("drift", () => {
     expect(net[0].cause).toEqual({ path: ["src/service.ts#persist", "fetch() at src/service.ts:5"], site: "fetch() at src/service.ts:5" });
   });
 
+  it("names the new call when the effect comes through a function that already declares it", () => {
+    const root = freshRepo();
+    const file = path.join(root, "src/pure.ts");
+    fs.writeFileSync(
+      file,
+      'import { persist } from "./service.ts";\n' + fs.readFileSync(file, "utf8").replace("return a + b;", 'void persist("x");\n  return a + b;'),
+    );
+    refresh(root);
+    const [d] = readGraph(root).drift.staged.filter((x) => x.node === "src-pure" && x.value === "fs_write");
+    expect(d.cause!.path.slice(0, 2)).toEqual(["src/pure.ts#add", "src/service.ts#persist"]);
+    // The write in store.ts is old code; the change is add's new call into persist.
+    expect(d.cause!.edge).toEqual({ from: "src/pure.ts#add", to: "src/service.ts#persist" });
+  });
+
   it("stages an effect a second function picks up, even when another function in the file declares it", () => {
     const root = freshRepo();
     const file = path.join(root, "src/pure.ts");
