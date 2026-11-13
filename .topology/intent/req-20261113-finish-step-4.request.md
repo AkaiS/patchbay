@@ -2,7 +2,7 @@
 id: req-20261113-finish-step-4
 kind: request
 title: Finish step 4
-status: open
+status: done
 created: 2026-11-13T08:40:19.399Z
 parent: prd-patchbay
 ---

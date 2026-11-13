@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import type { StagedDiff } from "../../src/drift.ts";
 import { OUTCOME_MARK, outcome, ranLabel, tally } from "./test-status.ts";
 import type { GraphPayload, IntentKind, IntentNode } from "../../src/server/api.ts";
+import { IntentCanvas } from "./IntentCanvas.tsx";
 import { IntentDiffs } from "./IntentDiffs.tsx";
 import { crossLinks, descendants, diffsUnder, nestingParents, requestColors } from "./intent-tree.ts";
 
@@ -119,6 +120,31 @@ export function IntentLayer(props: IntentLayerProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.target?.n]);
   const [selected, setSelected] = useState<string | null>(null);
+  // List or canvas (SPEC §4.1), remembered per browser.
+  const [view, setView] = useState<"list" | "canvas">(() => {
+    try {
+      return localStorage.getItem("patchbay.intentView") === "canvas" ? "canvas" : "list";
+    } catch {
+      return "list";
+    }
+  });
+  const changeView = (v: "list" | "canvas") => {
+    setView(v);
+    try {
+      localStorage.setItem("patchbay.intentView", v);
+    } catch {
+      // Storage blocked: the choice lasts until reload.
+    }
+  };
+  const viewSwitch = (
+    <div className="intent-view-switch">
+      {(["list", "canvas"] as const).map((v) => (
+        <button key={v} className={view === v ? "tab is-active" : "tab"} onClick={() => changeView(v)}>
+          {v === "list" ? "List" : "Canvas"}
+        </button>
+      ))}
+    </div>
+  );
   useEffect(() => {
     if (!selected) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
@@ -151,9 +177,34 @@ export function IntentLayer(props: IntentLayerProps) {
   for (const list of byKind.values()) list.sort(byOrder(graph.activeRequest));
   const unlinked = diffs.filter((d) => !d.request).length;
 
+  const panel = selectedNode && (
+    <IntentDiffs
+      graph={graph}
+      node={selectedNode}
+      colors={ctx.colors}
+      actDiffs={props.actDiffs}
+      showOnCanvas={props.showOnCanvas}
+      showContract={props.showContract}
+      showIntent={props.showIntent}
+      onClose={() => setSelected(null)}
+    />
+  );
+  if (view === "canvas") {
+    return (
+      <div className={`intent-layout is-canvas${selectedNode ? " has-panel" : ""}`}>
+        <div className="intent-canvas-wrap">
+          {viewSwitch}
+          <IntentCanvas graph={graph} diffs={diffs} colors={ctx.colors} selected={selected} select={setSelected} />
+        </div>
+        {panel}
+      </div>
+    );
+  }
+
   return (
     <div className={`intent-layout${selectedNode ? " has-panel" : ""}`}>
     <div className="intent-layer">
+      {viewSwitch}
       {graph.intentErrors.map((e) => (
         <p key={e.file + e.message} className="warn small">
           <code>{e.file}</code>: {e.message}
@@ -185,18 +236,7 @@ export function IntentLayer(props: IntentLayerProps) {
         <p className="muted small">{unlinked} staged diffs are not linked to a request: they were first seen while none was active.</p>
       )}
     </div>
-    {selectedNode && (
-      <IntentDiffs
-        graph={graph}
-        node={selectedNode}
-        colors={ctx.colors}
-        actDiffs={props.actDiffs}
-        showOnCanvas={props.showOnCanvas}
-        showContract={props.showContract}
-        showIntent={props.showIntent}
-        onClose={() => setSelected(null)}
-      />
-    )}
+    {panel}
     </div>
   );
 }

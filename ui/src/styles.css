@@ -536,3 +536,22 @@ button.is-on { color: var(--accent); }
 .diff-line.is-accepted.is-remove .diff-value { text-decoration: line-through; }
 .diff-state { margin-left: auto; font-size: 10px; }
 @media (max-width: 800px) { .intent-layout.has-panel { grid-template-columns: 1fr; } .intent-diffs { position: static; max-height: none; border-left: 0; border-top: 1px solid var(--border); } }
+
+/* Intent tab as a canvas (SPEC §4.1) */
+.intent-view-switch { display: inline-flex; gap: 2px; padding: 2px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+.intent-layout.is-canvas { height: 100%; display: flex; }
+.intent-layout.is-canvas.has-panel { display: grid; }
+.intent-canvas-wrap { position: relative; flex: 1; min-width: 0; height: 100%; display: flex; }
+.intent-canvas-wrap > .intent-view-switch { position: absolute; top: 12px; left: 12px; z-index: 5; }
+.intent-layout.is-canvas .intent-diffs { height: 100%; max-height: none; }
+.intent-flow-card { box-sizing: border-box; border: 1px solid var(--border); border-radius: 8px; background: var(--card); padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; cursor: pointer; overflow: hidden; }
+.intent-flow-card:hover { background: var(--card-hover); }
+.intent-flow-card.is-selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.intent-flow-card.is-staged { border-style: dashed; }
+.intent-flow-card.is-done { opacity: 0.7; }
+.intent-flow-card.kind-prd { border-left: 3px solid var(--accent); }
+.intent-flow-head { display: flex; align-items: center; gap: 6px; font-size: 12px; }
+.intent-flow-head strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intent-flow-id, .intent-flow-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.intent-flow-meta { display: flex; gap: 8px; color: var(--muted); }
+.react-flow__edge.is-staged path { stroke-dasharray: 4 3; }
