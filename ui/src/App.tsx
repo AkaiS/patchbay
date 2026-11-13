@@ -1145,6 +1145,16 @@ function ContractCanvas({
                   />
                   connected files
                 </label>
+                <button
+                  onClick={() => {
+                    // Core files first, so the cap of 20 drops connected files before core ones.
+                    const keys = [...subView.core, ...[...subView.members].filter((k) => !subView.core.has(k))];
+                    discuss(keys.map((k) => k.slice(2)).slice(0, 20));
+                  }}
+                  title="Ask the agent about the files in this subgraph (at most 20, its own files first)"
+                >
+                  Discuss
+                </button>
               </>
             ) : (
               <>

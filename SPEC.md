@@ -311,6 +311,7 @@ The Contract canvas has two views: the **whole graph** (every file in its folder
 - The subgraph shows those files (the **core**), and, with "connected files" on (the default), every file one call away from a core file. It is laid out left to right with dagre, without folder frames. Every call between two shown files is drawn; calls into and out of core files are always lit. Connected files are faded; hover works as on the whole graph.
 - There is at most one subgraph, and it exists only while it is on screen. The toolbar names it ("Subgraph: src/cli.ts"). Subgraph on the selection bar, inside the subgraph too, replaces it with the selected files' subgraph.
 - "← Whole graph" on the toolbar, or Esc with nothing selected, clears the subgraph and returns to the whole graph with its open folders and layout kept. The subgraph's core files are opened, selected and framed there, so Subgraph on the selection bar opens the same subgraph again.
+- "Discuss" on the subgraph toolbar opens a new Discussion (§7.3) bound to the files on screen: the core files first, then connected files, at most 20. Selecting cards in the subgraph and pressing Discuss on the selection bar works as on the whole graph.
 - The intent focus applies in both views. "Show" in the Staged list frames a card in the subgraph when it is there, and otherwise returns to the whole graph.
 
 ## 5. Extractor (bottom-up)
