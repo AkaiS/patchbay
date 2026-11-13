@@ -7,7 +7,7 @@ import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides
 import { readReverted, writeReverted } from "../topology/streams.ts";
 import { readUsage, usageTotals } from "../usage.ts";
 import { readTestResults } from "../test-results.ts";
-import { acceptEnforcedBy, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
+import { acceptEnforcedBy, recordAccepted, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
@@ -94,6 +94,7 @@ export function actOnDiffs(root: string, action: "accept" | "revert", ids: strin
   const diffs = [...drift.staged, ...drift.broken].filter((d) => wanted.has(d.id));
   if (action === "accept") {
     const written = [...acceptDiffs(root, diffs.filter((d) => d.field !== "enforced_by")), ...acceptEnforcedBy(root, diffs.filter((d) => d.field === "enforced_by"))];
+    recordAccepted(root, diffs);
     const reverted = readReverted(root);
     diffs.forEach((d) => reverted.delete(d.id));
     writeReverted(root, reverted);

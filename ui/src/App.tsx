@@ -285,6 +285,7 @@ export function App() {
             actDiffs={act}
             target={intentTarget}
             showContract={showContract}
+            showIntent={showIntent}
             unacceptIntent={(ids) => void post("/api/intent/unaccept", { ids }).catch((e: Error) => setError(e.message))}
             showOnCanvas={(id) => {
               setIntentFocus(id);

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import type { StagedDiff } from "./drift.ts";
-import type { IntentNode, IntentKind } from "./server/api.ts";
+import type { AcceptedDiff, IntentNode, IntentKind } from "./server/api.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";
 
 /**
@@ -60,7 +60,37 @@ export function parseIntent(name: string, text: string): IntentNode {
     accepted: str(meta.accepted),
     status: meta.status === "done" ? "done" : kind === "request" ? "open" : undefined,
     created: str(meta.created),
+    ...(Array.isArray(meta.accepted_diffs) ? { acceptedDiffs: (meta.accepted_diffs as Record<string, unknown>[]).flatMap(acceptedDiff) } : {}),
   };
+}
+
+function acceptedDiff(v: Record<string, unknown>): AcceptedDiff[] {
+  if (!v || typeof v.node !== "string" || typeof v.field !== "string" || typeof v.value !== "string") return [];
+  if (v.op !== "add" && v.op !== "remove") return [];
+  return [{ node: v.node, field: v.field, ...(typeof v.unit === "string" ? { unit: v.unit } : {}), op: v.op, value: v.value, at: str(v.at) ?? "" }];
+}
+
+/**
+ * Keep accepted diffs on the request they came from (`accepted_diffs` in its frontmatter),
+ * so a request, and the ticket or PRD it is nested under, still lists them after Accept.
+ * Diffs without a request, or whose request file is missing, are not recorded.
+ */
+export function recordAccepted(root: string, diffs: StagedDiff[], now = new Date()): void {
+  const { nodes } = readIntent(root);
+  const at = now.toISOString();
+  for (const req of new Set(diffs.flatMap((d) => (d.request ? [d.request] : [])))) {
+    const node = nodes.find((n) => n.id === req && n.kind === "request");
+    if (!node) continue;
+    const file = path.join(root, node.file);
+    const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
+    const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
+    const list = Array.isArray(meta.accepted_diffs) ? (meta.accepted_diffs as unknown[]) : [];
+    for (const d of diffs.filter((x) => x.request === req)) {
+      list.push({ node: d.node, field: d.field, ...(d.unit !== undefined ? { unit: d.unit } : {}), op: d.op, value: d.value, at });
+    }
+    meta.accepted_diffs = list;
+    fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
+  }
 }
 
 /** Every Intent Node in the repo, plus files that could not be read. */

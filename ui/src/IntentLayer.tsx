@@ -4,6 +4,7 @@ import remarkGfm from "remark-gfm";
 import type { StagedDiff } from "../../src/drift.ts";
 import { OUTCOME_MARK, outcome, ranLabel, tally } from "./test-status.ts";
 import type { GraphPayload, IntentKind, IntentNode } from "../../src/server/api.ts";
+import { IntentDiffs } from "./IntentDiffs.tsx";
 import { crossLinks, descendants, diffsUnder, nestingParents, requestColors } from "./intent-tree.ts";
 
 export interface IntentLayerProps {
@@ -22,6 +23,8 @@ export interface IntentLayerProps {
   target: { id: string; n: number } | null;
   /** Switch to the Contract tab and reveal this contract's card. */
   showContract(contractId: string): void;
+  /** Center an Intent Node on this tab. */
+  showIntent(id: string): void;
 }
 
 /** What every card needs to render itself and its nested nodes. */
@@ -37,6 +40,9 @@ interface Ctx extends IntentLayerProps {
   targetPath: string[];
   /** Contract ids linked to each Intent Node (`intent`, `invariants`, staged diffs). */
   linkedContracts: Map<string, Set<string>>;
+  /** The node whose diffs the side panel lists, or null. */
+  selected: string | null;
+  select(id: string | null): void;
 }
 
 const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "tickets", invariant: "invariants", request: "requests" };
@@ -112,7 +118,17 @@ export function IntentLayer(props: IntentLayerProps) {
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.target?.n]);
+  const [selected, setSelected] = useState<string | null>(null);
+  useEffect(() => {
+    if (!selected) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [selected]);
+  const selectedNode = selected ? graph.intent.find((n) => n.id === selected) : undefined;
   const ctx: Ctx = {
+    selected,
+    select: setSelected,
     targetPath,
     linkedContracts: crossLinks(graph.contracts, graph.intent, diffs).toContract,
     ...props,
@@ -136,6 +152,7 @@ export function IntentLayer(props: IntentLayerProps) {
   const unlinked = diffs.filter((d) => !d.request).length;
 
   return (
+    <div className={`intent-layout${selectedNode ? " has-panel" : ""}`}>
     <div className="intent-layer">
       {graph.intentErrors.map((e) => (
         <p key={e.file + e.message} className="warn small">
@@ -168,6 +185,19 @@ export function IntentLayer(props: IntentLayerProps) {
         <p className="muted small">{unlinked} staged diffs are not linked to a request: they were first seen while none was active.</p>
       )}
     </div>
+    {selectedNode && (
+      <IntentDiffs
+        graph={graph}
+        node={selectedNode}
+        colors={ctx.colors}
+        actDiffs={props.actDiffs}
+        showOnCanvas={props.showOnCanvas}
+        showContract={props.showContract}
+        showIntent={props.showIntent}
+        onClose={() => setSelected(null)}
+      />
+    )}
+    </div>
   );
 }
 
@@ -190,7 +220,18 @@ function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const linked = diffsUnder(ctx.graph.intent, ctx.diffs, node.id);
   return (
     <div className={`intent-branch${open && loose.length ? " is-open" : ""}`} data-intent={node.id}>
-      <NodeCard node={node} ctx={ctx} />
+      <div
+        className={`intent-select${ctx.selected === node.id ? " is-selected" : ""}`}
+        onClick={(e) => {
+          // Buttons and links keep their own clicks; the rest of the card selects it. A nested card stops the click, so its parent is not selected too.
+          if ((e.target as HTMLElement).closest("button, a, input, textarea, summary")) return;
+          e.stopPropagation();
+          ctx.select(ctx.selected === node.id ? null : node.id);
+        }}
+        title={ctx.selected === node.id ? undefined : "Click to list this node's diffs"}
+      >
+        <NodeCard node={node} ctx={ctx} />
+      </div>
       {(loose.length > 0 || linked.length > 0) && (
         <div className="intent-branch-actions">
           {loose.length > 0 && (

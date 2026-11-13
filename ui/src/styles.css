@@ -519,3 +519,20 @@ button.is-on { color: var(--accent); }
   0%, 30% { box-shadow: 0 0 0 2px var(--accent); }
   100% { box-shadow: 0 0 0 2px transparent; }
 }
+
+/* Intent tab: select a node to list its diffs (SPEC §4.1) */
+.intent-layout.has-panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); align-items: start; }
+.intent-layout.has-panel .intent-layer { margin: 0; max-width: none; }
+.intent-select { cursor: pointer; border-radius: 9px; }
+.intent-select.is-selected > * { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.intent-diffs { position: sticky; top: 0; max-height: 100vh; overflow-y: auto; border-left: 1px solid var(--border); background: var(--panel); padding: 14px 14px 48px; display: flex; flex-direction: column; gap: 12px; }
+.intent-diffs > header { display: flex; gap: 8px; align-items: flex-start; }
+.intent-diffs-summary { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.intent-diffs-actions { display: flex; gap: 4px; }
+.intent-diffs-request h3 { font-size: 12px; margin: 4px 0 6px; display: flex; align-items: center; gap: 6px; }
+.intent-diffs-file { margin: 0 0 8px; font-size: 11px; }
+.intent-diffs-file .diffs { margin-top: 3px; }
+.diff-line.is-accepted { opacity: 0.6; }
+.diff-line.is-accepted.is-remove .diff-value { text-decoration: line-through; }
+.diff-state { margin-left: auto; font-size: 10px; }
+@media (max-width: 800px) { .intent-layout.has-panel { grid-template-columns: 1fr; } .intent-diffs { position: static; max-height: none; border-left: 0; border-top: 1px solid var(--border); } }

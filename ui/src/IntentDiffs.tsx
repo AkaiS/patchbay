@@ -1,0 +1,133 @@
+import type { StagedDiff } from "../../src/drift.ts";
+import type { AcceptedDiff, GraphPayload, IntentNode } from "../../src/server/api.ts";
+import { diffLabel } from "./cards.tsx";
+import { requestsUnder } from "./intent-tree.ts";
+
+export interface IntentDiffsProps {
+  graph: GraphPayload;
+  /** The selected Intent Node: a request, or a ticket or PRD with requests nested under it. */
+  node: IntentNode;
+  colors: Map<string, string>;
+  actDiffs(action: "accept" | "revert", ids: string[]): void;
+  showOnCanvas(id: string): void;
+  showContract(contractId: string): void;
+  showIntent(id: string): void;
+  onClose(): void;
+}
+
+type Line = { key: string; node: string; d: StagedDiff | AcceptedDiff; staged?: StagedDiff; broken?: boolean };
+
+/**
+ * Every diff of the selected Intent Node, through the requests nested under it (SPEC §3.2):
+ * staged and reverted diffs with Accept and Revert, then accepted ones from each request's
+ * `accepted_diffs`. Grouped by request, then by file.
+ */
+export function IntentDiffs(props: IntentDiffsProps) {
+  const { graph, node } = props;
+  const reqIds = requestsUnder(graph.intent, node.id);
+  const requests = graph.intent.filter((n) => reqIds.has(n.id)).sort((a, b) => (b.created ?? "").localeCompare(a.created ?? ""));
+  const staged = graph.drift.staged.filter((d) => d.request && reqIds.has(d.request));
+  const broken = graph.drift.broken.filter((d) => d.request && reqIds.has(d.request));
+  const accepted = requests.reduce((n, r) => n + (r.acceptedDiffs?.length ?? 0), 0);
+  const sources = new Map(graph.contracts.map((c) => [c.id, c.source]));
+  const intentTitle = new Map(graph.intent.map((n) => [n.id, n.title]));
+  const fileName = (id: string) => sources.get(id) ?? intentTitle.get(id) ?? id;
+
+  return (
+    <aside className="intent-diffs">
+      <header>
+        <div className="grow">
+          <div className="muted small">
+            {node.kind} · {requests.length} {requests.length === 1 ? "request" : "requests"}
+          </div>
+          <strong>{node.title}</strong>
+        </div>
+        <button className="ghost" onClick={props.onClose} title="Close (Esc)">
+          ✕
+        </button>
+      </header>
+      <div className="intent-diffs-summary small">
+        <span>
+          {staged.length} staged · {broken.length} reverted · {accepted} accepted
+        </span>
+        {staged.length + broken.length > 0 && (
+          <span className="intent-diffs-actions">
+            <button className="ghost" onClick={() => props.showOnCanvas(node.id)} title="Highlight these staged diffs on the Contract tab">
+              Show on Contract →
+            </button>
+            {staged.length > 0 && (
+              <button className="ghost" onClick={() => props.actDiffs("accept", staged.map((d) => d.id))}>
+                Accept all {staged.length}
+              </button>
+            )}
+          </span>
+        )}
+      </div>
+      {requests.length === 0 && <p className="muted small">No request is nested under this node, so no diffs are linked to it.</p>}
+      {requests.map((r) => {
+        const lines: Line[] = [
+          ...staged.filter((d) => d.request === r.id).map((d) => ({ key: d.id, node: d.node, d, staged: d })),
+          ...broken.filter((d) => d.request === r.id).map((d) => ({ key: d.id, node: d.node, d, staged: d, broken: true })),
+          ...(r.acceptedDiffs ?? []).map((d, i) => ({ key: `a${i}`, node: d.node, d })),
+        ];
+        const byFile = new Map<string, Line[]>();
+        for (const l of lines) byFile.set(l.node, [...(byFile.get(l.node) ?? []), l]);
+        const files = [...byFile.keys()].sort((a, b) => fileName(a).localeCompare(fileName(b)));
+        return (
+          <section key={r.id} className="intent-diffs-request">
+            <h3>
+              <span className="request-dot" style={{ background: props.colors.get(r.id) }} />
+              {r.id === node.id ? (
+                r.title
+              ) : (
+                <button className="file-link" onClick={() => props.showIntent(r.id)} title="Center this request">
+                  {r.title}
+                </button>
+              )}
+              <span className="muted"> · {r.status}</span>
+            </h3>
+            {lines.length === 0 && <p className="muted small">No diffs.</p>}
+            {files.map((f) => (
+              <div key={f} className="intent-diffs-file">
+                {sources.has(f) ? (
+                  <button className="file-link" onClick={() => props.showContract(f)} title="Show this file on the Contract tab">
+                    <code>{fileName(f)}</code>
+                  </button>
+                ) : (
+                  <code>{fileName(f)}</code>
+                )}
+                <div className="diffs">
+                  {byFile.get(f)!.map((l) => (
+                    <div
+                      key={l.key}
+                      className={`diff-line ${l.broken ? "is-broken" : `is-${l.d.op}`}${l.staged ? "" : " is-accepted"}`}
+                      title={"at" in l.d ? `Accepted ${l.d.at.slice(0, 16).replace("T", " ")}` : undefined}
+                    >
+                      <span className="diff-sign">{l.d.op === "add" ? "+" : "−"}</span>
+                      <span className="diff-field">{diffLabel(l.d as StagedDiff)}</span>
+                      <span className="diff-value">{l.d.value}</span>
+                      {l.staged ? (
+                        <>
+                          <button className="diff-btn" onClick={() => props.actDiffs("accept", [l.staged!.id])} title="Accept: write this change into the contract">
+                            ✓
+                          </button>
+                          {!l.broken && (
+                            <button className="diff-btn" onClick={() => props.actDiffs("revert", [l.staged!.id])} title="Revert: keep the contract as it is">
+                              ↺
+                            </button>
+                          )}
+                        </>
+                      ) : (
+                        <span className="muted diff-state">accepted</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </section>
+        );
+      })}
+    </aside>
+  );
+}

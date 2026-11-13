@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { extract } from "../src/extract/index.ts";
 import { acceptEnforcedBy, activeRequest, actOnIntent, addIntent, nestingParent, parseIntent, unacceptIntent, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../src/intent.ts";
 import type { GraphPayload } from "../src/server/api.ts";
-import { createServer, listen, readGraph } from "../src/server/server.ts";
+import { actOnDiffs, createServer, listen, readGraph } from "../src/server/server.ts";
 import { detectRunner, parseRunnerJson, testResultsFile } from "../src/test-results.ts";
 import { crossLinks } from "../ui/src/intent-tree.ts";
 import { writeTopology } from "../src/topology/write.ts";
@@ -369,5 +369,27 @@ describe("cross-layer links", () => {
     expect(toIntent.get("src-b")!.map((l) => [l.node.id, l.via])).toEqual([["req-1", "request"]]);
     expect([...toContract.get("adr-1")!]).toEqual(["src-a"]);
     expect([...toContract.get("req-1")!]).toEqual(["src-b"]);
+  });
+});
+
+describe("accepted diffs on their request", () => {
+  it("records an accepted diff on its request, where a ticket above it still lists it", () => {
+    const root = freshRepo();
+    addIntent(root, { kind: "ticket", title: "Async add" });
+    actOnIntent(root, "accept", ["ticket-async-add"]);
+    const id = startRequest(root, "Async add", undefined, new Date("2026-11-13T10:00:00Z"), "ticket-async-add");
+    editPure(root, "export function add(a: number, b: number): number {", "export async function add(a: number, b: number): Promise<number> {");
+    const staged = readGraph(root).drift.staged.filter((d) => d.request === id);
+    expect(staged).toHaveLength(2);
+    actOnDiffs(root, "accept", [staged[0].id]);
+    const g = readGraph(root);
+    const req = g.intent.find((n) => n.id === id)!;
+    expect(req.acceptedDiffs).toEqual([
+      { node: staged[0].node, field: "exports_declared", op: staged[0].op, value: staged[0].value, at: expect.any(String) },
+    ]);
+    expect(g.drift.staged.filter((d) => d.request === id).map((d) => d.id)).toEqual([staged[1].id]);
+    // Reverting records nothing.
+    actOnDiffs(root, "revert", [staged[1].id]);
+    expect(readGraph(root).intent.find((n) => n.id === id)!.acceptedDiffs).toHaveLength(1);
   });
 });

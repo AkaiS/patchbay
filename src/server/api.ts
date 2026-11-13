@@ -114,6 +114,18 @@ export interface TestResults {
   failedFiles: Record<string, string>;
 }
 
+/** A staged diff after Accept, kept in its request's frontmatter as `accepted_diffs`. */
+export interface AcceptedDiff {
+  /** Contract id, or for `enforced_by` the Intent Node holding the invariant. */
+  node: string;
+  field: string;
+  unit?: string;
+  op: "add" | "remove";
+  value: string;
+  /** ISO time it was accepted. */
+  at: string;
+}
+
 export type IntentKind = "request" | "adr" | "prd" | "ticket" | "invariant";
 
 /** One Intent Node (SPEC §3.2), from `.topology/intent/<id>.<kind>.md`. */
@@ -144,6 +156,8 @@ export interface IntentNode {
   accepted?: string;
   /** Requests only. */
   status?: "open" | "done";
+  /** Requests only: staged diffs linked to the request that were accepted, oldest first. */
+  acceptedDiffs?: AcceptedDiff[];
   /** ISO time, for requests. */
   created?: string;
 }
