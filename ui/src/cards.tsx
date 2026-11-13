@@ -3,6 +3,7 @@ import { memo, type MouseEvent } from "react";
 import type { StagedDiff } from "../../src/drift.ts";
 import type { ContractDoc, Summary } from "../../src/server/api.ts";
 import type { Effect, FunctionContract } from "../../src/types.ts";
+import { ranLabel, tally } from "./test-status.ts";
 import { useCanvas } from "./canvas-context.ts";
 import { EffectChips, MiniEffects } from "./effects.tsx";
 import type { Purpose, PurposeIndex } from "./purpose.ts";
@@ -404,6 +405,26 @@ function DiffBlock({ drift }: { drift: CardDrift }) {
   );
 }
 
+/** "12 tests · 1 failed", from the last `patchbay test` run (SPEC §6). */
+function TestsFoot({ tests }: { tests: string[] }) {
+  const { testResults } = useCanvas();
+  if (tests.length === 0) return <span className="warn">no tests</span>;
+  const { counts, failed } = tally(testResults, tests);
+  const parts = [
+    counts.failed && <span key="f" className="test-failed">{counts.failed} failed</span>,
+    testResults && counts.failed === 0 && counts.passed === tests.length && <span key="p" className="test-passed">all passed</span>,
+    testResults && counts["not run"] > 0 && <span key="n">{counts["not run"]} not run</span>,
+  ].filter(Boolean);
+  return (
+    <span title={[ranLabel(testResults), ...failed].join("\n")}>
+      {tests.length} tests
+      {parts.map((p, i) => (
+        <span key={i}> · {p}</span>
+      ))}
+    </span>
+  );
+}
+
 export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>) {
   const { contract: c, dirLabel, folderLabel } = data;
   const d = c.derived;
@@ -440,7 +461,7 @@ export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>
         <EffectChips effects={d.side_effects} />
       </div>
       <div className="card-foot">
-        <span className={d.tests.length ? "" : "warn"}>{d.tests.length ? `${d.tests.length} tests` : "no tests"}</span>
+        <TestsFoot tests={d.tests} />
         {d.state_types.length > 0 && <span>{d.state_types.length} state types</span>}
       </div>
       <Actions id={id} parent={data.parent} raw={{ contractId: c.id, source: c.source }} />

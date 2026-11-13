@@ -1,4 +1,5 @@
 import { createContext, useContext } from "react";
+import type { TestResults } from "../../src/server/api.ts";
 
 /**
  * Hover, selection and card actions. Cards read these from context instead of from
@@ -35,6 +36,8 @@ export interface CanvasCtx {
   focusIntent(id: string | null): void;
   /** Request color and title for a diff's `request`, to mark diffs from the same request. */
   requestOf(id: string | null | undefined): { color: string; title: string } | undefined;
+  /** The last `patchbay test` run, or null (SPEC §6). */
+  testResults: TestResults | null;
 }
 
 export const CanvasContext = createContext<CanvasCtx | null>(null);

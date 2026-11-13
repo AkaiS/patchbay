@@ -9,6 +9,7 @@ import { activeRequest, addIntent, INTENT_KINDS, readIntent, setActiveRequest, s
 import { setSummariesEnabled, summariesEnabled } from "./settings.ts";
 import { SummaryWorker } from "./summaries.ts";
 import { claudeSummarizer, isLoginError, SUMMARY_MODEL, SUMMARY_MODELS } from "./summarizer.ts";
+import { detectRunner, runTests, testResultsFile } from "./test-results.ts";
 import { TOPOLOGY_DIR, writeTopology } from "./topology/write.ts";
 import { EFFECTS } from "./types.ts";
 import { refresh, watchRepo } from "./watcher.ts";
@@ -33,7 +34,12 @@ const USAGE = `Usage:
   patchbay intent add <kind> <title>         Propose an Intent Node (prd, adr, ticket, invariant),
            [--parent ID] [--section S]      staged until you accept it and linked to the active
            [--purpose P] [--text T]         request. --section is a heading of the parent's doc,
-                                            e.g. "4.1". [--dir D]`;
+                                            e.g. "4.1". [--dir D]
+  patchbay test [dir] [-- runner args]       Run the repo's vitest or jest tests with JSON output
+                                            and store pass/fail per test id in
+                                            ${TOPOLOGY_DIR}/.streams/test-results.json, shown on
+                                            Contract cards and invariants. Exits with the
+                                            runner's exit code.`;
 
 function init(dir: string) {
   const started = performance.now();
@@ -221,6 +227,29 @@ function request(rest: string[], dirOption: string | undefined, text: string | u
   return 2;
 }
 
+async function test(root: string, extra: string[]): Promise<number> {
+  const runner = detectRunner(root);
+  if (!runner) {
+    console.error(`patchbay test: ${root}/package.json lists neither vitest nor jest`);
+    return 2;
+  }
+  try {
+    const { results, exitCode } = await runTests(root, runner, extra);
+    const all = Object.values(results.results);
+    const count = (s: string) => all.filter((r) => r.status === s).length;
+    const broken = Object.keys(results.failedFiles).length;
+    console.log(
+      `patchbay test: ${count("passed")} passed, ${count("failed")} failed, ${count("skipped")} skipped` +
+        (broken ? `, ${broken} files failed to load` : "") +
+        ` → ${path.relative(root, testResultsFile(root))}`,
+    );
+    return exitCode;
+  } catch (e) {
+    console.error(`patchbay test: ${(e as Error).message}`);
+    return 1;
+  }
+}
+
 const args = process.argv.slice(2);
 const flag = (name: string) => {
   const i = args.indexOf(name);
@@ -245,6 +274,10 @@ if (flag("--help") || flag("-h")) {
 } else if (args[0] === "intent") {
   const opts = { dir: option("--dir"), text: option("--text"), parent: option("--parent"), section: option("--section"), purpose: option("--purpose") };
   process.exitCode = intent(args.slice(1), opts);
+} else if (args[0] === "test") {
+  const dash = args.indexOf("--");
+  const extra = dash === -1 ? [] : args.splice(dash).slice(1);
+  process.exitCode = await test(path.resolve(args[1] ?? process.cwd()), extra);
 } else if (args[0] === "init") {
   init(path.resolve(args[1] ?? process.cwd()));
 } else {

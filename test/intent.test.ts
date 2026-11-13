@@ -6,6 +6,7 @@ import { extract } from "../src/extract/index.ts";
 import { acceptEnforcedBy, activeRequest, actOnIntent, addIntent, nestingParent, parseIntent, unacceptIntent, readIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../src/intent.ts";
 import type { GraphPayload } from "../src/server/api.ts";
 import { createServer, listen, readGraph } from "../src/server/server.ts";
+import { detectRunner, parseRunnerJson, testResultsFile } from "../src/test-results.ts";
 import { writeTopology } from "../src/topology/write.ts";
 import { isRelevant, refresh } from "../src/watcher.ts";
 
@@ -297,5 +298,50 @@ enforced_by:
     const text = fs.readFileSync(path.join(root, ".topology/intent/adr-0003-invoice-is-pure.adr.md"), "utf8");
     expect(text).toContain("enforced_by: []");
     expect(text).toContain("Free-form notes.");
+  });
+});
+
+describe("patchbay test results", () => {
+  it("keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", () => {
+    const root = "/repo";
+    const r = parseRunnerJson(
+      root,
+      {
+        testResults: [
+          {
+            name: "/repo/src/store.test.ts",
+            assertionResults: [
+              { ancestorTitles: ["store"], title: "saves a value", status: "passed", duration: 3.4 },
+              { ancestorTitles: ["store", "load"], title: "reads it back", status: "failed", failureMessages: ["AssertionError: expected 1 to be 2"] },
+              { ancestorTitles: ["store", "load"], title: "handles missing files", status: "pending" },
+            ],
+          },
+          { name: "/repo/src/broken.test.ts", message: "SyntaxError: Unexpected token", assertionResults: [] },
+        ],
+      },
+      "vitest",
+      "2026-11-13T00:00:00.000Z",
+    );
+    expect(r.results).toEqual({
+      "src/store.test.ts > store > saves a value": { status: "passed", ms: 3 },
+      "src/store.test.ts > store > load > reads it back": { status: "failed", message: "AssertionError: expected 1 to be 2" },
+      "src/store.test.ts > store > load > handles missing files": { status: "skipped" },
+    });
+    expect(r.failedFiles).toEqual({ "src/broken.test.ts": "SyntaxError: Unexpected token" });
+  });
+
+  it("detects the runner from package.json and refreshes the canvas when results are written", () => {
+    const root = freshRepo();
+    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ devDependencies: { jest: "29.7.0" } }));
+    expect(detectRunner(root)).toBe("jest");
+    fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ devDependencies: { jest: "29.7.0", vitest: "3.2.4" } }));
+    expect(detectRunner(root)).toBe("vitest");
+    fs.writeFileSync(path.join(root, "package.json"), "{}");
+    expect(detectRunner(root)).toBeNull();
+    expect(isRelevant(".topology/.streams/test-results.json")).toBe(true);
+    expect(readGraph(root).testResults).toBeNull();
+    fs.mkdirSync(path.dirname(testResultsFile(root)), { recursive: true });
+    fs.writeFileSync(testResultsFile(root), JSON.stringify({ ranAt: "2026-11-13T00:00:00.000Z", runner: "vitest", results: {}, failedFiles: {} }));
+    expect(readGraph(root).testResults?.runner).toBe("vitest");
   });
 });

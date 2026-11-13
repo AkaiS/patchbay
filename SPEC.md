@@ -327,8 +327,8 @@ After extraction, compare derived fields to authored fields and stage a diff for
 
 - Every invariant has an `enforced_by` list of test IDs (`<file> > <describe> > <it>`). An invariant is either an entry in a node's `invariants` list, or an Intent Node of kind `invariant` with top-level `rule` and `enforced_by` (its id is the invariant id).
 - The extractor discovers test IDs from vitest/jest files statically.
-- `patchbay test` (or a watch mode) runs the test runner with JSON output and stores results in `.topology/.streams/test-results.json`.
-- Invariant cards show pass/fail per linked test. An invariant with empty `enforced_by` shows as **unenforced**.
+- `patchbay test` runs the test runner with JSON output and stores results in `.topology/.streams/test-results.json`: the run's start time, the runner, a status (`passed`, `failed`, `skipped`) per test id, the first 2000 characters of each failure message, and the error of each test file that failed to load. A test id from the runner is `<file> > <describe…> > <it>`, the same id the extractor finds statically; an `it.each` title with placeholders gets a different id at run time and shows as "not run". There is no watch mode yet.
+- Invariant cards show pass/fail per linked test. An invariant with empty `enforced_by` shows as **unenforced**. Contract file cards show "N tests · all passed", "· K failed" or "· K not run" against the last run; the tooltip lists the failed tests and when the run was. A test not in the last run is "not run", so results go stale silently until the next `patchbay test`.
 
 ## 7. Agents
 
@@ -376,7 +376,7 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
 - `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes (authored fields empty, except `effects_declared` and `exports_declared`, seeded from the derived fields, §5.4), list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
 - `patchbay request start <title> [--text T] [--parent ID] | stop | done [id]` (no subcommand: show the active request), `--dir D` for the repo — start, stop or finish a request (§3.2.1). Works without the server running.
 - `patchbay intent add <prd|adr|ticket|invariant> <title> [--parent ID] [--section S] [--purpose P] [--text T] [--dir D]` — write a staged Intent Node linked to the active request (§3.2).
-- `patchbay test [dir]` — run tests and record results.
+- `patchbay test [dir] [-- runner args]` — run the repo's tests (vitest if `package.json` lists it, else jest) with JSON output and write `.topology/.streams/test-results.json` (§6). Exits with the runner's exit code. Works without the server running; a running server picks up the new file through the watcher.
 
 ```
 <target>/.topology/
@@ -403,7 +403,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 2b. **(Done 2026-11-11)** **Contract display**: function contracts (§3.1.1) in the extractor; module contracts, frames for expanded modules, and the function contract panel in the canvas. No LLM.
 3. **(Done 2026-11-11)** **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert (§4.4, §5.1, §5.4). Known issues: a new file re-runs the layout for open folders, so cards move; after many height changes the layout has gaps until "Tidy layout"; signature drift does not see changes inside type bodies.
    **(Done 2026-11-12)** **Purposes** as summarized fields (§3.1.2), written through the Agent SDK. Deviates from rev 2 (§11). Known issues: an eval comparing Opus 5.5, Sonnet 5.5 and Haiku 5.5 was run with subagents and judged not representative, so the model choice is not measured.
-4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards. Done 2026-11-12: Intent Nodes are read and listed, and requests group staged diffs (§3.2.1). Nodes can stand for existing docs (`source`); this repo's `SPEC.md` is `prd-patchbay`. Intent Nodes nest by `parent` and `section`, and new ones are staged (§3.2). `enforced_by` drift (§5.4). Not done: `patchbay test` and test results on cards, the Intent tab as a canvas, cross-layer badges (staged as tickets under `prd-patchbay`).
+4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards. Done 2026-11-12: Intent Nodes are read and listed, and requests group staged diffs (§3.2.1). Nodes can stand for existing docs (`source`); this repo's `SPEC.md` is `prd-patchbay`. Intent Nodes nest by `parent` and `section`, and new ones are staged (§3.2). `enforced_by` drift (§5.4). `patchbay test` and test results on file cards and invariants (§6). Not done: test results on folder cards, the Intent tab as a canvas, cross-layer badges (staged as tickets under `prd-patchbay`).
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.
 6. **Top-down code changes** gated by §7.5.
 7. **Async Workers, Data tab.**

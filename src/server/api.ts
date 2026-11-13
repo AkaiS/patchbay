@@ -97,6 +97,21 @@ export interface GraphPayload {
   intentErrors: { file: string; message: string }[];
   /** Id of the request new staged diffs are linked to, or null. */
   activeRequest: string | null;
+  /** The last `patchbay test` run, or null if it never ran (SPEC §6). */
+  testResults: TestResults | null;
+}
+
+export type TestStatus = "passed" | "failed" | "skipped";
+
+/** `.topology/.streams/test-results.json`, written by `patchbay test`. */
+export interface TestResults {
+  /** ISO time the run started. */
+  ranAt: string;
+  runner: "vitest" | "jest";
+  /** By test id, `<file> > <describe> > ... > <it>`. */
+  results: Record<string, { status: TestStatus; ms?: number; message?: string }>;
+  /** Test files that failed to load, with the runner's error. */
+  failedFiles: Record<string, string>;
 }
 
 export type IntentKind = "request" | "adr" | "prd" | "ticket" | "invariant";

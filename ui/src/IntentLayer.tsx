@@ -2,6 +2,7 @@ import { useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { StagedDiff } from "../../src/drift.ts";
+import { OUTCOME_MARK, outcome, ranLabel, tally } from "./test-status.ts";
 import type { GraphPayload, IntentKind, IntentNode } from "../../src/server/api.ts";
 import { descendants, diffsUnder, nestingParents, requestColors } from "./intent-tree.ts";
 
@@ -448,6 +449,10 @@ function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
           ) : (
             <span className="muted">
               · {inv.enforced_by.filter((t) => tests.has(t)).length}/{inv.enforced_by.length} tests found
+              {graph.testResults && (() => {
+                const { counts } = tally(graph.testResults, inv.enforced_by);
+                return ` · ${counts.passed} passed${counts.failed ? `, ${counts.failed} failed` : ""}`;
+              })()}
             </span>
           )}
           {inv.enforced_by.length > 0 && (
@@ -455,8 +460,13 @@ function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
               {inv.enforced_by.map((t) => {
                 const d = missing(inv.id, t);
                 return (
-                  <li key={t} className={d ? "is-missing" : undefined}>
-                    <code>{t}</code>
+                  <li key={t} className={d ? "is-missing" : `test-${outcome(graph.testResults, t).replace(" ", "-")}`}>
+                    {!d && (
+                      <span className="test-mark" title={`${outcome(graph.testResults, t)}. ${ranLabel(graph.testResults)}`}>
+                        {OUTCOME_MARK[outcome(graph.testResults, t)]}
+                      </span>
+                    )}{" "}
+                    <code title={graph.testResults?.results[t]?.message}>{t}</code>
                     {d && (
                       <>
                         {" "}

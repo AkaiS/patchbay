@@ -437,3 +437,16 @@ button.is-on { color: var(--accent); }
 .intent-tests li.is-missing code {
   text-decoration: line-through;
 }
+
+.test-failed,
+.intent-tests li.test-failed .test-mark {
+  color: var(--c-remove);
+}
+.test-passed,
+.intent-tests li.test-passed .test-mark {
+  color: var(--c-add);
+}
+.intent-tests .test-mark {
+  display: inline-block;
+  width: 1em;
+}

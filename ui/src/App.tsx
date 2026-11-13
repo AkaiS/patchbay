@@ -740,6 +740,7 @@ function ContractCanvas({
   }, [intentFocus]);
 
   const ctx: CanvasCtx = {
+    testResults: graph.testResults,
     intentFocus: focusInfo,
     focusIntent: setIntentFocus,
     requestOf: (id) => {

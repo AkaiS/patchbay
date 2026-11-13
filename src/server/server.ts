@@ -6,6 +6,7 @@ import { computeDrift } from "../drift.ts";
 import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides, summaryTargets } from "../summaries.ts";
 import { readReverted, writeReverted } from "../topology/streams.ts";
 import { readUsage, usageTotals } from "../usage.ts";
+import { readTestResults } from "../test-results.ts";
 import { acceptEnforcedBy, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
@@ -54,6 +55,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
     intent: intent.nodes,
     intentErrors: intent.errors,
     activeRequest: activeRequest(root),
+    testResults: readTestResults(root),
   };
 }
 
