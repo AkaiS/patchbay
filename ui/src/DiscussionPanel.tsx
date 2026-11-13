@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Discussion, GraphPayload } from "../../src/server/api.ts";
+import { onEnterSend } from "./keys.ts";
 
 export interface DiscussionPanelProps {
   graph: GraphPayload;
@@ -230,12 +231,7 @@ export function DiscussionComposer(props: {
           disabled={running}
           placeholder={running ? "The agent is answering…" : target ? "Reply… (Enter to send)" : "Ask about this project… (Enter to send)"}
           onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              send();
-            }
-          }}
+          onKeyDown={onEnterSend(send)}
         />
         <button className="primary" disabled={!text.trim() || busy || running} onClick={send} title="Send (Enter)">
           ↑
@@ -267,10 +263,10 @@ function NewDiscussion({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: 
       <textarea
         autoFocus
         rows={4}
-        placeholder="Ask about these nodes… (⌘↩ to send)"
+        placeholder={nodes.length === 0 ? "Ask about this project… (Enter to send, Shift+Enter for a new line)" : "Ask about these nodes… (Enter to send, Shift+Enter for a new line)"}
         value={text}
         onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && submit()}
+        onKeyDown={onEnterSend(submit)}
       />
       {error && <p className="warn small">{error}</p>}
       <div className="discussion-actions">
@@ -326,11 +322,11 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
       </div>
       <textarea
         rows={3}
-        placeholder={running ? "The agent is answering…" : "Reply… (⌘↩ to send)"}
+        placeholder={running ? "The agent is answering…" : "Reply… (Enter to send, Shift+Enter for a new line)"}
         value={text}
         disabled={running}
         onChange={(e) => setText(e.target.value)}
-        onKeyDown={(e) => e.key === "Enter" && (e.metaKey || e.ctrlKey) && send()}
+        onKeyDown={onEnterSend(send)}
       />
       {error && <p className="warn small">{error}</p>}
       <div className="discussion-actions">
