@@ -348,14 +348,14 @@ The purpose summarizer (§3.1.2) is the first user of the runtime. It has no too
 
 ### 7.2 Patchbay MCP server
 
-Patchbay runs an in-process MCP server exposing:
+Patchbay's MCP server is named `patchbay`. Patchbay's own agent sessions (Discussions, §7.3) run it in process through the Agent SDK; `patchbay mcp [dir]` serves the same tools over stdio for any MCP client, such as Claude Code in the target repo. Tools (`src/mcp/tools.ts`):
 
-- `read_node(id)`, `search_nodes(query, layer?)`, `list_neighbors(id, edge_kind?)`
-- `read_source(path, range?)`
-- `stage_diff(node_id, field, op, value, rationale)` — the only way an agent changes an authored field.
-- `run_tests(filter?)`, `typecheck()`
+- Read-only: `read_node(id)` (a contract id, a source path, `<source>#<function>`, or an Intent Node id), `search_nodes(query, layer?)` (up to 30 matches), `list_neighbors(id, edge_kind?)` (`imports`, `calls`, `constrains`, `nesting`), `read_source(path, range?)` (inside the repo only; refuses `.git`, `node_modules` and `.env*`; numbered lines), `run_tests(filter?)` (runs `patchbay test`, §6), `typecheck()` (`tsc --noEmit`, first 60 lines).
+- `stage_diff(node_id, field, op, value, rationale, unit?)` — the only way an agent changes an authored field. `field` is `effects_declared` (with `unit`, a function name or `(file)`; `value` must be in the effect table), `intent` (an Intent Node id) or `invariants` (an invariant id). A diff that changes nothing is refused. The diff is stored in `.topology/.streams/agent-diffs.json` with `source: "agent"`, the rationale and the active request, and shows with the extractor's staged diffs as `agent · <field>`; the tooltip shows the rationale. Accept writes it into the contract and records it in the request's `accepted_diffs`; Revert deletes it.
+- `add_intent(kind, title, purpose?, body?, parent?, section?)` — a staged Intent Node (§3.2).
+- `start_request(title, text, parent?)`, `finish_request(id?)` (§3.2.1).
 
-Agents are not limited to 1-hop context; they pull more nodes with these tools as needed.
+The server's instructions tell the agent to start a request before changing code and to read nodes before proposing diffs. Agents are not limited to 1-hop context; they pull more nodes with these tools as needed.
 
 ### 7.3 Discussion
 
@@ -384,6 +384,7 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
 - `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes (authored fields empty, except `effects_declared` and `exports_declared`, seeded from the derived fields, §5.4), list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
 - `patchbay request start <title> [--text T] [--parent ID] | stop | done [id]` (no subcommand: show the active request), `--dir D` for the repo — start, stop or finish a request (§3.2.1). Works without the server running.
 - `patchbay intent add <prd|adr|ticket|invariant> <title> [--parent ID] [--section S] [--purpose P] [--text T] [--dir D]` — write a staged Intent Node linked to the active request (§3.2).
+- `patchbay mcp [dir]` — serve the Patchbay MCP server (§7.2) over stdio for `dir`. To use it from Claude Code in the target repo, add it to that repo's `.mcp.json` as `{"mcpServers": {"patchbay": {"command": "npx", "args": ["tsx", "<patchbay checkout>/src/cli.ts", "mcp"]}}}` (Patchbay has no published `bin` yet).
 - `patchbay test [dir] [-- runner args]` — run the repo's tests (vitest if `package.json` lists it, else jest) with JSON output and write `.topology/.streams/test-results.json` (§6). Exits with the runner's exit code. Works without the server running; a running server picks up the new file through the watcher.
 
 ```
@@ -395,7 +396,8 @@ If the agent cannot satisfy the contract (e.g. needs an undeclared side effect),
   intent/*.adr.md | *.prd.md
   manifests/*.manifest.toml
   .streams/               # gitignored: reverted diff ids (reverted.json), the active request and diff origins
-                          # (active-request.json, diff-origins.json), purpose usage, transcripts, test results
+                          # (active-request.json, diff-origins.json), purpose usage, transcripts, test results,
+                          # diffs staged by agents (agent-diffs.json)
 ```
 
 Patchbay writes nothing inside the target directory except `.topology/`. Outside it, Patchbay writes only the user's settings file, `~/.config/patchbay/settings.json` (`$PATCHBAY_CONFIG_DIR` or `$XDG_CONFIG_HOME/patchbay` when set), which holds the per-repo Purposes switch. The ignore rule for `.streams/` is in `.topology/.gitignore`, so the target's own `.gitignore` is not edited.
@@ -412,7 +414,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 3. **(Done 2026-11-11)** **Watcher + drift**: file changes update derived fields; drift shown as staged diffs with Accept/Revert (§4.4, §5.1, §5.4). Known issues: a new file re-runs the layout for open folders, so cards move; after many height changes the layout has gaps until "Tidy layout"; signature drift does not see changes inside type bodies.
    **(Done 2026-11-12)** **Purposes** as summarized fields (§3.1.2), written through the Agent SDK. Deviates from rev 2 (§11). Known issues: an eval comparing Opus 5.5, Sonnet 5.5 and Haiku 5.5 was run with subagents and judged not representative, so the model choice is not measured.
 4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards. Done 2026-11-12: Intent Nodes are read and listed, and requests group staged diffs (§3.2.1). Nodes can stand for existing docs (`source`); this repo's `SPEC.md` is `prd-patchbay`. Intent Nodes nest by `parent` and `section`, and new ones are staged (§3.2). `enforced_by` drift (§5.4). `patchbay test` and test results on file cards and invariants (§6). Cross-layer badges between the Contract and Intent tabs (§4.1), on file and folder cards. The Intent tab as a canvas, beside the list (§4.1). Step 4 is done.
-5. **Discussions** (Resolve/Clear) and the Patchbay MCP server.
+5. **Discussions** (Resolve/Clear) and the Patchbay MCP server. MCP server done 2026-11-13 (§7.2): read tools, `stage_diff` for `effects_declared`, `intent` and `invariants`, `add_intent`, requests; `patchbay mcp` over stdio.
 6. **Top-down code changes** gated by §7.5.
 7. **Async Workers, Data tab.**
 

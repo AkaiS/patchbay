@@ -6,6 +6,15 @@ export const DRIFT_FIELDS = ["effects_declared", "exports_declared", "enforced_b
 export type DriftField = (typeof DRIFT_FIELDS)[number];
 
 /**
+ * Authored fields an agent may propose a change to with `stage_diff` (SPEC §7.2):
+ * declared effects, and the Intent Nodes and invariants a contract lists. Exports follow
+ * the code, so changing `exports_declared` waits for top-down code changes (§7.5).
+ */
+export const AGENT_FIELDS = ["effects_declared", "intent", "invariants"] as const;
+export type AgentField = (typeof AGENT_FIELDS)[number];
+export type DiffField = DriftField | AgentField;
+
+/**
  * Key in `effects_declared` for effects no exported function has: top-level code and
  * exported values (`export const loader = new DataLoader(batch)`).
  */
@@ -51,14 +60,17 @@ export interface StagedDiff {
   id: string;
   /** Contract id, or for `enforced_by` the id of the Intent Node holding the invariant. */
   node: string;
-  field: DriftField;
+  field: DiffField;
   /** For `effects_declared`: the exported function the effect belongs to, or `(file)`. For `enforced_by`: the invariant id. */
   unit?: string;
   /** For `enforced_by`: up to 3 test ids in the same test file that no invariant lists, closest first, e.g. the test after a rename. */
   candidates?: string[];
   op: "add" | "remove";
   value: string;
-  source: "extractor";
+  /** `extractor`: drift, recomputed on every read. `agent`: proposed with `stage_diff` and stored until Accept or Revert. */
+  source: "extractor" | "agent";
+  /** For an agent's diff: why it proposes the change. */
+  rationale?: string;
   /**
    * Id of the request (an Intent Node) that was active when this diff was first seen,
    * or null when none was (SPEC §3.2.1). Set by the server, not by `computeDrift`.
@@ -98,7 +110,7 @@ export function declaredExports(exports: ExportInfo[]): string[] {
   return [...new Set(exports.map(exportLine))].sort();
 }
 
-export function diffId(node: string, field: DriftField, op: "add" | "remove", value: string, unit?: string): string {
+export function diffId(node: string, field: DiffField, op: "add" | "remove", value: string, unit?: string): string {
   return `${node}|${field}${unit !== undefined ? `.${unit}` : ""}|${op === "add" ? "+" : "-"}|${value}`;
 }
 
@@ -209,7 +221,7 @@ export function computeDrift(contracts: ContractDoc[], reverted: Set<string>, in
  * One authored list after accepting `diffs` (all for the same node, field and unit).
  * Effects keep vocabulary order; export lines are sorted.
  */
-export function applyDiffs(current: string[], field: DriftField, diffs: StagedDiff[]): string[] {
+export function applyDiffs(current: string[], field: DiffField, diffs: StagedDiff[]): string[] {
   const next = new Set(current);
   for (const d of diffs) {
     if (d.op === "add") next.add(d.value);

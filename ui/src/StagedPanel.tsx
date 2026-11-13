@@ -1,7 +1,7 @@
 import type { Drift, StagedDiff } from "../../src/drift.ts";
 import type { ContractDoc, IntentNode } from "../../src/server/api.ts";
 import { useCanvas } from "./canvas-context.ts";
-import { diffLabel, RequestDot } from "./cards.tsx";
+import { diffLabel, diffTitle, RequestDot } from "./cards.tsx";
 
 export interface StagedPanelProps {
   drift: Drift;
@@ -66,7 +66,7 @@ const shortName = (step: string) => (step.includes("#") ? step.slice(step.lastIn
 function Line({ d, broken, props }: { d: StagedDiff; broken: boolean; props: StagedPanelProps }) {
   return (
     <>
-      <div className={`diff-line is-${d.op}${broken ? " is-broken" : ""}`} title={d.cause ? d.cause.path.join(" → ") : undefined}>
+      <div className={`diff-line is-${d.op}${broken ? " is-broken" : ""}`} title={diffTitle(d, broken) + (d.cause ? `\nCaused by: ${d.cause.path.join(" → ")}` : "")}>
         <RequestDot request={d.request} />
         <span className="diff-sign">{broken ? "✕" : d.op === "add" ? "+" : "−"}</span>
         <span className="diff-field">{diffLabel(d)}</span>
@@ -81,6 +81,7 @@ function Line({ d, broken, props }: { d: StagedDiff; broken: boolean; props: Sta
         )}
       </div>
       {d.cause && <div className="diff-cause">via {d.cause.path.map(shortName).join(" → ")}</div>}
+      {d.rationale && <div className="diff-cause">why: {d.rationale}</div>}
     </>
   );
 }

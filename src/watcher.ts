@@ -17,6 +17,7 @@ export function isRelevant(rel: string): boolean {
   if (rel.startsWith(`${TOPOLOGY_DIR}/intent/`) && rel.endsWith(".md")) return true;
   if (rel === `${TOPOLOGY_DIR}/.streams/active-request.json`) return true;
   if (rel === `${TOPOLOGY_DIR}/.streams/test-results.json`) return true;
+  if (rel === `${TOPOLOGY_DIR}/.streams/agent-diffs.json`) return true;
   const parts = rel.split("/");
   if (parts.some((p) => SKIP_SEGMENTS.has(p) || p === TOPOLOGY_DIR)) return false;
   const base = parts[parts.length - 1];

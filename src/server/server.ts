@@ -6,6 +6,7 @@ import { computeDrift } from "../drift.ts";
 import { applySummaryAction, pendingTargets, readModuleSummaries, staleOverrides, summaryTargets } from "../summaries.ts";
 import { readReverted, writeReverted } from "../topology/streams.ts";
 import { readUsage, usageTotals } from "../usage.ts";
+import { dropAgentDiffs, readAgentDiffs } from "../agent-diffs.ts";
 import { readTestResults } from "../test-results.ts";
 import { acceptEnforcedBy, recordAccepted, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
@@ -83,6 +84,8 @@ function readDrift(root: string, contracts: ContractDoc[], intent: IntentNode[])
   const origins = recordOrigins(root, current);
   const drift = computeDrift(contracts, kept, intent);
   for (const d of [...drift.staged, ...drift.broken]) d.request = origins.get(d.id) ?? null;
+  // Agent diffs carry the request active when they were staged.
+  drift.staged.push(...readAgentDiffs(root));
   return drift;
 }
 
@@ -95,13 +98,16 @@ export function actOnDiffs(root: string, action: "accept" | "revert", ids: strin
   if (action === "accept") {
     const written = [...acceptDiffs(root, diffs.filter((d) => d.field !== "enforced_by")), ...acceptEnforcedBy(root, diffs.filter((d) => d.field === "enforced_by"))];
     recordAccepted(root, diffs);
+    dropAgentDiffs(root, new Set(diffs.filter((d) => d.source === "agent").map((d) => d.id)));
     const reverted = readReverted(root);
     diffs.forEach((d) => reverted.delete(d.id));
     writeReverted(root, reverted);
     return written;
   }
+  // Reverting an agent's diff deletes it: it never breaks the contract.
+  dropAgentDiffs(root, new Set(diffs.filter((d) => d.source === "agent").map((d) => d.id)));
   const reverted = readReverted(root);
-  diffs.forEach((d) => reverted.add(d.id));
+  diffs.filter((d) => d.source !== "agent").forEach((d) => reverted.add(d.id));
   writeReverted(root, reverted);
   return [...new Set(diffs.map((d) => d.node))].sort();
 }

@@ -1,6 +1,6 @@
 import type { StagedDiff } from "../../src/drift.ts";
 import type { AcceptedDiff, GraphPayload, IntentNode } from "../../src/server/api.ts";
-import { diffLabel } from "./cards.tsx";
+import { diffLabel, diffTitle } from "./cards.tsx";
 import { requestsUnder } from "./intent-tree.ts";
 
 export interface IntentDiffsProps {
@@ -101,7 +101,7 @@ export function IntentDiffs(props: IntentDiffsProps) {
                     <div
                       key={l.key}
                       className={`diff-line ${l.broken ? "is-broken" : `is-${l.d.op}`}${l.staged ? "" : " is-accepted"}`}
-                      title={"at" in l.d ? `Accepted ${l.d.at.slice(0, 16).replace("T", " ")}` : undefined}
+                      title={"at" in l.d ? `Accepted ${l.d.at.slice(0, 16).replace("T", " ")}` : diffTitle(l.d, !!l.broken)}
                     >
                       <span className="diff-sign">{l.d.op === "add" ? "+" : "−"}</span>
                       <span className="diff-field">{diffLabel(l.d as StagedDiff)}</span>

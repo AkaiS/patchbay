@@ -199,6 +199,11 @@ export function acceptDiffs(root: string, diffs: StagedDiff[]): string[] {
       const current = Array.isArray(doc.exports_declared) ? (doc.exports_declared as string[]) : [];
       doc.exports_declared = applyDiffs(current, "exports_declared", exports);
     }
+    // Lists an agent proposes changes to (SPEC §7.2): `intent` and `invariants`.
+    for (const field of ["intent", "invariants"] as const) {
+      const ds = list.filter((d) => d.field === field);
+      if (ds.length > 0) doc[field] = applyDiffs(Array.isArray(doc[field]) ? (doc[field] as string[]) : [], field, ds);
+    }
     if (writeIfChanged(file, renderContract(doc))) written.push(node);
   }
   return written.sort();

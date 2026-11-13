@@ -9,6 +9,7 @@ import { activeRequest, addIntent, INTENT_KINDS, readIntent, setActiveRequest, s
 import { setSummariesEnabled, summariesEnabled } from "./settings.ts";
 import { SummaryWorker } from "./summaries.ts";
 import { claudeSummarizer, isLoginError, SUMMARY_MODEL, SUMMARY_MODELS } from "./summarizer.ts";
+import { serveStdio } from "./mcp/server.ts";
 import { detectRunner, runTests, testResultsFile } from "./test-results.ts";
 import { TOPOLOGY_DIR, writeTopology } from "./topology/write.ts";
 import { EFFECTS } from "./types.ts";
@@ -39,7 +40,11 @@ const USAGE = `Usage:
                                             and store pass/fail per test id in
                                             ${TOPOLOGY_DIR}/.streams/test-results.json, shown on
                                             Contract cards and invariants. Exits with the
-                                            runner's exit code.`;
+                                            runner's exit code.
+  patchbay mcp [dir]                         Serve the Patchbay MCP tools over stdio for Claude
+                                            Code: read_node, search_nodes, list_neighbors,
+                                            read_source, run_tests, typecheck, stage_diff,
+                                            add_intent, start_request, finish_request.`;
 
 function init(dir: string) {
   const started = performance.now();
@@ -274,6 +279,8 @@ if (flag("--help") || flag("-h")) {
 } else if (args[0] === "intent") {
   const opts = { dir: option("--dir"), text: option("--text"), parent: option("--parent"), section: option("--section"), purpose: option("--purpose") };
   process.exitCode = intent(args.slice(1), opts);
+} else if (args[0] === "mcp") {
+  await serveStdio(path.resolve(args[1] ?? process.cwd()));
 } else if (args[0] === "test") {
   const dash = args.indexOf("--");
   const extra = dash === -1 ? [] : args.splice(dash).slice(1);

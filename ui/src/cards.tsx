@@ -303,14 +303,23 @@ function Actions({ id, parent, expand, raw }: { id: string; parent: string | nul
   );
 }
 
-/** `effect · persist`, `effect · file` (top-level code), or `export`. */
+/**
+ * `effect · persist`, `effect · file` (top-level code), `export`, `test · inv-x`, or for a
+ * diff an agent proposed through `stage_diff`, `agent · intent` and so on.
+ */
 export function diffLabel(d: StagedDiff): string {
+  if (d.source === "agent") return d.field === "effects_declared" ? `agent · effect · ${d.unit ?? "(file)"}` : `agent · ${d.field}`;
   if (d.field === "exports_declared") return "export";
   if (d.field === "enforced_by") return `test · ${d.unit}`;
   return d.unit === undefined || d.unit === "(file)" ? "effect · file" : `effect · ${d.unit}`;
 }
 
-function diffTitle(d: StagedDiff, broken: boolean): string {
+export function diffTitle(d: StagedDiff, broken: boolean): string {
+  if (d.source === "agent") {
+    const change = d.op === "add" ? `adds ${d.value} to` : `removes ${d.value} from`;
+    const where = d.field === "effects_declared" ? `the declared effects of ${d.unit === "(file)" ? "the file" : d.unit}` : d.field;
+    return `Proposed by an agent: Accept ${change} ${where}; Revert discards the proposal.\nWhy: ${d.rationale ?? "(no rationale)"}`;
+  }
   if (d.field === "enforced_by") {
     const renamed = d.candidates?.length ? ` Tests in the same file that no invariant lists: ${d.candidates.join("; ")}.` : "";
     return broken

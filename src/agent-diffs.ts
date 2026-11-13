@@ -1,0 +1,96 @@
+import fs from "node:fs";
+import path from "node:path";
+import { AGENT_FIELDS, diffId, FILE_UNIT, type AgentField, type StagedDiff } from "./drift.ts";
+import { activeRequest } from "./intent.ts";
+import type { ContractDoc, IntentNode } from "./server/api.ts";
+import { TOPOLOGY_DIR } from "./topology/write.ts";
+import { EFFECTS } from "./types.ts";
+
+/**
+ * Diffs an agent proposed with `stage_diff` (SPEC §7.2), kept in
+ * `.topology/.streams/agent-diffs.json` until Accept or Revert. Unlike drift they are not
+ * recomputed from the code, so they are stored. Reverting one deletes it; it never breaks
+ * the contract.
+ */
+const storeFile = (root: string) => path.join(root, TOPOLOGY_DIR, ".streams", "agent-diffs.json");
+
+export function readAgentDiffs(root: string): StagedDiff[] {
+  try {
+    const v = JSON.parse(fs.readFileSync(storeFile(root), "utf8")) as { diffs?: StagedDiff[] };
+    return Array.isArray(v.diffs) ? v.diffs : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeAgentDiffs(root: string, diffs: StagedDiff[]): void {
+  fs.mkdirSync(path.dirname(storeFile(root)), { recursive: true });
+  fs.writeFileSync(storeFile(root), JSON.stringify({ diffs }, null, 2) + "\n");
+}
+
+export interface StageDiffInput {
+  node: string;
+  field: string;
+  op: string;
+  value: string;
+  rationale: string;
+  /** For `effects_declared`: the exported function, or `(file)`. */
+  unit?: string;
+}
+
+/**
+ * Validate and store an agent's proposed diff, linked to the active request. Throws with
+ * a message the agent can act on when the node, field, op or value is not valid, or when
+ * the diff changes nothing. Staging the same diff twice keeps one, with the new rationale.
+ */
+export function stageAgentDiff(root: string, input: StageDiffInput, contracts: ContractDoc[], intent: IntentNode[]): StagedDiff {
+  const c = contracts.find((x) => x.id === input.node || x.source === input.node);
+  if (!c) throw new Error(`no Contract Node "${input.node}" (pass a contract id or source path)`);
+  if (!(AGENT_FIELDS as readonly string[]).includes(input.field)) {
+    throw new Error(`field must be one of ${AGENT_FIELDS.join(", ")}; exports follow the code`);
+  }
+  const field = input.field as AgentField;
+  if (input.op !== "add" && input.op !== "remove") throw new Error('op must be "add" or "remove"');
+  const value = input.value.trim();
+  if (!value) throw new Error("value is empty");
+  if (!input.rationale.trim()) throw new Error("rationale is empty: say why the change is wanted");
+  let unit: string | undefined;
+  let current: string[];
+  if (field === "effects_declared") {
+    if (!(EFFECTS as readonly string[]).includes(value)) throw new Error(`effect must be one of ${EFFECTS.join(", ")}`);
+    unit = input.unit?.trim() || FILE_UNIT;
+    const units = new Set([FILE_UNIT, ...c.derived.functions.filter((f) => f.exported).map((f) => f.name)]);
+    if (!units.has(unit)) throw new Error(`unit must be an exported function of ${c.source} or "${FILE_UNIT}"`);
+    current = c.effects_declared[unit] ?? [];
+  } else {
+    if (field === "intent" && input.op === "add" && !intent.some((n) => n.id === value)) throw new Error(`no Intent Node "${value}"`);
+    if (field === "invariants" && input.op === "add" && !intent.some((n) => n.invariants.some((i) => i.id === value))) {
+      throw new Error(`no invariant "${value}" in any Intent Node`);
+    }
+    current = c[field] ?? [];
+  }
+  if (input.op === "add" ? current.includes(value) : !current.includes(value)) {
+    throw new Error(`${c.source} ${field}${unit ? `.${unit}` : ""} ${input.op === "add" ? "already lists" : "does not list"} ${value}`);
+  }
+  const diff: StagedDiff = {
+    id: `agent:${diffId(c.id, field, input.op, value, unit)}`,
+    node: c.id,
+    field,
+    ...(unit !== undefined ? { unit } : {}),
+    op: input.op,
+    value,
+    source: "agent",
+    rationale: input.rationale.trim(),
+    request: activeRequest(root),
+    breaks: false,
+  };
+  writeAgentDiffs(root, [...readAgentDiffs(root).filter((d) => d.id !== diff.id), diff]);
+  return diff;
+}
+
+/** Remove agent diffs by id, after Accept or Revert. */
+export function dropAgentDiffs(root: string, ids: Set<string>): void {
+  const all = readAgentDiffs(root);
+  const kept = all.filter((d) => !ids.has(d.id));
+  if (kept.length !== all.length) writeAgentDiffs(root, kept);
+}
