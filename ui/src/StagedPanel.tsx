@@ -10,6 +10,8 @@ export interface StagedPanelProps {
   revert(ids: string[]): void;
   /** Expand the folders down to a contract's card, select it and frame it. */
   reveal(contractId: string): void;
+  /** Switch to the Intent tab and center an Intent Node, for diffs on one (`enforced_by`). */
+  showIntent(id: string): void;
   /** Requests by id, to group diffs by the request that caused them. */
   requests: Map<string, IntentNode>;
   activeRequest: string | null;
@@ -142,9 +144,13 @@ function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken:
               <code className="grow" title={source}>
                 {source}
               </code>
-              {contract && (
+              {contract ? (
                 <button className="ghost" onClick={() => props.reveal(node)} title="Open the folders down to this card">
                   Show
+                </button>
+              ) : (
+                <button className="ghost" onClick={() => props.showIntent(node)} title="Show this Intent Node on the Intent tab">
+                  Show on Intent
                 </button>
               )}
               {s.length > 1 && (

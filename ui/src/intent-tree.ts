@@ -65,3 +65,43 @@ export function requestColors(nodes: IntentNode[]): Map<string, string> {
   const reqs = nodes.filter((n) => n.kind === "request").sort((a, b) => (b.created ?? "").localeCompare(a.created ?? ""));
   return new Map(reqs.map((n, i) => [n.id, COLORS[i % COLORS.length]]));
 }
+
+/** Why a Contract Node links to an Intent Node (SPEC §4.1 cross-layer badges). */
+export type LinkVia = "intent" | "invariant" | "request";
+
+export interface CrossLink {
+  node: IntentNode;
+  via: LinkVia;
+}
+
+/**
+ * Cross-layer links between Contract Nodes and Intent Nodes, both ways:
+ * - `intent`: the contract's `intent` lists the node.
+ * - `invariant`: the contract's `invariants` lists an invariant the node holds.
+ * - `request`: a staged diff on the contract came from the request.
+ * `toIntent` is keyed by contract id; `toContract` by Intent Node id, giving contract ids.
+ */
+export function crossLinks(
+  contracts: { id: string; intent?: string[]; invariants?: string[] }[],
+  nodes: IntentNode[],
+  diffs: StagedDiff[],
+): { toIntent: Map<string, CrossLink[]>; toContract: Map<string, Set<string>> } {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const holder = new Map<string, IntentNode>();
+  for (const n of nodes) for (const inv of n.invariants) holder.set(inv.id, n);
+  const toIntent = new Map<string, CrossLink[]>();
+  const toContract = new Map<string, Set<string>>();
+  const add = (contract: string, node: IntentNode | undefined, via: LinkVia) => {
+    if (!node) return;
+    const list = toIntent.get(contract) ?? [];
+    if (list.some((l) => l.node.id === node.id && l.via === via)) return;
+    toIntent.set(contract, [...list, { node, via }]);
+    toContract.set(node.id, (toContract.get(node.id) ?? new Set()).add(contract));
+  };
+  for (const c of contracts) {
+    for (const id of c.intent ?? []) add(c.id, byId.get(id), "intent");
+    for (const id of c.invariants ?? []) add(c.id, holder.get(id), "invariant");
+  }
+  for (const d of diffs) if (d.request) add(d.node, byId.get(d.request), "request");
+  return { toIntent, toContract };
+}

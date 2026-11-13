@@ -450,3 +450,72 @@ button.is-on { color: var(--accent); }
   display: inline-block;
   width: 1em;
 }
+
+/* Cross-layer badges (SPEC §4.1) */
+.link-badges {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+.link-badge-wrap {
+  position: relative;
+}
+.link-badge {
+  font: inherit;
+  font-size: 10px;
+  padding: 0 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+.link-badge:hover {
+  color: var(--text);
+  border-color: var(--accent);
+}
+.link-menu {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 4px);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  min-width: 180px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+.link-menu button {
+  font: inherit;
+  font-size: 11px;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  padding: 3px 6px;
+  cursor: pointer;
+}
+.link-menu button:hover {
+  background: var(--card-hover);
+}
+.file-link {
+  font: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+.file-link:hover code {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.intent-branch.is-target > :first-child {
+  animation: intent-target 1.6s ease-out;
+}
+@keyframes intent-target {
+  0%, 30% { box-shadow: 0 0 0 2px var(--accent); }
+  100% { box-shadow: 0 0 0 2px transparent; }
+}

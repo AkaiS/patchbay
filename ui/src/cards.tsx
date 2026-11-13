@@ -1,10 +1,11 @@
 import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import { memo, type MouseEvent } from "react";
+import { memo, useState, type MouseEvent } from "react";
 import type { StagedDiff } from "../../src/drift.ts";
 import type { ContractDoc, Summary } from "../../src/server/api.ts";
 import type { Effect, FunctionContract } from "../../src/types.ts";
 import { ranLabel, tally } from "./test-status.ts";
 import { useCanvas } from "./canvas-context.ts";
+import type { CrossLink, LinkVia } from "./intent-tree.ts";
 import { EffectChips, MiniEffects } from "./effects.tsx";
 import type { Purpose, PurposeIndex } from "./purpose.ts";
 import {
@@ -405,6 +406,58 @@ function DiffBlock({ drift }: { drift: CardDrift }) {
   );
 }
 
+const KIND_WORD: Record<string, [string, string]> = {
+  prd: ["PRD", "PRDs"],
+  adr: ["ADR", "ADRs"],
+  ticket: ["ticket", "tickets"],
+  invariant: ["invariant", "invariants"],
+  request: ["request", "requests"],
+};
+const VIA_WORD: Record<LinkVia, string> = { intent: "for", invariant: "constrained by", request: "from" };
+
+/**
+ * Cross-layer badges (SPEC §4.1): "constrained by 2 ADRs", "for 1 ticket", "from 1 request".
+ * One badge per link reason and Intent Node kind. Clicking a badge with one node switches
+ * to the Intent tab and centers it; with several, it lists them to pick from.
+ */
+function LinkBadges({ contractId }: { contractId: string }) {
+  const { links, showIntent } = useCanvas();
+  const [open, setOpen] = useState<string | null>(null);
+  const groups = new Map<string, CrossLink[]>();
+  for (const l of links(contractId)) {
+    const k = `${l.via}:${l.node.kind}`;
+    groups.set(k, [...(groups.get(k) ?? []), l]);
+  }
+  if (groups.size === 0) return null;
+  return (
+    <span className="link-badges">
+      {[...groups].map(([k, ls]) => {
+        const [one, many] = KIND_WORD[ls[0].node.kind] ?? [ls[0].node.kind, ls[0].node.kind];
+        return (
+          <span key={k} className="link-badge-wrap">
+            <button
+              className={`link-badge via-${ls[0].via}`}
+              title={ls.map((l) => l.node.title).join("\n")}
+              onClick={stop(() => (ls.length === 1 ? showIntent(ls[0].node.id) : setOpen(open === k ? null : k)))}
+            >
+              {VIA_WORD[ls[0].via]} {ls.length} {ls.length === 1 ? one : many}
+            </button>
+            {open === k && (
+              <span className="link-menu nodrag nowheel">
+                {ls.map((l) => (
+                  <button key={l.node.id} onClick={stop(() => showIntent(l.node.id))}>
+                    {l.node.title}
+                  </button>
+                ))}
+              </span>
+            )}
+          </span>
+        );
+      })}
+    </span>
+  );
+}
+
 /** "12 tests · 1 failed", from the last `patchbay test` run (SPEC §6). */
 function TestsFoot({ tests }: { tests: string[] }) {
   const { testResults } = useCanvas();
@@ -462,6 +515,7 @@ export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>
       </div>
       <div className="card-foot">
         <TestsFoot tests={d.tests} />
+        <LinkBadges contractId={c.id} />
         {d.state_types.length > 0 && <span>{d.state_types.length} state types</span>}
       </div>
       <Actions id={id} parent={data.parent} raw={{ contractId: c.id, source: c.source }} />

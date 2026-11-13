@@ -7,6 +7,7 @@ import { acceptEnforcedBy, activeRequest, actOnIntent, addIntent, nestingParent,
 import type { GraphPayload } from "../src/server/api.ts";
 import { createServer, listen, readGraph } from "../src/server/server.ts";
 import { detectRunner, parseRunnerJson, testResultsFile } from "../src/test-results.ts";
+import { crossLinks } from "../ui/src/intent-tree.ts";
 import { writeTopology } from "../src/topology/write.ts";
 import { isRelevant, refresh } from "../src/watcher.ts";
 
@@ -343,5 +344,30 @@ describe("patchbay test results", () => {
     fs.mkdirSync(path.dirname(testResultsFile(root)), { recursive: true });
     fs.writeFileSync(testResultsFile(root), JSON.stringify({ ranAt: "2026-11-13T00:00:00.000Z", runner: "vitest", results: {}, failedFiles: {} }));
     expect(readGraph(root).testResults?.runner).toBe("vitest");
+  });
+});
+
+describe("cross-layer links", () => {
+  it("links a contract to Intent Nodes through intent, invariants and staged diffs' requests", () => {
+    const node = (id: string, kind: string, invariants: { id: string; rule: string; enforced_by: string[] }[] = []) =>
+      ({ id, kind, title: id, file: "", invariants, rejected: [], body: "" }) as unknown as Parameters<typeof crossLinks>[1][number];
+    const nodes = [
+      node("adr-1", "adr", [{ id: "inv-a", rule: "", enforced_by: [] }]),
+      node("ticket-1", "ticket"),
+      node("req-1", "request"),
+    ];
+    const contracts = [
+      { id: "src-a", intent: ["ticket-1", "missing"], invariants: ["inv-a"] },
+      { id: "src-b", intent: [], invariants: [] },
+    ];
+    const diff = { id: "d1", node: "src-b", field: "exports_declared", op: "add", value: "x", source: "extractor", breaks: false, request: "req-1" } as const;
+    const { toIntent, toContract } = crossLinks(contracts, nodes, [diff, { ...diff, id: "d2" }]);
+    expect(toIntent.get("src-a")!.map((l) => [l.node.id, l.via])).toEqual([
+      ["ticket-1", "intent"],
+      ["adr-1", "invariant"],
+    ]);
+    expect(toIntent.get("src-b")!.map((l) => [l.node.id, l.via])).toEqual([["req-1", "request"]]);
+    expect([...toContract.get("adr-1")!]).toEqual(["src-a"]);
+    expect([...toContract.get("req-1")!]).toEqual(["src-b"]);
   });
 });

@@ -31,7 +31,7 @@ import {
 } from "./cards.tsx";
 import { Drawer, type DrawerTarget } from "./Drawer.tsx";
 import { IntentLayer } from "./IntentLayer.tsx";
-import { diffsUnder, requestColors } from "./intent-tree.ts";
+import { crossLinks, diffsUnder, requestColors } from "./intent-tree.ts";
 import { EFFECT_LEGEND } from "./effects.tsx";
 import { StagedPanel } from "./StagedPanel.tsx";
 import {
@@ -111,6 +111,18 @@ export function App() {
   const [graph, setGraph] = useState<GraphPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [layer, setLayer] = useState<Layer>("contract");
+  // Cross-layer badges (SPEC §4.1): the node to center after switching tab. `n` changes on
+  // every click, so clicking the same badge twice centers it again.
+  const [intentTarget, setIntentTarget] = useState<{ id: string; n: number } | null>(null);
+  const [contractTarget, setContractTarget] = useState<{ id: string; n: number } | null>(null);
+  const showIntent = useCallback((id: string) => {
+    setIntentTarget((t) => ({ id, n: (t?.n ?? 0) + 1 }));
+    setLayer("intent");
+  }, []);
+  const showContract = useCallback((id: string) => {
+    setContractTarget((t) => ({ id, n: (t?.n ?? 0) + 1 }));
+    setLayer("contract");
+  }, []);
   /** The intent focus: the Intent Node whose staged diffs the Contract canvas highlights. */
   const [intentFocus, setIntentFocus] = useState<string | null>(null);
   const [status, setStatus] = useState<WatchStatus>({ state: "connecting" });
@@ -259,6 +271,8 @@ export function App() {
           intentFocus={intentFocus}
           setIntentFocus={setIntentFocus}
           active={layer === "contract"}
+          showIntent={showIntent}
+          target={contractTarget}
         />
       </div>
       {layer === "intent" && (
@@ -269,6 +283,8 @@ export function App() {
             setStatus={setRequestStatus}
             actIntent={actIntent}
             actDiffs={act}
+            target={intentTarget}
+            showContract={showContract}
             unacceptIntent={(ids) => void post("/api/intent/unaccept", { ids }).catch((e: Error) => setError(e.message))}
             showOnCanvas={(id) => {
               setIntentFocus(id);
@@ -482,8 +498,13 @@ function ContractCanvas({
   intentFocus,
   setIntentFocus,
   active,
+  showIntent,
+  target,
 }: {
   graph: GraphPayload;
+  showIntent: (id: string) => void;
+  /** A contract to reveal when the tab is shown, from an Intent card's file link. */
+  target: { id: string; n: number } | null;
   intentFocus: string | null;
   setIntentFocus: (id: string | null) => void;
   /** Whether the Contract tab is showing; the canvas stays mounted while hidden. */
@@ -739,8 +760,22 @@ function ContractCanvas({
     if (!intentFocus) revealed.current = null;
   }, [intentFocus]);
 
+  const links = useMemo(
+    () => crossLinks(graph.contracts, graph.intent, [...graph.drift.staged, ...graph.drift.broken]).toIntent,
+    [graph],
+  );
+  const revealedTarget = useRef(0);
+  useEffect(() => {
+    if (!active || !target || revealedTarget.current === target.n) return;
+    revealedTarget.current = target.n;
+    if (tree.contracts.has(target.id)) reveal(target.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, target?.n]);
+
   const ctx: CanvasCtx = {
     testResults: graph.testResults,
+    links: (id) => links.get(id) ?? [],
+    showIntent,
     intentFocus: focusInfo,
     focusIntent: setIntentFocus,
     requestOf: (id) => {
@@ -1024,6 +1059,7 @@ function ContractCanvas({
             accept={(ids) => act("accept", ids)}
             revert={(ids) => act("revert", ids)}
             reveal={reveal}
+            showIntent={showIntent}
             intent={graph.intent}
             actIntent={actIntent}
             requests={new Map(graph.intent.filter((n) => n.kind === "request").map((n) => [n.id, n]))}

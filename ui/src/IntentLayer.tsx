@@ -1,10 +1,10 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { StagedDiff } from "../../src/drift.ts";
 import { OUTCOME_MARK, outcome, ranLabel, tally } from "./test-status.ts";
 import type { GraphPayload, IntentKind, IntentNode } from "../../src/server/api.ts";
-import { descendants, diffsUnder, nestingParents, requestColors } from "./intent-tree.ts";
+import { crossLinks, descendants, diffsUnder, nestingParents, requestColors } from "./intent-tree.ts";
 
 export interface IntentLayerProps {
   graph: GraphPayload;
@@ -18,6 +18,10 @@ export interface IntentLayerProps {
   unacceptIntent(ids: string[]): void;
   /** Accept or revert staged diffs, e.g. an `enforced_by` test that no longer exists. */
   actDiffs(action: "accept" | "revert", ids: string[]): void;
+  /** An Intent Node to center, from a cross-layer badge (SPEC §4.1). */
+  target: { id: string; n: number } | null;
+  /** Switch to the Contract tab and reveal this contract's card. */
+  showContract(contractId: string): void;
 }
 
 /** What every card needs to render itself and its nested nodes. */
@@ -29,6 +33,10 @@ interface Ctx extends IntentLayerProps {
   /** Whether a node's nested nodes are shown. */
   isOpen(id: string): boolean;
   toggle(id: string): void;
+  /** Nodes on the path from the top level down to the target, the target last. */
+  targetPath: string[];
+  /** Contract ids linked to each Intent Node (`intent`, `invariants`, staged diffs). */
+  linkedContracts: Map<string, Set<string>>;
 }
 
 const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "tickets", invariant: "invariants", request: "requests" };
@@ -81,7 +89,32 @@ export function IntentLayer(props: IntentLayerProps) {
   // Nested nodes are hidden until their parent is opened, except staged ones, which open their parents.
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const openByDefault = (id: string) => descendants(children, id).some((n) => n.staged);
+  const targetPath: string[] = [];
+  for (let id = props.target?.id; id; id = parents.get(id)) targetPath.unshift(id);
+  // Open every node above the target, then center it and flash it.
+  useEffect(() => {
+    if (!props.target) return;
+    setFlipped((f) => {
+      const n = new Set(f);
+      for (const id of targetPath.slice(0, -1)) if (openByDefault(id) === n.has(id)) n.has(id) ? n.delete(id) : n.add(id);
+      return n;
+    });
+    const id = props.target.id;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const el = document.querySelector(`[data-intent="${CSS.escape(id)}"]`);
+        if (!el) return;
+        el.scrollIntoView({ block: "center", behavior: "smooth" });
+        el.classList.remove("is-target");
+        void (el as HTMLElement).offsetWidth;
+        el.classList.add("is-target");
+      }),
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.target?.n]);
   const ctx: Ctx = {
+    targetPath,
+    linkedContracts: crossLinks(graph.contracts, graph.intent, diffs).toContract,
     ...props,
     diffs,
     colors: requestColors(graph.intent),
@@ -156,7 +189,7 @@ function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const staged = loose.flatMap((c) => [c, ...descendants(ctx.children, c.id)]).filter((n) => n.staged).length;
   const linked = diffsUnder(ctx.graph.intent, ctx.diffs, node.id);
   return (
-    <div className={`intent-branch${open && loose.length ? " is-open" : ""}`}>
+    <div className={`intent-branch${open && loose.length ? " is-open" : ""}`} data-intent={node.id}>
       <NodeCard node={node} ctx={ctx} />
       {(loose.length > 0 || linked.length > 0) && (
         <div className="intent-branch-actions">
@@ -256,10 +289,20 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   );
 }
 
-function RequestCard({ node, diffs, graph, setActive, setStatus }: { node: IntentNode; diffs: StagedDiff[] } & IntentLayerProps) {
+/** A Contract Node's source path; clicking it reveals the card on the Contract tab (SPEC §4.1). */
+function FileLink({ id, source, show }: { id: string; source?: string; show(id: string): void }) {
+  if (!source) return <code>{id}</code>;
+  return (
+    <button className="file-link" onClick={() => show(id)} title="Show this file on the Contract tab">
+      <code>{source}</code>
+    </button>
+  );
+}
+
+function RequestCard({ node, diffs, graph, setActive, setStatus, showContract }: { node: IntentNode; diffs: StagedDiff[] } & IntentLayerProps) {
   const active = graph.activeRequest === node.id;
   const sources = new Map(graph.contracts.map((c) => [c.id, c.source]));
-  const files = [...new Set(diffs.map((d) => sources.get(d.node) ?? d.node))].sort();
+  const files = [...new Set(diffs.map((d) => d.node))].sort((a, b) => (sources.get(a) ?? a).localeCompare(sources.get(b) ?? b));
   return (
     <article className={`intent-card is-request${active ? " is-active" : ""}${node.status === "done" ? " is-done" : ""}`}>
       <header>
@@ -282,7 +325,7 @@ function RequestCard({ node, diffs, graph, setActive, setStatus }: { node: Inten
             <ul className="intent-files">
               {files.slice(0, 8).map((f) => (
                 <li key={f}>
-                  <code>{f}</code>
+                  <FileLink id={f} source={sources.get(f)} show={showContract} />
                 </li>
               ))}
               {files.length > 8 && <li className="muted">+{files.length - 8} more</li>}
@@ -342,7 +385,14 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
       else n.add(i);
       return n;
     });
-  const linked = graph.contracts.filter((c) => c.intent?.includes(node.id)).length;
+  const linked = ctx.linkedContracts.get(node.id)?.size ?? 0;
+  const targetKid = kids.find((c) => ctx.targetPath.includes(c.id));
+  useEffect(() => {
+    if (!targetKid) return;
+    const i = parts.findIndex((p) => sectionMatches(p.heading, targetKid.section!));
+    if (i >= 0) setOpen((o) => new Set(o).add(i));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ctx.target?.n]);
   return (
     <article className="intent-card is-doc">
       <header>
@@ -353,7 +403,7 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
       </header>
       <div className="muted small">
         <code>{node.source}</code> · <code>{node.id}</code> · {parts.length} sections
-        {linked > 0 && ` · intent of ${linked} files`}
+        {linked > 0 && ` · linked to ${linked} files`}
         {kids.length > 0 && (
           <span className={kids.some((c) => c.staged) ? "staged-note" : undefined}>
             {" "}
@@ -407,7 +457,11 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
 
 function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const { graph } = ctx;
-  const linked = graph.contracts.filter((c) => c.intent?.includes(node.id)).map((c) => c.source);
+  const sources = new Map(graph.contracts.map((c) => [c.id, c.source]));
+  // Requests list their files under their staged diffs; this card is for other kinds.
+  const linked = [...(ctx.linkedContracts.get(node.id) ?? [])]
+    .filter((id) => sources.has(id))
+    .sort((a, b) => sources.get(a)!.localeCompare(sources.get(b)!));
   const tests = new Set(graph.contracts.flatMap((c) => c.derived.tests));
   const missing = (inv: string, test: string) =>
     ctx.diffs.find((d) => d.field === "enforced_by" && d.node === node.id && d.unit === inv && d.value === test);
@@ -497,14 +551,14 @@ function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
       )}
       <div className="small">
         {linked.length === 0 ? (
-          <span className="muted">No Contract Node lists this in its intent.</span>
+          <span className="muted">No Contract Node lists this in its intent or invariants.</span>
         ) : (
           <>
-            Intent of {linked.length} files
+            Linked to {linked.length} files
             <ul className="intent-files">
               {linked.map((f) => (
                 <li key={f}>
-                  <code>{f}</code>
+                  <FileLink id={f} source={sources.get(f)} show={ctx.showContract} />
                 </li>
               ))}
             </ul>

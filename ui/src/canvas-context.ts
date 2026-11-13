@@ -1,5 +1,6 @@
 import { createContext, useContext } from "react";
 import type { TestResults } from "../../src/server/api.ts";
+import type { CrossLink } from "./intent-tree.ts";
 
 /**
  * Hover, selection and card actions. Cards read these from context instead of from
@@ -38,6 +39,10 @@ export interface CanvasCtx {
   requestOf(id: string | null | undefined): { color: string; title: string } | undefined;
   /** The last `patchbay test` run, or null (SPEC §6). */
   testResults: TestResults | null;
+  /** Intent Nodes a contract links to, for its cross-layer badges (SPEC §4.1). */
+  links(contractId: string): CrossLink[];
+  /** Switch to the Intent tab and center this Intent Node. */
+  showIntent(id: string): void;
 }
 
 export const CanvasContext = createContext<CanvasCtx | null>(null);
