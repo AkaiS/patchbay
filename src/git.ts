@@ -2,8 +2,9 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { uncommitted } from "./commit.ts";
-import { readIntent, setCommittedAt } from "./intent.ts";
-import { contractFile } from "./topology/write.ts";
+import { readIntent, setRequestMeta } from "./intent.ts";
+import type { IntentNode } from "./server/api.ts";
+import { contractFile, contractId, TOPOLOGY_DIR } from "./topology/write.ts";
 
 /** Commit contract refused: `status` is the HTTP status the server answers with. */
 export class CommitRefused extends Error {
@@ -33,35 +34,26 @@ export function isGitRepo(root: string): boolean {
   return known;
 }
 
+/** The repo-relative contract file of a Contract Node, or an Intent Node's file, for `node`. */
+function nodeFile(root: string, nodes: IntentNode[], node: string): string | undefined {
+  const contract = contractFile(root, node);
+  if (contract) return path.relative(root, contract);
+  return nodes.find((n) => n.id === node)?.file;
+}
+
 /**
- * Commit contract (SPEC §7.5, step 1): commit exactly the contract files named by the
- * request's uncommitted accepted diffs, the Intent Nodes accepted under it, and the request
- * file, which first gets `committed_at`. Nothing else in the working tree is committed, even
- * files already in the git index. On failure the request file is put back as it was.
+ * Write `fields` into the request file, then commit exactly `files` (which include it) with
+ * `git commit --only`, so nothing else in the working tree or the git index is committed.
+ * On failure the request file is put back as it was.
  */
-export function commitContract(root: string, id: string, now = new Date()): { hash: string; files: string[] } {
-  const { nodes } = readIntent(root);
-  const req = nodes.find((n) => n.id === id && n.kind === "request");
-  if (!req) throw new CommitRefused(`unknown request "${id}"`, 404);
-  if (!isGitRepo(root)) throw new CommitRefused("not a git repository", 409);
-  const u = uncommitted(nodes, id);
-  if (u.diffs.length + u.nodes.length === 0) throw new CommitRefused("nothing accepted since the last commit", 409);
-
-  const files = new Set<string>([req.file, ...u.nodes.map((n) => n.file)]);
-  for (const node of new Set(u.diffs.map((d) => d.node))) {
-    const contract = contractFile(root, node);
-    const intent = nodes.find((n) => n.id === node);
-    if (contract) files.add(path.relative(root, contract));
-    else if (intent) files.add(intent.file);
-  }
-  const list = [...files].sort();
-
+function commitFiles(root: string, req: IntentNode, files: string[], message: string, fields: Record<string, unknown>): { hash: string; files: string[] } {
+  const list = [...new Set(files)].sort();
   const reqFile = path.join(root, req.file);
   const before = fs.readFileSync(reqFile, "utf8");
-  setCommittedAt(root, id, now);
+  setRequestMeta(root, req.id, fields);
   try {
-    git(root, ["add", "--", ...list]);
-    git(root, ["commit", "-q", "--only", "-m", `Contract: ${req.title}`, "--", ...list]);
+    git(root, ["add", "-A", "--", ...list]);
+    git(root, ["commit", "-q", "--only", "-m", message, "--", ...list]);
     return { hash: git(root, ["rev-parse", "HEAD"]), files: list };
   } catch (err) {
     fs.writeFileSync(reqFile, before);
@@ -73,4 +65,45 @@ export function commitContract(root: string, id: string, now = new Date()): { ha
     const stderr = (err as { stderr?: string }).stderr?.trim();
     throw new Error(`git commit failed${stderr ? `: ${stderr}` : ""}`);
   }
+}
+
+function needRequest(root: string, id: string): { nodes: IntentNode[]; req: IntentNode } {
+  const { nodes } = readIntent(root);
+  const req = nodes.find((n) => n.id === id && n.kind === "request");
+  if (!req) throw new CommitRefused(`unknown request "${id}"`, 404);
+  if (!isGitRepo(root)) throw new CommitRefused("not a git repository", 409);
+  return { nodes, req };
+}
+
+/**
+ * Commit contract (SPEC §7.5, step 1): commit exactly the contract files named by the
+ * request's uncommitted accepted diffs, the Intent Nodes accepted under it, and the request
+ * file, which first gets `committed_at`.
+ */
+export function commitContract(root: string, id: string, now = new Date()): { hash: string; files: string[] } {
+  const { nodes, req } = needRequest(root, id);
+  const u = uncommitted(nodes, id);
+  if (u.diffs.length + u.nodes.length === 0) throw new CommitRefused("nothing accepted since the last commit", 409);
+  const files = [req.file, ...u.nodes.map((n) => n.file), ...u.diffs.flatMap((d) => nodeFile(root, nodes, d.node) ?? [])];
+  return commitFiles(root, req, files, `Contract: ${req.title}`, { committed_at: now.toISOString() });
+}
+
+/**
+ * Commit code (SPEC §7.5, step 3): commit the files a Build edited, their contract files,
+ * the contracts of drift accepted since the last commit, `graph.json` and the request file,
+ * which is marked done. Files the agent edited and then deleted are committed as deleted.
+ */
+export function commitCode(root: string, id: string, edited: string[], now = new Date()): { hash: string; files: string[] } {
+  const { nodes, req } = needRequest(root, id);
+  const tracked = (f: string) => fs.existsSync(path.join(root, f)) || git(root, ["ls-files", "--", f]) !== "";
+  const code = edited.filter(tracked);
+  if (code.length === 0) throw new CommitRefused("the build changed no files", 409);
+  const contracts = code.flatMap((f) => {
+    const file = contractFile(root, contractId(f));
+    return file ? [path.relative(root, file)] : [];
+  });
+  const u = uncommitted(nodes, id);
+  const graph = `${TOPOLOGY_DIR}/graph.json`;
+  const files = [req.file, ...code, ...contracts, ...u.nodes.map((n) => n.file), ...u.diffs.flatMap((d) => nodeFile(root, nodes, d.node) ?? []), graph];
+  return commitFiles(root, req, files, req.title, { committed_at: now.toISOString(), status: "done" });
 }

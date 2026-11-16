@@ -385,7 +385,7 @@ describe("accepted diffs on their request", () => {
     const g = readGraph(root);
     const req = g.intent.find((n) => n.id === id)!;
     expect(req.acceptedDiffs).toEqual([
-      { node: staged[0].node, field: "exports_declared", op: staged[0].op, value: staged[0].value, at: expect.any(String) },
+      { node: staged[0].node, field: "exports_declared", op: staged[0].op, value: staged[0].value, at: expect.any(String), source: "extractor" },
     ]);
     expect(g.drift.staged.filter((d) => d.request === id).map((d) => d.id)).toEqual([staged[1].id]);
     // Reverting records nothing.

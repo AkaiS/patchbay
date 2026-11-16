@@ -3,10 +3,11 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { StagedDiff } from "../../src/drift.ts";
 import { OUTCOME_MARK, outcome, ranLabel, tally } from "./test-status.ts";
-import type { GraphPayload, IntentKind, IntentNode } from "../../src/server/api.ts";
+import type { Build, GraphPayload, IntentKind, IntentNode } from "../../src/server/api.ts";
 import { IntentCanvas } from "./IntentCanvas.tsx";
 import { IntentDiffs } from "./IntentDiffs.tsx";
 import { CommitButton } from "./StagedPanel.tsx";
+import { BuildStatus, type BuildActions } from "./BuildStatus.tsx";
 import { crossLinks, descendants, diffsUnder, nestingParents, requestColors } from "./intent-tree.ts";
 
 export interface IntentLayerProps {
@@ -15,6 +16,8 @@ export interface IntentLayerProps {
   setStatus(id: string, status: "open" | "done"): Promise<void>;
   /** Commit contract for a request (SPEC §7.5). */
   commit(id: string): void;
+  builds: Build[];
+  buildActions: BuildActions;
   /** Accept or revert staged Intent Nodes. */
   actIntent(action: "accept" | "revert", ids: string[]): void;
   /** Switch to the Contract tab with this node's staged diffs highlighted. */
@@ -386,7 +389,7 @@ function FileLink({ id, source, show }: { id: string; source?: string; show(id: 
   );
 }
 
-function RequestCard({ node, diffs, graph, setActive, setStatus, showContract, commit }: { node: IntentNode; diffs: StagedDiff[] } & IntentLayerProps) {
+function RequestCard({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: StagedDiff[] } & IntentLayerProps) {
   const active = graph.activeRequest === node.id;
   const sources = new Map(graph.contracts.map((c) => [c.id, c.source]));
   const files = [...new Set(diffs.map((d) => d.node))].sort((a, b) => (sources.get(a) ?? a).localeCompare(sources.get(b) ?? b));
@@ -436,6 +439,7 @@ function RequestCard({ node, diffs, graph, setActive, setStatus, showContract, c
           {node.status === "done" ? "Reopen" : "Mark done"}
         </button>
       </div>
+      {graph.git && <BuildStatus request={node.id} intent={graph.intent} staged={graph.drift.staged} builds={builds} actions={buildActions} />}
     </article>
   );
 }

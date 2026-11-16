@@ -126,6 +126,10 @@ export interface AcceptedDiff {
   value: string;
   /** ISO time it was accepted. */
   at: string;
+  /** Who proposed it. Recorded from 2026-11-16; older entries have none. An agent's diff needs a Build (SPEC §7.5). */
+  source?: "extractor" | "agent";
+  /** An agent's reason for the diff. */
+  rationale?: string;
 }
 
 export type IntentKind = "request" | "adr" | "prd" | "ticket" | "invariant";
@@ -164,6 +168,8 @@ export interface IntentNode {
   created?: string;
   /** Requests only: ISO time of the last Commit contract (SPEC §7.5). Diffs accepted after it are uncommitted. */
   committedAt?: string;
+  /** Requests only: ISO time the last Build finished its checks. Agent diffs accepted before it are built. */
+  builtAt?: string;
 }
 
 /** Body of `POST /api/requests`: start a request and make it active. */
@@ -210,12 +216,52 @@ export interface DiscussionsPayload {
   discussions: Discussion[];
 }
 
+/**
+ * A Build (SPEC §7.5, step 2): a code-change task that makes the code match a request's
+ * committed agent diffs. `running` while the agent works, `checking` while Patchbay runs the
+ * checks, then `done`; `proposed` when the agent staged a contract change instead; `error`
+ * when a turn failed, the checks failed 3 times, or the user stopped it.
+ */
+export type BuildState = "running" | "checking" | "done" | "proposed" | "error";
+
+/** One check Patchbay runs after the agent stops. */
+export interface BuildCheck {
+  name: "typecheck" | "tests" | "drift";
+  ok: boolean;
+  /** What failed, or a one-line summary when it passed. */
+  output: string;
+}
+
+export interface Build {
+  id: string;
+  request: string;
+  state: BuildState;
+  error?: string;
+  /** The committed agent diffs this build makes the code match. */
+  goal: AcceptedDiff[];
+  /** Repo-relative files the agent edited or wrote. */
+  edited: string[];
+  /** The last run of the checks. */
+  checks?: BuildCheck[];
+  /** Check runs so far; at most 4 (the first, then 3 retries). */
+  attempts: number;
+  sessionId: string | null;
+  created: string;
+  messages: DiscussionMessage[];
+}
+
+/** Response of `GET /api/builds`, newest first. */
+export interface BuildsPayload {
+  builds: Build[];
+}
+
 export type ServerEvent =
   | { type: "extracting" }
   | { type: "updated"; at: string; ms: number; changed: string[] }
   | { type: "error"; message: string }
   | { type: "summaries"; pending: number; worker: SummaryState["worker"] }
-  | { type: "discussions" };
+  | { type: "discussions" }
+  | { type: "builds" };
 
 /** Response of `GET /api/raw?id=<contract id>&kind=contract|source`. */
 export interface RawPayload {

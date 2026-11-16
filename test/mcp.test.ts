@@ -98,7 +98,9 @@ describe("agent diffs", () => {
     const g = readGraph(root);
     expect(g.contracts.find((x) => x.id === c.id)!.intent).toEqual([ticket]);
     expect(g.drift.staged.filter((x) => x.source === "agent")).toEqual([]);
-    expect(readIntent(root).nodes.find((n) => n.id === req)!.acceptedDiffs).toHaveLength(1);
+    expect(readIntent(root).nodes.find((n) => n.id === req)!.acceptedDiffs).toEqual([
+      expect.objectContaining({ node: c.id, field: "intent", source: "agent", rationale: "store.ts implements the Store ticket" }),
+    ]);
 
     await tools.get("stage_diff")!.handler({ node_id: c.id, field: "effects_declared", unit: "save", op: "add", value: "net_out", rationale: "r" });
     const [e] = readGraph(root).drift.staged.filter((x) => x.source === "agent");

@@ -1,0 +1,111 @@
+import { buildGoal } from "../../src/commit.ts";
+import type { StagedDiff } from "../../src/drift.ts";
+import type { Build, IntentNode } from "../../src/server/api.ts";
+
+export interface BuildActions {
+  /** Start a Build for a request (SPEC §7.5, step 2). */
+  build(request: string): void;
+  stop(id: string): void;
+  /** Commit code (step 3): the build's files, their contracts and the request. */
+  commitCode(request: string): void;
+}
+
+const STATE_TEXT: Record<Build["state"], string> = {
+  running: "Building…",
+  checking: "Checking…",
+  done: "Built",
+  proposed: "Stopped: the agent proposed a contract change",
+  error: "Build failed",
+};
+
+/**
+ * A request's Build (SPEC §7.5): Build while it has committed agent diffs nobody built,
+ * the latest build's state with Stop while it runs, and Commit code once it is done. Shows
+ * nothing for a request with no build and nothing to build.
+ */
+export function BuildStatus({
+  request,
+  intent,
+  staged,
+  builds,
+  actions,
+}: {
+  request: string;
+  intent: IntentNode[];
+  staged: StagedDiff[];
+  builds: Build[];
+  actions: BuildActions;
+}) {
+  const goal = buildGoal(intent, request);
+  const b = builds.find((x) => x.request === request);
+  const busy = b && (b.state === "running" || b.state === "checking");
+  const anyBusy = builds.some((x) => x.state === "running" || x.state === "checking");
+  if (!b && goal.length === 0) return null;
+  const waiting = staged.filter((d) => d.request === request).length;
+  return (
+    <div className={`build-status${b ? ` is-${b.state}` : ""}`}>
+      <div className="build-row">
+        {b && (
+          <span className="grow">
+            <strong>{STATE_TEXT[b.state]}</strong>
+            {b.edited.length > 0 && <span className="muted"> · {b.edited.length} files changed</span>}
+            {b.attempts > 0 && b.state !== "done" && <span className="muted"> · check run {b.attempts} of 4</span>}
+          </span>
+        )}
+        {!b && <span className="grow muted">{goal.length} committed agent diffs need code.</span>}
+        {busy && (
+          <button className="ghost" onClick={() => actions.stop(b.id)} title="Stop the agent. Its edits stay in the working tree.">
+            Stop
+          </button>
+        )}
+        {!busy && goal.length > 0 && (
+          <button
+            className="ghost"
+            disabled={anyBusy}
+            onClick={() => actions.build(request)}
+            title={anyBusy ? "Another build is running." : `Start an agent that changes the code to match ${goal.length} committed agent diffs. Uses your Claude usage.`}
+          >
+            {b ? "Build again" : "Build"}
+          </button>
+        )}
+        {b?.state === "done" && (
+          <button
+            className="commit-btn"
+            disabled={waiting > 0}
+            onClick={() => actions.commitCode(request)}
+            title={
+              waiting > 0
+                ? `Accept or revert this request's ${waiting} staged diffs first.`
+                : `git commit ${b.edited.join(", ")}, their contracts and the request file, and mark the request done.`
+            }
+          >
+            Commit code
+          </button>
+        )}
+      </div>
+      {b?.error && <div className="build-error">{b.error}</div>}
+      {b && (
+        <details className="build-log">
+          <summary>Log</summary>
+          {b.checks && (
+            <ul className="build-checks">
+              {b.checks.map((c) => (
+                <li key={c.name} className={c.ok ? "is-ok" : "is-failed"}>
+                  {c.ok ? "✓" : "✗"} {c.name}
+                  {!c.ok && <pre>{c.output}</pre>}
+                </li>
+              ))}
+            </ul>
+          )}
+          <ol className="build-messages">
+            {b.messages.map((m, i) => (
+              <li key={i} className={`is-${m.role}`}>
+                {m.text}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+    </div>
+  );
+}

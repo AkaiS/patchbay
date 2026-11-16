@@ -83,6 +83,22 @@ button.ghost:hover, .toolbar button:hover, .selection-bar button:hover, .card-ac
 button.commit-btn { border: 1px solid var(--accent); background: var(--accent); color: #0b0d12; border-radius: 6px; padding: 4px 10px; cursor: pointer; font-weight: 600; }
 button.commit-btn:hover { filter: brightness(1.1); }
 
+/* A request's Build (SPEC §7.5). */
+.build-status { margin: 6px 0; padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 12px; }
+.build-status.is-running, .build-status.is-checking { border-color: var(--accent); }
+.build-status.is-error, .build-status.is-proposed { border-color: #d9822b; }
+.build-row { display: flex; align-items: center; gap: 6px; }
+.build-row .grow { flex: 1; min-width: 0; }
+.build-error { margin-top: 4px; color: #e0a060; white-space: pre-wrap; }
+.build-log summary { cursor: pointer; color: var(--muted); margin-top: 4px; }
+.build-checks, .build-messages { margin: 4px 0 0; padding-left: 18px; max-height: 240px; overflow: auto; }
+.build-checks .is-failed { color: #e0a060; }
+.build-checks pre { margin: 2px 0 4px; white-space: pre-wrap; font-size: 11px; color: var(--muted); }
+.build-messages .is-tool { color: var(--muted); font-family: ui-monospace, monospace; font-size: 11px; }
+.build-messages .is-user { color: var(--accent); }
+.build-messages li { white-space: pre-wrap; }
+button.commit-btn:disabled, .build-row button:disabled { opacity: 0.5; cursor: not-allowed; }
+
 .empty {
   flex: 1; display: flex; flex-direction: column; gap: 6px; align-items: center; justify-content: center; color: var(--text);
 }

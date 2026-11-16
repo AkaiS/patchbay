@@ -23,3 +23,17 @@ export function commitReady(nodes: IntentNode[], staged: { request?: string | nu
   if (u.diffs.length + u.nodes.length === 0) return false;
   return !staged.some((d) => d.request === request) && !nodes.some((n) => n.staged && n.request === request);
 }
+
+/** Fields whose accepted agent diffs need code (SPEC §7.5): `intent` links need none. */
+const CODE_FIELDS = new Set(["effects_declared", "invariants"]);
+
+/**
+ * Build (SPEC §7.5, step 2): the request's committed agent diffs that need code and that no
+ * Build has finished yet. Extractor drift needs no build: the code already matches it.
+ */
+export function buildGoal(nodes: IntentNode[], request: string): AcceptedDiff[] {
+  const req = nodes.find((n) => n.id === request && n.kind === "request");
+  if (!req?.committedAt) return [];
+  const built = req.builtAt ?? "";
+  return (req.acceptedDiffs ?? []).filter((d) => d.source === "agent" && CODE_FIELDS.has(d.field) && d.at <= req.committedAt! && d.at > built);
+}

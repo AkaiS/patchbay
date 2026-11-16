@@ -61,6 +61,7 @@ export function parseIntent(name: string, text: string): IntentNode {
     status: meta.status === "done" ? "done" : kind === "request" ? "open" : undefined,
     created: str(meta.created),
     committedAt: str(meta.committed_at),
+    builtAt: str(meta.built_at),
     ...(Array.isArray(meta.accepted_diffs) ? { acceptedDiffs: (meta.accepted_diffs as Record<string, unknown>[]).flatMap(acceptedDiff) } : {}),
   };
 }
@@ -68,7 +69,18 @@ export function parseIntent(name: string, text: string): IntentNode {
 function acceptedDiff(v: Record<string, unknown>): AcceptedDiff[] {
   if (!v || typeof v.node !== "string" || typeof v.field !== "string" || typeof v.value !== "string") return [];
   if (v.op !== "add" && v.op !== "remove") return [];
-  return [{ node: v.node, field: v.field, ...(typeof v.unit === "string" ? { unit: v.unit } : {}), op: v.op, value: v.value, at: str(v.at) ?? "" }];
+  return [
+    {
+      node: v.node,
+      field: v.field,
+      ...(typeof v.unit === "string" ? { unit: v.unit } : {}),
+      op: v.op,
+      value: v.value,
+      at: str(v.at) ?? "",
+      ...(v.source === "agent" || v.source === "extractor" ? { source: v.source } : {}),
+      ...(typeof v.rationale === "string" ? { rationale: v.rationale } : {}),
+    },
+  ];
 }
 
 /**
@@ -87,7 +99,16 @@ export function recordAccepted(root: string, diffs: StagedDiff[], now = new Date
     const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
     const list = Array.isArray(meta.accepted_diffs) ? (meta.accepted_diffs as unknown[]) : [];
     for (const d of diffs.filter((x) => x.request === req)) {
-      list.push({ node: d.node, field: d.field, ...(d.unit !== undefined ? { unit: d.unit } : {}), op: d.op, value: d.value, at });
+      list.push({
+        node: d.node,
+        field: d.field,
+        ...(d.unit !== undefined ? { unit: d.unit } : {}),
+        op: d.op,
+        value: d.value,
+        at,
+        source: d.source,
+        ...(d.rationale ? { rationale: d.rationale } : {}),
+      });
     }
     meta.accepted_diffs = list;
     fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
@@ -349,13 +370,13 @@ export function setRequestStatus(root: string, id: string, status: "open" | "don
   return true;
 }
 
-/** Write `committed_at` into a request's frontmatter (Commit contract, SPEC §7.5). False for an unknown request. */
-export function setCommittedAt(root: string, id: string, at: Date): boolean {
+/** Merge fields into a request's frontmatter, e.g. `committed_at` (SPEC §7.5). False for an unknown request. */
+export function setRequestMeta(root: string, id: string, fields: Record<string, unknown>): boolean {
   const file = requestFile(root, id);
   if (!file) return false;
   const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
   if (!m) return false;
-  const meta = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), committed_at: at.toISOString() };
+  const meta = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), ...fields };
   fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
   return true;
 }

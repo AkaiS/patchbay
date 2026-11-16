@@ -8,10 +8,11 @@ import { readReverted, writeReverted } from "../topology/streams.ts";
 import { readUsage, usageTotals } from "../usage.ts";
 import { dropAgentDiffs, readAgentDiffs, relinkAgentDiffs } from "../agent-diffs.ts";
 import type { Discussions } from "../discussions.ts";
+import type { Builds } from "../builds.ts";
 import { readTestResults } from "../test-results.ts";
 import { acceptEnforcedBy, recordAccepted, relinkOrigins, requestExists, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
-import { commitContract, CommitRefused, isGitRepo } from "../git.ts";
+import { commitCode, commitContract, CommitRefused, isGitRepo } from "../git.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
 
@@ -134,6 +135,8 @@ export interface ServerOptions {
   setSummariesEnabled?: (enabled: boolean) => boolean;
   /** Discussions (SPEC §7.3). Without it, `/api/discussions*` returns 404. */
   discussions?: Discussions;
+  /** Builds (SPEC §7.5). Without it, `/api/builds*` and `/api/requests/commit-code` return 404. */
+  builds?: Builds;
 }
 
 /**
@@ -316,6 +319,51 @@ export function createServer(opts: ServerOptions): http.Server {
           if (!setActiveRequest(root, id)) return json(res, 404, { error: "unknown request" });
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
           json(res, 200, { ok: true });
+        });
+      }
+
+      const builds = opts.builds;
+      if (url.pathname === "/api/builds" && builds && req.method === "GET") {
+        return json(res, 200, { builds: builds.list() });
+      }
+      if (url.pathname === "/api/builds" && builds) {
+        return postJson(req, res, (body) => {
+          const { request } = (body ?? {}) as { request?: unknown };
+          if (typeof request !== "string") return json(res, 400, { error: "expected { request: string }" });
+          try {
+            // The build runs in the background; the UI follows it through `builds` events.
+            const { id, done } = builds.start(request);
+            void done.catch(() => {});
+            json(res, 200, { id });
+          } catch (err) {
+            json(res, 409, { error: (err as Error).message });
+          }
+        });
+      }
+      if (url.pathname === "/api/builds/stop" && builds) {
+        return postJson(req, res, (body) => {
+          const { id } = (body ?? {}) as { id?: unknown };
+          if (typeof id !== "string" || !builds.get(id)) return json(res, 404, { error: "unknown build" });
+          builds.stop(id);
+          json(res, 200, { ok: true });
+        });
+      }
+      if (url.pathname === "/api/requests/commit-code" && builds) {
+        return postJson(req, res, (body) => {
+          const { id } = (body ?? {}) as { id?: unknown };
+          if (typeof id !== "string") return json(res, 400, { error: "expected { id: string }" });
+          const build = builds.list().find((b) => b.request === id && b.state === "done");
+          if (!build) return json(res, 409, { error: "no finished build for this request" });
+          if (readGraph(root).drift.staged.some((d) => d.request === id)) return json(res, 409, { error: "accept or revert this request's staged diffs first" });
+          try {
+            const done = commitCode(root, id, build.edited);
+            void builds.remove(build.id);
+            opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+            json(res, 200, done);
+          } catch (err) {
+            if (err instanceof CommitRefused) return json(res, err.status, { error: err.message });
+            throw err;
+          }
         });
       }
 

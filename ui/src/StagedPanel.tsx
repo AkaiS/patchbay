@@ -1,6 +1,7 @@
-import { commitReady, uncommitted } from "../../src/commit.ts";
+import { buildGoal, commitReady, uncommitted } from "../../src/commit.ts";
 import type { Drift, StagedDiff } from "../../src/drift.ts";
-import type { ContractDoc, IntentNode } from "../../src/server/api.ts";
+import type { Build, ContractDoc, IntentNode } from "../../src/server/api.ts";
+import { BuildStatus, type BuildActions } from "./BuildStatus.tsx";
 import { useCanvas } from "./canvas-context.ts";
 import { diffLabel, diffTitle, RequestDot } from "./cards.tsx";
 
@@ -25,6 +26,8 @@ export interface StagedPanelProps {
   git: boolean;
   /** Commit contract for a request (SPEC §7.5). */
   commit(id: string): void;
+  builds: Build[];
+  buildActions: BuildActions;
   onClose(): void;
 }
 
@@ -272,7 +275,9 @@ export function StagedPanel(props: StagedPanelProps) {
   const proposed = props.intent.filter((n) => n.staged);
   // Requests with accepted, uncommitted work stay listed so they can be committed (SPEC §7.5).
   const toCommit = props.git ? [...props.requests.keys()].filter((id) => commitReady(props.intent, props.drift.staged, id)) : [];
-  const keys = [...new Set([...all.map(keyOf), ...proposed.map((n) => n.request ?? ""), ...toCommit])].sort((a, b) => {
+  // And requests with something to build, or a build to follow or commit.
+  const toBuild = props.git ? [...props.requests.keys()].filter((id) => buildGoal(props.intent, id).length > 0 || props.builds.some((b) => b.request === id)) : [];
+  const keys = [...new Set([...all.map(keyOf), ...proposed.map((n) => n.request ?? ""), ...toCommit, ...toBuild])].sort((a, b) => {
     if (a === b) return 0;
     if (a === "") return 1;
     if (b === "") return -1;
@@ -351,6 +356,9 @@ export function StagedPanel(props: StagedPanelProps) {
                     </button>
                   )}
                 </div>
+              )}
+              {key !== "" && props.git && (
+                <BuildStatus request={key} intent={props.intent} staged={props.drift.staged} builds={props.builds} actions={props.buildActions} />
               )}
               <IntentLines nodes={nodes} props={props} />
               <DiffSections staged={staged} broken={broken} props={props} />

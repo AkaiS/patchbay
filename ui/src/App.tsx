@@ -13,7 +13,8 @@ import {
 } from "@xyflow/react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Drift } from "../../src/drift.ts";
-import type { Discussion, DiscussionsPayload, GraphPayload, ServerEvent, SummaryAction, SummaryState } from "../../src/server/api.ts";
+import type { Build, BuildsPayload, Discussion, DiscussionsPayload, GraphPayload, ServerEvent, SummaryAction, SummaryState } from "../../src/server/api.ts";
+import type { BuildActions } from "./BuildStatus.tsx";
 import { DiscussionComposer, DiscussionPanel } from "./DiscussionPanel.tsx";
 import { CanvasContext, type CanvasCtx } from "./canvas-context.ts";
 import {
@@ -145,6 +146,17 @@ export function App() {
     [],
   );
   useEffect(() => void loadDiscussions(), [loadDiscussions]);
+  // Builds (SPEC §7.5): one per request, shown on the request in Staged and on the Intent tab.
+  const [builds, setBuilds] = useState<Build[]>([]);
+  const loadBuilds = useCallback(
+    () =>
+      fetch("/api/builds")
+        .then((r) => (r.ok ? (r.json() as Promise<BuildsPayload>) : { builds: [] }))
+        .then((p) => setBuilds(p.builds))
+        .catch(() => {}),
+    [],
+  );
+  useEffect(() => void loadBuilds(), [loadBuilds]);
   const discuss = useCallback((nodes: string[]) => setDisc({ window: true, open: null, draft: nodes }), []);
   const startDiscussion = (nodes: string[], text: string) =>
     fetch("/api/discussions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nodes, text }) })
@@ -202,10 +214,11 @@ export function App() {
         load();
       } else if (ev.type === "summaries") loadSoon();
       else if (ev.type === "discussions") void loadDiscussions();
+      else if (ev.type === "builds") void loadBuilds();
     };
     es.onerror = () => setStatus({ state: "offline" });
     return () => es.close();
-  }, [load, loadSoon, loadDiscussions]);
+  }, [load, loadSoon, loadDiscussions, loadBuilds]);
 
   const act = useCallback(
     (action: "accept" | "revert", ids: string[]) => {
@@ -233,6 +246,14 @@ export function App() {
   const setRequestStatus = useCallback((id: string, status: "open" | "done") => post("/api/requests/status", { id, status }), [post]);
   /** Commit contract (SPEC §7.5): commit a request's accepted contract files and its request file. */
   const commitContract = useCallback((id: string) => void post("/api/requests/commit", { id }).catch((e: Error) => setError(e.message)), [post]);
+  const buildActions = useMemo<BuildActions>(
+    () => ({
+      build: (request) => void post("/api/builds", { request }).then(loadBuilds).catch((e: Error) => setError(e.message)),
+      stop: (id) => void post("/api/builds/stop", { id }).then(loadBuilds).catch((e: Error) => setError(e.message)),
+      commitCode: (id) => void post("/api/requests/commit-code", { id }).then(loadBuilds).catch((e: Error) => setError(e.message)),
+    }),
+    [post, loadBuilds],
+  );
   /** Accept or revert staged Intent Nodes (SPEC §3.2). */
   const actIntent = useCallback(
     (action: "accept" | "revert", ids: string[]) => {
@@ -323,6 +344,8 @@ export function App() {
           discuss={discuss}
           link={(ids, request) => void post("/api/diffs/link", { ids, request }).catch((e: Error) => setError(e.message))}
           commit={commitContract}
+          builds={builds}
+          buildActions={buildActions}
         />
       </div>
       {layer === "intent" && (
@@ -332,6 +355,8 @@ export function App() {
             setActive={setActiveRequest}
             setStatus={setRequestStatus}
             commit={commitContract}
+            builds={builds}
+            buildActions={buildActions}
             actIntent={actIntent}
             actDiffs={act}
             target={intentTarget}
@@ -580,10 +605,14 @@ function ContractCanvas({
   discuss,
   link,
   commit,
+  builds,
+  buildActions,
 }: {
   graph: GraphPayload;
   /** Commit contract for a request (SPEC §7.5). */
   commit: (id: string) => void;
+  builds: Build[];
+  buildActions: BuildActions;
   /** Link staged diffs to another request, or to none. */
   link: (ids: string[], request: string | null) => void;
   showIntent: (id: string) => void;
@@ -1274,6 +1303,8 @@ function ContractCanvas({
             activeRequest={graph.activeRequest}
             git={graph.git}
             commit={commit}
+            builds={builds}
+            buildActions={buildActions}
             onClose={() => setDrawer(null)}
           />
         )}
