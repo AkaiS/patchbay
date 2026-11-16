@@ -1,0 +1,25 @@
+import type { AcceptedDiff, IntentNode } from "./server/api.ts";
+
+/**
+ * Commit contract (SPEC §7.5, step 1). A request's accepted diffs and the Intent Nodes
+ * accepted under it are uncommitted until the request's `committed_at`. Pure, so the UI
+ * uses it too; the git side is in `git.ts`.
+ */
+
+/** Accepted diffs and Intent Nodes of a request that are newer than its last Commit contract. */
+export function uncommitted(nodes: IntentNode[], request: string): { diffs: AcceptedDiff[]; nodes: IntentNode[] } {
+  const req = nodes.find((n) => n.id === request && n.kind === "request");
+  if (!req) return { diffs: [], nodes: [] };
+  const since = req.committedAt ?? "";
+  return {
+    diffs: (req.acceptedDiffs ?? []).filter((d) => d.at > since),
+    nodes: nodes.filter((n) => n.request === request && !n.staged && n.accepted !== undefined && n.accepted > since),
+  };
+}
+
+/** True when a request has something uncommitted and nothing linked to it is still staged. */
+export function commitReady(nodes: IntentNode[], staged: { request?: string | null }[], request: string): boolean {
+  const u = uncommitted(nodes, request);
+  if (u.diffs.length + u.nodes.length === 0) return false;
+  return !staged.some((d) => d.request === request) && !nodes.some((n) => n.staged && n.request === request);
+}

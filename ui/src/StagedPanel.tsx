@@ -1,3 +1,4 @@
+import { commitReady, uncommitted } from "../../src/commit.ts";
 import type { Drift, StagedDiff } from "../../src/drift.ts";
 import type { ContractDoc, IntentNode } from "../../src/server/api.ts";
 import { useCanvas } from "./canvas-context.ts";
@@ -20,7 +21,33 @@ export interface StagedPanelProps {
   /** Every Intent Node; the staged ones are listed under the request that wrote them. */
   intent: IntentNode[];
   actIntent(action: "accept" | "revert", ids: string[]): void;
+  /** Whether the repo is a git work tree; without it there is no Commit contract. */
+  git: boolean;
+  /** Commit contract for a request (SPEC §7.5). */
+  commit(id: string): void;
   onClose(): void;
+}
+
+/**
+ * Commit contract (SPEC §7.5, step 1). Shown while a request has accepted diffs or Intent
+ * Nodes that are not committed: "Commit contract" once nothing linked to it is staged,
+ * "Commit now" before that.
+ */
+export function CommitButton({ request, intent, staged, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; commit(id: string): void }) {
+  const u = uncommitted(intent, request);
+  const n = u.diffs.length + u.nodes.length;
+  if (n === 0) return null;
+  const ready = commitReady(intent, staged, request);
+  const what = [u.diffs.length > 0 && `${u.diffs.length} accepted diffs`, u.nodes.length > 0 && `${u.nodes.length} Intent Nodes`].filter(Boolean).join(" and ");
+  return (
+    <button
+      className={ready ? "commit-btn" : "ghost"}
+      onClick={() => commit(request)}
+      title={`git commit the contract files of ${what}, and the request file. Code and other changes are left out.${ready ? "" : " Diffs still staged for this request are not included."}`}
+    >
+      {ready ? "Commit contract" : "Commit now"}
+    </button>
+  );
 }
 
 /** Proposed Intent Nodes from one request: accept keeps the file, revert deletes it. */
@@ -243,7 +270,9 @@ export function StagedPanel(props: StagedPanelProps) {
   const all = [...props.drift.staged, ...props.drift.broken];
   const keyOf = (d: StagedDiff) => d.request ?? "";
   const proposed = props.intent.filter((n) => n.staged);
-  const keys = [...new Set([...all.map(keyOf), ...proposed.map((n) => n.request ?? "")])].sort((a, b) => {
+  // Requests with accepted, uncommitted work stay listed so they can be committed (SPEC §7.5).
+  const toCommit = props.git ? [...props.requests.keys()].filter((id) => commitReady(props.intent, props.drift.staged, id)) : [];
+  const keys = [...new Set([...all.map(keyOf), ...proposed.map((n) => n.request ?? ""), ...toCommit])].sort((a, b) => {
     if (a === b) return 0;
     if (a === "") return 1;
     if (b === "") return -1;
@@ -292,6 +321,7 @@ export function StagedPanel(props: StagedPanelProps) {
                     )}{" "}
                     <span className="muted">· {staged.length + broken.length + nodes.length}</span>
                   </span>
+                  {key !== "" && props.git && <CommitButton request={key} intent={props.intent} staged={props.drift.staged} commit={props.commit} />}
                   {staged.length + broken.length > 0 && (
                     <LinkSelect
                       from={key}

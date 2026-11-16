@@ -231,6 +231,8 @@ export function App() {
   const startRequest = useCallback((title: string, text: string) => post("/api/requests", { title, text }), [post]);
   const setActiveRequest = useCallback((id: string | null) => post("/api/requests/active", { id }), [post]);
   const setRequestStatus = useCallback((id: string, status: "open" | "done") => post("/api/requests/status", { id, status }), [post]);
+  /** Commit contract (SPEC §7.5): commit a request's accepted contract files and its request file. */
+  const commitContract = useCallback((id: string) => void post("/api/requests/commit", { id }).catch((e: Error) => setError(e.message)), [post]);
   /** Accept or revert staged Intent Nodes (SPEC §3.2). */
   const actIntent = useCallback(
     (action: "accept" | "revert", ids: string[]) => {
@@ -320,6 +322,7 @@ export function App() {
           target={contractTarget}
           discuss={discuss}
           link={(ids, request) => void post("/api/diffs/link", { ids, request }).catch((e: Error) => setError(e.message))}
+          commit={commitContract}
         />
       </div>
       {layer === "intent" && (
@@ -328,6 +331,7 @@ export function App() {
             graph={graph}
             setActive={setActiveRequest}
             setStatus={setRequestStatus}
+            commit={commitContract}
             actIntent={actIntent}
             actDiffs={act}
             target={intentTarget}
@@ -575,8 +579,11 @@ function ContractCanvas({
   target,
   discuss,
   link,
+  commit,
 }: {
   graph: GraphPayload;
+  /** Commit contract for a request (SPEC §7.5). */
+  commit: (id: string) => void;
   /** Link staged diffs to another request, or to none. */
   link: (ids: string[], request: string | null) => void;
   showIntent: (id: string) => void;
@@ -1265,6 +1272,8 @@ function ContractCanvas({
             actIntent={actIntent}
             requests={new Map(graph.intent.filter((n) => n.kind === "request").map((n) => [n.id, n]))}
             activeRequest={graph.activeRequest}
+            git={graph.git}
+            commit={commit}
             onClose={() => setDrawer(null)}
           />
         )}

@@ -99,6 +99,8 @@ export interface GraphPayload {
   activeRequest: string | null;
   /** The last `patchbay test` run, or null if it never ran (SPEC §6). */
   testResults: TestResults | null;
+  /** True when the repo is in a git work tree, so Commit contract can run (SPEC §7.5). */
+  git: boolean;
 }
 
 export type TestStatus = "passed" | "failed" | "skipped";
@@ -160,6 +162,8 @@ export interface IntentNode {
   acceptedDiffs?: AcceptedDiff[];
   /** ISO time, for requests. */
   created?: string;
+  /** Requests only: ISO time of the last Commit contract (SPEC §7.5). Diffs accepted after it are uncommitted. */
+  committedAt?: string;
 }
 
 /** Body of `POST /api/requests`: start a request and make it active. */

@@ -11,6 +11,7 @@ import type { Discussions } from "../discussions.ts";
 import { readTestResults } from "../test-results.ts";
 import { acceptEnforcedBy, recordAccepted, relinkOrigins, requestExists, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
+import { commitContract, CommitRefused, isGitRepo } from "../git.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
 
@@ -58,6 +59,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
     intentErrors: intent.errors,
     activeRequest: activeRequest(root),
     testResults: readTestResults(root),
+    git: isGitRepo(root),
   };
 }
 
@@ -314,6 +316,21 @@ export function createServer(opts: ServerOptions): http.Server {
           if (!setActiveRequest(root, id)) return json(res, 404, { error: "unknown request" });
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
           json(res, 200, { ok: true });
+        });
+      }
+
+      if (url.pathname === "/api/requests/commit") {
+        return postJson(req, res, (body) => {
+          const { id } = (body ?? {}) as { id?: unknown };
+          if (typeof id !== "string") return json(res, 400, { error: "expected { id: string }" });
+          try {
+            const done = commitContract(root, id);
+            opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+            json(res, 200, done);
+          } catch (err) {
+            if (err instanceof CommitRefused) return json(res, err.status, { error: err.message });
+            throw err;
+          }
         });
       }
 

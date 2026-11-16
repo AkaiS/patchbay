@@ -397,7 +397,7 @@ Work in Patchbay is contract-first: a request's contract is accepted, then commi
 - Intent Nodes accepted under the request,
 - the request file itself.
 
-Code files and every other change in the working tree are left out. The commit hash is appended to the request's `commits` list in its frontmatter, and `accepted_diffs` entries up to that point count as committed. A repo that is not a git repository shows no Commit contract button. A contract file also holds `[derived]` fields, so the commit carries whatever the extractor last wrote there.
+Code files and every other change in the working tree are left out. Before committing, Patchbay writes `committed_at: <time>` into the request's frontmatter, so the commit carries it (the request file cannot hold its own commit hash; `git log` on the file gives it). Diffs in `accepted_diffs` and Intent Nodes accepted under the request after that time are uncommitted. Committing uses `git commit --only`, so files already in the git index stay out too; if git fails, the request file is put back as it was. A repo that is not a git repository shows no Commit contract button. A contract file also holds `[derived]` fields, so the commit carries whatever the extractor last wrote there.
 
 **2. Build.** After a commit, the request shows **Build** when any of the committed diffs needs code: one with `source: "agent"` (proposed by an agent, e.g. from a Discussion's Resolve). A request whose accepted diffs are all extractor drift needs no build, because the code already matches; it shows no Build button. Build starts a code-change task.
 

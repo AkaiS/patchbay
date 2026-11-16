@@ -60,6 +60,7 @@ export function parseIntent(name: string, text: string): IntentNode {
     accepted: str(meta.accepted),
     status: meta.status === "done" ? "done" : kind === "request" ? "open" : undefined,
     created: str(meta.created),
+    committedAt: str(meta.committed_at),
     ...(Array.isArray(meta.accepted_diffs) ? { acceptedDiffs: (meta.accepted_diffs as Record<string, unknown>[]).flatMap(acceptedDiff) } : {}),
   };
 }
@@ -345,6 +346,17 @@ export function setRequestStatus(root: string, id: string, status: "open" | "don
   const meta = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), status };
   fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
   if (status === "done" && activeRequest(root) === id) setActiveRequest(root, null);
+  return true;
+}
+
+/** Write `committed_at` into a request's frontmatter (Commit contract, SPEC §7.5). False for an unknown request. */
+export function setCommittedAt(root: string, id: string, at: Date): boolean {
+  const file = requestFile(root, id);
+  if (!file) return false;
+  const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
+  if (!m) return false;
+  const meta = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), committed_at: at.toISOString() };
+  fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
   return true;
 }
 
