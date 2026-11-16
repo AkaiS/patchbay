@@ -7,7 +7,7 @@ id = "src-discussions"
 source = "src/discussions.ts"
 title = ""
 intent = []
-exports_declared = [ "class Discussions", "const DISCUSSION_MODEL: \"claude-opus-5-5\"", "const DISCUSSION_PROMPT: \"You discuss one part of a TypeScript codebase with its developer inside Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declared and actual side effects…", "const RESOLVE_PROMPT: \"The developer pressed Resolve. Turn what this discussion decided into proposals:\\n- stage_diff for each change to an authored field of a bound node (effects_declared, intent, invariants), with a rat…", "discussionsDir(root: string): string", "interface Discussion", "interface DiscussionMessage", "interface DiscussionsOptions", "type DiscussionState" ]
+exports_declared = [ "class Discussions", "const DISCUSSION_MODEL: \"claude-opus-5-5\"", "const DISCUSSION_PROMPT: \"You discuss one part of a TypeScript codebase with its developer inside Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declared and actual side effects…", "const RESOLVE_PROMPT: \"The developer pressed Resolve. Turn what this discussion decided into proposals:\\n- stage_diff for each change to an authored field of a node the discussion was about (effects_declared, intent, inva…", "discussionsDir(root: string): string", "interface Discussion", "interface DiscussionMessage", "interface DiscussionsOptions", "type DiscussionState" ]
 invariants = []
 
 [effects_declared]
@@ -24,8 +24,8 @@ imports = [ "src/intent.ts", "src/mcp/server.ts", "src/mcp/tools.ts", "src/serve
 external_imports = [ "@anthropic-ai/claude-agent-sdk", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
-tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them", "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:98e443b5f4dfa8df3fd6b3cb4f03159ae58253f076a7fba9d076623ed55fd536"
+tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them", "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > discusses the whole project when no nodes are bound", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
+source_hash = "sha256:993b73ed34e02d23c06ed1fedbffc6c88ac8ea099610d6199790e51e73f4b136"
 
 [[derived.functions]]
 name = "discussionsDir"
@@ -402,14 +402,14 @@ path = [ "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussio
 [[derived.functions]]
 name = "Discussions.start"
 exported = true
-line = 120
-end_line = 144
+line = 123
+end_line = 147
 signature = "(nodes: string[], text: string): { id: string; done: Promise<void>; }"
 returns = "{ id: string; done: Promise<void>; }"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 calls = [ "src/discussions.ts#Discussions.save", "src/discussions.ts#Discussions.turn", "src/discussions.ts#now", "src/discussions.ts#readTools", "src/discussions.ts#titleOf", "src/mcp/tools.ts#patchbayTools" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:9c9712bc501c78e5"
+source_hash = "sha256:6df4079350c004c9"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -431,7 +431,7 @@ path = [ "src/discussions.ts#Discussions.start", "src/discussions.ts#Discussions
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/discussions.ts#Discussions.start", "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:230" ]
+path = [ "src/discussions.ts#Discussions.start", "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:233" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -443,7 +443,7 @@ path = [ "src/discussions.ts#Discussions.start", "src/discussions.ts#now", "new 
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:127" ]
+path = [ "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:129" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -458,8 +458,8 @@ optional = false
 [[derived.functions]]
 name = "Discussions.say"
 exported = true
-line = 147
-end_line = 155
+line = 150
+end_line = 158
 signature = "(id: string, text: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -487,7 +487,7 @@ path = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.s
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:230" ]
+path = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:233" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -500,8 +500,8 @@ path = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#now", "new Da
 [[derived.functions]]
 name = "Discussions.resolve"
 exported = true
-line = 161
-end_line = 181
+line = 164
+end_line = 184
 signature = "(id: string): Promise<{ ok: boolean; error?: string; }>"
 returns = "Promise<{ ok: boolean; error?: string; }>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -524,7 +524,7 @@ path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussio
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:230" ]
+path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:233" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -532,7 +532,7 @@ path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussio
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:188" ]
+path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:191" ]
 
 [[derived.functions.return_fields]]
 name = "ok"
@@ -547,14 +547,14 @@ optional = true
 [[derived.functions]]
 name = "Discussions.writeRequest"
 exported = false
-line = 184
-end_line = 189
+line = 187
+end_line = 192
 signature = "(d: Discussion): string"
 returns = "string"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/intent.ts#readIntent", "src/intent.ts#writeRequest" ]
 called_by = [ "src/discussions.ts#Discussions.resolve" ]
-source_hash = "sha256:a92ea24abf3e6894"
+source_hash = "sha256:b0e9e87d24f9f329"
 
 [[derived.functions.params]]
 name = "d"
@@ -616,13 +616,13 @@ path = [ "src/discussions.ts#Discussions.writeRequest", "src/intent.ts#writeRequ
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:188" ]
+path = [ "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:191" ]
 
 [[derived.functions]]
 name = "Discussions.clear"
 exported = true
-line = 192
-end_line = 197
+line = 195
+end_line = 200
 signature = "(id: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write" ]
@@ -641,13 +641,13 @@ path = [ "src/discussions.ts#Discussions.clear", "src/discussions.ts#Discussions
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.clear", "src/discussions.ts#Discussions.remove", "fs.rmSync() at src/discussions.ts:207" ]
+path = [ "src/discussions.ts#Discussions.clear", "src/discussions.ts#Discussions.remove", "fs.rmSync() at src/discussions.ts:210" ]
 
 [[derived.functions]]
 name = "Discussions.need"
 exported = false
-line = 199
-end_line = 204
+line = 202
+end_line = 207
 signature = "(id: string): Discussion"
 returns = "Discussion"
 side_effects = [ "fs_read" ]
@@ -712,8 +712,8 @@ optional = false
 [[derived.functions]]
 name = "Discussions.remove"
 exported = false
-line = 206
-end_line = 212
+line = 209
+end_line = 215
 signature = "(d: Discussion): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_write" ]
@@ -773,13 +773,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.remove", "fs.rmSync() at src/discussions.ts:207" ]
+path = [ "src/discussions.ts#Discussions.remove", "fs.rmSync() at src/discussions.ts:210" ]
 
 [[derived.functions]]
 name = "Discussions.options"
 exported = false
-line = 214
-end_line = 232
+line = 217
+end_line = 235
 signature = "(d: Discussion, include: (t: PatchbayTool) => boolean, abort: AbortController): Options"
 returns = "Options"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -857,7 +857,7 @@ path = [ "src/discussions.ts#Discussions.options", "src/mcp/tools.ts#patchbayToo
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:230" ]
+path = [ "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:233" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -945,8 +945,8 @@ optional = true
 [[derived.functions]]
 name = "Discussions.turn"
 exported = false
-line = 234
-end_line = 273
+line = 237
+end_line = 276
 signature = "(id: string, prompt: string, include: (t: PatchbayTool) => boolean): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -979,7 +979,7 @@ path = [ "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:230" ]
+path = [ "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:233" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1022,7 +1022,7 @@ signature = "\"You discuss one part of a TypeScript codebase with its developer 
 [[derived.exports]]
 name = "RESOLVE_PROMPT"
 kind = "const"
-signature = "\"The developer pressed Resolve. Turn what this discussion decided into proposals:\\n- stage_diff for each change to an authored field of a bound node (effects_declared, intent, invariants), with a rat…"
+signature = "\"The developer pressed Resolve. Turn what this discussion decided into proposals:\\n- stage_diff for each change to an authored field of a node the discussion was about (effects_declared, intent, inva…"
 
 [[derived.exports]]
 name = "DiscussionsOptions"

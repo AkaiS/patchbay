@@ -136,7 +136,7 @@ path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/cli.ts#serve", "src/server/server.ts#createServer", "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:127" ]
+path = [ "src/cli.ts#serve", "src/server/server.ts#createServer", "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:129" ]
 
 [[derived.functions]]
 name = "intent"
