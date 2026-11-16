@@ -240,7 +240,8 @@ I can see this being pretty intensive on someone's usage, so I want it to be som
 - **Active request.** At most one request is active per repo, stored in `.topology/.streams/active-request.json` (not committed: it is one person's working state). Whoever makes the change sets it: the agent with `patchbay request start <title> --text <the user's words>`, or the user from the top bar. `patchbay request stop` clears it; `patchbay request done` marks the request done and clears it.
 - **Linking diffs.** Drift diffs are recomputed from the code, so nothing in them says why they happened. When the server first sees a drift diff id, it records the active request for it, or null when none is active, in `.topology/.streams/diff-origins.json`. A diff keeps that link until it is gone (accepted, or the code changed back); if the same drift comes back later, it is linked to whatever is active then. Starting a request never claims diffs that were already staged.
 - **Showing it.** The Staged list groups diffs by request: the active request first, then the others newest first, then "Not linked to a request". The top bar shows the active request, with ✕ to stop it, or "+ Request", which opens a form over the current tab. The Intent tab lists requests with how many staged diffs and which files each one has.
-- Open: promoting a request to a ticket or an ADR, and linking a request to Contract Nodes once its diffs are accepted (accepted diffs leave no record today).
+- **Accepted diffs.** Accept records each diff in the request's `accepted_diffs` (§4.1), which names the Contract Node it changed.
+- Open: promoting a request to a ticket or an ADR.
 
 ### 3.3 Data Nodes (layer `data`)
 
@@ -388,13 +389,38 @@ Background task with a goal and target nodes. Writes results only through `stage
 
 ### 7.5 Code changes (top-down)
 
-Accepting a staged diff on a Contract Node's authored field may start a code-change task. Context: the module source, the bound and neighbor Contract Nodes, imported type definitions. The task is complete only when:
+Work in Patchbay is contract-first: a request's contract is accepted, then committed, then built. Accept never edits code. Each of the three steps is started by the user.
+
+**1. Commit contract.** A request is ready to commit when it has no staged diffs left (every diff linked to it is accepted or reverted) and has accepted diffs that are not yet committed. Its group in the Staged panel and its card on the Intent tab then show **Commit contract**; "Commit now" commits earlier, while diffs are still staged. Committing runs `git add` on exactly these files, then `git commit -m "Contract: <request title>"`:
+
+- the contract files named by the request's uncommitted `accepted_diffs`,
+- Intent Nodes accepted under the request,
+- the request file itself.
+
+Code files and every other change in the working tree are left out. The commit hash is appended to the request's `commits` list in its frontmatter, and `accepted_diffs` entries up to that point count as committed. A repo that is not a git repository shows no Commit contract button. A contract file also holds `[derived]` fields, so the commit carries whatever the extractor last wrote there.
+
+**2. Build.** After a commit, the request shows **Build** when any of the committed diffs needs code: one with `source: "agent"` (proposed by an agent, e.g. from a Discussion's Resolve). A request whose accepted diffs are all extractor drift needs no build, because the code already matches; it shows no Build button. Build starts a code-change task.
+
+**The code-change task** is an Agent SDK `query()` on the user's Claude Code login (model `claude-opus-5-5`), run in the background. Each task is model calls on the user's usage, so it starts only from Build.
+
+- Goal: make the code match the request's committed agent diffs. The prompt carries the request's words, those diffs, `read_node` of each node they change, the bound and neighbor Contract Nodes, and the imported type definitions.
+- Tools: the read-only tools of §7.2, `stage_diff`, and file edits under the repo root. It cannot edit `.topology/`: it changes a contract only by staging a diff.
+- New drift caused by its edits is linked to the request (§3.2.1 Linking diffs), so it shows under the same request in the Staged panel.
+- The task is listed with Discussions in the Discussions window (§7.3), with states `running`, `checking`, `done` and `error`. Its transcript is stored in `.topology/.streams/builds/<id>.json`.
+
+The task is complete only when Patchbay itself (not the agent) checks that:
 
 1. `typecheck()` passes,
 2. linked tests pass,
-3. the extractor's re-run shows no drift for that node.
+3. the extractor's re-run shows no drift for the nodes the committed diffs change.
 
-If the agent cannot satisfy the contract (e.g. needs an undeclared side effect), it stages a diff proposing either a change to `effects_declared` or a split into two modules.
+A failed check is sent back to the agent as the next turn, with the failing output, at most 3 times; after that the task stops in `error` and keeps its edits. If the agent cannot satisfy the contract (e.g. needs an undeclared side effect), it stages a diff proposing either a change to `effects_declared` or a split into two modules, and stops; the request then has staged diffs again and returns to step 1.
+
+**3. Commit code.** A `done` task leaves its edits uncommitted for the user to review. The request then shows **Commit code**, which commits the files the task edited and the `.topology` changes their drift caused, with the message "<request title>". The request is marked done after this commit.
+
+API: `POST /api/requests/commit` with `{ "id" }` (step 1), `POST /api/builds` with `{ "request" }` (step 2), `GET /api/builds`, `POST /api/builds/stop` with `{ "id" }`, and `POST /api/requests/commit-code` with `{ "id" }` (step 3). A `builds` server event announces each change.
+
+Open: the shell commands the task may run besides typecheck and tests; whether one request can have more than one build.
 
 ## 8. CLI and on-disk footprint
 
@@ -433,7 +459,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
    **(Done 2026-11-12)** **Purposes** as summarized fields (§3.1.2), written through the Agent SDK. Deviates from rev 2 (§11). Known issues: an eval comparing Opus 5.5, Sonnet 5.5 and Haiku 5.5 was run with subagents and judged not representative, so the model choice is not measured.
 4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards. Done 2026-11-12: Intent Nodes are read and listed, and requests group staged diffs (§3.2.1). Nodes can stand for existing docs (`source`); this repo's `SPEC.md` is `prd-patchbay`. Intent Nodes nest by `parent` and `section`, and new ones are staged (§3.2). `enforced_by` drift (§5.4). `patchbay test` and test results on file cards and invariants (§6). Cross-layer badges between the Contract and Intent tabs (§4.1), on file and folder cards. The Intent tab as a canvas, beside the list (§4.1). Step 4 is done.
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server. MCP server done 2026-11-13 (§7.2): read tools, `stage_diff` for `effects_declared`, `intent` and `invariants`, `add_intent`, requests; `patchbay mcp` over stdio. Discussions done 2026-11-13 (§7.3), tested with a stubbed `query` only: no real agent turn has run yet. Step 5 is done.
-6. **Top-down code changes** gated by §7.5.
+6. **Top-down code changes** (§7.5): Commit contract, Build, Commit code. Commit contract first; it needs no model calls.
 7. **Async Workers, Data tab.**
 
 Steps 1–3 answer the question "do these cards help the user understand a repo?" before any agent work is built.
