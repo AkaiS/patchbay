@@ -1,0 +1,83 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-keys"
+source = "ui/src/keys.ts"
+title = ""
+intent = []
+exports_declared = [ "onEnterSend(send: () => void): (e: KeyboardEvent<Element>) => void", "sendsOnEnter(e: { key: string; shiftKey: boolean; isComposing: boolean; }): boolean" ]
+invariants = []
+
+[effects_declared]
+[derived]
+uses = []
+imports = []
+external_imports = [ "react" ]
+side_effects = []
+state_types = []
+tests = [ "test/keys.test.ts > Discussion text boxes > send on Enter, add a line on Shift+Enter, and let an input method confirm its text" ]
+source_hash = "sha256:b6fad61854b9c6ea36fcf72f5a1a319cdf9571d8575bac1edaa9d54893935d71"
+
+[[derived.functions]]
+name = "sendsOnEnter"
+exported = true
+line = 8
+end_line = 10
+signature = "(e: { key: string; shiftKey: boolean; isComposing: boolean; }): boolean"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/keys.ts#onEnterSend" ]
+source_hash = "sha256:76068f7e840614f2"
+
+[[derived.functions.params]]
+name = "e"
+type = "{ key: string; shiftKey: boolean; isComposing: boolean; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "key"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "shiftKey"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "isComposing"
+type = "boolean"
+optional = false
+
+[[derived.functions]]
+name = "onEnterSend"
+exported = true
+line = 13
+end_line = 19
+signature = "(send: () => void): (e: KeyboardEvent) => void"
+returns = "(e: KeyboardEvent) => void"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/keys.ts#sendsOnEnter" ]
+called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript" ]
+source_hash = "sha256:3db058c8bb5fb081"
+
+[[derived.functions.params]]
+name = "send"
+type = "() => void"
+optional = false
+
+[[derived.exports]]
+name = "sendsOnEnter"
+kind = "function"
+signature = "(e: { key: string; shiftKey: boolean; isComposing: boolean; }): boolean"
+
+[[derived.exports]]
+name = "onEnterSend"
+kind = "function"
+signature = "(send: () => void): (e: KeyboardEvent<Element>) => void"
+

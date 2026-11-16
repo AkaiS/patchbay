@@ -202,6 +202,11 @@
       "source": "ui/src/IntentLayer.tsx"
     },
     {
+      "id": "ui-src-keys",
+      "layer": "contract",
+      "source": "ui/src/keys.ts"
+    },
+    {
       "id": "ui-src-layout",
       "layer": "contract",
       "source": "ui/src/layout.ts"
@@ -905,6 +910,12 @@
       "from": "ui-src-discussionpanel",
       "to": "src-server-api",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-discussionpanel",
+      "to": "ui-src-keys",
+      "type_only": false
     },
     {
       "kind": "imports",

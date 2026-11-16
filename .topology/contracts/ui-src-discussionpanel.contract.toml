@@ -7,31 +7,161 @@ id = "ui-src-discussionpanel"
 source = "ui/src/DiscussionPanel.tsx"
 title = ""
 intent = []
-exports_declared = [ "DiscussionPanel(props: DiscussionPanelProps): Element", "interface DiscussionPanelProps" ]
+exports_declared = [ "DiscussionComposer(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id: string, text: string): Promise<void>; detach(): void; expand(): void; }): Eleme…", "DiscussionPanel(props: DiscussionPanelProps): Element", "interface DiscussionPanelProps" ]
 invariants = []
 
 [effects_declared]
 [derived]
-uses = [ "src/server/api.ts#Discussion", "src/server/api.ts#GraphPayload" ]
-imports = [ "src/server/api.ts" ]
+uses = [ "src/server/api.ts#Discussion", "src/server/api.ts#GraphPayload", "ui/src/keys.ts#onEnterSend" ]
+imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:536483fdf788cbb0c6d391978e6d07b814b5bc576f35a8c98a3f980b9cfa372d"
+source_hash = "sha256:23bd96f575d7f8dd81d33a05b06aa3d3bcedf41fc3feb43f086c51ffa855e07d"
+
+[[derived.functions]]
+name = "clamp"
+exported = false
+line = 34
+end_line = 38
+signature = "(b: Box): Box"
+returns = "Box"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/DiscussionPanel.tsx#initialBox" ]
+source_hash = "sha256:184031fa83efcbb0"
+
+[[derived.functions.params]]
+name = "b"
+type = "Box"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "x"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "y"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "w"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "h"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "x"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "y"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "w"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "h"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "initialBox"
+exported = false
+line = 40
+end_line = 49
+signature = "(): Box"
+params = []
+returns = "Box"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/DiscussionPanel.tsx#clamp" ]
+called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
+source_hash = "sha256:f56ac44fed0b6a1b"
+
+[[derived.functions.return_fields]]
+name = "x"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "y"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "w"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "h"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "saveBox"
+exported = false
+line = 51
+end_line = 57
+signature = "(b: Box): void"
+returns = "void"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
+source_hash = "sha256:41db19d5831e8c63"
+
+[[derived.functions.params]]
+name = "b"
+type = "Box"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "x"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "y"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "w"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "h"
+type = "number"
+optional = false
 
 [[derived.functions]]
 name = "DiscussionPanel"
 exported = true
-line = 31
-end_line = 92
+line = 65
+end_line = 170
 signature = "(props: DiscussionPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript" ]
+calls = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript", "ui/src/DiscussionPanel.tsx#clamp", "ui/src/DiscussionPanel.tsx#initialBox", "ui/src/DiscussionPanel.tsx#saveBox" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:b716a0a377f27fc8"
+source_hash = "sha256:d5f6289d6cdea813"
 
 [[derived.functions.params]]
 name = "props"
@@ -65,6 +195,11 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "onClose"
+type = "() => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "newProject"
 type = "() => void"
 optional = false
 
@@ -104,17 +239,123 @@ type = "string | null"
 optional = false
 
 [[derived.functions]]
-name = "NewDiscussion"
+name = "About"
 exported = false
-line = 96
-end_line = 134
-signature = "({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }): import(\"/User…"
+line = 174
+end_line = 181
+signature = "({ nodes, NodeChip }: { nodes: string[]; NodeChip: Chip; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
+called_by = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript" ]
+source_hash = "sha256:e9157aa3744e0a3b"
+
+[[derived.functions.params]]
+name = "{ nodes, NodeChip }"
+type = "{ nodes: string[]; NodeChip: Chip; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "nodes"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "NodeChip"
+type = "Chip"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "DiscussionComposer"
+exported = true
+line = 188
+end_line = 245
+signature = "(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id:…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/keys.ts#onEnterSend" ]
+called_by = [ "ui/src/App.tsx#App" ]
+source_hash = "sha256:f2226ce90f110057"
+
+[[derived.functions.params]]
+name = "props"
+type = "{ target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id: string,…"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "target"
+type = "Discussion | undefined"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "running"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "start"
+type = "(nodes: string[], text: string) => Promise<void>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "say"
+type = "(id: string, text: string) => Promise<void>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "detach"
+type = "() => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "expand"
+type = "() => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "NewDiscussion"
+exported = false
+line = 247
+end_line = 280
+signature = "({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }): import(\"/User…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:d7aea1346790c6cd"
+source_hash = "sha256:b43303ae9d3087dd"
 
 [[derived.functions.params]]
 name = "{ nodes, NodeChip, start }"
@@ -154,15 +395,15 @@ optional = false
 [[derived.functions]]
 name = "Transcript"
 exported = false
-line = 136
-end_line = 214
+line = 282
+end_line = 355
 signature = "({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; }): import(\"/Users/akaisengho…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = []
+calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:8f1e542076b27070"
+source_hash = "sha256:f50503679ffc6693"
 
 [[derived.functions.params]]
 name = "{ d, NodeChip, act }"
@@ -203,6 +444,11 @@ optional = false
 name = "DiscussionPanel"
 kind = "function"
 signature = "(props: DiscussionPanelProps): Element"
+
+[[derived.exports]]
+name = "DiscussionComposer"
+kind = "function"
+signature = "(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id: string, text: string): Promise<void>; detach(): void; expand(): void; }): Eleme…"
 
 [[derived.exports]]
 name = "DiscussionPanelProps"
