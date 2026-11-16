@@ -849,7 +849,8 @@ function ContractCanvas({
   /** Apply a new expanded set, keeping cards in place where possible. */
   const changeExpanded = (expanded: Set<string>, mode: "expand" | "collapse", path: string) => {
     let next: View;
-    let focusKeys: string[];
+    // Expand frames the new cards; collapse leaves the camera where it is.
+    let focusKeys: string[] | null = null;
     if (mode === "expand") {
       const step = expandStep(view, path);
       next = step.view;
@@ -862,11 +863,10 @@ function ContractCanvas({
         ? collapseInPlace(view.positions, sizeOf, frames.get(path)!, dirKey(path), kept)
         : undefined;
       next = positions && after.every((k) => positions.has(k)) ? makeView(expanded, positions) : fullLayout(expanded);
-      focusKeys = [dirKey(path)];
     }
     setHovered(null);
     setView(next);
-    setFocus(focusKeys);
+    if (focusKeys) setFocus(focusKeys);
   };
 
   /** Open every folder down to a contract's card, then select and frame it. */
