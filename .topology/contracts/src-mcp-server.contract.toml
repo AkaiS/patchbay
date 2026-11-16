@@ -81,7 +81,7 @@ returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "src/discussions.ts#Discussions.options" ]
+called_by = [ "src/builds.ts#Builds.options", "src/discussions.ts#Discussions.options" ]
 source_hash = "sha256:956f5726991126f1"
 
 [[derived.functions.params]]
@@ -98,7 +98,7 @@ signature = "(root: string, include?: (t: PatchbayTool) => boolean, opts?: ToolO
 returns = "McpSdkServerConfigWithInstance"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/mcp/server.ts#textResult", "src/mcp/tools.ts#patchbayTools" ]
-called_by = [ "src/discussions.ts#Discussions.options" ]
+called_by = [ "src/builds.ts#Builds.options", "src/discussions.ts#Discussions.options" ]
 source_hash = "sha256:ffd247f65c9b02e1"
 
 [[derived.functions.params]]
@@ -123,15 +123,15 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:354" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:387" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:346" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:368" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/mcp/tools.ts#run", "child.stdout.on() at src/mcp/tools.ts:104" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -156,15 +156,15 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:354" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:387" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:346" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:368" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/mcp/tools.ts#run", "child.stdout.on() at src/mcp/tools.ts:104" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"

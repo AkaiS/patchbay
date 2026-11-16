@@ -7,9 +7,19 @@
       "source": "src/agent-diffs.ts"
     },
     {
+      "id": "src-builds",
+      "layer": "contract",
+      "source": "src/builds.ts"
+    },
+    {
       "id": "src-cli",
       "layer": "contract",
       "source": "src/cli.ts"
+    },
+    {
+      "id": "src-commit",
+      "layer": "contract",
+      "source": "src/commit.ts"
     },
     {
       "id": "src-discussions",
@@ -55,6 +65,11 @@
       "id": "src-extract-tests",
       "layer": "contract",
       "source": "src/extract/tests.ts"
+    },
+    {
+      "id": "src-git",
+      "layer": "contract",
+      "source": "src/git.ts"
     },
     {
       "id": "src-intent",
@@ -150,6 +165,11 @@
       "id": "ui-src-app",
       "layer": "contract",
       "source": "ui/src/App.tsx"
+    },
+    {
+      "id": "ui-src-buildstatus",
+      "layer": "contract",
+      "source": "ui/src/BuildStatus.tsx"
     },
     {
       "id": "ui-src-canvas-context",
@@ -265,6 +285,72 @@
     },
     {
       "kind": "imports",
+      "from": "src-builds",
+      "to": "src-agent-diffs",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
+      "to": "src-commit",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
+      "to": "src-intent",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
+      "to": "src-mcp-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
+      "to": "src-mcp-tools",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
+      "to": "src-server-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
+      "to": "src-test-results",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
+      "to": "src-watcher",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-builds",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "src-cli",
       "to": "src-discussions",
       "type_only": false
@@ -346,6 +432,12 @@
       "from": "src-cli",
       "to": "src-watcher",
       "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-commit",
+      "to": "src-server-api",
+      "type_only": true
     },
     {
       "kind": "imports",
@@ -505,6 +597,30 @@
     },
     {
       "kind": "imports",
+      "from": "src-git",
+      "to": "src-commit",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-git",
+      "to": "src-intent",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-git",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-git",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "src-intent",
       "to": "src-drift",
       "type_only": true
@@ -602,6 +718,12 @@
     {
       "kind": "imports",
       "from": "src-server-server",
+      "to": "src-builds",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
       "to": "src-discussions",
       "type_only": true
     },
@@ -609,6 +731,12 @@
       "kind": "imports",
       "from": "src-server-server",
       "to": "src-drift",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-git",
       "type_only": false
     },
     {
@@ -776,6 +904,12 @@
     {
       "kind": "imports",
       "from": "ui-src-app",
+      "to": "ui-src-buildstatus",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-app",
       "to": "ui-src-canvas-context",
       "type_only": false
     },
@@ -838,6 +972,24 @@
       "from": "ui-src-app",
       "to": "ui-src-stagedpanel",
       "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-buildstatus",
+      "to": "src-commit",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-buildstatus",
+      "to": "src-drift",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-buildstatus",
+      "to": "src-server-api",
+      "type_only": true
     },
     {
       "kind": "imports",
@@ -1040,6 +1192,12 @@
     {
       "kind": "imports",
       "from": "ui-src-intentlayer",
+      "to": "ui-src-buildstatus",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentlayer",
       "to": "ui-src-intent-tree",
       "type_only": false
     },
@@ -1053,6 +1211,12 @@
       "kind": "imports",
       "from": "ui-src-intentlayer",
       "to": "ui-src-intentdiffs",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-intentlayer",
+      "to": "ui-src-stagedpanel",
       "type_only": false
     },
     {
@@ -1082,6 +1246,12 @@
     {
       "kind": "imports",
       "from": "ui-src-stagedpanel",
+      "to": "src-commit",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-stagedpanel",
       "to": "src-drift",
       "type_only": true
     },
@@ -1090,6 +1260,12 @@
       "from": "ui-src-stagedpanel",
       "to": "src-server-api",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "ui-src-stagedpanel",
+      "to": "ui-src-buildstatus",
+      "type_only": false
     },
     {
       "kind": "imports",

@@ -1,0 +1,121 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-commit"
+source = "src/commit.ts"
+title = ""
+intent = []
+exports_declared = [ "buildGoal(nodes: IntentNode[], request: string): AcceptedDiff[]", "commitReady(nodes: IntentNode[], staged: { request?: string | null | undefined; }[], request: string): boolean", "uncommitted(nodes: IntentNode[], request: string): { diffs: AcceptedDiff[]; nodes: IntentNode[]; }" ]
+invariants = []
+
+[effects_declared]
+[derived]
+uses = [ "src/server/api.ts#AcceptedDiff", "src/server/api.ts#IntentNode" ]
+imports = [ "src/server/api.ts" ]
+external_imports = []
+side_effects = []
+state_types = []
+tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged" ]
+source_hash = "sha256:385d64d85e6f43e88f19ac4019a0447f370f427400ff93bd01f0f4fbfb9006bc"
+
+[[derived.functions]]
+name = "uncommitted"
+exported = true
+line = 10
+end_line = 18
+signature = "(nodes: IntentNode[], request: string): { diffs: AcceptedDiff[]; nodes: IntentNode[]; }"
+returns = "{ diffs: AcceptedDiff[]; nodes: IntentNode[]; }"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/commit.ts#commitReady", "src/git.ts#commitCode", "src/git.ts#commitContract", "ui/src/StagedPanel.tsx#CommitButton" ]
+source_hash = "sha256:6be762f4fa9cf04a"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params]]
+name = "request"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "diffs"
+type = "AcceptedDiff[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions]]
+name = "commitReady"
+exported = true
+line = 21
+end_line = 25
+signature = "(nodes: IntentNode[], staged: { request?: string | null; }[], request: string): boolean"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = [ "src/commit.ts#uncommitted" ]
+called_by = [ "ui/src/StagedPanel.tsx#CommitButton", "ui/src/StagedPanel.tsx#StagedPanel" ]
+source_hash = "sha256:ffcd976bd51e2407"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params]]
+name = "staged"
+type = "{ request?: string | null; }[]"
+optional = false
+
+[[derived.functions.params]]
+name = "request"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "buildGoal"
+exported = true
+line = 34
+end_line = 39
+signature = "(nodes: IntentNode[], request: string): AcceptedDiff[]"
+returns = "AcceptedDiff[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/builds.ts#Builds.start", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/StagedPanel.tsx#StagedPanel" ]
+source_hash = "sha256:ba730a973f1e7d2d"
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params]]
+name = "request"
+type = "string"
+optional = false
+
+[[derived.exports]]
+name = "uncommitted"
+kind = "function"
+signature = "(nodes: IntentNode[], request: string): { diffs: AcceptedDiff[]; nodes: IntentNode[]; }"
+
+[[derived.exports]]
+name = "commitReady"
+kind = "function"
+signature = "(nodes: IntentNode[], staged: { request?: string | null | undefined; }[], request: string): boolean"
+
+[[derived.exports]]
+name = "buildGoal"
+kind = "function"
+signature = "(nodes: IntentNode[], request: string): AcceptedDiff[]"
+

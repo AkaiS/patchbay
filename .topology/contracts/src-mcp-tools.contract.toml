@@ -131,6 +131,11 @@ name = "testResults"
 type = "TestResults | null"
 optional = false
 
+[[derived.functions.params.fields]]
+name = "git"
+type = "boolean"
+optional = false
+
 [[derived.functions.params]]
 name = "id"
 type = "string"
@@ -372,6 +377,11 @@ name = "testResults"
 type = "TestResults | null"
 optional = false
 
+[[derived.functions.params.fields]]
+name = "git"
+type = "boolean"
+optional = false
+
 [[derived.functions.return_fields]]
 name = "body"
 type = "string"
@@ -564,7 +574,7 @@ signature = "(root: string, opts?: ToolOptions): PatchbayTool[]"
 returns = "PatchbayTool[]"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "src/intent.ts#addIntent", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/mcp/tools.ts#clip", "src/mcp/tools.ts#contractView", "src/mcp/tools.ts#findContract", "src/mcp/tools.ts#intentView", "src/mcp/tools.ts#json", "src/mcp/tools.ts#lineRange", "src/mcp/tools.ts#repoFile", "src/mcp/tools.ts#run", "src/mcp/tools.ts#str", "src/server/server.ts#readGraph", "src/test-results.ts#detectRunner", "src/test-results.ts#runTests" ]
-called_by = [ "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.start", "src/mcp/server.ts#sdkMcpServer", "src/mcp/server.ts#serveStdio" ]
+called_by = [ "src/builds.ts#Builds.firstPrompt", "src/builds.ts#Builds.options", "src/builds.ts#runChecks", "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.start", "src/mcp/server.ts#sdkMcpServer", "src/mcp/server.ts#serveStdio" ]
 source_hash = "sha256:54a94387c1a2e0c7"
 
 [[derived.functions.params]]
@@ -584,15 +594,15 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:354" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:387" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:346" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:368" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/mcp/tools.ts#patchbayTools", "src/mcp/tools.ts#run", "child.stdout.on() at src/mcp/tools.ts:104" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"

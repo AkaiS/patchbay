@@ -934,7 +934,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "source"
-type = "\"extractor\" | \"agent\""
+type = "\"agent\" | \"extractor\""
 optional = false
 
 [[derived.functions.params.fields]]
@@ -1012,7 +1012,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "source"
-type = "\"extractor\" | \"agent\""
+type = "\"agent\" | \"extractor\""
 optional = false
 
 [[derived.functions.params.fields]]

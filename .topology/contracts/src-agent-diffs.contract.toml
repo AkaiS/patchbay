@@ -22,7 +22,7 @@ imports = [ "src/drift.ts", "src/intent.ts", "src/server/api.ts", "src/topology/
 external_imports = [ "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write" ]
 state_types = []
-tests = [ "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it" ]
+tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it" ]
 source_hash = "sha256:120bc116739af5daca8982c85ddeac2b3129fd4f447c378fc0a370422a121b85"
 
 [[derived.functions]]
@@ -52,7 +52,7 @@ signature = "(root: string): StagedDiff[]"
 returns = "StagedDiff[]"
 side_effects = [ "fs_read" ]
 calls = [ "src/agent-diffs.ts#storeFile" ]
-called_by = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#stageAgentDiff", "src/server/server.ts#readDrift" ]
+called_by = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#stageAgentDiff", "src/builds.ts#Builds.loop", "src/server/server.ts#readDrift" ]
 source_hash = "sha256:c05817798063483e"
 
 [[derived.functions.params]]
@@ -159,7 +159,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:354" ]
+path = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:387" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -202,7 +202,7 @@ optional = false
 
 [[derived.functions.return_fields]]
 name = "source"
-type = "\"extractor\" | \"agent\""
+type = "\"agent\" | \"extractor\""
 optional = false
 
 [[derived.functions.return_fields]]

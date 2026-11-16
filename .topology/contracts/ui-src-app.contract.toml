@@ -54,19 +54,19 @@ basis = "sha256:36dae3d5c9e63595"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/drift.ts#Drift", "src/modules.ts#ModuleContract", "src/modules.ts#ROOT", "src/modules.ts#Tree", "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/server/api.ts#Discussion", "src/server/api.ts#DiscussionsPayload", "src/server/api.ts#GraphPayload", "src/server/api.ts#ServerEvent", "src/server/api.ts#SummaryAction", "src/server/api.ts#SummaryState", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#DrawerTarget", "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#CanvasContext", "ui/src/canvas-context.ts#CanvasCtx", "ui/src/cards.tsx#CARD_WIDTH", "ui/src/cards.tsx#CardDrift", "ui/src/cards.tsx#DirCard", "ui/src/cards.tsx#DirCardModel", "ui/src/cards.tsx#DirNode", "ui/src/cards.tsx#FileCard", "ui/src/cards.tsx#FileCardModel", "ui/src/cards.tsx#FileNode", "ui/src/cards.tsx#FrameCard", "ui/src/cards.tsx#FrameNode", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/effects.tsx#EFFECT_LEGEND", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#subgraph", "ui/src/graph.ts#visibleNodes", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#requestColors", "ui/src/layout.ts#LayoutLevel", "ui/src/layout.ts#Pos", "ui/src/layout.ts#Rect", "ui/src/layout.ts#Size", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#computeFrames", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutLR", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace", "ui/src/purpose.ts#purposeIndex" ]
-imports = [ "src/drift.ts", "src/modules.ts", "src/server/api.ts", "ui/src/DiscussionPanel.tsx", "ui/src/Drawer.tsx", "ui/src/IntentLayer.tsx", "ui/src/StagedPanel.tsx", "ui/src/canvas-context.ts", "ui/src/cards.tsx", "ui/src/effects.tsx", "ui/src/graph.ts", "ui/src/intent-tree.ts", "ui/src/layout.ts", "ui/src/purpose.ts" ]
+uses = [ "src/drift.ts#Drift", "src/modules.ts#ModuleContract", "src/modules.ts#ROOT", "src/modules.ts#Tree", "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/server/api.ts#Build", "src/server/api.ts#BuildsPayload", "src/server/api.ts#Discussion", "src/server/api.ts#DiscussionsPayload", "src/server/api.ts#GraphPayload", "src/server/api.ts#ServerEvent", "src/server/api.ts#SummaryAction", "src/server/api.ts#SummaryState", "ui/src/BuildStatus.tsx#BuildActions", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#DrawerTarget", "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#CanvasContext", "ui/src/canvas-context.ts#CanvasCtx", "ui/src/cards.tsx#CARD_WIDTH", "ui/src/cards.tsx#CardDrift", "ui/src/cards.tsx#DirCard", "ui/src/cards.tsx#DirCardModel", "ui/src/cards.tsx#DirNode", "ui/src/cards.tsx#FileCard", "ui/src/cards.tsx#FileCardModel", "ui/src/cards.tsx#FileNode", "ui/src/cards.tsx#FrameCard", "ui/src/cards.tsx#FrameNode", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/effects.tsx#EFFECT_LEGEND", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#subgraph", "ui/src/graph.ts#visibleNodes", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#requestColors", "ui/src/layout.ts#LayoutLevel", "ui/src/layout.ts#Pos", "ui/src/layout.ts#Rect", "ui/src/layout.ts#Size", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#computeFrames", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutLR", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace", "ui/src/purpose.ts#purposeIndex" ]
+imports = [ "src/drift.ts", "src/modules.ts", "src/server/api.ts", "ui/src/BuildStatus.tsx", "ui/src/DiscussionPanel.tsx", "ui/src/Drawer.tsx", "ui/src/IntentLayer.tsx", "ui/src/StagedPanel.tsx", "ui/src/canvas-context.ts", "ui/src/cards.tsx", "ui/src/effects.tsx", "ui/src/graph.ts", "ui/src/intent-tree.ts", "ui/src/layout.ts", "ui/src/purpose.ts" ]
 external_imports = [ "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:3bf31aa2262986c69e4c7c5c2e81a38c3f54b579a34dadbbc764b2c79edeb04c"
+source_hash = "sha256:811c87e69da910cfaec2c0a3ac523ad0d3185d121446ddbccb83c25654a2e7b9"
 
 [[derived.functions]]
 name = "WatchBadge"
 exported = false
-line = 77
-end_line = 99
+line = 78
+end_line = 100
 signature = "({ status }: { status: WatchStatus; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -103,8 +103,8 @@ optional = false
 [[derived.functions]]
 name = "collapseSet"
 exported = false
-line = 102
-end_line = 110
+line = 103
+end_line = 111
 signature = "(tree: Tree, expanded: Set<string>, path: string): Set<string>"
 returns = "Set<string>"
 side_effects = []
@@ -146,23 +146,23 @@ optional = false
 [[derived.functions]]
 name = "App"
 exported = true
-line = 112
-end_line = 377
+line = 113
+end_line = 406
 signature = "(): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 params = []
 returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:5040d144f459101d"
+source_hash = "sha256:2df32ef3155b967a"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/App.tsx#App", "fetch() at ui/src/App.tsx:150" ]
+path = [ "ui/src/App.tsx#App", "fetch() at ui/src/App.tsx:162" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/App.tsx#App", "Date.now() at ui/src/App.tsx:169" ]
+path = [ "ui/src/App.tsx#App", "Date.now() at ui/src/App.tsx:181" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -182,8 +182,8 @@ optional = false
 [[derived.functions]]
 name = "framesOf"
 exported = false
-line = 390
-end_line = 400
+line = 419
+end_line = 429
 signature = "(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>"
 returns = "Map<string, Rect>"
 side_effects = []
@@ -230,8 +230,8 @@ optional = false
 [[derived.functions]]
 name = "ancestorsOf"
 exported = false
-line = 403
-end_line = 411
+line = 432
+end_line = 440
 signature = "(tree: Tree, key: string): string[]"
 returns = "string[]"
 side_effects = []
@@ -268,8 +268,8 @@ optional = false
 [[derived.functions]]
 name = "RequestChip"
 exported = false
-line = 418
-end_line = 456
+line = 447
+end_line = 485
 signature = "({ graph, start, stop, open, }: { graph: GraphPayload; start: (title: string, text: string) => Promise<void>; stop: () …"
 returns = "React.JSX.Element"
 side_effects = []
@@ -321,8 +321,8 @@ optional = false
 [[derived.functions]]
 name = "NewRequest"
 exported = false
-line = 458
-end_line = 489
+line = 487
+end_line = 518
 signature = "({ start, close }: { start: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -364,8 +364,8 @@ optional = false
 [[derived.functions]]
 name = "tokens"
 exported = false
-line = 491
-end_line = 491
+line = 520
+end_line = 520
 signature = "(n: number): string"
 returns = "string"
 side_effects = []
@@ -382,8 +382,8 @@ optional = false
 [[derived.functions]]
 name = "usageLine"
 exported = false
-line = 494
-end_line = 509
+line = 523
+end_line = 538
 signature = "(u: SummaryState[\"usage\"] | undefined): string"
 returns = "string"
 side_effects = []
@@ -445,8 +445,8 @@ optional = false
 [[derived.functions]]
 name = "PurposeBadge"
 exported = false
-line = 512
-end_line = 564
+line = 541
+end_line = 593
 signature = "({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void>; }): import(\"/Users/akaisenghor/…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -488,23 +488,38 @@ optional = false
 [[derived.functions]]
 name = "ContractCanvas"
 exported = false
-line = 566
-end_line = 1287
-signature = "({ graph, act, actIntent, summarize, intentFocus, setIntentFocus, active, showIntent, target, discuss, link, }: { graph…"
+line = 595
+end_line = 1327
+signature = "({ graph, act, actIntent, summarize, intentFocus, setIntentFocus, active, showIntent, target, discuss, link, commit, bu…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "ui/src/App.tsx#ancestorsOf", "ui/src/App.tsx#collapseSet", "ui/src/App.tsx#framesOf", "ui/src/Drawer.tsx#Drawer", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#DirTestsFoot", "ui/src/cards.tsx#LinkBadges", "ui/src/cards.tsx#PurposeLine", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#TestsFoot", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/cards.tsx#stop", "ui/src/cards.tsx#useCardClass", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#subgraph", "ui/src/graph.ts#visibleNodes", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#requestColors", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutLR", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace", "ui/src/purpose.ts#purposeIndex" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:847418b4e471f1cb"
+source_hash = "sha256:16c8bcc6eaff2695"
 
 [[derived.functions.params]]
-name = "{\n  graph,\n  act,\n  actIntent,\n  summarize,\n  intentFocus,\n  setIntentFocus,\n  active,\n  showIntent,\n  target,\n  discuss,\n  link,\n}"
-type = "{ graph: GraphPayload; link: (ids: string[], request: string | null) => void; showIntent: (id: string) => void; discuss…"
+name = "{\n  graph,\n  act,\n  actIntent,\n  summarize,\n  intentFocus,\n  setIntentFocus,\n  active,\n  showIntent,\n  target,\n  discuss,\n  link,\n  commit,\n  builds,\n  buildActions,\n}"
+type = "{ graph: GraphPayload; commit: (id: string) => void; builds: Build[]; buildActions: BuildActions; link: (ids: string[],…"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "graph"
 type = "GraphPayload"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "commit"
+type = "(id: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "builds"
+type = "Build[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "buildActions"
+type = "BuildActions"
 optional = false
 
 [[derived.functions.params.fields]]

@@ -14,19 +14,19 @@ invariants = []
 IntentLayer = [ "clock" ]
 
 [derived]
-uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode", "ui/src/IntentCanvas.tsx#IntentCanvas", "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors", "ui/src/test-status.ts#OUTCOME_MARK", "ui/src/test-status.ts#outcome", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
-imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/IntentCanvas.tsx", "ui/src/IntentDiffs.tsx", "ui/src/intent-tree.ts", "ui/src/test-status.ts" ]
+uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#Build", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode", "ui/src/BuildStatus.tsx#BuildActions", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/IntentCanvas.tsx#IntentCanvas", "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/StagedPanel.tsx#CommitButton", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors", "ui/src/test-status.ts#OUTCOME_MARK", "ui/src/test-status.ts#outcome", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
+imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/BuildStatus.tsx", "ui/src/IntentCanvas.tsx", "ui/src/IntentDiffs.tsx", "ui/src/StagedPanel.tsx", "ui/src/intent-tree.ts", "ui/src/test-status.ts" ]
 external_imports = [ "react", "react-markdown", "remark-gfm" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:fb5ea5746f05b646a48cd857e3217e3a43051fa2f311364306c98d03685cf50d"
+source_hash = "sha256:ec664a4472ec1c58f85f6c2c564375e260643a814aa6921af1b07a45c485243d"
 
 [[derived.functions]]
 name = "countLine"
 exported = false
-line = 54
-end_line = 60
+line = 60
+end_line = 66
 signature = "(nodes: IntentNode[]): string"
 returns = "string"
 side_effects = []
@@ -43,8 +43,8 @@ optional = false
 [[derived.functions]]
 name = "headingNumber"
 exported = false
-line = 63
-end_line = 63
+line = 69
+end_line = 69
 signature = "(h: string): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -61,8 +61,8 @@ optional = false
 [[derived.functions]]
 name = "sectionMatches"
 exported = true
-line = 66
-end_line = 69
+line = 72
+end_line = 75
 signature = "(heading: string, section: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -84,8 +84,8 @@ optional = false
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 88
-end_line = 245
+line = 94
+end_line = 251
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -111,6 +111,21 @@ optional = false
 [[derived.functions.params.fields]]
 name = "setStatus"
 type = "(id: string, status: \"open\" | \"done\") => Promise<void>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "commit"
+type = "(id: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "builds"
+type = "Build[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "buildActions"
+type = "BuildActions"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -175,8 +190,8 @@ optional = false
 [[derived.functions]]
 name = "byOrder"
 exported = false
-line = 248
-end_line = 254
+line = 254
+end_line = 260
 signature = "(active: string | null): (a: IntentNode, b: IntentNode) => number"
 returns = "(a: IntentNode, b: IntentNode) => number"
 side_effects = []
@@ -193,8 +208,8 @@ optional = false
 [[derived.functions]]
 name = "Branch"
 exported = false
-line = 257
-end_line = 311
+line = 263
+end_line = 317
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -239,8 +254,8 @@ optional = false
 [[derived.functions]]
 name = "sectionOf"
 exported = false
-line = 314
-end_line = 317
+line = 320
+end_line = 323
 signature = "(doc: IntentNode, child: IntentNode): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -412,8 +427,8 @@ optional = true
 [[derived.functions]]
 name = "NodeCard"
 exported = false
-line = 319
-end_line = 374
+line = 325
+end_line = 380
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -458,8 +473,8 @@ optional = false
 [[derived.functions]]
 name = "FileLink"
 exported = false
-line = 377
-end_line = 384
+line = 383
+end_line = 390
 signature = "({ id, source, show }: { id: string; source?: string; show(id: string): void; }): import(\"/Users/akaisenghor/Projects/p…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -506,18 +521,18 @@ optional = false
 [[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 386
-end_line = 437
-signature = "({ node, diffs, graph, setActive, setStatus, showContract }: { node: IntentNode; diffs: StagedDiff[]; } & IntentLayerPr…"
+line = 392
+end_line = 445
+signature = "({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: S…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/IntentLayer.tsx#FileLink" ]
+calls = [ "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/IntentLayer.tsx#FileLink", "ui/src/StagedPanel.tsx#CommitButton" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:5edac2f032c33151"
+source_hash = "sha256:643045e73b23b6d9"
 
 [[derived.functions.params]]
-name = "{ node, diffs, graph, setActive, setStatus, showContract }"
+name = "{ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }"
 type = "{ node: IntentNode; diffs: StagedDiff[]; } & IntentLayerProps"
 optional = false
 
@@ -539,8 +554,8 @@ optional = false
 [[derived.functions]]
 name = "sections"
 exported = false
-line = 446
-end_line = 456
+line = 454
+end_line = 464
 signature = "(md: string, title: string): Section[]"
 returns = "Section[]"
 side_effects = []
@@ -562,8 +577,8 @@ optional = false
 [[derived.functions]]
 name = "DocCard"
 exported = false
-line = 459
-end_line = 540
+line = 467
+end_line = 548
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -608,8 +623,8 @@ optional = false
 [[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 542
-end_line = 654
+line = 550
+end_line = 662
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]

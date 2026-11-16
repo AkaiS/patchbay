@@ -1,0 +1,434 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-git"
+source = "src/git.ts"
+title = ""
+intent = []
+exports_declared = [ "class CommitRefused", "commitCode(root: string, id: string, edited: string[], now?: Date): { hash: string; files: string[]; }", "commitContract(root: string, id: string, now?: Date): { hash: string; files: string[]; }", "isGitRepo(root: string): boolean" ]
+invariants = []
+
+[effects_declared]
+commitCode = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+commitContract = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+isGitRepo = [ "process_spawn" ]
+
+[derived]
+uses = [ "src/commit.ts#uncommitted", "src/intent.ts#readIntent", "src/intent.ts#setRequestMeta", "src/server/api.ts#IntentNode", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractFile", "src/topology/write.ts#contractId" ]
+imports = [ "src/commit.ts", "src/intent.ts", "src/server/api.ts", "src/topology/write.ts" ]
+external_imports = [ "node:child_process", "node:fs", "node:path" ]
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+state_types = []
+tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged" ]
+source_hash = "sha256:a6b8c76c83c2360a26e57073deaf854848d2a8a1658f5748575c8c6851bb53e7"
+
+[[derived.functions]]
+name = "CommitRefused.constructor"
+exported = true
+line = 11
+end_line = 16
+signature = "(message: string, status: 404 | 409): CommitRefused"
+returns = "CommitRefused"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/git.ts#commitCode", "src/git.ts#commitContract", "src/git.ts#needRequest", "src/server/server.ts#createServer" ]
+source_hash = "sha256:9ede9b4d4b8f9d14"
+
+[[derived.functions.params]]
+name = "message"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "status"
+type = "404 | 409"
+optional = false
+
+[[derived.functions]]
+name = "git"
+exported = false
+line = 19
+end_line = 19
+signature = "(root: string, args: string[]): string"
+returns = "string"
+side_effects = [ "process_spawn" ]
+calls = []
+called_by = [ "src/git.ts#commitCode", "src/git.ts#commitFiles", "src/git.ts#isGitRepo" ]
+source_hash = "sha256:1e19754d775cf70a"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "args"
+type = "string[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+
+[[derived.functions]]
+name = "isGitRepo"
+exported = true
+line = 24
+end_line = 35
+signature = "(root: string): boolean"
+returns = "boolean"
+side_effects = [ "process_spawn" ]
+calls = [ "src/git.ts#git" ]
+called_by = [ "src/git.ts#needRequest", "src/server/server.ts#readGraph" ]
+source_hash = "sha256:c590e3a8229cb027"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+
+[[derived.functions]]
+name = "nodeFile"
+exported = false
+line = 38
+end_line = 42
+signature = "(root: string, nodes: IntentNode[], node: string): string | undefined"
+returns = "string | undefined"
+side_effects = [ "fs_read" ]
+calls = [ "src/topology/write.ts#contractFile" ]
+called_by = [ "src/git.ts#commitCode", "src/git.ts#commitContract" ]
+source_hash = "sha256:04370b74628802b2"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params]]
+name = "node"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "fs.readdirSync() at src/topology/write.ts:174" ]
+
+[[derived.functions]]
+name = "commitFiles"
+exported = false
+line = 49
+end_line = 68
+signature = "(root: string, req: IntentNode, files: string[], message: string, fields: Record<string, unknown>): { hash: string; fil…"
+returns = "{ hash: string; files: string[]; }"
+side_effects = [ "fs_read", "fs_write", "process_spawn" ]
+calls = [ "src/git.ts#git", "src/intent.ts#setRequestMeta" ]
+called_by = [ "src/git.ts#commitCode", "src/git.ts#commitContract" ]
+source_hash = "sha256:a6b9049754a22dbc"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "req"
+type = "IntentNode"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "IntentKind"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "title"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "file"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "body"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "purpose"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "chosen"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "rejected"
+type = "string[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "invariants"
+type = "{ id: string; rule: string; enforced_by: string[]; }[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "drop_dead"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "section"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "staged"
+type = "boolean | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "request"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params]]
+name = "files"
+type = "string[]"
+optional = false
+
+[[derived.functions.params]]
+name = "message"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "fields"
+type = "Record<string, unknown>"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/git.ts#commitFiles", "fs.readFileSync() at src/git.ts:52" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/git.ts#commitFiles", "fs.writeFileSync() at src/git.ts:59" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/git.ts#commitFiles", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+
+[[derived.functions.return_fields]]
+name = "hash"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "files"
+type = "string[]"
+optional = false
+
+[[derived.functions]]
+name = "needRequest"
+exported = false
+line = 70
+end_line = 76
+signature = "(root: string, id: string): { nodes: IntentNode[]; req: IntentNode; }"
+returns = "{ nodes: IntentNode[]; req: IntentNode; }"
+side_effects = [ "fs_read", "process_spawn" ]
+calls = [ "src/git.ts#CommitRefused.constructor", "src/git.ts#isGitRepo", "src/intent.ts#readIntent" ]
+called_by = [ "src/git.ts#commitCode", "src/git.ts#commitContract" ]
+source_hash = "sha256:1a94e80b9c411e28"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/git.ts#needRequest", "src/intent.ts#readIntent", "fs.existsSync() at src/intent.ts:123" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/git.ts#needRequest", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+
+[[derived.functions.return_fields]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "req"
+type = "IntentNode"
+optional = false
+
+[[derived.functions]]
+name = "commitContract"
+exported = true
+line = 83
+end_line = 89
+signature = "(root: string, id: string, now?: Date): { hash: string; files: string[]; }"
+returns = "{ hash: string; files: string[]; }"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+calls = [ "src/commit.ts#uncommitted", "src/git.ts#CommitRefused.constructor", "src/git.ts#commitFiles", "src/git.ts#needRequest", "src/git.ts#nodeFile" ]
+called_by = [ "src/server/server.ts#createServer" ]
+source_hash = "sha256:eb340bb7b330d542"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "now"
+type = "Date"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/git.ts#commitContract", "src/git.ts#commitFiles", "fs.readFileSync() at src/git.ts:52" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/git.ts#commitContract", "src/git.ts#commitFiles", "fs.writeFileSync() at src/git.ts:59" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/git.ts#commitContract", "src/git.ts#commitFiles", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/git.ts#commitContract", "new Date() at src/git.ts:83" ]
+
+[[derived.functions.return_fields]]
+name = "hash"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "files"
+type = "string[]"
+optional = false
+
+[[derived.functions]]
+name = "commitCode"
+exported = true
+line = 96
+end_line = 109
+signature = "(root: string, id: string, edited: string[], now?: Date): { hash: string; files: string[]; }"
+returns = "{ hash: string; files: string[]; }"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+calls = [ "src/commit.ts#uncommitted", "src/git.ts#CommitRefused.constructor", "src/git.ts#commitFiles", "src/git.ts#git", "src/git.ts#needRequest", "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "src/topology/write.ts#contractId" ]
+called_by = [ "src/server/server.ts#createServer" ]
+source_hash = "sha256:e40fa4075f24c953"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "edited"
+type = "string[]"
+optional = false
+
+[[derived.functions.params]]
+name = "now"
+type = "Date"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/git.ts#commitCode", "fs.existsSync() at src/git.ts:98" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/git.ts#commitCode", "src/git.ts#commitFiles", "fs.writeFileSync() at src/git.ts:59" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/git.ts#commitCode", "src/git.ts#commitFiles", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/git.ts#commitCode", "new Date() at src/git.ts:96" ]
+
+[[derived.functions.return_fields]]
+name = "hash"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "files"
+type = "string[]"
+optional = false
+
+[[derived.exports]]
+name = "isGitRepo"
+kind = "function"
+signature = "(root: string): boolean"
+side_effects = [ "process_spawn" ]
+
+[[derived.exports]]
+name = "commitContract"
+kind = "function"
+signature = "(root: string, id: string, now?: Date): { hash: string; files: string[]; }"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+
+[[derived.exports]]
+name = "commitCode"
+kind = "function"
+signature = "(root: string, id: string, edited: string[], now?: Date): { hash: string; files: string[]; }"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
+
+[[derived.exports]]
+name = "CommitRefused"
+kind = "class"
+

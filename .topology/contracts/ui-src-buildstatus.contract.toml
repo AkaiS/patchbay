@@ -1,0 +1,89 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-buildstatus"
+source = "ui/src/BuildStatus.tsx"
+title = ""
+intent = []
+exports_declared = [ "BuildStatus({ request, intent, staged, builds, actions, }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Build[]; actions: BuildActions; }): Element | null", "interface BuildActions" ]
+invariants = []
+
+[effects_declared]
+[derived]
+uses = [ "src/commit.ts#buildGoal", "src/drift.ts#StagedDiff", "src/server/api.ts#Build", "src/server/api.ts#IntentNode" ]
+imports = [ "src/commit.ts", "src/drift.ts", "src/server/api.ts" ]
+external_imports = []
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:9774371083b720f9b112f0d5f8c1a4514e177b47027b998935300e92ba589875"
+
+[[derived.functions]]
+name = "BuildStatus"
+exported = true
+line = 26
+end_line = 111
+signature = "({ request, intent, staged, builds, actions, }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: …"
+returns = "React.JSX.Element | null"
+side_effects = []
+effect_paths = []
+calls = [ "src/commit.ts#buildGoal" ]
+called_by = [ "ui/src/IntentLayer.tsx#RequestCard", "ui/src/StagedPanel.tsx#StagedPanel" ]
+source_hash = "sha256:c2a32d5da2b0bff8"
+
+[[derived.functions.params]]
+name = "{\n  request,\n  intent,\n  staged,\n  builds,\n  actions,\n}"
+type = "{ request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Build[]; actions: BuildActions; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "request"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "intent"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "staged"
+type = "StagedDiff[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "builds"
+type = "Build[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "actions"
+type = "BuildActions"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "BuildStatus"
+kind = "function"
+signature = "({ request, intent, staged, builds, actions, }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Build[]; actions: BuildActions; }): Element | null"
+
+[[derived.exports]]
+name = "BuildActions"
+kind = "interface"
+
