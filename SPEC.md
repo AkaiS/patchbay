@@ -19,7 +19,11 @@ The primary goal is that the user does not lose track of the codebase's structur
 
 ### 1.2 Non-goals for v1
 
-- Languages other than TypeScript.
+- Languages other than TypeScript. Patchbay handles only TypeScript repos today; supporting another language means changing each place that assumes TypeScript:
+  - the extractor (`src/extract/`), which parses with the TypeScript compiler API (§5.2);
+  - the agent prompts, which tell the agent it works on a TypeScript codebase: `BUILD_PROMPT` (`src/builds.ts`), `DISCUSSION_PROMPT` and `FREE_PROMPT` (`src/discussions.ts`), and `SYSTEM_PROMPT` (`src/summarizer.ts`);
+  - the `typecheck` MCP tool (`src/mcp/tools.ts`), which runs `tsc --noEmit`, and the Build and Finish checks that call it (§7.5);
+  - `detectRunner` (`src/test-results.ts`), which knows only vitest and jest.
 - Replacing code review of behavior. Behavior is checked by tests; Patchbay shows which tests enforce which invariants (§6).
 - Workspace Switcher. One server process serves one target directory.
 - Subsystem Clusters layout mode.
