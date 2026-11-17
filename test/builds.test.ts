@@ -5,11 +5,11 @@ import path from "node:path";
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, it } from "vitest";
 import { stageAgentDiff } from "../src/agent-diffs.ts";
-import { Builds, type BuildCheck, type Checker } from "../src/builds.ts";
-import { buildGoal } from "../src/commit.ts";
+import { Builds, changedNodes, type BuildCheck, type Checker } from "../src/builds.ts";
+import { buildGoal, buildTickets, needsBuild } from "../src/commit.ts";
 import { commitCode, commitContract } from "../src/git.ts";
 import { extract } from "../src/extract/index.ts";
-import { activeRequest, readIntent, startRequest } from "../src/intent.ts";
+import { actOnIntent, activeRequest, addIntent, readIntent, startRequest } from "../src/intent.ts";
 import { actOnDiffs, createServer, listen, readGraph } from "../src/server/server.ts";
 import { writeTopology } from "../src/topology/write.ts";
 import { refresh } from "../src/watcher.ts";
@@ -177,6 +177,63 @@ describe("Builds", () => {
     expect(() => builds.start(request)).toThrow(/another build is running/);
     release();
     await done;
+  });
+});
+
+/** A git repo with a request whose committed ticket asks for a code change no contract field records. */
+function ticketToBuild(): { root: string; request: string; ticket: string } {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "patchbay-ticket-"));
+  fs.cpSync(FIXTURE, root, { recursive: true });
+  writeTopology(extract(root), { seed: true });
+  git(root, "init", "-q");
+  git(root, "config", "user.name", "Test");
+  git(root, "config", "user.email", "test@example.com");
+  git(root, "add", "-A");
+  git(root, "commit", "-qm", "init");
+  const request = startRequest(root, "Discussion: add rounds", "add should round its result", new Date("2026-11-16T10:00:00Z"));
+  const ticket = addIntent(root, { kind: "ticket", title: "add rounds its result", purpose: "Sums are whole numbers.", body: "Done when: add(0.4, 0.4) returns 1." }, request);
+  actOnIntent(root, "accept", [ticket]);
+  commitContract(root, request);
+  return { root, request, ticket };
+}
+
+describe("Build from a ticket", () => {
+  it("lists a committed ticket accepted under the request until a Build finishes", async () => {
+    const { root, request, ticket } = ticketToBuild();
+    expect(buildGoal(readIntent(root).nodes, request)).toEqual([]);
+    expect(buildTickets(readIntent(root).nodes, request).map((t) => t.id)).toEqual([ticket]);
+    expect(needsBuild(readIntent(root).nodes, request)).toBe(true);
+
+    const agent = fakeAgent((c) => editPure(root, c));
+    let checked: string[] = [];
+    const builds = new Builds(root, { run: agent.run, check: async (_r, nodes) => ((checked = nodes), pass) });
+    const { id, done } = builds.start(request);
+    await done;
+    expect(builds.get(id)).toMatchObject({ state: "done", goal: [], tickets: [ticket], edited: ["src/pure.ts"] });
+    // The checks run on the Contract Nodes of the files the agent edited.
+    expect(checked).toEqual(["src-pure"]);
+    expect(agent.calls[0].prompt).toContain(`<ticket id="${ticket}" title="add rounds its result">`);
+    expect(agent.calls[0].prompt).toContain("Purpose: Sums are whole numbers.");
+    expect(agent.calls[0].prompt).toContain("Done when: add(0.4, 0.4) returns 1.");
+    expect(agent.calls[0].prompt).not.toContain("Accepted contract changes");
+    expect(needsBuild(readIntent(root).nodes, request)).toBe(false);
+  });
+
+  it("leaves out a ticket that is not committed yet", () => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "patchbay-ticket-"));
+    fs.cpSync(FIXTURE, root, { recursive: true });
+    writeTopology(extract(root), { seed: true });
+    const request = startRequest(root, "Discussion");
+    actOnIntent(root, "accept", [addIntent(root, { kind: "ticket", title: "Later" }, request)]);
+    expect(buildTickets(readIntent(root).nodes, request)).toEqual([]);
+    expect(() => new Builds(root, { run: fakeAgent().run }).start(request)).toThrow(/nothing to build/);
+  });
+});
+
+describe("changedNodes", () => {
+  it("joins the goal's nodes and the Contract Nodes of edited files", () => {
+    const goal = [{ node: "src-pure", field: "effects_declared", op: "add", value: "clock", at: "" }] as never;
+    expect(changedNodes(goal, ["src/pure.ts", "src/io.ts"])).toEqual(["src-io", "src-pure"]);
   });
 });
 

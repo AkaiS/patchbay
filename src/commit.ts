@@ -37,3 +37,19 @@ export function buildGoal(nodes: IntentNode[], request: string): AcceptedDiff[] 
   const built = req.builtAt ?? "";
   return (req.acceptedDiffs ?? []).filter((d) => d.source === "agent" && CODE_FIELDS.has(d.field) && d.at <= req.committedAt! && d.at > built);
 }
+
+/**
+ * Build (SPEC §7.5, step 2): tickets accepted under the request, committed, and accepted
+ * after its last finished Build. A ticket is built from its words.
+ */
+export function buildTickets(nodes: IntentNode[], request: string): IntentNode[] {
+  const req = nodes.find((n) => n.id === request && n.kind === "request");
+  if (!req?.committedAt) return [];
+  const built = req.builtAt ?? "";
+  return nodes.filter((n) => n.kind === "ticket" && n.request === request && !n.staged && n.accepted !== undefined && n.accepted <= req.committedAt! && n.accepted > built);
+}
+
+/** True when the request has committed agent diffs or tickets that no Build has finished. */
+export function needsBuild(nodes: IntentNode[], request: string): boolean {
+  return buildGoal(nodes, request).length + buildTickets(nodes, request).length > 0;
+}

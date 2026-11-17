@@ -239,6 +239,8 @@ export interface Build {
   error?: string;
   /** The committed agent diffs this build makes the code match. */
   goal: AcceptedDiff[];
+  /** Ids of the committed tickets this build makes the code do. */
+  tickets?: string[];
   /** Repo-relative files the agent edited or wrote. */
   edited: string[];
   /** The last run of the checks. */

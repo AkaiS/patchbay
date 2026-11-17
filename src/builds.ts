@@ -1,15 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
 import { deleteSession, query, type CanUseTool, type Options, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { buildGoal } from "./commit.ts";
+import { buildGoal, buildTickets } from "./commit.ts";
 import { readAgentDiffs } from "./agent-diffs.ts";
 import { activeRequest, appendRequestBody, readIntent, setActiveRequest, setRequestMeta } from "./intent.ts";
 import { MCP_NAME, sdkMcpServer, sdkToolName } from "./mcp/server.ts";
 import { patchbayTools, type PatchbayTool } from "./mcp/tools.ts";
-import type { AcceptedDiff, Build, BuildCheck, DiscussionMessage } from "./server/api.ts";
+import type { AcceptedDiff, Build, BuildCheck, DiscussionMessage, IntentNode } from "./server/api.ts";
 import { readGraph } from "./server/server.ts";
 import { detectRunner, runTests } from "./test-results.ts";
-import { TOPOLOGY_DIR } from "./topology/write.ts";
+import { contractId, TOPOLOGY_DIR } from "./topology/write.ts";
 import { refresh } from "./watcher.ts";
 
 export type { Build, BuildCheck, BuildState } from "./server/api.ts";
@@ -29,7 +29,7 @@ const buildTools = (t: PatchbayTool) => t.readOnly || t.name === "stage_diff";
 /** Built-in tools a Build gets. There is no Bash: typecheck and run_tests are Patchbay tools. */
 const BUILT_IN = ["Read", "Glob", "Grep", "Edit", "Write"];
 
-export const BUILD_PROMPT = `You change the code of a TypeScript repository so it matches contracts its developer accepted in Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declared and actual side effects, tests, linked intent). The developer accepted changes to the contracts of some files; your job is to make the code do what the contracts now say.
+export const BUILD_PROMPT = `You change the code of a TypeScript repository so it matches contracts its developer accepted in Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declared and actual side effects, tests, linked intent). The developer accepted changes to the contracts of some files, or tickets that describe a code change and when it is done; your job is to make the code do what the contracts and tickets now say. For a ticket, meet its "Done when", and add or update a test for it when the files you change already have tests.
 
 Read the code with Read, Glob and Grep, and the contracts with the patchbay tools (read_node, list_neighbors, read_source). Change code only with Edit and Write. You cannot edit .topology/ (Patchbay's own files) and you have no shell: run the patchbay typecheck and run_tests tools to check your work.
 
@@ -41,8 +41,11 @@ Change only what the contracts need. End with one line per file you changed and 
 
 type Run = typeof query;
 
-/** What Patchbay checks after the agent stops. Stands in for the real checks in tests. */
-export type Checker = (root: string, goal: AcceptedDiff[]) => Promise<BuildCheck[]>;
+/** What Patchbay checks after the agent stops, on the changed Contract Nodes. Stands in for the real checks in tests. */
+export type Checker = (root: string, nodes: string[]) => Promise<BuildCheck[]>;
+
+/** The changed nodes of SPEC §7.5: the nodes the goal's diffs change and the Contract Nodes of edited files. */
+export const changedNodes = (goal: AcceptedDiff[], edited: string[]) => [...new Set([...goal.map((d) => d.node), ...edited.map(contractId)])].sort();
 
 export interface BuildsOptions {
   model?: string;
@@ -69,9 +72,9 @@ const PROTECTED = /^(\.topology|\.git|node_modules)(\/|$)/;
  * Contract Nodes, and drift on those nodes. Reading the graph also links new drift to the
  * active request, which is the Build's while it runs.
  */
-export const runChecks: Checker = async (root, goal) => {
+export const runChecks: Checker = async (root, changed) => {
   refresh(root);
-  const nodes = new Set(goal.map((d) => d.node));
+  const nodes = new Set(changed);
   const graph = readGraph(root);
   const tools = new Map(patchbayTools(root).map((t) => [t.name, t]));
   const checks: BuildCheck[] = [];
@@ -174,8 +177,8 @@ export class Builds {
   }
 
   /**
-   * Start a Build for a request's committed agent diffs. Refused while another Build runs,
-   * or when the request has nothing to build. Runs in the background.
+   * Start a Build for a request's committed agent diffs and tickets. Refused while another
+   * Build runs, or when the request has nothing to build. Runs in the background.
    */
   start(request: string): { id: string; done: Promise<void> } {
     if (this.running.size > 0) throw new Error("another build is running");
@@ -183,13 +186,15 @@ export class Builds {
     const req = nodes.find((n) => n.id === request && n.kind === "request");
     if (!req) throw new Error(`unknown request "${request}"`);
     const goal = buildGoal(nodes, request);
-    if (goal.length === 0) throw new Error("nothing to build: no committed agent diffs that need code");
+    const tickets = buildTickets(nodes, request);
+    if (goal.length + tickets.length === 0) throw new Error("nothing to build: no committed agent diffs or tickets that need code");
     const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
     const b: Build = {
       id: `build-${stamp}-${Math.random().toString(36).slice(2, 6)}`,
       request,
       state: "running",
       goal,
+      tickets: tickets.map((t) => t.id),
       edited: [],
       attempts: 0,
       sessionId: null,
@@ -203,7 +208,7 @@ export class Builds {
     setActiveRequest(this.root, request);
     const done = (async () => {
       try {
-        await this.loop(b.id, await this.firstPrompt(req.title, req.body, goal), abort);
+        await this.loop(b.id, await this.firstPrompt(req.title, req.body, goal, tickets), abort);
       } finally {
         this.running.delete(b.id);
         if (activeRequest(this.root) === request) setActiveRequest(this.root, previous);
@@ -231,13 +236,21 @@ export class Builds {
     this.opts.onChange?.();
   }
 
-  private async firstPrompt(title: string, body: string, goal: AcceptedDiff[]): Promise<string> {
+  private async firstPrompt(title: string, body: string, goal: AcceptedDiff[], tickets: IntentNode[]): Promise<string> {
     const tools = new Map(patchbayTools(this.root).map((t) => [t.name, t]));
-    const diffs = goal.map((d) => `- ${d.node}: ${d.op === "add" ? "add" : "remove"} ${d.field}${d.unit ? ` for ${d.unit}` : ""}: ${d.value}${d.rationale ? `\n  Why: ${d.rationale}` : ""}`);
-    const read = await Promise.all(
-      [...new Set(goal.map((d) => d.node))].map(async (n) => `<node id="${n}">\n${await tools.get("read_node")!.handler({ id: n }).catch((e: Error) => e.message)}\n</node>`),
-    );
-    return `Request: ${title}\n${body}\n\nAccepted contract changes to build:\n${diffs.join("\n")}\n\nThe nodes as they are now:\n${read.join("\n")}`;
+    const parts = [`Request: ${title}\n${body}`];
+    if (goal.length > 0) {
+      const diffs = goal.map((d) => `- ${d.node}: ${d.op === "add" ? "add" : "remove"} ${d.field}${d.unit ? ` for ${d.unit}` : ""}: ${d.value}${d.rationale ? `\n  Why: ${d.rationale}` : ""}`);
+      const read = await Promise.all(
+        [...new Set(goal.map((d) => d.node))].map(async (n) => `<node id="${n}">\n${await tools.get("read_node")!.handler({ id: n }).catch((e: Error) => e.message)}\n</node>`),
+      );
+      parts.push(`Accepted contract changes to build:\n${diffs.join("\n")}`, `The nodes as they are now:\n${read.join("\n")}`);
+    }
+    if (tickets.length > 0) {
+      const text = tickets.map((t) => `<ticket id="${t.id}" title="${t.title}">\n${t.purpose ? `Purpose: ${t.purpose}\n\n` : ""}${t.body.trim()}\n</ticket>`);
+      parts.push(`Accepted tickets to build:\n${text.join("\n")}`);
+    }
+    return parts.join("\n\n");
   }
 
   /** Agent turns and checks until the checks pass, the agent proposes a contract change, or attempts run out. */
@@ -253,7 +266,7 @@ export class Builds {
         return;
       }
       this.save({ ...b, state: "checking" });
-      const checks = await this.check(this.root, b.goal);
+      const checks = await this.check(this.root, changedNodes(b.goal, b.edited));
       if (abort.signal.aborted) return;
       b = { ...this.get(id)!, checks, attempts: b.attempts + 1 };
       const failed = checks.filter((c) => !c.ok);
