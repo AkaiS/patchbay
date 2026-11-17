@@ -7,13 +7,14 @@ id = "src-git"
 source = "src/git.ts"
 title = ""
 intent = []
-exports_declared = [ "class CommitRefused", "commitCode(root: string, id: string, edited: string[], now?: Date): { hash: string; files: string[]; }", "commitContract(root: string, id: string, now?: Date): { hash: string; files: string[]; }", "isGitRepo(root: string): boolean" ]
+exports_declared = [ "class CommitRefused", "commitCode(root: string, id: string, edited: string[], now?: Date): { hash: string; files: string[]; }", "commitContract(root: string, id: string, now?: Date): { hash: string; files: string[]; }", "isGitRepo(root: string): boolean", "withGitState(root: string, nodes: IntentNode[]): IntentNode[]" ]
 invariants = []
 
 [effects_declared]
 commitCode = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 commitContract = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 isGitRepo = [ "process_spawn" ]
+withGitState = [ "process_spawn" ]
 
 [derived]
 uses = [ "src/commit.ts#uncommitted", "src/intent.ts#readIntent", "src/intent.ts#setRequestMeta", "src/server/api.ts#IntentNode", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractFile", "src/topology/write.ts#contractId" ]
@@ -21,8 +22,8 @@ imports = [ "src/commit.ts", "src/intent.ts", "src/server/api.ts", "src/topology
 external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 state_types = []
-tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged" ]
-source_hash = "sha256:a6b8c76c83c2360a26e57073deaf854848d2a8a1658f5748575c8c6851bb53e7"
+tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged" ]
+source_hash = "sha256:19f67ce8d3aa40f6de258e5ac1911e7feb9b0bfc540e35c3e9a33fc73a673d32"
 
 [[derived.functions]]
 name = "CommitRefused.constructor"
@@ -56,7 +57,7 @@ signature = "(root: string, args: string[]): string"
 returns = "string"
 side_effects = [ "process_spawn" ]
 calls = []
-called_by = [ "src/git.ts#commitCode", "src/git.ts#commitFiles", "src/git.ts#isGitRepo" ]
+called_by = [ "src/git.ts#commitCode", "src/git.ts#commitFiles", "src/git.ts#isGitRepo", "src/git.ts#withGitState" ]
 source_hash = "sha256:1e19754d775cf70a"
 
 [[derived.functions.params]]
@@ -82,7 +83,7 @@ signature = "(root: string): boolean"
 returns = "boolean"
 side_effects = [ "process_spawn" ]
 calls = [ "src/git.ts#git" ]
-called_by = [ "src/git.ts#needRequest", "src/server/server.ts#readGraph" ]
+called_by = [ "src/git.ts#needRequest", "src/git.ts#withGitState", "src/server/server.ts#readGraph" ]
 source_hash = "sha256:c590e3a8229cb027"
 
 [[derived.functions.params]]
@@ -95,10 +96,36 @@ effect = "process_spawn"
 path = [ "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
 
 [[derived.functions]]
+name = "withGitState"
+exported = true
+line = 41
+end_line = 53
+signature = "(root: string, nodes: IntentNode[]): IntentNode[]"
+returns = "IntentNode[]"
+side_effects = [ "process_spawn" ]
+calls = [ "src/git.ts#git", "src/git.ts#isGitRepo" ]
+called_by = [ "src/git.ts#needRequest", "src/server/server.ts#readGraph" ]
+source_hash = "sha256:6857e02199fe689f"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "nodes"
+type = "IntentNode[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/git.ts#withGitState", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+
+[[derived.functions]]
 name = "nodeFile"
 exported = false
-line = 38
-end_line = 42
+line = 56
+end_line = 60
 signature = "(root: string, nodes: IntentNode[], node: string): string | undefined"
 returns = "string | undefined"
 side_effects = [ "fs_read" ]
@@ -128,8 +155,8 @@ path = [ "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "fs.readdi
 [[derived.functions]]
 name = "commitFiles"
 exported = false
-line = 49
-end_line = 68
+line = 67
+end_line = 86
 signature = "(root: string, req: IntentNode, files: string[], message: string, fields: Record<string, unknown>): { hash: string; fil…"
 returns = "{ hash: string; files: string[]; }"
 side_effects = [ "fs_read", "fs_write", "process_spawn" ]
@@ -239,11 +266,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/git.ts#commitFiles", "fs.readFileSync() at src/git.ts:52" ]
+path = [ "src/git.ts#commitFiles", "fs.readFileSync() at src/git.ts:70" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/git.ts#commitFiles", "fs.writeFileSync() at src/git.ts:59" ]
+path = [ "src/git.ts#commitFiles", "fs.writeFileSync() at src/git.ts:77" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -262,14 +289,14 @@ optional = false
 [[derived.functions]]
 name = "needRequest"
 exported = false
-line = 70
-end_line = 76
+line = 88
+end_line = 94
 signature = "(root: string, id: string): { nodes: IntentNode[]; req: IntentNode; }"
 returns = "{ nodes: IntentNode[]; req: IntentNode; }"
 side_effects = [ "fs_read", "process_spawn" ]
-calls = [ "src/git.ts#CommitRefused.constructor", "src/git.ts#isGitRepo", "src/intent.ts#readIntent" ]
+calls = [ "src/git.ts#CommitRefused.constructor", "src/git.ts#isGitRepo", "src/git.ts#withGitState", "src/intent.ts#readIntent" ]
 called_by = [ "src/git.ts#commitCode", "src/git.ts#commitContract" ]
-source_hash = "sha256:1a94e80b9c411e28"
+source_hash = "sha256:a80bd695cd3e160a"
 
 [[derived.functions.params]]
 name = "root"
@@ -302,8 +329,8 @@ optional = false
 [[derived.functions]]
 name = "commitContract"
 exported = true
-line = 83
-end_line = 89
+line = 101
+end_line = 107
 signature = "(root: string, id: string, now?: Date): { hash: string; files: string[]; }"
 returns = "{ hash: string; files: string[]; }"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -328,11 +355,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/git.ts#commitContract", "src/git.ts#commitFiles", "fs.readFileSync() at src/git.ts:52" ]
+path = [ "src/git.ts#commitContract", "src/git.ts#commitFiles", "fs.readFileSync() at src/git.ts:70" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/git.ts#commitContract", "src/git.ts#commitFiles", "fs.writeFileSync() at src/git.ts:59" ]
+path = [ "src/git.ts#commitContract", "src/git.ts#commitFiles", "fs.writeFileSync() at src/git.ts:77" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -340,7 +367,7 @@ path = [ "src/git.ts#commitContract", "src/git.ts#commitFiles", "src/git.ts#git"
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/git.ts#commitContract", "new Date() at src/git.ts:83" ]
+path = [ "src/git.ts#commitContract", "new Date() at src/git.ts:101" ]
 
 [[derived.functions.return_fields]]
 name = "hash"
@@ -355,8 +382,8 @@ optional = false
 [[derived.functions]]
 name = "commitCode"
 exported = true
-line = 96
-end_line = 109
+line = 114
+end_line = 127
 signature = "(root: string, id: string, edited: string[], now?: Date): { hash: string; files: string[]; }"
 returns = "{ hash: string; files: string[]; }"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -386,11 +413,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/git.ts#commitCode", "fs.existsSync() at src/git.ts:98" ]
+path = [ "src/git.ts#commitCode", "fs.existsSync() at src/git.ts:116" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/git.ts#commitCode", "src/git.ts#commitFiles", "fs.writeFileSync() at src/git.ts:59" ]
+path = [ "src/git.ts#commitCode", "src/git.ts#commitFiles", "fs.writeFileSync() at src/git.ts:77" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -398,7 +425,7 @@ path = [ "src/git.ts#commitCode", "src/git.ts#commitFiles", "src/git.ts#git", "e
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/git.ts#commitCode", "new Date() at src/git.ts:96" ]
+path = [ "src/git.ts#commitCode", "new Date() at src/git.ts:114" ]
 
 [[derived.functions.return_fields]]
 name = "hash"
@@ -414,6 +441,12 @@ optional = false
 name = "isGitRepo"
 kind = "function"
 signature = "(root: string): boolean"
+side_effects = [ "process_spawn" ]
+
+[[derived.exports]]
+name = "withGitState"
+kind = "function"
+signature = "(root: string, nodes: IntentNode[]): IntentNode[]"
 side_effects = [ "process_spawn" ]
 
 [[derived.exports]]
