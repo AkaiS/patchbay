@@ -7,18 +7,38 @@ id = "src-commit"
 source = "src/commit.ts"
 title = ""
 intent = []
-exports_declared = [ "buildGoal(nodes: IntentNode[], request: string): AcceptedDiff[]", "buildTickets(nodes: IntentNode[], request: string): IntentNode[]", "commitReady(nodes: IntentNode[], staged: { request?: string | null | undefined; }[], request: string): boolean", "needsBuild(nodes: IntentNode[], request: string): boolean", "uncommitted(nodes: IntentNode[], request: string): { diffs: AcceptedDiff[]; nodes: IntentNode[]; }" ]
+exports_declared = [ "buildGoal(nodes: IntentNode[], request: string): AcceptedDiff[]", "commitReady(nodes: IntentNode[], staged: { request?: string | null | undefined; }[], request: string): boolean", "uncommitted(nodes: IntentNode[], request: string): { diffs: AcceptedDiff[]; nodes: IntentNode[]; }" ]
 invariants = []
 
 [effects_declared]
+[summaries."(file)"]
+text = "Pure Commit contract helpers over Intent Nodes: `uncommitted` lists a request's diffs and nodes accepted since `committedAt`, `commitReady` says whether a commit can start, and `buildGoal` returns committed agent code-field diffs not yet built."
+basis = "sha256:e63fd4b90423e011"
+status = "unreviewed"
+
+[summaries.buildGoal]
+text = "Returns the agent-sourced accepted diffs on code fields for the committed request `request` in `nodes`, made after its last `builtAt` and up to `committedAt`; returns an empty array if the request is missing or uncommitted."
+basis = "sha256:1e8f2863ee1f445d"
+status = "unreviewed"
+
+[summaries.commitReady]
+text = "Returns true when `request` has uncommitted diffs or nodes and none of its `staged` diffs or `nodes` are already staged, meaning a commit for that request can start."
+basis = "sha256:4d6a094185c74988"
+status = "unreviewed"
+
+[summaries.uncommitted]
+text = "Returns the accepted diffs and the accepted, unstaged nodes of the given `request` node that were accepted after its `committedAt`; returns empty lists if no request node has that id."
+basis = "sha256:f8ec48e0ef466b1f"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/api.ts#AcceptedDiff", "src/server/api.ts#IntentNode" ]
 imports = [ "src/server/api.ts" ]
 external_imports = []
 side_effects = []
 state_types = []
-tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged" ]
-source_hash = "sha256:683611dc9eb648ebd4eb3e4bc5805ac6e7672ad23b682090c38d22bc8b1dcd9d"
+tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged" ]
+source_hash = "sha256:385d64d85e6f43e88f19ac4019a0447f370f427400ff93bd01f0f4fbfb9006bc"
 
 [[derived.functions]]
 name = "uncommitted"
@@ -91,54 +111,8 @@ returns = "AcceptedDiff[]"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "src/builds.ts#Builds.start", "src/commit.ts#needsBuild", "ui/src/BuildStatus.tsx#BuildStatus" ]
+called_by = [ "src/builds.ts#Builds.start", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/StagedPanel.tsx#StagedPanel" ]
 source_hash = "sha256:ba730a973f1e7d2d"
-
-[[derived.functions.params]]
-name = "nodes"
-type = "IntentNode[]"
-optional = false
-
-[[derived.functions.params]]
-name = "request"
-type = "string"
-optional = false
-
-[[derived.functions]]
-name = "buildTickets"
-exported = true
-line = 45
-end_line = 50
-signature = "(nodes: IntentNode[], request: string): IntentNode[]"
-returns = "IntentNode[]"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "src/builds.ts#Builds.start", "src/commit.ts#needsBuild", "ui/src/BuildStatus.tsx#BuildStatus" ]
-source_hash = "sha256:645d44bf18bee5aa"
-
-[[derived.functions.params]]
-name = "nodes"
-type = "IntentNode[]"
-optional = false
-
-[[derived.functions.params]]
-name = "request"
-type = "string"
-optional = false
-
-[[derived.functions]]
-name = "needsBuild"
-exported = true
-line = 53
-end_line = 55
-signature = "(nodes: IntentNode[], request: string): boolean"
-returns = "boolean"
-side_effects = []
-effect_paths = []
-calls = [ "src/commit.ts#buildGoal", "src/commit.ts#buildTickets" ]
-called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:90a08fe9c7d35118"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -164,14 +138,4 @@ signature = "(nodes: IntentNode[], staged: { request?: string | null | undefined
 name = "buildGoal"
 kind = "function"
 signature = "(nodes: IntentNode[], request: string): AcceptedDiff[]"
-
-[[derived.exports]]
-name = "buildTickets"
-kind = "function"
-signature = "(nodes: IntentNode[], request: string): IntentNode[]"
-
-[[derived.exports]]
-name = "needsBuild"
-kind = "function"
-signature = "(nodes: IntentNode[], request: string): boolean"
 

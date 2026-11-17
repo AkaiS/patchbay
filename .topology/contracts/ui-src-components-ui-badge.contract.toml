@@ -1,0 +1,75 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-components-ui-badge"
+source = "ui/src/components/ui/badge.tsx"
+title = ""
+intent = []
+exports_declared = [ "Badge({ className, variant, asChild, ...props }: ClassAttributes<HTMLSpanElement> & HTMLAttributes<HTMLSpanElement> & VariantProps<(props?: (ConfigVariants<{ variant: { default: string; ... 4 more ...; li…", "const badgeVariants: (props?: (ConfigVariants<{ variant: { default: string; secondary: string; destructive: string; outline: string; ghost: string; link: string; }; }> & ClassProp) | undefined) => string" ]
+invariants = []
+
+[effects_declared]
+[summaries."(file)"]
+text = "Provides the `Badge` component, a small pill-shaped label rendered as a `span` (or its child when `asChild`) styled by `variant`, and exports `badgeVariants` so other elements can reuse the same badge classes."
+basis = "sha256:c3230a94938a4f92"
+status = "unreviewed"
+
+[summaries.Badge]
+text = "Renders a badge as a `span`, or as its child element via `Slot.Root` when `asChild` is true, applying `badgeVariants` classes for `variant` (default \"default\") merged with `className` and setting `data-slot=\"badge\"` and `data-variant`."
+basis = "sha256:00953d54a4bccaf9"
+status = "unreviewed"
+
+[derived]
+uses = []
+imports = []
+external_imports = [ "@/lib", "class-variance-authority", "radix-ui", "react" ]
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:ac24435d9954a37fd7e72815e565fc9b68ffc2170cf221a7042cb529ba041e9d"
+
+[[derived.functions]]
+name = "Badge"
+exported = true
+line = 29
+end_line = 46
+signature = "({ className, variant, asChild, ...props }: React.ComponentProps<\"span\"> & VariantProps<typeof badgeVariants> & { asChi…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:7a2b08cbdccdcb47"
+
+[[derived.functions.params]]
+name = "{\n  className,\n  variant = \"default\",\n  asChild = false,\n  ...props\n}"
+type = "React.ClassAttributes<HTMLSpanElement> & React.HTMLAttributes<HTMLSpanElement> & VariantProps<(props?: (ConfigVariants<…"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "Badge"
+kind = "function"
+signature = "({ className, variant, asChild, ...props }: ClassAttributes<HTMLSpanElement> & HTMLAttributes<HTMLSpanElement> & VariantProps<(props?: (ConfigVariants<{ variant: { default: string; ... 4 more ...; li…"
+
+[[derived.exports]]
+name = "badgeVariants"
+kind = "const"
+signature = "(props?: (ConfigVariants<{ variant: { default: string; secondary: string; destructive: string; outline: string; ghost: string; link: string; }; }> & ClassProp) | undefined) => string"
+

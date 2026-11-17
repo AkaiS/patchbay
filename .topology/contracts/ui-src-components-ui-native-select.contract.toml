@@ -1,0 +1,156 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-components-ui-native-select"
+source = "ui/src/components/ui/native-select.tsx"
+title = ""
+intent = []
+exports_declared = [ "NativeSelect({ className, size, ...props }: NativeSelectProps): Element", "NativeSelectOptGroup({ className, ...props }: DetailedHTMLProps<OptgroupHTMLAttributes<HTMLOptGroupElement>, HTMLOptGroupElement>): Element", "NativeSelectOption({ className, ...props }: DetailedHTMLProps<OptionHTMLAttributes<HTMLOptionElement>, HTMLOptionElement>): Element" ]
+invariants = []
+
+[effects_declared]
+[summaries."(file)"]
+text = "Provides styled native select components: `NativeSelect` wraps a `<select>` with a chevron icon and `size` (\"default\" or \"sm\"), while `NativeSelectOption` and `NativeSelectOptGroup` render `<option>` and `<optgroup>` with system `Canvas`/`CanvasText` colours."
+basis = "sha256:91cc2a6099762039"
+status = "unreviewed"
+
+[summaries.NativeSelect]
+text = "Renders a styled native `<select>` inside a wrapper with a chevron icon, forwarding all other props to the `<select>`; `size` (\"default\" or \"sm\") sets its height and `className` applies to the wrapper."
+basis = "sha256:4c9a4bdb5df710cb"
+status = "unreviewed"
+
+[summaries.NativeSelectOptGroup]
+text = "Renders a native `<optgroup>` tagged `data-slot=\"native-select-optgroup\"` with system `Canvas`/`CanvasText` colors, merging any `className` and passing all other optgroup props through."
+basis = "sha256:fd68913c37571252"
+status = "unreviewed"
+
+[summaries.NativeSelectOption]
+text = "Renders a native `<option>` element tagged `data-slot=\"native-select-option\"`, with system `Canvas`/`CanvasText` colours merged with the given `className`; all other option props pass through."
+basis = "sha256:3c3b48a0ff61ab27"
+status = "unreviewed"
+
+[derived]
+uses = []
+imports = []
+external_imports = [ "@/lib", "lucide-react", "react" ]
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:68a2ef1adb99d26646c1e63c5888a36143500872aa02f1288c39e9d029603823"
+
+[[derived.functions]]
+name = "NativeSelect"
+exported = true
+line = 9
+end_line = 32
+signature = "({ className, size, ...props }: NativeSelectProps): React.JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:6293a1cdd26f15b1"
+
+[[derived.functions.params]]
+name = "{\n  className,\n  size = \"default\",\n  ...props\n}"
+type = "NativeSelectProps"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "NativeSelectOption"
+exported = true
+line = 34
+end_line = 45
+signature = "({ className, ...props }: React.ComponentProps<\"option\">): React.JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:cc7377269f7b5399"
+
+[[derived.functions.params]]
+name = "{\n  className,\n  ...props\n}"
+type = "React.DetailedHTMLProps<React.OptionHTMLAttributes<HTMLOptionElement>, HTMLOptionElement>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "NativeSelectOptGroup"
+exported = true
+line = 47
+end_line = 58
+signature = "({ className, ...props }: React.ComponentProps<\"optgroup\">): React.JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:9e46c20f78229836"
+
+[[derived.functions.params]]
+name = "{\n  className,\n  ...props\n}"
+type = "React.DetailedHTMLProps<React.OptgroupHTMLAttributes<HTMLOptGroupElement>, HTMLOptGroupElement>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "NativeSelect"
+kind = "function"
+signature = "({ className, size, ...props }: NativeSelectProps): Element"
+
+[[derived.exports]]
+name = "NativeSelectOptGroup"
+kind = "function"
+signature = "({ className, ...props }: DetailedHTMLProps<OptgroupHTMLAttributes<HTMLOptGroupElement>, HTMLOptGroupElement>): Element"
+
+[[derived.exports]]
+name = "NativeSelectOption"
+kind = "function"
+signature = "({ className, ...props }: DetailedHTMLProps<OptionHTMLAttributes<HTMLOptionElement>, HTMLOptionElement>): Element"
+

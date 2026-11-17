@@ -1,0 +1,55 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-lib-utils"
+source = "ui/src/lib/utils.ts"
+title = ""
+intent = []
+exports_declared = [ "cn(...inputs: ClassValue[]): string" ]
+invariants = []
+
+[effects_declared]
+[summaries."(file)"]
+text = "Provides `cn`, which combines class name inputs (strings, arrays, conditional objects) into one class string, resolving conflicting Tailwind classes so later ones win."
+basis = "sha256:ee2feb4c5777eab1"
+status = "unreviewed"
+
+[summaries.cn]
+text = "Combines class name inputs (strings, arrays, conditional objects) via `clsx` and resolves conflicting Tailwind classes with `twMerge`, returning a single class string."
+basis = "sha256:bd2aff5ffc55e20d"
+status = "unreviewed"
+
+[derived]
+uses = []
+imports = []
+external_imports = [ "clsx", "tailwind-merge" ]
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:4acbc7165a8d54738ff62b51414e772c08fe78434e524e6d8770180d3ba2925f"
+
+[[derived.functions]]
+name = "cn"
+exported = true
+line = 4
+end_line = 6
+signature = "(...inputs: ClassValue[]): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:31bb2cb296b1c13b"
+
+[[derived.functions.params]]
+name = "inputs"
+type = "ClassValue[]"
+optional = false
+
+[[derived.exports]]
+name = "cn"
+kind = "function"
+signature = "(...inputs: ClassValue[]): string"
+

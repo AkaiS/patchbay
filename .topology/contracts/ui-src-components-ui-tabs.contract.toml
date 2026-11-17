@@ -1,0 +1,204 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-components-ui-tabs"
+source = "ui/src/components/ui/tabs.tsx"
+title = ""
+intent = []
+exports_declared = [ "Tabs({ className, orientation, ...props }: TabsProps & RefAttributes<HTMLDivElement>): Element", "TabsContent({ className, ...props }: TabsContentProps & RefAttributes<HTMLDivElement>): Element", "TabsList({ className, variant, ...props }: TabsListProps & RefAttributes<HTMLDivElement> & VariantProps<(props?: (ConfigVariants<{ variant: { default: string; line: string; }; }> & ClassProp) | undefined) =>…", "TabsTrigger({ className, ...props }: TabsTriggerProps & RefAttributes<HTMLButtonElement>): Element", "const tabsListVariants: (props?: (ConfigVariants<{ variant: { default: string; line: string; }; }> & ClassProp) | undefined) => string" ]
+invariants = []
+
+[effects_declared]
+[summaries."(file)"]
+text = "Provides styled wrappers around Radix `TabsPrimitive` (`Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`) with `data-slot` tags, horizontal/vertical orientation, and `default`/`line` list variants via the exported `tabsListVariants`, forwarding all props."
+basis = "sha256:eee10f2e9f31e412"
+status = "unreviewed"
+
+[summaries.Tabs]
+text = "Renders the Radix `TabsPrimitive.Root` with `data-slot=\"tabs\"`, a `data-orientation` attribute (default `\"horizontal\"`), and flex layout classes merged with `className`, forwarding all other props."
+basis = "sha256:f6b7121fa86b57e7"
+status = "unreviewed"
+
+[summaries.TabsContent]
+text = "Renders the panel shown for a selected tab by wrapping `TabsPrimitive.Content` with `data-slot=\"tabs-content\"` and default flex/text classes merged with `className`, forwarding all other props."
+basis = "sha256:bb86cd46c6f46dd9"
+status = "unreviewed"
+
+[summaries.TabsList]
+text = "Renders the Radix `TabsPrimitive.List` container for tab triggers, styled by `tabsListVariants` for the given `variant` (default \"default\") merged with `className`, and tagged with `data-slot=\"tabs-list\"` and `data-variant`; other props pass through."
+basis = "sha256:aefc1e26638337dc"
+status = "unreviewed"
+
+[summaries.TabsTrigger]
+text = "Renders a Radix `TabsPrimitive.Trigger` button tagged `data-slot=\"tabs-trigger\"`, styled for active, disabled, focus, vertical/horizontal and `line`/`default` list variants, merging the caller's `className` and forwarding all other props."
+basis = "sha256:7faa45aa25f85e03"
+status = "unreviewed"
+
+[derived]
+uses = []
+imports = []
+external_imports = [ "@/lib", "class-variance-authority", "radix-ui", "react" ]
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:1497ab1e6bc68c0a046579c4ccbe5fb3cb962963984f565b9d775af925541e99"
+
+[[derived.functions]]
+name = "Tabs"
+exported = true
+line = 6
+end_line = 22
+signature = "({ className, orientation, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>): React.JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:7a6cc76f097aba33"
+
+[[derived.functions.params]]
+name = "{\n  className,\n  orientation = \"horizontal\",\n  ...props\n}"
+type = "TabsPrimitive.TabsProps & React.RefAttributes<HTMLDivElement>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "TabsList"
+exported = true
+line = 39
+end_line = 53
+signature = "({ className, variant, ...props }: React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVarian…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:d5053e0c3fbb2f12"
+
+[[derived.functions.params]]
+name = "{\n  className,\n  variant = \"default\",\n  ...props\n}"
+type = "TabsPrimitive.TabsListProps & React.RefAttributes<HTMLDivElement> & VariantProps<(props?: (ConfigVariants<{ variant: { …"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "TabsTrigger"
+exported = true
+line = 55
+end_line = 72
+signature = "({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>): React.JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:bac45aa126a3288d"
+
+[[derived.functions.params]]
+name = "{\n  className,\n  ...props\n}"
+type = "TabsPrimitive.TabsTriggerProps & React.RefAttributes<HTMLButtonElement>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
+name = "TabsContent"
+exported = true
+line = 74
+end_line = 85
+signature = "({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>): React.JSX.Element"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:739f62f69c18fc8b"
+
+[[derived.functions.params]]
+name = "{\n  className,\n  ...props\n}"
+type = "TabsPrimitive.TabsContentProps & React.RefAttributes<HTMLDivElement>"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "Tabs"
+kind = "function"
+signature = "({ className, orientation, ...props }: TabsProps & RefAttributes<HTMLDivElement>): Element"
+
+[[derived.exports]]
+name = "TabsList"
+kind = "function"
+signature = "({ className, variant, ...props }: TabsListProps & RefAttributes<HTMLDivElement> & VariantProps<(props?: (ConfigVariants<{ variant: { default: string; line: string; }; }> & ClassProp) | undefined) =>…"
+
+[[derived.exports]]
+name = "TabsTrigger"
+kind = "function"
+signature = "({ className, ...props }: TabsTriggerProps & RefAttributes<HTMLButtonElement>): Element"
+
+[[derived.exports]]
+name = "TabsContent"
+kind = "function"
+signature = "({ className, ...props }: TabsContentProps & RefAttributes<HTMLDivElement>): Element"
+
+[[derived.exports]]
+name = "tabsListVariants"
+kind = "const"
+signature = "(props?: (ConfigVariants<{ variant: { default: string; line: string; }; }> & ClassProp) | undefined) => string"
+

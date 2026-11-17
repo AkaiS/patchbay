@@ -1,0 +1,75 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "ui-src-components-ui-button"
+source = "ui/src/components/ui/button.tsx"
+title = ""
+intent = []
+exports_declared = [ "Button({ className, variant, size, asChild, ...props }: ClassAttributes<HTMLButtonElement> & ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<(props?: (ConfigVariants<...> & ClassProp) | undefined) =…", "const buttonVariants: (props?: (ConfigVariants<{ variant: { default: string; outline: string; secondary: string; ghost: string; destructive: string; link: string; }; size: { default: string; xs: string; sm: string; lg: st…" ]
+invariants = []
+
+[effects_declared]
+[summaries."(file)"]
+text = "Provides the `Button` component, which renders a `<button>` (or its child via `asChild`) styled by `variant` and `size`, and `buttonVariants`, the class generator for applying the same button styles to other elements."
+basis = "sha256:aa63512a028daada"
+status = "unreviewed"
+
+[summaries.Button]
+text = "Renders a `<button>` (or, with `asChild`, its child via `Slot.Root`) styled by `buttonVariants` for the given `variant` and `size`, merged with `className`, adding `data-slot`, `data-variant` and `data-size` attributes and forwarding all other props."
+basis = "sha256:def51383234c4b15"
+status = "unreviewed"
+
+[derived]
+uses = []
+imports = []
+external_imports = [ "@/lib", "class-variance-authority", "radix-ui", "react" ]
+side_effects = []
+state_types = []
+tests = []
+source_hash = "sha256:eff75f2b1fdf9b57e57f472f63679a411826224ab361ed221dd5ccf8152cd027"
+
+[[derived.functions]]
+name = "Button"
+exported = true
+line = 43
+end_line = 64
+signature = "({ className, variant, size, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> …"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = []
+source_hash = "sha256:9d88ab54d7c9fb4a"
+
+[[derived.functions.params]]
+name = "{\n  className,\n  variant = \"default\",\n  size = \"default\",\n  asChild = false,\n  ...props\n}"
+type = "React.ClassAttributes<HTMLButtonElement> & React.ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<(props?: (Confi…"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.exports]]
+name = "Button"
+kind = "function"
+signature = "({ className, variant, size, asChild, ...props }: ClassAttributes<HTMLButtonElement> & ButtonHTMLAttributes<HTMLButtonElement> & VariantProps<(props?: (ConfigVariants<...> & ClassProp) | undefined) =…"
+
+[[derived.exports]]
+name = "buttonVariants"
+kind = "const"
+signature = "(props?: (ConfigVariants<{ variant: { default: string; outline: string; secondary: string; ghost: string; destructive: string; link: string; }; size: { default: string; xs: string; sm: string; lg: st…"
+

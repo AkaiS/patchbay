@@ -7,60 +7,90 @@ id = "ui-src-stagedpanel"
 source = "ui/src/StagedPanel.tsx"
 title = ""
 intent = []
-exports_declared = [ "CommitButton({ request, intent, staged, builds, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Build[]; commit(id: string): void; }): Element | null", "StagedPanel(props: StagedPanelProps): Element", "interface StagedPanelProps" ]
+exports_declared = [ "CommitButton({ request, intent, staged, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; commit(id: string): void; }): Element | null", "StagedPanel(props: StagedPanelProps): Element", "interface StagedPanelProps" ]
 invariants = []
 
 [effects_declared]
 [summaries."(file)"]
-text = "Provides `StagedPanel`, the staged-diffs drawer that lists a `Drift`'s staged and contract-breaking diffs grouped by cause and by Contract Node, calling `accept`, `revert` and `reveal` with ids and `onClose` to dismiss; `StagedPanelProps` types its inputs."
-basis = "sha256:45ab25ae49f9caa5"
+text = "Provides `StagedPanel`, the staged drawer listing drift diffs and staged Intent Nodes grouped by request, with accept, revert, link, highlight, commit and build controls, plus `CommitButton` for committing a request's accepted work; `StagedPanelProps` types its inputs."
+basis = "sha256:9da36a3d748c4f81"
+status = "unreviewed"
+
+[summaries.CausePath]
+text = "Renders a staged diff's `cause` as a \"via A → B → C\" line of `shortName` steps, bolding the two steps joined by `cause.edge` and the arrow between them."
+basis = "sha256:5eaae51dfb3e91ae"
+status = "unreviewed"
+
+[summaries.CommitButton]
+text = "Renders a button that calls `commit(request)` to git-commit the contract files of the request's uncommitted accepted diffs and Intent Nodes, or returns null when nothing is uncommitted; it reads \"Commit now\" while diffs remain staged."
+basis = "sha256:0a3e2f62bc432fda"
+status = "unreviewed"
+
+[summaries.DiffSections]
+text = "Renders the staged and broken diffs as sections: cause groups with Accept all/Revert all buttons, then one section per node, sorted by source, with Show/Show on Intent buttons and its diff Lines. Buttons call props.accept, revert, reveal and showIntent."
+basis = "sha256:123f011fa167ff43"
+status = "unreviewed"
+
+[summaries.IntentLines]
+text = "Renders the staged \"New Intent Nodes\" group listing each node's kind, parent title and title, with per-node accept/revert buttons and an \"Accept all\" button calling `props.actIntent`; returns null when `nodes` is empty."
+basis = "sha256:7df49344626bbbf9"
 status = "unreviewed"
 
 [summaries.Line]
-text = "Renders one staged diff `d` as a row with its sign, field label and value, an accept button calling `props.accept`, and, unless `broken`, a revert button calling `props.revert`. It also shows the `d.cause` path when present."
-basis = "sha256:b878cdf75dde0b2f"
+text = "Renders one staged diff `d` as a row with its sign, field label and value, an accept button calling `props.accept`, and, unless `broken`, a revert button calling `props.revert`. It also shows the `d.cause` path and `d.rationale` when present."
+basis = "sha256:0b53c65b9c6d8031"
+status = "unreviewed"
+
+[summaries.LinkSelect]
+text = "Renders a dropdown for linking staged diffs to a request in `requests` (or moving them away from `from`), listing open requests first, newest first. Calls `onPick` with the chosen request id, or `null` for \"No request\"."
+basis = "sha256:6372ed646b0c5544"
 status = "unreviewed"
 
 [summaries.StagedPanel]
-text = "Renders the staged-diffs drawer for `drift`, grouping staged and contract-breaking diffs by cause and by contract source file. Its buttons call `accept`, `revert`, `reveal` with diff or contract ids, and `onClose` to dismiss."
-basis = "sha256:27e3a38a4dd2ac35"
+text = "Renders the staged drawer for `drift` and staged Intent Nodes, grouped by request, with accept, link, highlight, commit and build controls per group. Buttons call `accept`, `actIntent`, `link`, `commit` and `onClose`."
+basis = "sha256:8771c862a0b3a626"
 status = "unreviewed"
 
 [summaries.causeGroups]
-text = "Groups staged `side_effects_declared` diffs that share a cause: additions by effect value and cause site (skipping adds without a cause), removals by effect value. Returns only groups with more than one diff, largest first."
-basis = "sha256:c35c3bc268aa96dc"
+text = "Groups staged `effects_declared` diffs that share a cause: additions by effect value and cause edge (`from>to`) or site, skipping adds without a cause; removals by effect value alone. Returns only groups with more than one diff, largest first."
+basis = "sha256:914319d174e4180a"
+status = "unreviewed"
+
+[summaries.fileOf]
+text = "Returns the file path part of a step ID by dropping everything from the last \"#\" onward. If the step has no \"#\", it drops only the final character."
+basis = "sha256:c734f41edb9bf8a0"
 status = "unreviewed"
 
 [summaries.shortName]
-text = "Returns the part of a `step` identifier after its last `#`, such as the symbol name in `file#symbol`, or the whole `step` unchanged when it has no `#`; used by `Line` for display."
-basis = "sha256:365e363f6df7dcff"
+text = "Returns the part of a `step` identifier after its last `#`, such as the symbol name in `file#symbol`, or the whole `step` unchanged when it has no `#`; used by `CausePath` and `DiffSections` for display."
+basis = "sha256:b28a8da6a9e85931"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/commit.ts#commitReady", "src/commit.ts#needsBuild", "src/commit.ts#uncommitted", "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#Build", "src/server/api.ts#ContractDoc", "src/server/api.ts#IntentNode", "ui/src/BuildStatus.tsx#BuildActions", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle" ]
+uses = [ "src/commit.ts#buildGoal", "src/commit.ts#commitReady", "src/commit.ts#uncommitted", "src/drift.ts#Drift", "src/drift.ts#StagedDiff", "src/server/api.ts#Build", "src/server/api.ts#ContractDoc", "src/server/api.ts#IntentNode", "ui/src/BuildStatus.tsx#BuildActions", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle" ]
 imports = [ "src/commit.ts", "src/drift.ts", "src/server/api.ts", "ui/src/BuildStatus.tsx", "ui/src/canvas-context.ts", "ui/src/cards.tsx" ]
-external_imports = []
+external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:ff5a2412164172e0578b15f1e09b19d385b6392ae26b0c494ec8527ea8701990"
+source_hash = "sha256:d56d374e0afd4dfb9461260c32918ec5d1ad354309140d09973263a5b5b64d95"
 
 [[derived.functions]]
 name = "CommitButton"
 exported = true
-line = 39
-end_line = 56
-signature = "({ request, intent, staged, builds, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Bu…"
+line = 42
+end_line = 58
+signature = "({ request, intent, staged, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; commit(id: string)…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = [ "src/commit.ts#commitReady", "src/commit.ts#uncommitted" ]
 called_by = [ "ui/src/IntentLayer.tsx#RequestCard", "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:a39638b184c3a9eb"
+source_hash = "sha256:d35247e5e911752a"
 
 [[derived.functions.params]]
-name = "{ request, intent, staged, builds, commit }"
-type = "{ request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Build[]; commit(id: string): void; }"
+name = "{ request, intent, staged, commit }"
+type = "{ request: string; intent: IntentNode[]; staged: StagedDiff[]; commit(id: string): void; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -76,11 +106,6 @@ optional = false
 [[derived.functions.params.fields]]
 name = "staged"
 type = "StagedDiff[]"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "builds"
-type = "Build[]"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -106,15 +131,15 @@ optional = false
 [[derived.functions]]
 name = "IntentLines"
 exported = false
-line = 59
-end_line = 94
-signature = "({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/nod…"
+line = 61
+end_line = 96
+signature = "({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/.cl…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:a5c38a7afec73db2"
+source_hash = "sha256:61216b0035839f61"
 
 [[derived.functions.params]]
 name = "{ nodes, props }"
@@ -149,8 +174,8 @@ optional = false
 [[derived.functions]]
 name = "shortName"
 exported = false
-line = 98
-end_line = 98
+line = 100
+end_line = 100
 signature = "(step: string): string"
 returns = "string"
 side_effects = []
@@ -167,8 +192,8 @@ optional = false
 [[derived.functions]]
 name = "fileOf"
 exported = false
-line = 99
-end_line = 99
+line = 101
+end_line = 101
 signature = "(step: string): string"
 returns = "string"
 side_effects = []
@@ -185,9 +210,9 @@ optional = false
 [[derived.functions]]
 name = "CausePath"
 exported = false
-line = 102
-end_line = 115
-signature = "({ cause }: { cause: NonNullable<StagedDiff[\"cause\"]>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@t…"
+line = 104
+end_line = 117
+signature = "({ cause }: { cause: NonNullable<StagedDiff[\"cause\"]>; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktre…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
@@ -223,15 +248,15 @@ optional = false
 [[derived.functions]]
 name = "Line"
 exported = false
-line = 117
-end_line = 138
+line = 119
+end_line = 140
 signature = "({ d, broken, props }: { d: StagedDiff; broken: boolean; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projec…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/StagedPanel.tsx#CausePath", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle" ]
 called_by = [ "ui/src/StagedPanel.tsx#DiffSections" ]
-source_hash = "sha256:44496cfbdc990f41"
+source_hash = "sha256:e5155e09450ddb13"
 
 [[derived.functions.params]]
 name = "{ d, broken, props }"
@@ -271,8 +296,8 @@ optional = false
 [[derived.functions]]
 name = "causeGroups"
 exported = false
-line = 147
-end_line = 158
+line = 149
+end_line = 160
 signature = "(staged: StagedDiff[]): Group[]"
 returns = "Group[]"
 side_effects = []
@@ -289,15 +314,15 @@ optional = false
 [[derived.functions]]
 name = "LinkSelect"
 exported = false
-line = 164
-end_line = 185
+line = 166
+end_line = 188
 signature = "({ from, requests, onPick }: { from: string; requests: Map<string, IntentNode>; onPick(request: string | null): void; }…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:ead624997b6bfbbc"
+source_hash = "sha256:b4ae960ff51d234f"
 
 [[derived.functions.params]]
 name = "{ from, requests, onPick }"
@@ -337,15 +362,15 @@ optional = false
 [[derived.functions]]
 name = "DiffSections"
 exported = false
-line = 188
-end_line = 267
+line = 191
+end_line = 270
 signature = "({ staged, broken, props }: { staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps; }): import(\"/Users/a…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/StagedPanel.tsx#Line", "ui/src/StagedPanel.tsx#causeGroups", "ui/src/StagedPanel.tsx#fileOf", "ui/src/StagedPanel.tsx#shortName" ]
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:617cbe6335f37503"
+source_hash = "sha256:8a93394e37786ecc"
 
 [[derived.functions.params]]
 name = "{ staged, broken, props }"
@@ -385,15 +410,15 @@ optional = false
 [[derived.functions]]
 name = "StagedPanel"
 exported = true
-line = 273
-end_line = 373
-signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+line = 276
+end_line = 380
+signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling-09e3…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "src/commit.ts#commitReady", "src/commit.ts#needsBuild", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/StagedPanel.tsx#CommitButton", "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#IntentLines", "ui/src/StagedPanel.tsx#LinkSelect", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot" ]
+calls = [ "src/commit.ts#buildGoal", "src/commit.ts#commitReady", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/StagedPanel.tsx#CommitButton", "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#IntentLines", "ui/src/StagedPanel.tsx#LinkSelect", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:04cfbcabdfb17de9"
+source_hash = "sha256:506787ff0ff8ed3f"
 
 [[derived.functions.params]]
 name = "props"
@@ -493,7 +518,7 @@ optional = false
 [[derived.exports]]
 name = "CommitButton"
 kind = "function"
-signature = "({ request, intent, staged, builds, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Build[]; commit(id: string): void; }): Element | null"
+signature = "({ request, intent, staged, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; commit(id: string): void; }): Element | null"
 
 [[derived.exports]]
 name = "StagedPanel"
