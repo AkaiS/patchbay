@@ -11,6 +11,7 @@ import { readGraph } from "./server/server.ts";
 import { detectRunner, runTests } from "./test-results.ts";
 import { contractId, TOPOLOGY_DIR } from "./topology/write.ts";
 import { refresh } from "./watcher.ts";
+import { traceSpan, traceTurn } from "./telemetry.ts";
 
 export type { Build, BuildCheck, BuildState } from "./server/api.ts";
 
@@ -321,7 +322,8 @@ export class Builds {
         return;
       }
       this.save({ ...b, state: "checking" });
-      const checks = await this.check(this.root, changedNodes(b.goal, b.edited));
+      const nodes = changedNodes(b.goal, b.edited);
+      const checks = await traceSpan("build checks {id}", { id, nodes: nodes.join(",") }, () => this.check(this.root, nodes));
       if (abort.signal.aborted) return;
       b = { ...this.get(id)!, checks, attempts: b.attempts + 1 };
       const failed = checks.filter((c) => !c.ok);
@@ -344,7 +346,7 @@ export class Builds {
     }
   }
 
-  private options(b: Build, abort: AbortController): Options {
+  private options(b: Build, abort: AbortController, telemetryEnv: Record<string, string> = {}): Options {
     const allowed = [...patchbayTools(this.root).filter(buildTools).map((t) => sdkToolName(t.name)), "Read", "Glob", "Grep"];
     return {
       model: this.model,
@@ -361,7 +363,7 @@ export class Builds {
       maxTurns: 60,
       abortController: abort,
       ...(b.sessionId ? { resume: b.sessionId } : {}),
-      env: { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: "patchbay" },
+      env: { ...process.env, ...telemetryEnv, CLAUDE_AGENT_SDK_CLIENT_APP: "patchbay" },
     };
   }
 
@@ -385,7 +387,8 @@ export class Builds {
     };
     try {
       let result: Extract<SDKMessage, { type: "result" }> | undefined;
-      for await (const m of this.run({ prompt, options: this.options(this.get(id)!, abort) })) {
+      const info = { kind: "build" as const, id, model: this.model, attempt: this.get(id)!.attempts ?? 0 };
+      for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(this.get(id)!, abort, env) }))) {
         if (abort.signal.aborted) return false;
         const b = this.get(id)!;
         if (!b.sessionId && "session_id" in m && m.session_id) this.save({ ...b, sessionId: m.session_id });

@@ -16,8 +16,10 @@ import { detectRunner, runTests, testResultsFile } from "./test-results.ts";
 import { TOPOLOGY_DIR, writeTopology } from "./topology/write.ts";
 import { EFFECTS } from "./types.ts";
 import { refresh, watchRepo } from "./watcher.ts";
+import { flushTelemetry, startTelemetry } from "./telemetry.ts";
 
 const UI_DIR = path.resolve(import.meta.dirname, "../dist/ui");
+const PACKAGE_VERSION: string = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8")).version;
 const DEFAULT_PORT = 4870;
 
 const USAGE = `Usage:
@@ -78,6 +80,10 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
     console.error(`UI is not built (${UI_DIR} is missing). Run: npm run build:ui`);
     process.exitCode = 1;
     return;
+  }
+  if (startTelemetry(PACKAGE_VERSION)) {
+    console.log("Tracing agent turns to Logfire (SPEC §7.6)");
+    for (const sig of ["SIGINT", "SIGTERM"] as const) process.once(sig, () => void flushTelemetry().finally(() => process.exit(0)));
   }
   if (!fs.existsSync(path.join(dir, TOPOLOGY_DIR, "graph.json"))) init(dir);
   else {

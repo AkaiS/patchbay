@@ -7,6 +7,7 @@ import { patchbayTools, type PatchbayTool } from "./mcp/tools.ts";
 import type { Discussion, DiscussionMessage } from "./server/api.ts";
 import { activeRequest, appendRequestBody, readIntent, setActiveRequest, setRequestMeta, setRequestStatus, writeRequest } from "./intent.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";
+import { traceSpan, traceTurn } from "./telemetry.ts";
 
 export type { Discussion, DiscussionMessage, DiscussionState } from "./server/api.ts";
 
@@ -208,7 +209,7 @@ export class Discussions {
         if (!cur || abort.signal.aborted) return { ok: false, error: "cleared" };
         this.save({ ...cur, state: "checking" });
         const nodes = changedNodes([], cur.edited ?? []);
-        const checks = await (this.opts.check ?? runChecks)(this.root, nodes);
+        const checks = await traceSpan("discussion checks {id}", { id, nodes: nodes.join(",") }, () => (this.opts.check ?? runChecks)(this.root, nodes));
         cur = this.get(id);
         if (!cur || abort.signal.aborted) return { ok: false, error: "cleared" };
         const failed = checks.filter((c) => !c.ok);
@@ -336,7 +337,7 @@ export class Discussions {
    * only during Resolve. Free mode: the Build's tools and permission check, and the two
    * proposing tools at any turn, linked to the Discussion's request.
    */
-  private options(d: Discussion, resolving: boolean, abort: AbortController): Options {
+  private options(d: Discussion, resolving: boolean, abort: AbortController, telemetryEnv: Record<string, string> = {}): Options {
     const free = d.free === true && this.opts.builds !== undefined;
     const include = free || resolving ? resolveTools : readTools;
     const allowed = patchbayTools(this.root).filter(include).map((t) => sdkToolName(t.name));
@@ -356,7 +357,7 @@ export class Discussions {
       settingSources: [],
       abortController: abort,
       ...(d.sessionId ? { resume: d.sessionId } : {}),
-      env: { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: "patchbay" },
+      env: { ...process.env, ...telemetryEnv, CLAUDE_AGENT_SDK_CLIENT_APP: "patchbay" },
     };
   }
 
@@ -374,7 +375,8 @@ export class Discussions {
     try {
       let result: Extract<SDKMessage, { type: "result" }> | undefined;
       let sessionId = this.get(id)!.sessionId;
-      for await (const m of this.run({ prompt, options: this.options(this.get(id)!, resolving, abort) })) {
+      const info = { kind: "discussion" as const, id, model: this.model, free: this.get(id)!.free === true, resolving };
+      for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(this.get(id)!, resolving, abort, env) }))) {
         if (abort.signal.aborted) return;
         if (!sessionId && "session_id" in m && m.session_id) {
           sessionId = m.session_id;
