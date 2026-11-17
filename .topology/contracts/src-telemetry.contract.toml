@@ -7,11 +7,13 @@ id = "src-telemetry"
 source = "src/telemetry.ts"
 title = ""
 intent = []
-exports_declared = []
+exports_declared = [ "claudeCodeEnv(turn: Span, info: TurnInfo): Record<string, string>", "flushTelemetry(): Promise<void>", "interface TurnInfo", "startTelemetry(version: string, local?: SpanProcessor[] | undefined): boolean", "telemetryEnabled(): boolean", "traceSpan<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: () => Promise<R>): Promise<R>", "traceTurn(info: TurnInfo, start: (env: Record<string, string>) => AsyncIterable<SDKMessage>): AsyncGenerator<SDKMessage, any, any>" ]
 invariants = []
 
 [effects_declared]
-startTelemetry = [ "fs_read" ]
+claudeCodeEnv = [ "env_read" ]
+startTelemetry = [ "fs_read", "env_read" ]
+traceTurn = [ "env_read", "clock" ]
 
 [derived]
 uses = []
