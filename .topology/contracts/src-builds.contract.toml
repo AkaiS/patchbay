@@ -7,7 +7,7 @@ id = "src-builds"
 source = "src/builds.ts"
 title = ""
 intent = []
-exports_declared = [ "buildsDir(root: string): string", "changedNodes(goal: AcceptedDiff[], edited: string[]): string[]", "checksFailedPrompt(failed: BuildCheck[]): string", "class Builds", "const BUILD_MODEL: \"claude-opus-5-5\"", "const BUILD_PROMPT: \"You change the code of a TypeScript repository so it matches contracts its developer accepted in Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declare…", "const CODE_TOOLS: string[]", "const MAX_ATTEMPTS: 4", "interface Build", "interface BuildCheck", "interface BuildsOptions", "pathPermission(root: string, name: string, input: Record<string, unknown>, task?: string): { allow: true; edit?: string | undefined; } | { allow: false; message: string; }", "runChecks(root: string, nodes: string[]): Promise<BuildCheck[]>", "type BuildState", "type Checker" ]
+exports_declared = [ "buildsDir(root: string): string", "changedNodes(goal: AcceptedDiff[], edited: string[]): string[]", "checksFailedPrompt(failed: BuildCheck[]): string", "class Builds", "const BUILD_MODEL: \"claude-opus-5-5\"", "const BUILD_PROMPT: \"You change the code of a TypeScript repository so it matches contracts its developer accepted in Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declare…", "const CODE_TOOLS: string[]", "const MAX_ATTEMPTS: 4", "interface Build", "interface BuildCheck", "interface BuildsOptions", "pathPermission(root: string, name: string, input: Record<string, unknown>, task?: string, mayEditLocked?: ReadonlySet<string>): Permission", "runChecks(root: string, nodes: string[]): Promise<BuildCheck[]>", "type BuildState", "type Checker", "type Permission" ]
 invariants = []
 
 [effects_declared]
@@ -19,22 +19,23 @@ invariants = []
 "Builds.remove" = [ "fs_read", "fs_write" ]
 "Builds.start" = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 "Builds.stop" = [ "fs_read", "fs_write" ]
+pathPermission = [ "fs_read" ]
 runChecks = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 
 [derived]
-uses = [ "src/agent-diffs.ts#readAgentDiffs", "src/commit.ts#buildGoal", "src/commit.ts#buildTickets", "src/intent.ts#activeRequest", "src/intent.ts#appendRequestBody", "src/intent.ts#readIntent", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestMeta", "src/mcp/server.ts#MCP_NAME", "src/mcp/server.ts#sdkMcpServer", "src/mcp/server.ts#sdkToolName", "src/mcp/tools.ts#PatchbayTool", "src/mcp/tools.ts#patchbayTools", "src/server/api.ts#AcceptedDiff", "src/server/api.ts#Build", "src/server/api.ts#BuildCheck", "src/server/api.ts#BuildState", "src/server/api.ts#DiscussionMessage", "src/server/api.ts#IntentNode", "src/server/server.ts#readGraph", "src/test-results.ts#detectRunner", "src/test-results.ts#runTests", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractId", "src/watcher.ts#refresh" ]
-imports = [ "src/agent-diffs.ts", "src/commit.ts", "src/intent.ts", "src/mcp/server.ts", "src/mcp/tools.ts", "src/server/api.ts", "src/server/server.ts", "src/test-results.ts", "src/topology/write.ts", "src/watcher.ts" ]
+uses = [ "src/agent-diffs.ts#readAgentDiffs", "src/commit.ts#buildGoal", "src/commit.ts#buildTickets", "src/intent.ts#activeRequest", "src/intent.ts#appendRequestBody", "src/intent.ts#readIntent", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestMeta", "src/mcp/server.ts#MCP_NAME", "src/mcp/server.ts#sdkMcpServer", "src/mcp/server.ts#sdkToolName", "src/mcp/tools.ts#PatchbayTool", "src/mcp/tools.ts#patchbayTools", "src/server/api.ts#AcceptedDiff", "src/server/api.ts#Build", "src/server/api.ts#BuildCheck", "src/server/api.ts#BuildState", "src/server/api.ts#DiscussionMessage", "src/server/api.ts#IntentNode", "src/server/server.ts#readGraph", "src/telemetry.ts#traceSpan", "src/telemetry.ts#traceTurn", "src/test-results.ts#detectRunner", "src/test-results.ts#runTests", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractId", "src/topology/write.ts#lockedSources", "src/watcher.ts#refresh" ]
+imports = [ "src/agent-diffs.ts", "src/commit.ts", "src/intent.ts", "src/mcp/server.ts", "src/mcp/tools.ts", "src/server/api.ts", "src/server/server.ts", "src/telemetry.ts", "src/test-results.ts", "src/topology/write.ts", "src/watcher.ts" ]
 external_imports = [ "@anthropic-ai/claude-agent-sdk", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
-tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:881ed93bc8147e9548552956e422daa406c476ef8689b09e6d7f469d3fe53781"
+tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > finds a status on every section SPEC.md marks", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > ignores a status line that is not first, and sections without one", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > reads the status line that starts a section", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
+source_hash = "sha256:a4520dc4e48c2ad3753f44141e94d95fc5854d9ee02eff069dbd1744f704c3d8"
 
 [[derived.functions]]
 name = "buildsDir"
 exported = true
-line = 24
-end_line = 24
+line = 25
+end_line = 25
 signature = "(root: string): string"
 returns = "string"
 side_effects = []
@@ -51,8 +52,8 @@ optional = false
 [[derived.functions]]
 name = "buildTools"
 exported = false
-line = 27
-end_line = 27
+line = 28
+end_line = 28
 signature = "(t: PatchbayTool): boolean"
 returns = "boolean"
 side_effects = []
@@ -94,8 +95,8 @@ optional = false
 [[derived.functions]]
 name = "changedNodes"
 exported = true
-line = 45
-end_line = 45
+line = 46
+end_line = 46
 signature = "(goal: AcceptedDiff[], edited: string[]): string[]"
 returns = "string[]"
 side_effects = []
@@ -117,8 +118,8 @@ optional = false
 [[derived.functions]]
 name = "now"
 exported = false
-line = 57
-end_line = 57
+line = 58
+end_line = 58
 signature = "(): string"
 params = []
 returns = "string"
@@ -129,13 +130,13 @@ source_hash = "sha256:93dcd27f43fec32b"
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/builds.ts#now", "new Date() at src/builds.ts:57" ]
+path = [ "src/builds.ts#now", "new Date() at src/builds.ts:58" ]
 
 [[derived.functions]]
 name = "inside"
 exported = false
-line = 60
-end_line = 63
+line = 61
+end_line = 64
 signature = "(root: string, p: string): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -157,15 +158,14 @@ optional = false
 [[derived.functions]]
 name = "pathPermission"
 exported = true
-line = 75
-end_line = 88
-signature = "(root: string, name: string, input: Record<string, unknown>, task?: string): { allow: true; edit?: string; } | { allow:…"
-returns = "{ allow: true; edit?: string; } | { allow: false; message: string; }"
-side_effects = []
-effect_paths = []
-calls = [ "src/builds.ts#inside" ]
+line = 85
+end_line = 100
+signature = "(root: string, name: string, input: Record<string, unknown>, task?: string, mayEditLocked?: ReadonlySet<string>): Permi…"
+returns = "Permission"
+side_effects = [ "fs_read" ]
+calls = [ "src/builds.ts#inside", "src/builds.ts#lockedMessage", "src/topology/write.ts#lockedSources" ]
 called_by = [ "src/builds.ts#Builds.canUseTool", "src/discussions.ts#Discussions.canUseTool" ]
-source_hash = "sha256:cf3e79651ba0f932"
+source_hash = "sha256:ea8b134163c14a6a"
 
 [[derived.functions.params]]
 name = "root"
@@ -187,11 +187,48 @@ name = "task"
 type = "string"
 optional = true
 
+[[derived.functions.params]]
+name = "mayEditLocked"
+type = "ReadonlySet<string>"
+optional = true
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/builds.ts#pathPermission", "src/topology/write.ts#lockedSources", "fs.existsSync() at src/topology/write.ts:189" ]
+
+[[derived.functions]]
+name = "lockedMessage"
+exported = false
+line = 102
+end_line = 107
+signature = "(rel: string, node: string, task: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/builds.ts#pathPermission" ]
+source_hash = "sha256:58de2ed6e13bb8b0"
+
+[[derived.functions.params]]
+name = "rel"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "node"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "task"
+type = "string"
+optional = false
+
 [[derived.functions]]
 name = "checksFailedPrompt"
 exported = true
-line = 91
-end_line = 92
+line = 110
+end_line = 111
 signature = "(failed: BuildCheck[]): string"
 returns = "string"
 side_effects = []
@@ -208,8 +245,8 @@ optional = false
 [[derived.functions]]
 name = "runChecks"
 exported = true
-line = 99
-end_line = 135
+line = 118
+end_line = 154
 signature = "(root: string, changed: string[]): Promise<BuildCheck[]>"
 returns = "Promise<BuildCheck[]>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -246,8 +283,8 @@ path = [ "src/builds.ts#runChecks", "src/watcher.ts#refresh", "performance.now()
 [[derived.functions]]
 name = "toolNote"
 exported = false
-line = 138
-end_line = 142
+line = 157
+end_line = 161
 signature = "(name: string, input: Record<string, unknown>): string"
 returns = "string"
 side_effects = []
@@ -269,8 +306,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.constructor"
 exported = true
-line = 160
-end_line = 167
+line = 179
+end_line = 186
 signature = "(root: string, opts?: BuildsOptions): Builds"
 returns = "Builds"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -332,8 +369,8 @@ path = [ "src/builds.ts#Builds.constructor", "src/builds.ts#runChecks", "src/wat
 [[derived.functions]]
 name = "Builds.file"
 exported = false
-line = 169
-end_line = 172
+line = 188
+end_line = 191
 signature = "(id: string): string"
 returns = "string"
 side_effects = []
@@ -350,8 +387,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.get"
 exported = true
-line = 174
-end_line = 183
+line = 193
+end_line = 202
 signature = "(id: string): Build | null"
 returns = "Build | null"
 side_effects = [ "fs_read" ]
@@ -366,7 +403,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:177" ]
+path = [ "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:196" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -436,8 +473,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.list"
 exported = true
-line = 185
-end_line = 197
+line = 204
+end_line = 216
 signature = "(): Build[]"
 params = []
 returns = "Build[]"
@@ -448,13 +485,13 @@ source_hash = "sha256:7ffc2fea300899b2"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.list", "fs.readdirSync() at src/builds.ts:188" ]
+path = [ "src/builds.ts#Builds.list", "fs.readdirSync() at src/builds.ts:207" ]
 
 [[derived.functions]]
 name = "Builds.save"
 exported = false
-line = 199
-end_line = 203
+line = 218
+end_line = 222
 signature = "(b: Build): void"
 returns = "void"
 side_effects = [ "fs_write" ]
@@ -534,13 +571,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:200" ]
+path = [ "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:219" ]
 
 [[derived.functions]]
 name = "Builds.start"
 exported = true
-line = 209
-end_line = 246
+line = 228
+end_line = 265
 signature = "(request: string): { id: string; done: Promise<void>; }"
 returns = "{ id: string; done: Promise<void>; }"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
@@ -559,11 +596,11 @@ path = [ "src/builds.ts#Builds.start", "src/intent.ts#setActiveRequest", "src/in
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.start", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:200" ]
+path = [ "src/builds.ts#Builds.start", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:219" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/builds.ts#Builds.start", "src/builds.ts#Builds.loop", "src/builds.ts#Builds.turn", "src/builds.ts#Builds.options", "process.env at src/builds.ts:364" ]
+path = [ "src/builds.ts#Builds.start", "src/builds.ts#Builds.loop", "src/builds.ts#Builds.turn", "src/telemetry.ts#traceTurn", "src/telemetry.ts#claudeCodeEnv", "process.env at src/telemetry.ts:102" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -571,11 +608,11 @@ path = [ "src/builds.ts#Builds.start", "src/builds.ts#Builds.firstPrompt", "src/
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/builds.ts#Builds.start", "src/builds.ts#now", "new Date() at src/builds.ts:57" ]
+path = [ "src/builds.ts#Builds.start", "src/builds.ts#now", "new Date() at src/builds.ts:58" ]
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/builds.ts#Builds.start", "Math.random() at src/builds.ts:220" ]
+path = [ "src/builds.ts#Builds.start", "Math.random() at src/builds.ts:239" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -590,8 +627,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.isRunning"
 exported = true
-line = 249
-end_line = 251
+line = 268
+end_line = 270
 signature = "(): boolean"
 params = []
 returns = "boolean"
@@ -604,8 +641,8 @@ source_hash = "sha256:87c0829101654ef0"
 [[derived.functions]]
 name = "Builds.hold"
 exported = true
-line = 257
-end_line = 262
+line = 276
+end_line = 281
 signature = "(key: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -622,8 +659,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.release"
 exported = true
-line = 264
-end_line = 266
+line = 283
+end_line = 285
 signature = "(key: string): void"
 returns = "void"
 side_effects = []
@@ -640,8 +677,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.record"
 exported = true
-line = 269
-end_line = 274
+line = 288
+end_line = 293
 signature = "(b: Pick<Build, \"request\" | \"edited\" | \"checks\" | \"attempts\" | \"messages\">): Build"
 returns = "Build"
 side_effects = [ "fs_write", "clock", "random" ]
@@ -656,15 +693,15 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.record", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:200" ]
+path = [ "src/builds.ts#Builds.record", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:219" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/builds.ts#Builds.record", "src/builds.ts#now", "new Date() at src/builds.ts:57" ]
+path = [ "src/builds.ts#Builds.record", "src/builds.ts#now", "new Date() at src/builds.ts:58" ]
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:271" ]
+path = [ "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:290" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -734,8 +771,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.stop"
 exported = true
-line = 277
-end_line = 283
+line = 296
+end_line = 302
 signature = "(id: string): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
@@ -750,17 +787,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.stop", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:177" ]
+path = [ "src/builds.ts#Builds.stop", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:196" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.stop", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:200" ]
+path = [ "src/builds.ts#Builds.stop", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:219" ]
 
 [[derived.functions]]
 name = "Builds.remove"
 exported = true
-line = 286
-end_line = 292
+line = 305
+end_line = 311
 signature = "(id: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write" ]
@@ -775,17 +812,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.remove", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:177" ]
+path = [ "src/builds.ts#Builds.remove", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:196" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.remove", "fs.rmSync() at src/builds.ts:289" ]
+path = [ "src/builds.ts#Builds.remove", "fs.rmSync() at src/builds.ts:308" ]
 
 [[derived.functions]]
 name = "Builds.firstPrompt"
 exported = false
-line = 294
-end_line = 309
+line = 313
+end_line = 328
 signature = "(title: string, body: string, goal: AcceptedDiff[], tickets: IntentNode[]): Promise<string>"
 returns = "Promise<string>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -832,14 +869,14 @@ path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "
 [[derived.functions]]
 name = "Builds.loop"
 exported = false
-line = 312
-end_line = 345
+line = 331
+end_line = 365
 signature = "(id: string, prompt: string, abort: AbortController): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
-calls = [ "src/agent-diffs.ts#readAgentDiffs", "src/builds.ts#Builds.get", "src/builds.ts#Builds.save", "src/builds.ts#Builds.turn", "src/builds.ts#changedNodes", "src/builds.ts#checksFailedPrompt", "src/builds.ts#now", "src/intent.ts#appendRequestBody", "src/intent.ts#setRequestMeta" ]
+calls = [ "src/agent-diffs.ts#readAgentDiffs", "src/builds.ts#Builds.get", "src/builds.ts#Builds.save", "src/builds.ts#Builds.turn", "src/builds.ts#changedNodes", "src/builds.ts#checksFailedPrompt", "src/builds.ts#now", "src/intent.ts#appendRequestBody", "src/intent.ts#setRequestMeta", "src/telemetry.ts#traceSpan" ]
 called_by = [ "src/builds.ts#Builds.start" ]
-source_hash = "sha256:25f03751cead1b22"
+source_hash = "sha256:22edc713e39bd988"
 
 [[derived.functions.params]]
 name = "id"
@@ -858,15 +895,15 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.loop", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:177" ]
+path = [ "src/builds.ts#Builds.loop", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:196" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.loop", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:200" ]
+path = [ "src/builds.ts#Builds.loop", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:219" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/builds.ts#Builds.loop", "src/builds.ts#Builds.turn", "src/builds.ts#Builds.options", "process.env at src/builds.ts:364" ]
+path = [ "src/builds.ts#Builds.loop", "src/builds.ts#Builds.turn", "src/telemetry.ts#traceTurn", "src/telemetry.ts#claudeCodeEnv", "process.env at src/telemetry.ts:102" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -874,19 +911,19 @@ path = [ "src/builds.ts#Builds.loop", "src/builds.ts#Builds.turn", "src/builds.t
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/builds.ts#Builds.loop", "src/builds.ts#now", "new Date() at src/builds.ts:57" ]
+path = [ "src/builds.ts#Builds.loop", "src/builds.ts#now", "new Date() at src/builds.ts:58" ]
 
 [[derived.functions]]
 name = "Builds.options"
 exported = false
-line = 347
-end_line = 366
-signature = "(b: Build, abort: AbortController): Options"
+line = 367
+end_line = 386
+signature = "(b: Build, abort: AbortController, telemetryEnv?: Record<string, string>): Options"
 returns = "Options"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
 calls = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#buildTools", "src/mcp/server.ts#sdkMcpServer", "src/mcp/server.ts#sdkToolName", "src/mcp/tools.ts#patchbayTools" ]
 called_by = [ "src/builds.ts#Builds.turn" ]
-source_hash = "sha256:d914a7ca5df9921d"
+source_hash = "sha256:257ec27e210cb62b"
 
 [[derived.functions.params]]
 name = "b"
@@ -963,6 +1000,11 @@ name = "abort"
 type = "AbortController"
 optional = false
 
+[[derived.functions.params]]
+name = "telemetryEnv"
+type = "Record<string, string>"
+optional = true
+
 [[derived.functions.effect_paths]]
 effect = "fs_read"
 path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:387" ]
@@ -973,7 +1015,7 @@ path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/builds.ts#Builds.options", "process.env at src/builds.ts:364" ]
+path = [ "src/builds.ts#Builds.options", "process.env at src/builds.ts:384" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1061,14 +1103,14 @@ optional = true
 [[derived.functions]]
 name = "Builds.canUseTool"
 exported = true
-line = 369
-end_line = 377
+line = 389
+end_line = 398
 signature = "(id: string): CanUseTool"
 returns = "CanUseTool"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/builds.ts#Builds.get", "src/builds.ts#Builds.save", "src/builds.ts#pathPermission" ]
 called_by = [ "src/builds.ts#Builds.options" ]
-source_hash = "sha256:6d3d5c3288e863e2"
+source_hash = "sha256:d81ebf07f9668b37"
 
 [[derived.functions.params]]
 name = "id"
@@ -1077,23 +1119,23 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:177" ]
+path = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:196" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:200" ]
+path = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:219" ]
 
 [[derived.functions]]
 name = "Builds.turn"
 exported = false
-line = 380
-end_line = 410
+line = 401
+end_line = 432
 signature = "(id: string, prompt: string, abort: AbortController): Promise<boolean>"
 returns = "Promise<boolean>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
-calls = [ "src/builds.ts#Builds.get", "src/builds.ts#Builds.options", "src/builds.ts#Builds.save", "src/builds.ts#now", "src/builds.ts#toolNote" ]
+calls = [ "src/builds.ts#Builds.get", "src/builds.ts#Builds.options", "src/builds.ts#Builds.save", "src/builds.ts#now", "src/builds.ts#toolNote", "src/telemetry.ts#traceTurn" ]
 called_by = [ "src/builds.ts#Builds.loop" ]
-source_hash = "sha256:37e736e6c988e0b0"
+source_hash = "sha256:9b98fc80d2e13b61"
 
 [[derived.functions.params]]
 name = "id"
@@ -1112,15 +1154,15 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:177" ]
+path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:196" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:200" ]
+path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:219" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.options", "process.env at src/builds.ts:364" ]
+path = [ "src/builds.ts#Builds.turn", "src/telemetry.ts#traceTurn", "src/telemetry.ts#claudeCodeEnv", "process.env at src/telemetry.ts:102" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1128,12 +1170,13 @@ path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.options", "src/mcp/t
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/builds.ts#Builds.turn", "src/builds.ts#now", "new Date() at src/builds.ts:57" ]
+path = [ "src/builds.ts#Builds.turn", "src/telemetry.ts#traceTurn", "new Date() at src/telemetry.ts:173" ]
 
 [[derived.exports]]
 name = "pathPermission"
 kind = "function"
-signature = "(root: string, name: string, input: Record<string, unknown>, task?: string): { allow: true; edit?: string | undefined; } | { allow: false; message: string; }"
+signature = "(root: string, name: string, input: Record<string, unknown>, task?: string, mayEditLocked?: ReadonlySet<string>): Permission"
+side_effects = [ "fs_read" ]
 
 [[derived.exports]]
 name = "Build"
@@ -1187,6 +1230,10 @@ kind = "interface"
 name = "CODE_TOOLS"
 kind = "const"
 signature = "string[]"
+
+[[derived.exports]]
+name = "Permission"
+kind = "type"
 
 [[derived.exports]]
 name = "checksFailedPrompt"
