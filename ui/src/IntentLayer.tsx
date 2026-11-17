@@ -9,6 +9,9 @@ import { IntentDiffs } from "./IntentDiffs.tsx";
 import { CommitButton } from "./StagedPanel.tsx";
 import { BuildStatus, type BuildActions } from "./BuildStatus.tsx";
 import { crossLinks, descendants, diffsUnder, nestingParents, requestColors } from "./intent-tree.ts";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export interface IntentLayerProps {
   graph: GraphPayload;
@@ -147,9 +150,16 @@ export function IntentLayer(props: IntentLayerProps) {
   const viewSwitch = (
     <div className="intent-view-switch">
       {(["list", "canvas"] as const).map((v) => (
-        <button key={v} className={view === v ? "tab is-active" : "tab"} onClick={() => changeView(v)}>
+        <Button
+          key={v}
+          variant="ghost"
+          size="xs"
+          aria-pressed={view === v}
+          className={cn("text-muted-foreground", view === v && "bg-muted text-foreground hover:bg-muted")}
+          onClick={() => changeView(v)}
+        >
           {v === "list" ? "List" : "Canvas"}
-        </button>
+        </Button>
       ))}
     </div>
   );
@@ -284,14 +294,16 @@ function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
       {(loose.length > 0 || linked.length > 0) && (
         <div className="intent-branch-actions">
           {loose.length > 0 && (
-            <button className="ghost intent-toggle" onClick={() => ctx.toggle(node.id)} title={open ? "Hide nested nodes" : "Show nested nodes"}>
+            <Button variant="outline" size="xs" className="intent-toggle" onClick={() => ctx.toggle(node.id)} title={open ? "Hide nested nodes" : "Show nested nodes"}>
               {open ? "▾" : "▸"} {countLine(loose)}
               {staged > 0 && <span className="staged-note"> · {staged} staged</span>}
-            </button>
+            </Button>
           )}
           {linked.length > 0 && (
-            <button
-              className="ghost intent-toggle"
+            <Button
+              variant="outline"
+              size="xs"
+              className="intent-toggle"
               onClick={() => ctx.showOnCanvas(node.id)}
               title={
                 node.kind === "request"
@@ -301,7 +313,7 @@ function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
             >
               {node.kind === "request" && <span className="request-dot is-static" style={{ background: ctx.colors.get(node.id) }} />} Show{" "}
               {linked.length} staged {linked.length === 1 ? "diff" : "diffs"} on Contract →
-            </button>
+            </Button>
           )}
         </div>
       )}
@@ -344,8 +356,9 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
       <div className="intent-accepted">
         {card}
         <div className="intent-accepted-bar">
-          <button
-            className="ghost"
+          <Button
+            variant="outline"
+            size="xs"
             disabled={!!blocker}
             onClick={() => ctx.unacceptIntent([node.id])}
             title={
@@ -355,7 +368,7 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
             }
           >
             Undo accept
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -367,12 +380,12 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
         <span className="grow">
           Staged{req ? <> · from request <strong>{req.title}</strong></> : ""}
         </span>
-        <button className="ghost" onClick={() => ctx.actIntent("accept", [node.id])} title="Keep this Intent Node">
+        <Button variant="outline" size="xs" onClick={() => ctx.actIntent("accept", [node.id])} title="Keep this Intent Node">
           Accept
-        </button>
-        <button className="ghost" onClick={() => ctx.actIntent("revert", [node.id])} title="Delete this Intent Node and staged nodes under it">
+        </Button>
+        <Button variant="outline" size="xs" onClick={() => ctx.actIntent("revert", [node.id])} title="Delete this Intent Node and staged nodes under it">
           Revert
-        </button>
+        </Button>
       </div>
       {card}
     </div>
@@ -398,8 +411,14 @@ function RequestCard({ node, diffs, graph, setActive, setStatus, showContract, c
       <header>
         <strong>{node.title}</strong>
         <span className="intent-chips">
-          {active && <span className="chip is-active">active</span>}
-          <span className="chip">{node.status}</span>
+          {active && (
+            <Badge variant="outline" className={cn("text-muted-foreground", active && "border-primary text-primary")}>
+              active
+            </Badge>
+          )}
+          <Badge variant="outline" className="text-muted-foreground">
+            {node.status}
+          </Badge>
         </span>
       </header>
       <div className="muted small">
@@ -426,18 +445,18 @@ function RequestCard({ node, diffs, graph, setActive, setStatus, showContract, c
       <div className="intent-actions">
         {node.status === "open" &&
           (active ? (
-            <button className="ghost" onClick={() => void setActive(null)} title="Stop linking new diffs to this request">
+            <Button variant="outline" size="sm" onClick={() => void setActive(null)} title="Stop linking new diffs to this request">
               Stop
-            </button>
+            </Button>
           ) : (
-            <button className="ghost" onClick={() => void setActive(node.id)} title="Link diffs first seen from now on to this request">
+            <Button variant="outline" size="sm" onClick={() => void setActive(node.id)} title="Link diffs first seen from now on to this request">
               Make active
-            </button>
+            </Button>
           ))}
         {graph.git && <CommitButton request={node.id} intent={graph.intent} staged={graph.drift.staged} commit={commit} />}
-        <button className="ghost" onClick={() => void setStatus(node.id, node.status === "done" ? "open" : "done")}>
+        <Button variant="outline" size="sm" onClick={() => void setStatus(node.id, node.status === "done" ? "open" : "done")}>
           {node.status === "done" ? "Reopen" : "Mark done"}
-        </button>
+        </Button>
       </div>
       {graph.git && <BuildStatus request={node.id} intent={graph.intent} staged={graph.drift.staged} builds={builds} actions={buildActions} />}
     </article>
@@ -490,7 +509,9 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
       <header>
         <strong>{node.title}</strong>
         <span className="intent-chips">
-          <span className="chip">{node.kind}</span>
+          <Badge variant="outline" className="text-muted-foreground">
+            {node.kind}
+          </Badge>
         </span>
       </header>
       <div className="muted small">
@@ -511,7 +532,19 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
           const staged = here.filter((c) => c.staged).length;
           return (
             <li key={i} className={`depth-${p.depth}${open.has(i) ? " is-open" : ""}`}>
-              <button className="ghost" onClick={() => toggle(i)} disabled={!p.text && here.length === 0} title={p.text || here.length ? undefined : "Empty section"}>
+              <Button
+                variant="ghost"
+                size="xs"
+                className={cn(
+                  "h-auto min-h-6 w-full justify-start py-0.5 pr-1 pl-1 text-left text-[12.5px] whitespace-normal disabled:opacity-60",
+                  p.depth < 3 && "font-semibold",
+                  p.depth === 3 && "pl-4 font-normal",
+                  open.has(i) && "text-primary",
+                )}
+                onClick={() => toggle(i)}
+                disabled={!p.text && here.length === 0}
+                title={p.text || here.length ? undefined : "Empty section"}
+              >
                 <Markdown allowedElements={["code", "strong", "em"]} unwrapDisallowed>
                   {/* "11. Deviations" would parse as a numbered list and lose its number. */}
                   {p.heading.replace(/^(\d+)\.(\s)/, "$1\\.$2")}
@@ -522,7 +555,7 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
                     {staged > 0 && ` · ${staged} staged`}
                   </span>
                 )}
-              </button>
+              </Button>
               {open.has(i) && (
                 <>
                   {p.text && (
@@ -561,7 +594,9 @@ function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
     <article className="intent-card">
       <header>
         <strong>{node.title}</strong>
-        <span className="chip">{node.kind}</span>
+        <Badge variant="outline" className="text-muted-foreground">
+          {node.kind}
+        </Badge>
       </header>
       <div className="muted small">
         <code>{node.id}</code>
@@ -619,13 +654,13 @@ function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
                         <span className="warn" title={d.candidates?.length ? `Same file, not listed: ${d.candidates.join("; ")}` : undefined}>
                           {graph.drift.broken.includes(d) ? "missing, kept" : "no test has this id"}
                         </span>{" "}
-                        <button className="ghost" onClick={() => ctx.actDiffs("accept", [d.id])} title="Remove this test from enforced_by">
+                        <Button variant="outline" size="xs" onClick={() => ctx.actDiffs("accept", [d.id])} title="Remove this test from enforced_by">
                           Remove
-                        </button>
+                        </Button>
                         {!graph.drift.broken.includes(d) && (
-                          <button className="ghost" onClick={() => ctx.actDiffs("revert", [d.id])} title="Keep it listed: the invariant stays broken">
+                          <Button variant="outline" size="xs" onClick={() => ctx.actDiffs("revert", [d.id])} title="Keep it listed: the invariant stays broken">
                             Keep
-                          </button>
+                          </Button>
                         )}
                       </>
                     )}

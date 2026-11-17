@@ -1,6 +1,7 @@
 import { buildGoal } from "../../src/commit.ts";
 import type { StagedDiff } from "../../src/drift.ts";
 import type { Build, IntentNode } from "../../src/server/api.ts";
+import { Button } from "@/components/ui/button";
 
 export interface BuildActions {
   /** Start a Build for a request (SPEC §7.5, step 2). */
@@ -54,23 +55,26 @@ export function BuildStatus({
         )}
         {!b && <span className="grow muted">{goal.length} committed agent diffs need code.</span>}
         {busy && (
-          <button className="ghost" onClick={() => actions.stop(b.id)} title="Stop the agent. Its edits stay in the working tree.">
+          <Button variant="outline" size="xs" onClick={() => actions.stop(b.id)} title="Stop the agent. Its edits stay in the working tree.">
             Stop
-          </button>
+          </Button>
         )}
         {!busy && goal.length > 0 && (
-          <button
-            className="ghost"
+          <Button
+            variant="outline"
+            size="xs"
+            className="disabled:pointer-events-auto disabled:cursor-not-allowed"
             disabled={anyBusy}
             onClick={() => actions.build(request)}
             title={anyBusy ? "Another build is running." : `Start an agent that changes the code to match ${goal.length} committed agent diffs. Uses your Claude usage.`}
           >
             {b ? "Build again" : "Build"}
-          </button>
+          </Button>
         )}
         {b?.state === "done" && (
-          <button
-            className="commit-btn"
+          <Button
+            size="xs"
+            className="disabled:pointer-events-auto disabled:cursor-not-allowed"
             disabled={waiting > 0}
             onClick={() => actions.commitCode(request)}
             title={
@@ -80,7 +84,7 @@ export function BuildStatus({
             }
           >
             Commit code
-          </button>
+          </Button>
         )}
       </div>
       {b?.error && <div className="build-error">{b.error}</div>}

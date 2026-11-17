@@ -4,6 +4,10 @@ import type { FunctionContract, ParamInfo, TypeField } from "../../src/types.ts"
 import { EffectChips } from "./effects.tsx";
 import { workerCanWrite, type Purpose, type PurposeIndex } from "./purpose.ts";
 import { functionStatus, splitId, type FunctionRef, type ModuleContract } from "../../src/modules.ts";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 export type DrawerTarget =
   | { kind: "file"; id: string; source: string }
@@ -28,6 +32,16 @@ const CHIP: Record<NonNullable<Purpose["status"]>, { label: string; title: strin
   unreviewed: { label: "unreviewed", title: "Written by a model. Confirm it if it is right, or edit it." },
   confirmed: { label: "confirmed", title: "Written by a model and confirmed by you. A code change queues an update; if the text comes back the same, it stays confirmed." },
   overridden: { label: "yours", title: "Written by you. The model never rewrites it." },
+};
+
+/** Purpose status chip in the drawer: muted by default, colored by status. Literal classes so Tailwind sees them. */
+const CHIP_BASE = "h-[18px] rounded-full px-1.5 py-0 text-[10.5px] font-normal normal-case tracking-normal";
+const CHIP_CLASS: Record<NonNullable<Purpose["status"]> | "stale" | "queued", string> = {
+  unreviewed: "border-border text-muted-foreground",
+  confirmed: "border-(--c-add)/40 text-(--c-add)",
+  overridden: "border-primary/40 text-primary",
+  stale: "border-(--warn)/40 text-(--warn)",
+  queued: "border-(--warn)/40 text-(--warn)",
 };
 
 /**
@@ -69,31 +83,38 @@ function PurposeSection({ p, props }: { p: Purpose; props: DrawerProps }) {
       <h3>
         Purpose
         {p.status && !p.stale && (
-          <span className={`chip purpose-chip is-${p.status}`} title={CHIP[p.status].title}>
+          <Badge variant="outline" className={cn(CHIP_BASE, CHIP_CLASS[p.status])} title={CHIP[p.status].title}>
             {CHIP[p.status].label}
-          </span>
+          </Badge>
         )}
         {p.stale && (
-          <span className="chip purpose-chip is-stale" title="You wrote this purpose, and the code has changed since. Check it still holds, then Confirm or Edit.">
+          <Badge variant="outline" className={cn(CHIP_BASE, CHIP_CLASS.stale)} title="You wrote this purpose, and the code has changed since. Check it still holds, then Confirm or Edit.">
             yours · code changed
-          </span>
+          </Badge>
         )}
         {p.queued && (
-          <span className="chip purpose-chip is-queued" title="The inputs changed since this purpose was written; the model will check it.">
+          <Badge variant="outline" className={cn(CHIP_BASE, CHIP_CLASS.queued)} title="The inputs changed since this purpose was written; the model will check it.">
             {p.text ? "update queued" : "queued"}
-          </span>
+          </Badge>
         )}
       </h3>
       {editing ? (
         <div className="purpose-edit">
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} rows={3} autoFocus maxLength={600} />
+          <Textarea
+            className="mb-1.5 resize-y bg-background text-[13px] leading-normal md:text-[13px] dark:bg-background"
+            value={draft}
+            onChange={(e) => setDraft(e.target.value)}
+            rows={3}
+            autoFocus
+            maxLength={600}
+          />
           <div className="purpose-actions">
-            <button onClick={() => run("override", draft)} disabled={busy || !draft.trim()} title="Save your text. The model will not rewrite it.">
+            <Button size="sm" onClick={() => run("override", draft)} disabled={busy || !draft.trim()} title="Save your text. The model will not rewrite it.">
               Save
-            </button>
-            <button className="ghost" onClick={() => setEditing(false)} disabled={busy}>
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => setEditing(false)} disabled={busy}>
               Cancel
-            </button>
+            </Button>
           </div>
         </div>
       ) : (
@@ -101,12 +122,13 @@ function PurposeSection({ p, props }: { p: Purpose; props: DrawerProps }) {
           {p.text ? <p className="purpose-text">{p.text}</p> : <p className="muted">No purpose yet.</p>}
           <div className="purpose-actions">
             {p.text && (p.status === "unreviewed" || p.stale) && (
-              <button onClick={() => run("confirm")} disabled={busy} title={p.stale ? "Your text still holds for the changed code" : "This purpose is right"}>
+              <Button size="sm" onClick={() => run("confirm")} disabled={busy} title={p.stale ? "Your text still holds for the changed code" : "This purpose is right"}>
                 Confirm
-              </button>
+              </Button>
             )}
-            <button
-              className="ghost"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => {
                 setDraft(p.text ?? "");
                 setEditing(true);
@@ -114,16 +136,17 @@ function PurposeSection({ p, props }: { p: Purpose; props: DrawerProps }) {
               disabled={busy}
             >
               Edit
-            </button>
+            </Button>
             {p.text && (
-              <button
-                className="ghost"
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => run("regenerate")}
                 disabled={busy || !workerCanWrite(worker)}
                 title={workerCanWrite(worker) ? "Drop this purpose; the model writes a new one" : (waiting ?? "")}
               >
                 Regenerate
-              </button>
+              </Button>
             )}
           </div>
         </>
@@ -147,9 +170,9 @@ function FnLink({ id, fns, open }: { id: string; fns: Map<string, FunctionRef>; 
   return (
     <span className="fn-link">
       {known ? (
-        <button className="link" onClick={() => open({ kind: "function", id })}>
+        <Button variant="link" className="h-auto p-0 font-mono text-xs font-normal" onClick={() => open({ kind: "function", id })}>
           {name}
-        </button>
+        </Button>
       ) : (
         <span>{name}</span>
       )}
@@ -287,9 +310,9 @@ function SourceLink({ source, props }: { source: string; props: DrawerProps }) {
   const contractId = props.contractIdOf(source);
   if (!contractId) return null;
   return (
-    <button className="ghost" onClick={() => props.open({ kind: "file", id: contractId, source })}>
+    <Button variant="outline" size="sm" className="mt-4 self-start" onClick={() => props.open({ kind: "file", id: contractId, source })}>
       View source and contract TOML
-    </button>
+    </Button>
   );
 }
 
@@ -322,9 +345,9 @@ function ModuleView({ path, props }: { path: string; props: DrawerProps }) {
                 {mod.entryExports.map((r) => (
                   <li key={r.id}>
                     <div>
-                      <button className="link" onClick={() => props.open({ kind: "function", id: r.id })}>
+                      <Button variant="link" className="h-auto p-0 font-mono text-xs font-normal" onClick={() => props.open({ kind: "function", id: r.id })}>
                         {r.fn.name}
-                      </button>
+                      </Button>
                       <code className="small"> {r.fn.signature}</code>
                     </div>
                     <EffectChips effects={r.fn.side_effects} empty="no side effects" />
@@ -341,9 +364,9 @@ function ModuleView({ path, props }: { path: string; props: DrawerProps }) {
               <li key={e.id}>
                 <div>
                   {e.fn ? (
-                    <button className="link" onClick={() => props.open({ kind: "function", id: e.id })}>
+                    <Button variant="link" className="h-auto p-0 font-mono text-xs font-normal" onClick={() => props.open({ kind: "function", id: e.id })}>
                       {e.name}
-                    </button>
+                    </Button>
                   ) : (
                     <span>
                       {e.name} <span className="muted small">{e.kind}</span>
@@ -369,9 +392,9 @@ function ModuleView({ path, props }: { path: string; props: DrawerProps }) {
             <ul className="links">
               {refs.map((r) => (
                 <li key={r.id}>
-                  <button className="link" onClick={() => props.open({ kind: "function", id: r.id })}>
+                  <Button variant="link" className="h-auto p-0 font-mono text-xs font-normal" onClick={() => props.open({ kind: "function", id: r.id })}>
                     {r.fn.name}
-                  </button>
+                  </Button>
                   <span className="muted small"> {r.fn.exported ? "exported" : "private"}</span>
                 </li>
               ))}
@@ -446,14 +469,24 @@ export function Drawer(props: DrawerProps) {
       <div className="drawer-head">
         <div className="drawer-tabs">
           {tabs.map((t) => (
-            <button key={t.key} className={tab === t.key ? "tab is-active" : "tab"} onClick={() => setTab(t.key)}>
+            <Button
+              key={t.key}
+              variant="ghost"
+              size="sm"
+              aria-pressed={tab === t.key}
+              className={cn(
+                "font-normal text-muted-foreground hover:bg-transparent hover:text-foreground dark:hover:bg-transparent",
+                tab === t.key && "bg-card text-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:bg-card dark:hover:bg-card",
+              )}
+              onClick={() => setTab(t.key)}
+            >
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
-        <button className="ghost" onClick={props.onClose} title="Close (Esc)">
+        <Button variant="outline" size="icon-sm" className="text-muted-foreground" onClick={props.onClose} title="Close (Esc)">
           ✕
-        </button>
+        </Button>
       </div>
       <div className="drawer-body">
         {tab === "contract" && target.kind === "module" && <ModuleView path={target.path} props={props} />}
@@ -491,9 +524,9 @@ function ClassOrValueView({ id, props }: { id: string; props: DrawerProps }) {
           <ul className="links">
             {methods.map((m) => (
               <li key={m.id}>
-                <button className="link" onClick={() => props.open({ kind: "function", id: m.id })}>
+                <Button variant="link" className="h-auto p-0 font-mono text-xs font-normal" onClick={() => props.open({ kind: "function", id: m.id })}>
                   {m.fn.name}
-                </button>
+                </Button>
                 <code className="small"> {m.fn.signature}</code>
               </li>
             ))}

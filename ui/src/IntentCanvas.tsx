@@ -4,6 +4,7 @@ import type { StagedDiff } from "../../src/drift.ts";
 import type { GraphPayload, IntentNode } from "../../src/server/api.ts";
 import { childrenOf, diffsUnder, nestingParents } from "./intent-tree.ts";
 import { layoutLR } from "./layout.ts";
+import { Badge } from "@/components/ui/badge";
 
 const W = 260;
 const H = 92;
@@ -29,7 +30,9 @@ const IntentFlowCard = memo(function IntentFlowCard({ data }: NodeProps<IntentFl
       <div className="intent-flow-head">
         {data.color && <span className="request-dot" style={{ background: data.color }} />}
         <strong title={node.title}>{node.title}</strong>
-        <span className="chip">{node.kind}</span>
+        <Badge variant="outline" className="text-muted-foreground">
+          {node.kind}
+        </Badge>
       </div>
       <div className="muted small intent-flow-id">
         <code>{node.id}</code>

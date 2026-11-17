@@ -182,6 +182,36 @@
       "source": "ui/src/cards.tsx"
     },
     {
+      "id": "ui-src-components-ui-badge",
+      "layer": "contract",
+      "source": "ui/src/components/ui/badge.tsx"
+    },
+    {
+      "id": "ui-src-components-ui-button",
+      "layer": "contract",
+      "source": "ui/src/components/ui/button.tsx"
+    },
+    {
+      "id": "ui-src-components-ui-input",
+      "layer": "contract",
+      "source": "ui/src/components/ui/input.tsx"
+    },
+    {
+      "id": "ui-src-components-ui-native-select",
+      "layer": "contract",
+      "source": "ui/src/components/ui/native-select.tsx"
+    },
+    {
+      "id": "ui-src-components-ui-tabs",
+      "layer": "contract",
+      "source": "ui/src/components/ui/tabs.tsx"
+    },
+    {
+      "id": "ui-src-components-ui-textarea",
+      "layer": "contract",
+      "source": "ui/src/components/ui/textarea.tsx"
+    },
+    {
       "id": "ui-src-discussionpanel",
       "layer": "contract",
       "source": "ui/src/DiscussionPanel.tsx"
@@ -230,6 +260,11 @@
       "id": "ui-src-layout",
       "layer": "contract",
       "source": "ui/src/layout.ts"
+    },
+    {
+      "id": "ui-src-lib-utils",
+      "layer": "contract",
+      "source": "ui/src/lib/utils.ts"
     },
     {
       "id": "ui-src-main",

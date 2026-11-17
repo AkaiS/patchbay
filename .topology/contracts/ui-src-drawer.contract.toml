@@ -15,80 +15,80 @@ Drawer = [ "net_out" ]
 
 [summaries."(file)"]
 text = "Provides the `Drawer` slide-over and its `DrawerTarget`/`DrawerProps` types, showing a module, function or file contract with editable purposes via `summarize`, plus raw TOML and source tabs fetched from `/api/raw`."
-basis = "sha256:b0592e9a3ef048f5"
+basis = "sha256:479c7c23d58dfda5"
 status = "unreviewed"
 
 [summaries.ClassOrValueView]
-text = "Renders the drawer view for a class or value `id`: its name, file, and a list of methods from `props.fns` whose name is prefixed by it, each opening that function via `props.open`, or a note that it is a type or value."
-basis = "sha256:ea93dc557f953a1a"
+text = "Renders the drawer view for a class or value `id`: its name, file, and the same-file methods in `props.fns` named `name.*`, each opening that function via `props.open`; otherwise a note that it is a type or value."
+basis = "sha256:809c61e3b8243325"
 status = "unreviewed"
 
 [summaries.Drawer]
 text = "Renders the contract details drawer for a `DrawerTarget` (module, function or file), with tabs for the contract view, raw TOML and source. Raw tabs fetch the contract or source over the network; the close button calls `onClose`."
-basis = "sha256:74ba6d99efdd8687"
+basis = "sha256:5e02ec98ffe48903"
 status = "unreviewed"
 
 [summaries.Fields]
 text = "Renders the given `fields` as a `<ul className=\"fields\">` list, one `name?: type` code entry per `TypeField` (with `?` when optional). Returns null when `fields` is missing or empty."
-basis = "sha256:82e8c1e3636dca4b"
+basis = "sha256:9ad2e3828c05a0c5"
 status = "unreviewed"
 
 [summaries.FnLink]
 text = "Renders a function id as its name followed by its file; when the id is in `fns`, the name is a link that calls `open` with `{ kind: \"function\", id }`, otherwise it is plain text."
-basis = "sha256:fbe03d37d1517b30"
+basis = "sha256:14fe5b4487b2da0a"
 status = "unreviewed"
 
 [summaries.FunctionView]
 text = "Renders the drawer panel for one function given its `fnRef` and `DrawerProps`: name with status, purpose, inputs, output, side-effect paths, callers, callees and signature, with `FnLink` entries that open other functions via `props.open`."
-basis = "sha256:867d6952270aad94"
+basis = "sha256:c5be0bea08e3a3ef"
 status = "unreviewed"
 
 [summaries.ModuleView]
 text = "Renders the drawer's module contract for the folder at `path`: its purpose, its interface (imports from outside, or index exports if none) with side-effect chips, and internal functions grouped by file, each linking to `props.open`."
-basis = "sha256:23cd4ffcd4b068d7"
+basis = "sha256:d69b5f48c682f9ec"
 status = "unreviewed"
 
 [summaries.Param]
 text = "Renders one function parameter `p` as a list item showing its name, a `?` when optional, and its type, followed by its nested `fields` via `Fields`."
-basis = "sha256:341da4e93bf03f72"
+basis = "sha256:384a663bdfdb4f8d"
 status = "unreviewed"
 
 [summaries.PurposeSection]
 text = "Renders the drawer's Purpose section for purpose `p`: shows its text and status chips, and lets the user Confirm, Edit (override), or Regenerate it via `props.summarize`. Shows worker-unavailable hints and request errors."
-basis = "sha256:97e9f09ab597b450"
+basis = "sha256:c53c7bd49c04ab48"
 status = "unreviewed"
 
 [summaries.RawView]
 text = "Fetches the raw contract or source text for `id` from `/api/raw` and renders it with its path and line numbers, highlighting and scrolling to `line` if given; shows loading or error states."
-basis = "sha256:cb5c1c6e4ff7132f"
+basis = "sha256:8e9ac42f27b67214"
 status = "unreviewed"
 
 [summaries.SourceLink]
 text = "Renders a \"View source and contract TOML\" button that opens the file drawer for the contract of `source` via `props.open`; returns null when `props.contractIdOf(source)` finds no contract."
-basis = "sha256:058d0a495f10bfb9"
+basis = "sha256:3a21dfc11b18e521"
 status = "unreviewed"
 
 [derived]
 uses = [ "src/modules.ts#FunctionRef", "src/modules.ts#ModuleContract", "src/modules.ts#functionStatus", "src/modules.ts#splitId", "src/server/api.ts#RawPayload", "src/server/api.ts#SummaryAction", "src/types.ts#FunctionContract", "src/types.ts#ParamInfo", "src/types.ts#TypeField", "ui/src/effects.tsx#EffectChips", "ui/src/purpose.ts#Purpose", "ui/src/purpose.ts#PurposeIndex", "ui/src/purpose.ts#workerCanWrite" ]
 imports = [ "src/modules.ts", "src/server/api.ts", "src/types.ts", "ui/src/effects.tsx", "ui/src/purpose.ts" ]
-external_imports = [ "react" ]
+external_imports = [ "@/components", "@/lib", "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:c0ba2cca70adc013f8074764ca9926949acd47f42cab3f0d813336db0e7a65db"
+source_hash = "sha256:e2d4977ece274a28644b1db60fd0282fd13e75619f457b029d5a0180669aaf46"
 
 [[derived.functions]]
 name = "PurposeSection"
 exported = false
-line = 38
-end_line = 135
-signature = "({ p, props }: { p: Purpose; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/r…"
+line = 52
+end_line = 158
+signature = "({ p, props }: { p: Purpose; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/sha…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/purpose.ts#workerCanWrite" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView" ]
-source_hash = "sha256:b8dbcd7637ee1b1b"
+source_hash = "sha256:3a789e552e65d9ba"
 
 [[derived.functions.params]]
 name = "{ p, props }"
@@ -123,15 +123,15 @@ optional = false
 [[derived.functions]]
 name = "FnLink"
 exported = false
-line = 144
-end_line = 159
+line = 167
+end_line = 182
 signature = "({ id, fns, open }: { id: string; fns: Map<string, FunctionRef>; open: DrawerProps[\"open\"]; }): import(\"/Users/akaiseng…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#splitId" ]
 called_by = [ "ui/src/Drawer.tsx#FunctionView" ]
-source_hash = "sha256:21e42400db739968"
+source_hash = "sha256:32fa67e4e2fa18da"
 
 [[derived.functions.params]]
 name = "{ id, fns, open }"
@@ -171,9 +171,9 @@ optional = false
 [[derived.functions]]
 name = "Fields"
 exported = false
-line = 161
-end_line = 175
-signature = "({ fields }: { fields?: TypeField[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\")…"
+line = 184
+end_line = 198
+signature = "({ fields }: { fields?: TypeField[]; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-componen…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
@@ -209,9 +209,9 @@ optional = false
 [[derived.functions]]
 name = "Param"
 exported = false
-line = 177
-end_line = 187
-signature = "({ p }: { p: ParamInfo; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+line = 200
+end_line = 210
+signature = "({ p }: { p: ParamInfo; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling-09e…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
@@ -247,9 +247,9 @@ optional = false
 [[derived.functions]]
 name = "FunctionView"
 exported = false
-line = 189
-end_line = 284
-signature = "({ fnRef, props }: { fnRef: FunctionRef; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modu…"
+line = 212
+end_line = 307
+signature = "({ fnRef, props }: { fnRef: FunctionRef; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/w…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
@@ -290,15 +290,15 @@ optional = false
 [[derived.functions]]
 name = "SourceLink"
 exported = false
-line = 286
-end_line = 294
-signature = "({ source, props }: { source: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules…"
+line = 309
+end_line = 317
+signature = "({ source, props }: { source: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/work…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/Drawer.tsx#FunctionView" ]
-source_hash = "sha256:3bed1c3cf4d68803"
+source_hash = "sha256:30d16f4e5b90d667"
 
 [[derived.functions.params]]
 name = "{ source, props }"
@@ -333,15 +333,15 @@ optional = false
 [[derived.functions]]
 name = "ModuleView"
 exported = false
-line = 296
-end_line = 384
-signature = "({ path, props }: { path: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@ty…"
+line = 319
+end_line = 407
+signature = "({ path, props }: { path: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktree…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/Drawer.tsx#PurposeSection", "ui/src/effects.tsx#EffectChips" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:9be2a96d81997d93"
+source_hash = "sha256:63bd2735dcdf6963"
 
 [[derived.functions.params]]
 name = "{ path, props }"
@@ -376,8 +376,8 @@ optional = false
 [[derived.functions]]
 name = "RawView"
 exported = false
-line = 386
-end_line = 418
+line = 409
+end_line = 441
 signature = "({ id, kind, line }: { id: string; kind: \"contract\" | \"source\"; line?: number; }): import(\"/Users/akaisenghor/Projects/…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -407,7 +407,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:393" ]
+path = [ "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:416" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -427,14 +427,14 @@ optional = false
 [[derived.functions]]
 name = "Drawer"
 exported = true
-line = 421
-end_line = 478
-signature = "(props: DrawerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+line = 444
+end_line = 511
+signature = "(props: DrawerProps): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling-09e3cd/no…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = [ "src/modules.ts#splitId", "ui/src/Drawer.tsx#ClassOrValueView", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView", "ui/src/Drawer.tsx#PurposeSection", "ui/src/Drawer.tsx#RawView" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:7ef89ccc7b59a74c"
+source_hash = "sha256:10733d60c956b47e"
 
 [[derived.functions.params]]
 name = "props"
@@ -488,7 +488,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:393" ]
+path = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:416" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -508,15 +508,15 @@ optional = false
 [[derived.functions]]
 name = "ClassOrValueView"
 exported = false
-line = 481
-end_line = 507
-signature = "({ id, props }: { id: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/…"
+line = 514
+end_line = 540
+signature = "({ id, props }: { id: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/sh…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#splitId" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:713d8a8f2038faaf"
+source_hash = "sha256:58293bfa53c15e9e"
 
 [[derived.functions.params]]
 name = "{ id, props }"

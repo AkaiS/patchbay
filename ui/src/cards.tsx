@@ -7,6 +7,8 @@ import { ranLabel, tally } from "./test-status.ts";
 import { useCanvas } from "./canvas-context.ts";
 import type { CrossLink, LinkVia } from "./intent-tree.ts";
 import { EffectChips, MiniEffects } from "./effects.tsx";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { Purpose, PurposeIndex } from "./purpose.ts";
 import {
   functionStatus,
@@ -278,27 +280,27 @@ function Actions({ id, parent, expand, raw }: { id: string; parent: string | nul
   return (
     <div className="card-actions nodrag">
       {expand && (
-        <button onClick={stop(() => ctx.expand(expand.path))} title="Show the files and folders inside">
+        <Button variant="outline" size="xs" className="h-5 flex-none px-1.5 text-[11px] font-normal text-muted-foreground" onClick={stop(() => ctx.expand(expand.path))} title="Show the files and folders inside">
           Expand ({expand.files})
-        </button>
+        </Button>
       )}
       {expand && (
-        <button onClick={stop(() => ctx.openModule(expand.path))} title="Module contract: interface, internal functions and who uses them">
+        <Button variant="outline" size="xs" className="h-5 flex-none px-1.5 text-[11px] font-normal text-muted-foreground" onClick={stop(() => ctx.openModule(expand.path))} title="Module contract: interface, internal functions and who uses them">
           Contract
-        </button>
+        </Button>
       )}
       {raw && (
-        <button onClick={stop(() => ctx.raw(raw.contractId, raw.source))} title="View the contract file and source">
+        <Button variant="outline" size="xs" className="h-5 flex-none px-1.5 text-[11px] font-normal text-muted-foreground" onClick={stop(() => ctx.raw(raw.contractId, raw.source))} title="View the contract file and source">
           Raw
-        </button>
+        </Button>
       )}
-      <button onClick={stop(() => ctx.neighbors(id))} title="Add every card one edge away to the selection">
+      <Button variant="outline" size="xs" className="h-5 flex-none px-1.5 text-[11px] font-normal text-muted-foreground" onClick={stop(() => ctx.neighbors(id))} title="Add every card one edge away to the selection">
         Neighbors
-      </button>
+      </Button>
       {parent && (
-        <button onClick={stop(() => ctx.collapse(parent))} title="Collapse the folder this card is in">
+        <Button variant="outline" size="xs" className="h-5 flex-none px-1.5 text-[11px] font-normal text-muted-foreground" onClick={stop(() => ctx.collapse(parent))} title="Collapse the folder this card is in">
           Collapse ↑
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -355,8 +357,11 @@ export function RequestDot({ request }: { request: string | null | undefined }) 
   }
   const on = ctx.intentFocus?.id === request;
   return (
-    <button
-      className={`request-dot${on ? " is-on" : ""}`}
+    <Button
+      variant="ghost"
+      size="icon-xs"
+      aria-pressed={on}
+      className={cn("request-dot size-[9px] rounded-full border-0 p-0", on && "shadow-[0_0_0_2px_var(--panel),0_0_0_3.5px_var(--foreground)]")}
       style={{ background: r.color }}
       onClick={stop(() => ctx.focusIntent(on ? null : request))}
       title={`From request: ${r.title}\n${on ? "Click to stop highlighting" : "Click to highlight every diff from this request"}`}
@@ -382,9 +387,9 @@ function DiffBlock({ drift }: { drift: CardDrift }) {
           {drift.broken.length > 0 && <span className="diff-broken-label">{drift.broken.length} breaks contract</span>}
         </span>
         {drift.staged.length > 1 && (
-          <button onClick={stop(() => ctx.accept(drift.staged.map((d) => d.id)))} title="Accept every staged diff on this card">
+          <Button variant="outline" size="xs" className="h-5 px-1.5 text-[11px] font-normal text-muted-foreground" onClick={stop(() => ctx.accept(drift.staged.map((d) => d.id)))} title="Accept every staged diff on this card">
             Accept all
-          </button>
+          </Button>
         )}
       </div>
       {shown.map(({ d, broken }) => (
@@ -397,20 +402,25 @@ function DiffBlock({ drift }: { drift: CardDrift }) {
           <span className="diff-sign">{broken ? "✕" : d.op === "add" ? "+" : "−"}</span>
           <span className="diff-field">{diffLabel(d)}</span>
           <span className="diff-value">{d.value}</span>
-          <button className="diff-btn" onClick={stop(() => ctx.accept([d.id]))} title="Accept: write this change into the contract">
+          <Button variant="outline" size="icon-xs" className="h-[18px] w-5 flex-none text-[11px] text-muted-foreground" onClick={stop(() => ctx.accept([d.id]))} title="Accept: write this change into the contract">
             ✓
-          </button>
+          </Button>
           {!broken && (
-            <button className="diff-btn" onClick={stop(() => ctx.revert([d.id]))} title="Revert: keep the contract as it is">
+            <Button variant="outline" size="icon-xs" className="h-[18px] w-5 flex-none text-[11px] text-muted-foreground" onClick={stop(() => ctx.revert([d.id]))} title="Revert: keep the contract as it is">
               ↺
-            </button>
+            </Button>
           )}
         </div>
       ))}
       {lines.length > shown.length && (
-        <button className="more link-more" onClick={stop(() => ctx.showStaged())}>
+        <Button
+          variant="ghost"
+          size="xs"
+          className="more h-[18px] w-full justify-start rounded-none px-2 text-left text-[11px] font-normal text-(--faint) hover:bg-transparent hover:text-foreground dark:hover:bg-transparent"
+          onClick={stop(() => ctx.showStaged())}
+        >
           +{lines.length - shown.length} more in Staged
-        </button>
+        </Button>
       )}
     </div>
   );
@@ -447,19 +457,30 @@ function LinkBadges({ contractIds }: { contractIds: string[] }) {
         const [one, many] = KIND_WORD[ls[0].node.kind] ?? [ls[0].node.kind, ls[0].node.kind];
         return (
           <span key={k} className="link-badge-wrap">
-            <button
-              className={`link-badge via-${ls[0].via}`}
+            <Button
+              variant="outline"
+              size="xs"
+              className={cn(
+                "h-auto rounded-full border-(--border-strong) bg-transparent px-1.5 py-0 text-[10px] font-normal text-muted-foreground hover:border-primary hover:bg-transparent dark:border-(--border-strong) dark:bg-transparent dark:hover:bg-transparent",
+                `via-${ls[0].via}`,
+              )}
               title={ls.map((l) => l.node.title).join("\n")}
               onClick={stop(() => (ls.length === 1 ? showIntent(ls[0].node.id) : setOpen(open === k ? null : k)))}
             >
               {VIA_WORD[ls[0].via]} {ls.length} {ls.length === 1 ? one : many}
-            </button>
+            </Button>
             {open === k && (
               <span className="link-menu nodrag nowheel">
                 {ls.map((l) => (
-                  <button key={l.node.id} onClick={stop(() => showIntent(l.node.id))}>
+                  <Button
+                    key={l.node.id}
+                    variant="ghost"
+                    size="xs"
+                    className="h-auto w-full justify-start rounded-sm px-1.5 py-[3px] text-left text-[11px] font-normal"
+                    onClick={stop(() => showIntent(l.node.id))}
+                  >
                     {l.node.title}
-                  </button>
+                  </Button>
                 ))}
               </span>
             )}
@@ -602,7 +623,12 @@ export const FrameCard = memo(function FrameCard({ data }: NodeProps<FrameNode>)
         <span className="frame-title" title={data.purpose ?? "No purpose yet"}>
           {data.label}/
         </span>
-        <button className="frame-link" onClick={stop(() => ctx.openModule(data.path))} title="Open the module contract">
+        <Button
+          variant="link"
+          className="block h-auto min-w-0 truncate p-0 font-mono text-[11.5px] font-normal text-foreground"
+          onClick={stop(() => ctx.openModule(data.path))}
+          title="Open the module contract"
+        >
           {data.interfaceNames.length > 0 ? (
             <>
               interface: {shown.join(", ")}
@@ -613,12 +639,12 @@ export const FrameCard = memo(function FrameCard({ data }: NodeProps<FrameNode>)
           ) : (
             "no interface"
           )}
-        </button>
+        </Button>
         <span className="muted">· {data.internalCount} internal</span>
         {data.parent !== undefined && (
-          <button className="frame-collapse" onClick={stop(() => ctx.collapse(data.path))} title="Collapse this folder">
+          <Button variant="outline" size="xs" className="ml-auto h-5 px-2 text-[11px] font-normal text-muted-foreground" onClick={stop(() => ctx.collapse(data.path))} title="Collapse this folder">
             Collapse
-          </button>
+          </Button>
         )}
       </div>
     </div>

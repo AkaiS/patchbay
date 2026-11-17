@@ -4,6 +4,9 @@ import type { Build, ContractDoc, IntentNode } from "../../src/server/api.ts";
 import { BuildStatus, type BuildActions } from "./BuildStatus.tsx";
 import { useCanvas } from "./canvas-context.ts";
 import { diffLabel, diffTitle, RequestDot } from "./cards.tsx";
+import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { cn } from "@/lib/utils";
 
 export interface StagedPanelProps {
   drift: Drift;
@@ -43,13 +46,14 @@ export function CommitButton({ request, intent, staged, commit }: { request: str
   const ready = commitReady(intent, staged, request);
   const what = [u.diffs.length > 0 && `${u.diffs.length} accepted diffs`, u.nodes.length > 0 && `${u.nodes.length} Intent Nodes`].filter(Boolean).join(" and ");
   return (
-    <button
-      className={ready ? "commit-btn" : "ghost"}
+    <Button
+      variant={ready ? "default" : "outline"}
+      size="sm"
       onClick={() => commit(request)}
       title={`git commit the contract files of ${what}, and the request file. Code and other changes are left out.${ready ? "" : " Diffs still staged for this request are not included."}`}
     >
       {ready ? "Commit contract" : "Commit now"}
-    </button>
+    </Button>
   );
 }
 
@@ -64,9 +68,9 @@ function IntentLines({ nodes, props }: { nodes: IntentNode[]; props: StagedPanel
           New Intent Nodes <span className="muted">· {nodes.length}</span>
         </span>
         {nodes.length > 1 && (
-          <button className="ghost" onClick={() => props.actIntent("accept", nodes.map((n) => n.id))}>
+          <Button variant="outline" size="sm" onClick={() => props.actIntent("accept", nodes.map((n) => n.id))}>
             Accept all
-          </button>
+          </Button>
         )}
       </div>
       <div className="diffs">
@@ -78,12 +82,12 @@ function IntentLines({ nodes, props }: { nodes: IntentNode[]; props: StagedPanel
             {n.parent && ` · under ${titles.get(n.parent) ?? n.parent}${n.section ? ` §${n.section}` : ""}`}
           </span>
           <span className="diff-value">{n.title}</span>
-          <button className="diff-btn" onClick={() => props.actIntent("accept", [n.id])} title="Accept: keep this Intent Node">
+          <Button variant="outline" size="icon-xs" className="flex-none" onClick={() => props.actIntent("accept", [n.id])} title="Accept: keep this Intent Node">
             ✓
-          </button>
-          <button className="diff-btn" onClick={() => props.actIntent("revert", [n.id])} title="Revert: delete this Intent Node and staged nodes under it">
+          </Button>
+          <Button variant="outline" size="icon-xs" className="flex-none" onClick={() => props.actIntent("revert", [n.id])} title="Revert: delete this Intent Node and staged nodes under it">
             ↺
-          </button>
+          </Button>
         </div>
       ))}
       </div>
@@ -120,13 +124,13 @@ function Line({ d, broken, props }: { d: StagedDiff; broken: boolean; props: Sta
         <span className="diff-sign">{broken ? "✕" : d.op === "add" ? "+" : "−"}</span>
         <span className="diff-field">{diffLabel(d)}</span>
         <span className="diff-value">{d.value}</span>
-        <button className="diff-btn" onClick={() => props.accept([d.id])} title="Accept: write this change into the contract">
+        <Button variant="outline" size="icon-xs" className="flex-none" onClick={() => props.accept([d.id])} title="Accept: write this change into the contract">
           ✓
-        </button>
+        </Button>
         {!broken && (
-          <button className="diff-btn" onClick={() => props.revert([d.id])} title="Revert: keep the contract as it is">
+          <Button variant="outline" size="icon-xs" className="flex-none" onClick={() => props.revert([d.id])} title="Revert: keep the contract as it is">
             ↺
-          </button>
+          </Button>
         )}
       </div>
       {d.cause && <CausePath cause={d.cause} />}
@@ -164,21 +168,22 @@ function LinkSelect({ from, requests, onPick }: { from: string; requests: Map<st
     .filter((r) => r.id !== from)
     .sort((a, b) => (a.status === b.status ? (b.created ?? "").localeCompare(a.created ?? "") : a.status === "done" ? 1 : -1));
   return (
-    <select
-      className="link-select"
+    <NativeSelect
+      size="sm"
+      className="max-w-[120px] text-muted-foreground [&_select]:text-[11px]"
       value=""
       onChange={(e) => onPick(e.target.value === "\u0000" ? null : e.target.value)}
       title={from ? "Move these diffs to another request" : "Link these diffs to a request"}
     >
-      <option value="">{from ? "Move to…" : "Link to…"}</option>
+      <NativeSelectOption value="">{from ? "Move to…" : "Link to…"}</NativeSelectOption>
       {options.map((r) => (
-        <option key={r.id} value={r.id}>
+        <NativeSelectOption key={r.id} value={r.id}>
           {r.title}
           {r.status === "done" ? " (done)" : ""}
-        </option>
+        </NativeSelectOption>
       ))}
-      {from && <option value={"\u0000"}>No request</option>}
-    </select>
+      {from && <NativeSelectOption value={"\u0000"}>No request</NativeSelectOption>}
+    </NativeSelect>
   );
 }
 
@@ -214,12 +219,12 @@ function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken:
                 reach it
               </span>
             )}
-            <button className="ghost" onClick={() => props.accept(g.diffs.map((d) => d.id))} title="Accept every diff in this group">
+            <Button variant="outline" size="sm" onClick={() => props.accept(g.diffs.map((d) => d.id))} title="Accept every diff in this group">
               Accept all {g.diffs.length}
-            </button>
-            <button className="ghost" onClick={() => props.revert(g.diffs.map((d) => d.id))} title="Revert every diff: the contracts stay as they are">
+            </Button>
+            <Button variant="outline" size="sm" onClick={() => props.revert(g.diffs.map((d) => d.id))} title="Revert every diff: the contracts stay as they are">
               Revert all
-            </button>
+            </Button>
           </div>
         </section>
       ))}
@@ -235,18 +240,18 @@ function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken:
                 {source}
               </code>
               {contract ? (
-                <button className="ghost" onClick={() => props.reveal(node)} title="Open the folders down to this card">
+                <Button variant="outline" size="sm" onClick={() => props.reveal(node)} title="Open the folders down to this card">
                   Show
-                </button>
+                </Button>
               ) : (
-                <button className="ghost" onClick={() => props.showIntent(node)} title="Show this Intent Node on the Intent tab">
+                <Button variant="outline" size="sm" onClick={() => props.showIntent(node)} title="Show this Intent Node on the Intent tab">
                   Show on Intent
-                </button>
+                </Button>
               )}
               {s.length > 1 && (
-                <button className="ghost" onClick={() => props.accept(s.map((d) => d.id))}>
+                <Button variant="outline" size="sm" onClick={() => props.accept(s.map((d) => d.id))}>
                   Accept all
-                </button>
+                </Button>
               )}
             </div>
             <div className="diffs">
@@ -292,9 +297,9 @@ export function StagedPanel(props: StagedPanelProps) {
           Staged <span className="muted">· {props.drift.staged.length + proposed.length}</span>
           {props.drift.broken.length > 0 && <span className="diff-broken-label"> · {props.drift.broken.length} breaks contract</span>}
         </strong>
-        <button className="ghost" onClick={props.onClose} title="Close (Esc)">
+        <Button variant="outline" size="icon-sm" onClick={props.onClose} title="Close (Esc)">
           ✕
-        </button>
+        </Button>
       </div>
       <div className="drawer-body contract staged-list">
         <p className="muted small">
@@ -335,17 +340,21 @@ export function StagedPanel(props: StagedPanelProps) {
                     />
                   )}
                   {key !== "" && staged.length + broken.length > 0 && (
-                    <button
-                      className={`ghost${canvas.intentFocus?.id === key ? " is-on" : ""}`}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      aria-pressed={canvas.intentFocus?.id === key}
+                      className={cn(canvas.intentFocus?.id === key && "border-primary text-primary")}
                       onClick={() => canvas.focusIntent(canvas.intentFocus?.id === key ? null : key)}
                       title="Highlight this request's staged diffs on the canvas"
                     >
                       {canvas.intentFocus?.id === key ? "Highlighted" : "Highlight"}
-                    </button>
+                    </Button>
                   )}
                   {staged.length + nodes.length > 1 && (
-                    <button
-                      className="ghost"
+                    <Button
+                      variant="outline"
+                      size="sm"
                       onClick={() => {
                         if (staged.length) props.accept(staged.map((d) => d.id));
                         if (nodes.length) props.actIntent("accept", nodes.map((n) => n.id));
@@ -353,7 +362,7 @@ export function StagedPanel(props: StagedPanelProps) {
                       title="Accept every staged diff and Intent Node from this request"
                     >
                       Accept all {staged.length + nodes.length}
-                    </button>
+                    </Button>
                   )}
                 </div>
               )}

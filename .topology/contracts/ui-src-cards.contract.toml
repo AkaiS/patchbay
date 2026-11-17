@@ -14,38 +14,63 @@ invariants = []
 "(file)" = [ "clock" ]
 
 [summaries."(file)"]
-text = "Provides the React Flow canvas cards FileCard, DirCard and FrameCard, plus fileCardModel and dirCardModel, which build card data (rows, purpose, drift, height) from contracts; card buttons call canvas context handlers like accept, revert, expand."
-basis = "sha256:604b5a7b6149bbed"
+text = "Provides the React Flow cards FileCard, DirCard and FrameCard; fileCardModel and dirCardModel, which build card data (rows, purpose, drift, height) from contracts; and diffLabel, diffTitle and RequestDot for showing staged diffs. Card buttons call canvas context handlers."
+basis = "sha256:8ce2ba24ad08e10d"
 status = "unreviewed"
 
 [summaries.Actions]
 text = "Renders a card's action buttons that call canvas context handlers: Expand and Contract when `expand` is given, Raw when `raw` is given, always Neighbors for `id`, and Collapse ↑ when `parent` is set; clicks don't propagate."
-basis = "sha256:157f790761efeb28"
+basis = "sha256:f026d42bf6662d1a"
 status = "unreviewed"
 
 [summaries.DiffBlock]
 text = "Renders a card's staged and contract-breaking diffs from `drift`, up to `MAX_DIFF_LINES`, with per-line accept/revert buttons, \"Accept all\", and a link to Staged for overflow; returns null when there are none."
-basis = "sha256:09a4cd6bd8167f4a"
+basis = "sha256:a1db6b50238352fd"
+status = "unreviewed"
+
+[summaries.DirTestsFoot]
+text = "Renders a TestsFoot for the directory at `path`, listing the deduplicated tests derived from the contracts of every file under it via `useCanvas`. The footer's last-ran label reads the current time."
+basis = "sha256:6974ce644366adc0"
+status = "unreviewed"
+
+[summaries.LinkBadges]
+text = "Renders badges counting the Intent Nodes linked to the given `contractIds`, grouped by link reason and node kind; clicking a badge calls `showIntent` for a single node or opens a menu listing them. Returns null when there are no links."
+basis = "sha256:7cc777c457cf788f"
 status = "unreviewed"
 
 [summaries.PurposeLine]
 text = "Renders a Purpose's text as a div styled by its status, stale and queued flags, with a tooltip explaining its status; shows \"purpose queued…\" or \"no purpose\" when `p` has no text."
-basis = "sha256:94b30ebe3c119982"
+basis = "sha256:9c0679c41aa393a0"
+status = "unreviewed"
+
+[summaries.RequestDot]
+text = "Renders a dot in the color of the request a diff came from; clicking it toggles `focusIntent` to highlight every diff from that request. Shows a grey \"not linked\" dot when `request` is missing or unknown."
+basis = "sha256:65c2252f895b8f62"
 status = "unreviewed"
 
 [summaries.Rows]
 text = "Renders a list of `FnRow` entries as compact signature rows (name, params, return type, `MiniEffects`), each titled with its purpose and status; clicking a row opens that function's full contract via `useCanvas().openFunction`."
-basis = "sha256:f05b7d138281fbc8"
+basis = "sha256:a1b1243656ff0e77"
+status = "unreviewed"
+
+[summaries.TestsFoot]
+text = "Renders a card footer summarising the given `tests` against the canvas's `testResults`: test count plus failed, all-passed or not-run counts, with a tooltip listing the last-run time and failed test names; shows \"no tests\" when empty."
+basis = "sha256:884fbd8d277c360e"
+status = "unreviewed"
+
+[summaries.diffLabel]
+text = "Returns a short display label for a StagedDiff from its source, field and unit, such as \"agent · effect · <unit>\", \"export\", \"test · <unit>\" or \"effect · file\"."
+basis = "sha256:490768222233d84c"
 status = "unreviewed"
 
 [summaries.diffTitle]
-text = "Returns the title for a staged diff card, saying whether the code gained or lost `d.value` and what Accept and Revert do; when `broken`, it explains the reverted change. The field is always named `exports_declared`, even for `effects_declared` diffs."
-basis = "sha256:fbbbe6dc113ed66e"
+text = "Returns the hover title for a staged diff, explaining what changed in `d.value` and what Accept and Revert do. It covers agent proposals (with rationale), stale `enforced_by` test ids, and, when `broken`, the reverted contract break."
+basis = "sha256:36b11fb703080dd4"
 status = "unreviewed"
 
 [summaries.dirCardModel]
 text = "Builds the DirCardModel for a directory card from its ModuleContract: function rows from interface entries (or entry exports when none), capped at MAX_ROWS with a hiddenRows count, plus counts, module purpose, driftCount and computed card height."
-basis = "sha256:cad41441da4499d1"
+basis = "sha256:6e7483926dabcbf0"
 status = "unreviewed"
 
 [summaries.driftHeight]
@@ -55,38 +80,38 @@ status = "unreviewed"
 
 [summaries.fileCardModel]
 text = "Builds the FileCardModel for a file's card from its ContractDoc: function rows sorted by status and capped at MAX_ROWS, hidden and private counts, own type names, file purpose, drift, and computed card height."
-basis = "sha256:d52ebf92ddd08fd8"
+basis = "sha256:d710b6b8c942c099"
 status = "unreviewed"
 
 [summaries.rowOf]
 text = "Builds an FnRow for a card from a FunctionContract, id and status, listing param names (optional ones marked \"?\"), returns and side_effects, and the function's purpose text from purposes when given."
-basis = "sha256:8a40d3dc3ecab5d0"
+basis = "sha256:084e76aa01bbf1a3"
 status = "unreviewed"
 
 [summaries.stop]
 text = "Wraps `fn` in a mouse event handler that stops the event's propagation before calling `fn`, so clicks on inner controls don't reach parent card handlers."
-basis = "sha256:4fc3a2996d5bdf3a"
+basis = "sha256:fb4a99bb647d4bd8"
 status = "unreviewed"
 
 [summaries.useCardClass]
-text = "Returns the CSS class string for the card with the given `id` and `kind`: `card` and `card-{kind}`, plus `is-dimmed` or `is-spotlit` while a canvas spotlight is active and `is-selected` when the card is selected."
-basis = "sha256:897fbf20fcaa071f"
+text = "Returns the CSS class string for card `id` of `kind`: `card`, `card-{kind}`, plus `is-dimmed`, `is-spotlit` or `is-focused` under an active spotlight or intent focus, `is-selected` when selected, and `is-context` outside `subgraphCore`."
+basis = "sha256:b20b6350cb014d0b"
 status = "unreviewed"
 
 [derived]
 uses = [ "src/drift.ts#StagedDiff", "src/modules.ts#DirStats", "src/modules.ts#FunctionRef", "src/modules.ts#FunctionStatus", "src/modules.ts#InterfaceEntry", "src/modules.ts#ModuleContract", "src/modules.ts#functionStatus", "src/server/api.ts#ContractDoc", "src/server/api.ts#Summary", "src/types.ts#Effect", "src/types.ts#FunctionContract", "ui/src/canvas-context.ts#useCanvas", "ui/src/effects.tsx#EffectChips", "ui/src/effects.tsx#MiniEffects", "ui/src/intent-tree.ts#CrossLink", "ui/src/intent-tree.ts#LinkVia", "ui/src/purpose.ts#Purpose", "ui/src/purpose.ts#PurposeIndex", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
 imports = [ "src/drift.ts", "src/modules.ts", "src/server/api.ts", "src/types.ts", "ui/src/canvas-context.ts", "ui/src/effects.tsx", "ui/src/intent-tree.ts", "ui/src/purpose.ts", "ui/src/test-status.ts" ]
-external_imports = [ "@xyflow/react", "react" ]
+external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:c820a694b2a48c111d30046492d6c2f3c431afbd3bdb54ede4485765af24e22d"
+source_hash = "sha256:e067f6d0df6aea25b97e4de2f2380cd84936d5acab6c52fd3e404e3c550d189a"
 
 [[derived.functions]]
 name = "driftHeight"
 exported = false
-line = 37
-end_line = 41
+line = 39
+end_line = 43
 signature = "(d: CardDrift): number"
 returns = "number"
 side_effects = []
@@ -113,8 +138,8 @@ optional = false
 [[derived.functions]]
 name = "rowOf"
 exported = false
-line = 103
-end_line = 113
+line = 105
+end_line = 115
 signature = "(fn: FunctionContract, id: string, status: FnRow[\"status\"], purposes?: PurposeIndex): FnRow"
 returns = "FnRow"
 side_effects = []
@@ -281,8 +306,8 @@ optional = true
 [[derived.functions]]
 name = "fileCardModel"
 exported = true
-line = 117
-end_line = 160
+line = 119
+end_line = 162
 signature = "(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, mo…"
 returns = "FileCardModel"
 side_effects = []
@@ -509,8 +534,8 @@ optional = false
 [[derived.functions]]
 name = "dirCardModel"
 exported = true
-line = 162
-end_line = 201
+line = 164
+end_line = 203
 signature = "(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: DirCardModel…"
 returns = "DirCardModel"
 side_effects = []
@@ -712,8 +737,8 @@ optional = false
 [[derived.functions]]
 name = "useCardClass"
 exported = false
-line = 203
-end_line = 216
+line = 205
+end_line = 218
 signature = "(id: string, kind: string): string"
 returns = "string"
 side_effects = []
@@ -735,8 +760,8 @@ optional = false
 [[derived.functions]]
 name = "stop"
 exported = false
-line = 218
-end_line = 223
+line = 220
+end_line = 225
 signature = "(fn: () => void): (e: MouseEvent) => void"
 returns = "(e: MouseEvent) => void"
 side_effects = []
@@ -753,9 +778,9 @@ optional = false
 [[derived.functions]]
 name = "PurposeLine"
 exported = false
-line = 240
-end_line = 250
-signature = "({ p }: { p?: Purpose; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+line = 242
+end_line = 252
+signature = "({ p }: { p?: Purpose; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling-09e3…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
@@ -791,9 +816,9 @@ optional = false
 [[derived.functions]]
 name = "Rows"
 exported = false
-line = 252
-end_line = 274
-signature = "({ rows }: { rows: FnRow[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Elem…"
+line = 254
+end_line = 276
+signature = "({ rows }: { rows: FnRow[]; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
@@ -829,15 +854,15 @@ optional = false
 [[derived.functions]]
 name = "Actions"
 exported = false
-line = 276
-end_line = 305
+line = 278
+end_line = 307
 signature = "({ id, parent, expand, raw }: { id: string; parent: string | null; expand?: { path: string; files: number; }; raw?: { c…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:eba13782b5ac4d69"
+source_hash = "sha256:95a178a73dbd2cdc"
 
 [[derived.functions.params]]
 name = "{ id, parent, expand, raw }"
@@ -882,8 +907,8 @@ optional = false
 [[derived.functions]]
 name = "diffLabel"
 exported = true
-line = 311
-end_line = 316
+line = 313
+end_line = 318
 signature = "(d: StagedDiff): string"
 returns = "string"
 side_effects = []
@@ -960,8 +985,8 @@ optional = true
 [[derived.functions]]
 name = "diffTitle"
 exported = true
-line = 318
-end_line = 344
+line = 320
+end_line = 346
 signature = "(d: StagedDiff, broken: boolean): string"
 returns = "string"
 side_effects = []
@@ -1043,15 +1068,15 @@ optional = false
 [[derived.functions]]
 name = "RequestDot"
 exported = true
-line = 350
-end_line = 365
-signature = "({ request }: { request: string | null | undefined; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@type…"
+line = 352
+end_line = 370
+signature = "({ request }: { request: string | null | undefined; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/StagedPanel.tsx#Line", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/cards.tsx#DiffBlock" ]
-source_hash = "sha256:5119cf24977b000c"
+source_hash = "sha256:1e6b2233168e0853"
 
 [[derived.functions.params]]
 name = "{ request }"
@@ -1081,15 +1106,15 @@ optional = false
 [[derived.functions]]
 name = "DiffBlock"
 exported = false
-line = 368
-end_line = 417
-signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.…"
+line = 373
+end_line = 427
+signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-sty…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:66e22b13ae2fef7d"
+source_hash = "sha256:b70ca221fe440690"
 
 [[derived.functions.params]]
 name = "{ drift }"
@@ -1119,15 +1144,15 @@ optional = false
 [[derived.functions]]
 name = "LinkBadges"
 exported = false
-line = 433
-end_line = 471
-signature = "({ contractIds }: { contractIds: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/i…"
+line = 443
+end_line = 492
+signature = "({ contractIds }: { contractIds: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-co…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:24a0a50e91d0d153"
+source_hash = "sha256:2ad32ca15dd435a2"
 
 [[derived.functions.params]]
 name = "{ contractIds }"
@@ -1157,9 +1182,9 @@ optional = false
 [[derived.functions]]
 name = "DirTestsFoot"
 exported = false
-line = 474
-end_line = 478
-signature = "({ path }: { path: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
+line = 495
+end_line = 499
+signature = "({ path }: { path: string; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling-…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#TestsFoot" ]
@@ -1198,9 +1223,9 @@ optional = false
 [[derived.functions]]
 name = "TestsFoot"
 exported = false
-line = 481
-end_line = 498
-signature = "({ tests }: { tests: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.E…"
+line = 502
+end_line = 519
+signature = "({ tests }: { tests: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styl…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]

@@ -17,6 +17,12 @@ import type { Build, BuildsPayload, Discussion, DiscussionsPayload, GraphPayload
 import type { BuildActions } from "./BuildStatus.tsx";
 import { DiscussionComposer, DiscussionPanel } from "./DiscussionPanel.tsx";
 import { CanvasContext, type CanvasCtx } from "./canvas-context.ts";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import {
   CARD_WIDTH,
   DirCard,
@@ -293,24 +299,29 @@ export function App() {
       <header className="topbar">
         <div className="brand">
           <span className="logo">◇</span> patchbay <span className="muted">/ {graph.name}</span>
-          <button
-            className={`ghost discussion-toggle${disc.window ? " on" : ""}`}
+          <Button
+            variant="outline"
+            size="sm"
+            className={cn("discussion-toggle", disc.window && "border-primary text-foreground dark:border-primary")}
+            aria-pressed={disc.window}
             onClick={() => setDisc((p) => ({ ...p, window: !p.window, draft: null }))}
             title="Discussions with the agent about the project or selected nodes"
           >
             Discussions
-            {discussions.length > 0 && <span className="count">{discussions.length}</span>}
-            {discussions.some((d) => d.state === "running") && <span className="count"> · running</span>}
-          </button>
+            {discussions.length > 0 && <span className="text-[11px] text-muted-foreground tabular-nums">{discussions.length}</span>}
+            {discussions.some((d) => d.state === "running") && <span className="text-[11px] text-muted-foreground tabular-nums"> · running</span>}
+          </Button>
         </div>
-        <nav className="tabs">
-          {(["intent", "contract", "data"] as Layer[]).map((l) => (
-            <button key={l} className={layer === l ? "tab is-active" : "tab"} onClick={() => setLayer(l)}>
-              {l[0].toUpperCase() + l.slice(1)}
-              <span className="count">{l === "contract" ? graph.contracts.length : l === "intent" ? graph.intent.length : 0}</span>
-            </button>
-          ))}
-        </nav>
+        <Tabs value={layer} onValueChange={(v) => setLayer(v as Layer)}>
+          <TabsList>
+            {(["intent", "contract", "data"] as Layer[]).map((l) => (
+              <TabsTrigger key={l} value={l} className="px-3">
+                {l[0].toUpperCase() + l.slice(1)}
+                <span className="text-[11px] text-muted-foreground tabular-nums">{l === "contract" ? graph.contracts.length : l === "intent" ? graph.intent.length : 0}</span>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
         <div className="topbar-right">
           <RequestChip graph={graph} start={startRequest} stop={() => setActiveRequest(null)} open={() => setLayer("intent")} />
           <WatchBadge status={status} />
@@ -324,9 +335,9 @@ export function App() {
               {graph.stale.length} stale
             </span>
           )}
-          <button className="ghost" onClick={load} title="Re-read .topology/ from disk">
+          <Button variant="outline" size="sm" onClick={load} title="Re-read .topology/ from disk">
             Reload
-          </button>
+          </Button>
         </div>
       </header>
       {/* Kept mounted while hidden so expanded folders and the camera survive tab switches. */}
@@ -461,17 +472,17 @@ function RequestChip({
     <>
       {req ? (
         <span className="request-chip is-active" title={`Active request: new staged diffs are linked to it.\n${req.body || req.title}`}>
-          <button className="ghost" onClick={open}>
+          <Button variant="ghost" size="xs" className="block max-w-[220px] truncate leading-6 text-primary hover:text-primary" onClick={open}>
             ● {req.title}
-          </button>
-          <button className="ghost" onClick={() => void stop()} title="Stop linking new diffs to this request">
+          </Button>
+          <Button variant="ghost" size="icon-xs" className="text-primary hover:text-primary" onClick={() => void stop()} title="Stop linking new diffs to this request">
             ✕
-          </button>
+          </Button>
         </span>
       ) : (
-        <button className="ghost request-chip" onClick={() => setWriting(true)} title="No active request: new staged diffs are not linked to one. Start one.">
+        <Button variant="outline" size="sm" className="request-chip" onClick={() => setWriting(true)} title="No active request: new staged diffs are not linked to one. Start one.">
           + Request
-        </button>
+        </Button>
       )}
       {writing && (
         <div className="overlay-backdrop" onClick={() => setWriting(false)}>
@@ -508,11 +519,17 @@ function NewRequest({ start, close }: { start: (title: string, text: string) => 
         submit();
       }}
     >
-      <input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New request: a short name for what you are asking for" />
-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="What you asked, in your words (optional)" rows={2} />
-      <button type="submit" disabled={busy || !title.trim()} title="Write the request and make it active: diffs first seen from now on are linked to it">
+      <Input className="col-start-1" autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="New request: a short name for what you are asking for" />
+      <Textarea className="col-start-1" value={text} onChange={(e) => setText(e.target.value)} placeholder="What you asked, in your words (optional)" rows={2} />
+      <Button
+        size="sm"
+        className="col-start-2 row-span-2 row-start-1 self-start disabled:pointer-events-auto disabled:cursor-not-allowed"
+        type="submit"
+        disabled={busy || !title.trim()}
+        title="Write the request and make it active: diffs first seen from now on are linked to it"
+      >
         Start request
-      </button>
+      </Button>
     </form>
   );
 }
@@ -547,8 +564,10 @@ function PurposeBadge({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled
   );
   const on = p.worker !== "paused" && p.worker !== "off";
   const toggle = p.worker !== "off" && (
-    <button
-      className={`ghost purpose-toggle ${on ? "on" : ""}`}
+    <Button
+      variant="outline"
+      size="xs"
+      className={cn("purpose-toggle", on && "on text-foreground")}
       role="switch"
       aria-checked={on}
       onClick={() => void setEnabled(!on)}
@@ -561,7 +580,7 @@ function PurposeBadge({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled
       }
     >
       Purposes {on ? "on" : "off"}
-    </button>
+    </Button>
   );
   if (p.pending === 0) return (
     <>
@@ -591,6 +610,17 @@ function PurposeBadge({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled
     </>
   );
 }
+
+/** Side-effect legend chips. Literal class strings so Tailwind sees them. */
+const CHIP_CLASS: Record<string, string> = {
+  db: "border-transparent text-(--c-db) bg-(--c-db)/12",
+  net: "border-transparent text-(--c-net) bg-(--c-net)/12",
+  fs: "border-transparent text-(--c-fs) bg-(--c-fs)/12",
+  proc: "border-transparent text-(--c-proc) bg-(--c-proc)/12",
+  env: "border-transparent text-(--c-env) bg-(--c-env)/12",
+  time: "border-transparent text-(--c-time) bg-(--c-time)/12",
+  none: "text-muted-foreground",
+};
 
 function ContractCanvas({
   graph,
@@ -1157,9 +1187,9 @@ function ContractCanvas({
           <Panel position="top-right" className="legend">
             <span className="legend-title">Side effects</span>
             {EFFECT_LEGEND.map((l) => (
-              <span key={l.group} className={`chip chip-${l.group}`}>
+              <Badge key={l.group} variant="outline" className={CHIP_CLASS[l.group] ?? CHIP_CLASS.none}>
                 {l.label}
-              </span>
+              </Badge>
             ))}
             <span className="legend-title">Functions</span>
             <span className="legend-row">
@@ -1179,9 +1209,9 @@ function ContractCanvas({
           <Panel position="top-left" className="toolbar">
             {subView ? (
               <>
-                <button onClick={leaveSub} title="Back to every file, in its folders, with these files selected (Esc)">
+                <Button variant="outline" size="sm" onClick={leaveSub} title="Back to every file, in its folders, with these files selected (Esc)">
                   ← Whole graph
-                </button>
+                </Button>
                 <span className="subgraph-title" title={sub!.title}>
                   <span className="muted">Subgraph:</span> 
                   {sub!.title}
@@ -1189,6 +1219,7 @@ function ContractCanvas({
                 <label className="subgraph-option" title="Also show every file that calls into or is called by these files">
                   <input
                     type="checkbox"
+                    className="accent-primary"
                     checked={sub!.neighbors}
                     onChange={(e) => {
                       setSub({ ...sub!, neighbors: e.target.checked });
@@ -1197,7 +1228,9 @@ function ContractCanvas({
                   />
                   connected files
                 </label>
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => {
                     // Core files first, so the cap of 20 drops connected files before core ones.
                     const keys = [...subView.core, ...[...subView.members].filter((k) => !subView.core.has(k))];
@@ -1206,26 +1239,32 @@ function ContractCanvas({
                   title="Ask the agent about the files in this subgraph (at most 20, its own files first)"
                 >
                   Discuss
-                </button>
+                </Button>
               </>
             ) : (
               <>
-                <button onClick={() => relayout(defaultExpanded(tree))}>Reset view</button>
-                <button onClick={() => relayout(view.expanded)} title="Re-run the layout for the folders that are open now">
+                <Button variant="outline" size="sm" onClick={() => relayout(defaultExpanded(tree))}>Reset view</Button>
+                <Button variant="outline" size="sm" onClick={() => relayout(view.expanded)} title="Re-run the layout for the folders that are open now">
                   Tidy layout
-                </button>
-                <button onClick={() => relayout(new Set([ROOT]))}>Collapse all</button>
-                <button onClick={() => relayout(new Set(tree.dirs.keys()))}>Expand all</button>
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => relayout(new Set([ROOT]))}>Collapse all</Button>
+                <Button variant="outline" size="sm" onClick={() => relayout(new Set(tree.dirs.keys()))}>Expand all</Button>
               </>
             )}
-            <button
-              className={graph.drift.staged.length + stagedIntent > 0 ? "staged-button has-staged" : "staged-button"}
+            <Button
+              variant="outline"
+              size="sm"
+              className={cn(
+                "staged-button",
+                graph.drift.staged.length + stagedIntent > 0 &&
+                  "has-staged border-(--c-add) text-(--c-add) hover:text-(--c-add) dark:border-(--c-add)",
+              )}
               onClick={() => setDrawer({ kind: "staged" })}
               title="Every staged diff in the repo, including inside collapsed folders, and every proposed Intent Node"
             >
               {graph.drift.staged.length + stagedIntent} staged
               {graph.drift.broken.length > 0 && <span className="diff-broken-label"> · {graph.drift.broken.length} ✕</span>}
-            </button>
+            </Button>
             <span className="muted">
               {subView
                 ? `${subView.core.size} files${sub!.neighbors ? ` + ${subView.members.size - subView.core.size} connected` : ""} · ${shownEdges.length} edges`
@@ -1248,21 +1287,23 @@ function ContractCanvas({
                 </span>
               </span>
               {focusInfo.files.length > 0 && (
-                <button onClick={revealFocus} title="Open the folders down to these cards and frame them">
+                <Button variant="outline" size="sm" onClick={revealFocus} title="Open the folders down to these cards and frame them">
                   Show all
-                </button>
+                </Button>
               )}
               {focusInfo.files.length > 0 && (
-                <button
+                <Button
+                  variant="outline"
+                  size="sm"
                   onClick={() => openSubgraph(focusInfo.title, focusInfo.files.map(fileKey))}
                   title="Show only these files and the files they call or are called by, laid out together"
                 >
                   Subgraph
-                </button>
+                </Button>
               )}
-              <button onClick={() => setIntentFocus(null)} title="Stop highlighting (Esc)">
+              <Button variant="outline" size="icon-xs" onClick={() => setIntentFocus(null)} title="Stop highlighting (Esc)">
                 ✕
-              </button>
+              </Button>
             </Panel>
           )}
           {selected.size > 0 && (
@@ -1270,10 +1311,12 @@ function ContractCanvas({
               <span>
                 {selected.size} selected · {selectedFiles.length} files
               </span>
-              <button onClick={() => discuss(selectedFiles.slice(0, 20))} title="Ask the agent about the selected files (at most 20)">
+              <Button variant="outline" size="sm" onClick={() => discuss(selectedFiles.slice(0, 20))} title="Ask the agent about the selected files (at most 20)">
                 Discuss
-              </button>
-              <button
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
                 onClick={() => {
                   const ids = [...new Set(selectedFiles)];
                   const title = ids.length === 1 ? tree.contracts.get(ids[0])!.source : `${ids.length} selected files`;
@@ -1283,8 +1326,8 @@ function ContractCanvas({
                 title="Show only the selected files and the files they call or are called by, laid out together"
               >
                 Subgraph
-              </button>
-              <button onClick={() => setSelected(new Set())}>Clear</button>
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => setSelected(new Set())}>Clear</Button>
             </Panel>
           )}
         </ReactFlow>

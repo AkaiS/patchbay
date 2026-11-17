@@ -1,4 +1,6 @@
 import type { Effect } from "../../src/types.ts";
+import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 
 const LABEL: Record<Effect, string> = {
   db_read: "db read",
@@ -24,15 +26,33 @@ const GROUP: Record<Effect, string> = {
   random: "time",
 };
 
+/** Text color per effect group; the tinted background comes from the `.chip-<group>` rules. */
+const TONE: Record<string, string> = {
+  db: "text-(color:--c-db)",
+  net: "text-(color:--c-net)",
+  fs: "text-(color:--c-fs)",
+  proc: "text-(color:--c-proc)",
+  env: "text-(color:--c-env)",
+  time: "text-(color:--c-time)",
+};
+
 export function EffectChips({ effects, empty = "no side effects" }: { effects: string[]; empty?: string }) {
-  if (effects.length === 0) return <span className="chip chip-none">{empty}</span>;
+  if (effects.length === 0)
+    return (
+      <Badge variant="outline" className="rounded-[5px] text-[11px] font-normal text-(color:--faint)">
+        {empty}
+      </Badge>
+    );
   return (
     <>
-      {effects.map((e) => (
-        <span key={e} className={`chip chip-${GROUP[e as Effect] ?? "env"}`} title={e}>
-          {LABEL[e as Effect] ?? e}
-        </span>
-      ))}
+      {effects.map((e) => {
+        const group = GROUP[e as Effect] ?? "env";
+        return (
+          <Badge key={e} variant="outline" className={cn("rounded-[5px] border-transparent text-[11px] font-normal", `chip-${group}`, TONE[group])} title={e}>
+            {LABEL[e as Effect] ?? e}
+          </Badge>
+        );
+      })}
     </>
   );
 }

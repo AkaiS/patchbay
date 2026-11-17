@@ -3,6 +3,10 @@ import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Discussion, GraphPayload } from "../../src/server/api.ts";
 import { onEnterSend } from "./keys.ts";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 
 export interface DiscussionPanelProps {
   graph: GraphPayload;
@@ -106,19 +110,27 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
     const contract = contractBySource.get(id) ?? (graph.contracts.some((c) => c.id === id) ? id : undefined);
     if (contract) {
       return (
-        <button className="chip discussion-chip" onClick={() => props.showContract(contract)} title="Show on the Contract tab">
-          {graph.contracts.find((c) => c.id === contract)!.source}
-        </button>
+        <Badge asChild variant="outline" className="cursor-pointer font-mono text-muted-foreground hover:border-primary hover:text-primary">
+          <button onClick={() => props.showContract(contract)} title="Show on the Contract tab">
+            {graph.contracts.find((c) => c.id === contract)!.source}
+          </button>
+        </Badge>
       );
     }
     if (intentTitle.has(id)) {
       return (
-        <button className="chip discussion-chip" onClick={() => props.showIntent(id)} title={`Show ${id} on the Intent tab`}>
-          {intentTitle.get(id)}
-        </button>
+        <Badge asChild variant="outline" className="cursor-pointer font-mono text-muted-foreground hover:border-primary hover:text-primary">
+          <button onClick={() => props.showIntent(id)} title={`Show ${id} on the Intent tab`}>
+            {intentTitle.get(id)}
+          </button>
+        </Badge>
       );
     }
-    return <code className="chip">{id}</code>;
+    return (
+      <Badge asChild variant="outline" className="font-mono text-muted-foreground">
+        <code>{id}</code>
+      </Badge>
+    );
   };
 
   return (
@@ -133,22 +145,30 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
         <strong className="grow">
           Discussions <span className="muted">· {discussions.length}</span>
         </strong>
-        <button className="ghost" onClick={props.newProject} title="Start a discussion about the whole project">
+        <Button variant="outline" size="sm" onClick={props.newProject} title="Start a discussion about the whole project">
           + New
-        </button>
-        <button className="ghost" onClick={props.onClose} title="Minimize to the chat bubble">
+        </Button>
+        <Button variant="outline" size="icon-sm" onClick={props.onClose} title="Minimize to the chat bubble">
           —
-        </button>
+        </Button>
       </div>
       {discussions.length > 0 && (
         <ul className="discussion-list">
           {discussions.map((d) => (
             <li key={d.id}>
-              <button className={`discussion-item${d.id === props.open ? " is-open" : ""}`} onClick={() => props.setOpen(d.id)}>
+              <Button
+                variant="ghost"
+                size="sm"
+                className={cn(
+                  "discussion-item h-auto w-full justify-start gap-2 px-2 py-1.5 text-left text-[length:inherit] font-normal",
+                  d.id === props.open && "is-open bg-muted hover:bg-muted",
+                )}
+                onClick={() => props.setOpen(d.id)}
+              >
                 <span className={`discussion-state is-${d.state}`}>{STATE_LABEL[d.state]}</span>
                 <span className="grow">{d.title}</span>
                 <span className="muted small">{d.nodes.length} nodes</span>
-              </button>
+              </Button>
             </li>
           ))}
         </ul>
@@ -175,7 +195,11 @@ function About({ nodes, NodeChip }: { nodes: string[]; NodeChip: Chip }) {
   return (
     <div className="discussion-nodes">
       <span className="muted small">About</span>
-      {nodes.length === 0 ? <span className="chip">the whole project</span> : nodes.map((n) => <NodeChip key={n} id={n} />)}
+      {nodes.length === 0 ? (
+        <Badge variant="outline" className="text-muted-foreground">
+          the whole project
+        </Badge>
+      ) : nodes.map((n) => <NodeChip key={n} id={n} />)}
     </div>
   );
 }
@@ -214,31 +238,38 @@ export function DiscussionComposer(props: {
       <div className="discussion-composer-row">
         {target ? (
           <span className="discussion-composer-target">
-            <button className="discussion-composer-title" onClick={props.expand} title={`Open “${target.title}”`}>
+            <Button
+              variant="outline"
+              size="xs"
+              className="discussion-composer-title min-w-0 gap-1.5 rounded-full pr-2 pl-0.5 font-normal text-foreground"
+              onClick={props.expand}
+              title={`Open “${target.title}”`}
+            >
               <span className={`discussion-state is-${target.state}`}>{STATE_LABEL[target.state]}</span>
               <span className="grow">{target.title}</span>
-            </button>
-            <button className="ghost discussion-composer-x" onClick={props.detach} title="Start a new discussion instead">
+            </Button>
+            <Button variant="ghost" size="icon-xs" className="text-muted-foreground" onClick={props.detach} title="Start a new discussion instead">
               ✕
-            </button>
+            </Button>
           </span>
         ) : (
           <span className="muted small discussion-composer-new">New · whole project</span>
         )}
-        <textarea
+        <Textarea
           rows={1}
+          className="max-h-[120px] min-h-0 min-w-0 flex-1 resize-none border-0 bg-transparent px-1 py-1.5 text-[13px] shadow-none focus-visible:ring-0 md:text-[13px] dark:bg-transparent"
           value={text}
           disabled={running}
           placeholder={running ? "The agent is answering…" : target ? "Reply… (Enter to send)" : "Ask about this project… (Enter to send)"}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onEnterSend(send)}
         />
-        <button className="primary" disabled={!text.trim() || busy || running} onClick={send} title="Send (Enter)">
+        <Button size="icon-sm" disabled={!text.trim() || busy || running} onClick={send} title="Send (Enter)">
           ↑
-        </button>
-        <button className="ghost" onClick={props.expand} title="Open the Discussions window">
+        </Button>
+        <Button variant="outline" size="sm" onClick={props.expand} title="Open the Discussions window">
           ⤢{props.running > 0 && <span className="count"> {props.running} running</span>}
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -260,9 +291,10 @@ function NewDiscussion({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: 
   return (
     <div className="discussion-body">
       <About nodes={nodes} NodeChip={NodeChip} />
-      <textarea
+      <Textarea
         autoFocus
         rows={4}
+        className="min-h-0 resize-y text-[12.5px] md:text-[12.5px]"
         placeholder={nodes.length === 0 ? "Ask about this project… (Enter to send, Shift+Enter for a new line)" : "Ask about these nodes… (Enter to send, Shift+Enter for a new line)"}
         value={text}
         onChange={(e) => setText(e.target.value)}
@@ -271,9 +303,9 @@ function NewDiscussion({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: 
       {error && <p className="warn small">{error}</p>}
       <div className="discussion-actions">
         <span className="muted small grow">Each message runs an agent turn with your Claude Code login.</span>
-        <button className="primary" disabled={!text.trim() || busy} onClick={submit}>
+        <Button size="sm" disabled={!text.trim() || busy} onClick={submit}>
           Start discussion
-        </button>
+        </Button>
       </div>
     </div>
   );
@@ -320,8 +352,9 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
         {d.state === "error" && <div className="discussion-msg is-error">Turn failed: {d.error}</div>}
         <div ref={end} />
       </div>
-      <textarea
+      <Textarea
         rows={3}
+        className="min-h-0 resize-y text-[12.5px] md:text-[12.5px]"
         placeholder={running ? "The agent is answering…" : "Reply… (Enter to send, Shift+Enter for a new line)"}
         value={text}
         disabled={running}
@@ -330,25 +363,27 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
       />
       {error && <p className="warn small">{error}</p>}
       <div className="discussion-actions">
-        <button
-          className="ghost"
+        <Button
+          variant="outline"
+          size="sm"
           onClick={() => void run("clear")}
           title="Delete this discussion and its transcript. Nothing is staged."
         >
           Clear
-        </button>
+        </Button>
         <span className="grow" />
-        <button
-          className="ghost"
+        <Button
+          variant="outline"
+          size="sm"
           disabled={running}
           onClick={() => void run("resolve")}
           title="One last agent turn that stages diffs (and maybe an ADR or ticket) from what this discussion settled, then deletes the transcript"
         >
           Resolve
-        </button>
-        <button className="primary" disabled={running || !text.trim()} onClick={send}>
+        </Button>
+        <Button size="sm" disabled={running || !text.trim()} onClick={send}>
           Send
-        </button>
+        </Button>
       </div>
     </div>
   );

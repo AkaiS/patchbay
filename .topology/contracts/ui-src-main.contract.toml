@@ -14,8 +14,8 @@ invariants = []
 "(file)" = [ "net_out", "clock" ]
 
 [summaries."(file)"]
-text = "UI entry point: mounts `App` into the `#root` element inside `StrictMode` and `ReactFlowProvider`, and loads the React Flow and app stylesheets. It exports nothing; importing it renders the app."
-basis = "sha256:d2e3fea5fa8a3d2b"
+text = "UI entry point: mounts `App` into the `#root` element inside `StrictMode` and `ReactFlowProvider`, and loads `styles.css`. It exports nothing; importing it renders the app."
+basis = "sha256:aa8f45056a584b35"
 status = "unreviewed"
 
 [derived]
@@ -27,5 +27,5 @@ external_imports = [ "@xyflow/react", "react", "react-dom" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:cb324f8813789cbba98efa745da749e55ff1117e8c73a69e74a99377d5f43fb1"
+source_hash = "sha256:1b92459878a7e4c0f75a3af5d1a7dabf4e25ff1fba86730e951cf09da08d67bd"
 

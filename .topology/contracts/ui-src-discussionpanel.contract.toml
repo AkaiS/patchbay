@@ -11,20 +11,65 @@ exports_declared = [ "DiscussionComposer(props: { target: Discussion | undefined
 invariants = []
 
 [effects_declared]
+[summaries."(file)"]
+text = "Provides `DiscussionPanel`, a draggable, resizable Discussions window listing discussions with a new-discussion form or transcript (saving its box to localStorage), and `DiscussionComposer`, the minimized chat bubble that replies to a target or starts a whole-project Discussion."
+basis = "sha256:57297d4486f37718"
+status = "unreviewed"
+
+[summaries.About]
+text = "Renders an \"About\" row listing the discussion's subject nodes as `NodeChip` chips, or a single \"the whole project\" chip when `nodes` is empty."
+basis = "sha256:6b9e4d87b105b4e1"
+status = "unreviewed"
+
+[summaries.DiscussionComposer]
+text = "Renders the chat input bar that sends text via `say` to the `target` Discussion, or via `start` as a new whole-project Discussion when none. Disables sending while the target is running, shows send errors and the `running` count."
+basis = "sha256:e6f020911cc52b11"
+status = "unreviewed"
+
+[summaries.DiscussionPanel]
+text = "Renders the draggable, resizable Discussions window listing `discussions`, showing a `NewDiscussion` form for `draft` or the open discussion's `Transcript`, with node chips that call `showContract`/`showIntent`; saves its position and size via `saveBox`."
+basis = "sha256:111dcb9fa3570c84"
+status = "unreviewed"
+
+[summaries.NewDiscussion]
+text = "Renders a form for starting a discussion about the given `nodes` (or the whole project when empty), calling `start(nodes, text)` on send; clears the text on success and shows the error message on failure."
+basis = "sha256:1ea7ba9403033811"
+status = "unreviewed"
+
+[summaries.Transcript]
+text = "Renders discussion `d`'s transcript, with the nodes it is about and a reply box, and calls `act` with `d.id` to say, resolve or clear. Input is disabled while `d.state` is \"running\"; `act` failures are shown inline."
+basis = "sha256:6ed9296fe5b5fb15"
+status = "unreviewed"
+
+[summaries.clamp]
+text = "Returns a copy of Box `b` resized to at least 320×260 and at most the window size minus 16px, then positioned so it stays within the browser window with an 8px margin."
+basis = "sha256:7b3842afc5745cfc"
+status = "unreviewed"
+
+[summaries.initialBox]
+text = "Returns the discussion panel's starting position and size: the Box saved in localStorage under BOX_KEY if valid, otherwise a default 440-wide box near the top-right of the window, always passed through clamp."
+basis = "sha256:021f4ab65b3d60b6"
+status = "unreviewed"
+
+[summaries.saveBox]
+text = "Saves the discussion window's position and size `b` as JSON in localStorage under `BOX_KEY`. If storage fails, it silently does nothing, so the window opens at the default place next time."
+basis = "sha256:54cf1202f1b15869"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/api.ts#Discussion", "src/server/api.ts#GraphPayload", "ui/src/keys.ts#onEnterSend" ]
 imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
-external_imports = [ "react", "react-markdown", "remark-gfm" ]
+external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:23bd96f575d7f8dd81d33a05b06aa3d3bcedf41fc3feb43f086c51ffa855e07d"
+source_hash = "sha256:c1c8bd9f49e94f573df160f5096dda310242a7202a003bb32967e8b8de9a82b9"
 
 [[derived.functions]]
 name = "clamp"
 exported = false
-line = 34
-end_line = 38
+line = 38
+end_line = 42
 signature = "(b: Box): Box"
 returns = "Box"
 side_effects = []
@@ -81,8 +126,8 @@ optional = false
 [[derived.functions]]
 name = "initialBox"
 exported = false
-line = 40
-end_line = 49
+line = 44
+end_line = 53
 signature = "(): Box"
 params = []
 returns = "Box"
@@ -115,8 +160,8 @@ optional = false
 [[derived.functions]]
 name = "saveBox"
 exported = false
-line = 51
-end_line = 57
+line = 55
+end_line = 61
 signature = "(b: Box): void"
 returns = "void"
 side_effects = []
@@ -153,15 +198,15 @@ optional = false
 [[derived.functions]]
 name = "DiscussionPanel"
 exported = true
-line = 65
-end_line = 170
-signature = "(props: DiscussionPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
+line = 69
+end_line = 190
+signature = "(props: DiscussionPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling-…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript", "ui/src/DiscussionPanel.tsx#clamp", "ui/src/DiscussionPanel.tsx#initialBox", "ui/src/DiscussionPanel.tsx#saveBox" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:d5f6289d6cdea813"
+source_hash = "sha256:9ca8edd123ca9c97"
 
 [[derived.functions.params]]
 name = "props"
@@ -241,15 +286,15 @@ optional = false
 [[derived.functions]]
 name = "About"
 exported = false
-line = 174
-end_line = 181
-signature = "({ nodes, NodeChip }: { nodes: string[]; NodeChip: Chip; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/…"
+line = 194
+end_line = 205
+signature = "({ nodes, NodeChip }: { nodes: string[]; NodeChip: Chip; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/workt…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript" ]
-source_hash = "sha256:e9157aa3744e0a3b"
+source_hash = "sha256:c04f33fadb48152b"
 
 [[derived.functions.params]]
 name = "{ nodes, NodeChip }"
@@ -284,15 +329,15 @@ optional = false
 [[derived.functions]]
 name = "DiscussionComposer"
 exported = true
-line = 188
-end_line = 245
+line = 212
+end_line = 276
 signature = "(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id:…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:f2226ce90f110057"
+source_hash = "sha256:80ee967c5aa3352b"
 
 [[derived.functions.params]]
 name = "props"
@@ -347,15 +392,15 @@ optional = false
 [[derived.functions]]
 name = "NewDiscussion"
 exported = false
-line = 247
-end_line = 280
+line = 278
+end_line = 312
 signature = "({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }): import(\"/User…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:b43303ae9d3087dd"
+source_hash = "sha256:10a3cc4044687425"
 
 [[derived.functions.params]]
 name = "{ nodes, NodeChip, start }"
@@ -395,15 +440,15 @@ optional = false
 [[derived.functions]]
 name = "Transcript"
 exported = false
-line = 282
-end_line = 355
+line = 314
+end_line = 390
 signature = "({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; }): import(\"/Users/akaisengho…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:f50503679ffc6693"
+source_hash = "sha256:bc9a47c3fe691979"
 
 [[derived.functions.params]]
 name = "{ d, NodeChip, act }"

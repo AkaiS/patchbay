@@ -11,27 +11,37 @@ exports_declared = [ "IntentDiffs(props: IntentDiffsProps): Element", "interface
 invariants = []
 
 [effects_declared]
+[summaries."(file)"]
+text = "Provides the `IntentDiffs` side panel, which lists staged, reverted and accepted diffs of every request nested under an Intent Node, grouped by request and file, wiring accept, revert, discuss, close and navigation actions to `IntentDiffsProps` callbacks."
+basis = "sha256:c499b72213c1997c"
+status = "unreviewed"
+
+[summaries.IntentDiffs]
+text = "Renders a side panel listing the staged, reverted and accepted diffs of every request nested under the intent `node`, grouped by request and file. Accept, revert, discuss, close and navigation actions call the matching `props` callbacks."
+basis = "sha256:d3f9fb989ee107e9"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#AcceptedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentNode", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/intent-tree.ts#requestsUnder" ]
 imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/cards.tsx", "ui/src/intent-tree.ts" ]
-external_imports = []
+external_imports = [ "@/components" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:6218b3c5be867818e70039c6f01412e0619d15f064c4dec5e702b768e9bee564"
+source_hash = "sha256:32039d8db6df9495df87617e7f6ccb17cc6a0979271828f34c6639220029a1c8"
 
 [[derived.functions]]
 name = "IntentDiffs"
 exported = true
-line = 26
-end_line = 137
-signature = "(props: IntentDiffsProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+line = 27
+end_line = 138
+signature = "(props: IntentDiffsProps): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling-09e3…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/intent-tree.ts#requestsUnder" ]
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:8daad4cfd2bbb4a1"
+source_hash = "sha256:6f89857a3f65cbd3"
 
 [[derived.functions.params]]
 name = "props"

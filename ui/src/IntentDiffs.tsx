@@ -2,6 +2,7 @@ import type { StagedDiff } from "../../src/drift.ts";
 import type { AcceptedDiff, GraphPayload, IntentNode } from "../../src/server/api.ts";
 import { diffLabel, diffTitle } from "./cards.tsx";
 import { requestsUnder } from "./intent-tree.ts";
+import { Button } from "@/components/ui/button";
 
 export interface IntentDiffsProps {
   graph: GraphPayload;
@@ -43,12 +44,12 @@ export function IntentDiffs(props: IntentDiffsProps) {
           </div>
           <strong>{node.title}</strong>
         </div>
-        <button className="ghost" onClick={() => props.discuss([node.id])} title="Ask the agent about this node">
+        <Button variant="outline" size="sm" className="text-muted-foreground" onClick={() => props.discuss([node.id])} title="Ask the agent about this node">
           Discuss
-        </button>
-        <button className="ghost" onClick={props.onClose} title="Close (Esc)">
+        </Button>
+        <Button variant="outline" size="icon-sm" className="text-muted-foreground" onClick={props.onClose} title="Close (Esc)">
           ✕
-        </button>
+        </Button>
       </header>
       <div className="intent-diffs-summary small">
         <span>
@@ -56,13 +57,13 @@ export function IntentDiffs(props: IntentDiffsProps) {
         </span>
         {staged.length + broken.length > 0 && (
           <span className="intent-diffs-actions">
-            <button className="ghost" onClick={() => props.showOnCanvas(node.id)} title="Highlight these staged diffs on the Contract tab">
+            <Button variant="outline" size="xs" className="text-[11px] text-muted-foreground" onClick={() => props.showOnCanvas(node.id)} title="Highlight these staged diffs on the Contract tab">
               Show on Contract →
-            </button>
+            </Button>
             {staged.length > 0 && (
-              <button className="ghost" onClick={() => props.actDiffs("accept", staged.map((d) => d.id))}>
+              <Button variant="outline" size="xs" className="text-[11px] text-muted-foreground" onClick={() => props.actDiffs("accept", staged.map((d) => d.id))}>
                 Accept all {staged.length}
-              </button>
+              </Button>
             )}
           </span>
         )}
@@ -84,9 +85,9 @@ export function IntentDiffs(props: IntentDiffsProps) {
               {r.id === node.id ? (
                 r.title
               ) : (
-                <button className="file-link" onClick={() => props.showIntent(r.id)} title="Center this request">
+                <Button variant="link" className="h-auto p-0 [font:inherit] text-inherit hover:no-underline [&:hover_code]:text-primary [&:hover_code]:underline" onClick={() => props.showIntent(r.id)} title="Center this request">
                   {r.title}
-                </button>
+                </Button>
               )}
               <span className="muted"> · {r.status}</span>
             </h3>
@@ -94,9 +95,9 @@ export function IntentDiffs(props: IntentDiffsProps) {
             {files.map((f) => (
               <div key={f} className="intent-diffs-file">
                 {sources.has(f) ? (
-                  <button className="file-link" onClick={() => props.showContract(f)} title="Show this file on the Contract tab">
+                  <Button variant="link" className="h-auto p-0 [font:inherit] text-inherit hover:no-underline [&:hover_code]:text-primary [&:hover_code]:underline" onClick={() => props.showContract(f)} title="Show this file on the Contract tab">
                     <code>{fileName(f)}</code>
-                  </button>
+                  </Button>
                 ) : (
                   <code>{fileName(f)}</code>
                 )}
@@ -112,13 +113,13 @@ export function IntentDiffs(props: IntentDiffsProps) {
                       <span className="diff-value">{l.d.value}</span>
                       {l.staged ? (
                         <>
-                          <button className="diff-btn" onClick={() => props.actDiffs("accept", [l.staged!.id])} title="Accept: write this change into the contract">
+                          <Button variant="outline" size="icon-xs" className="h-[18px] w-5 flex-none text-[11px] text-muted-foreground" onClick={() => props.actDiffs("accept", [l.staged!.id])} title="Accept: write this change into the contract">
                             ✓
-                          </button>
+                          </Button>
                           {!l.broken && (
-                            <button className="diff-btn" onClick={() => props.actDiffs("revert", [l.staged!.id])} title="Revert: keep the contract as it is">
+                            <Button variant="outline" size="icon-xs" className="h-[18px] w-5 flex-none text-[11px] text-muted-foreground" onClick={() => props.actDiffs("revert", [l.staged!.id])} title="Revert: keep the contract as it is">
                               ↺
-                            </button>
+                            </Button>
                           )}
                         </>
                       ) : (

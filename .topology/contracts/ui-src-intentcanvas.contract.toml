@@ -11,21 +11,36 @@ exports_declared = [ "IntentCanvas(props: IntentCanvasProps): Element", "interfa
 invariants = []
 
 [effects_declared]
+[summaries."(file)"]
+text = "Provides `IntentCanvas`, which renders `graph.intent` as a read-only left-to-right React Flow tree of Intent Node cards with diff counts, request colors and active state; clicking a card toggles selection through `select`, clicking the pane clears it."
+basis = "sha256:5eecc6e228fd2857"
+status = "unreviewed"
+
+[summaries.IntentCanvas]
+text = "Renders the Intent canvas for the given graph, staged diffs, colors and selection by wrapping IntentFlow in its own ReactFlowProvider, keeping its React Flow store separate from the Contract canvas's."
+basis = "sha256:16f337cc5c293d8a"
+status = "unreviewed"
+
+[summaries.IntentFlow]
+text = "Renders `graph.intent` as a non-editable left-to-right ReactFlow tree of intent nodes, showing per-node diff and child counts, request colors and active state. Clicking a node toggles it through `select`; clicking the pane clears selection."
+basis = "sha256:bb0a97d77b3ad85e"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentNode", "ui/src/intent-tree.ts#childrenOf", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/layout.ts#layoutLR" ]
 imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/intent-tree.ts", "ui/src/layout.ts" ]
-external_imports = [ "@xyflow/react", "react" ]
+external_imports = [ "@/components", "@xyflow/react", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:950911463cf073ee8d685b84affebccf9c77027b6e00290088319fbb6d061040"
+source_hash = "sha256:3028dc74bc6daf86de3b494f67186a36c127af455f3b99a7c824364480397291"
 
 [[derived.functions]]
 name = "IntentCanvas"
 exported = true
-line = 65
-end_line = 72
-signature = "(props: IntentCanvasProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
+line = 68
+end_line = 75
+signature = "(props: IntentCanvasProps): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling-09e…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
@@ -81,9 +96,9 @@ optional = false
 [[derived.functions]]
 name = "IntentFlow"
 exported = false
-line = 74
-end_line = 134
-signature = "({ graph, diffs, colors, selected, select }: IntentCanvasProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modu…"
+line = 77
+end_line = 137
+signature = "({ graph, diffs, colors, selected, select }: IntentCanvasProps): import(\"/Users/akaisenghor/Projects/patchbay/.claude/w…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
