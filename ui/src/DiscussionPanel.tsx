@@ -413,6 +413,12 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
           </div>
         )}
         {d.state === "error" && <div className="discussion-msg is-error">Turn failed: {d.error}</div>}
+        {!running && d.waitingContract && (
+          <div className="discussion-msg is-waiting" title="SPEC §7.3: a locked file changes only after a contract change on it is committed.">
+            Waiting for contract: {d.waitingContract.join(", ")} {d.waitingContract.length === 1 ? "is" : "are"} locked. Accept the
+            agent's diff in Staged and press Commit contract, then reply to continue.
+          </div>
+        )}
         <div ref={end} />
       </div>
       <Textarea

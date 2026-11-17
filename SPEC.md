@@ -56,7 +56,7 @@ All node files are human-readable and committed to git. Layout and edges are sto
 
 ### 3.1 Contract Nodes (layer `contract`)
 
-**Status:** Partly built. Not built: `locked`.
+**Status:** Built.
 
 One Contract Node per source file. A directory node aggregates the Contract Nodes beneath it (§4.2).
 
@@ -110,7 +110,7 @@ kind = "type"
 
 There is no extraction timestamp: re-running `patchbay init` on unchanged source produces byte-identical files, so `.topology/` only shows git diffs when code changed.
 
-**Locked.** `locked = true` marks a file whose code must change contract-first, such as code that guards security or consistency: an agent edits it only to build a committed agent diff on its node (§7.5). Every other file can be changed in free mode (§7.3). "Lock" and "Unlock" on the file card's panel write the field directly: it is the user's choice, like Accept. An agent can only propose it, with `stage_diff(field: "locked")`. A locked card shows a lock. Not built.
+**Locked.** `locked = true` marks a file whose code must change contract-first, such as code that guards security or consistency: an agent edits it only to build a committed agent diff on its node (§7.5). Every other file can be changed in free mode (§7.3). "Lock" and "Unlock" on the file card's panel write the field directly: it is the user's choice, like Accept. An agent can only propose it, with `stage_diff(field: "locked")`. A locked card shows a lock.
 
 #### 3.1.1 Function contracts and symbol uses
 
@@ -411,12 +411,12 @@ The purpose summarizer (§3.1.2) is the first user of the runtime. It has no too
 
 ### 7.2 Patchbay MCP server
 
-**Status:** Partly built. Not built: `stage_diff` on `locked`.
+**Status:** Built.
 
 Patchbay's MCP server is named `patchbay`. Patchbay's own agent sessions (Discussions, §7.3) run it in process through the Agent SDK; `patchbay mcp [dir]` serves the same tools over stdio for any MCP client, such as Claude Code in the target repo. Tools (`src/mcp/tools.ts`):
 
 - Read-only: `read_node(id)` (a contract id, a source path, `<source>#<function>`, or an Intent Node id), `search_nodes(query, layer?)` (up to 30 matches), `list_neighbors(id, edge_kind?)` (`imports`, `calls`, `constrains`, `nesting`), `read_source(path, range?)` (inside the repo only; refuses `.git`, `node_modules` and `.env*`; numbered lines), `run_tests(filter?)` (runs `patchbay test`, §6), `typecheck()` (`tsc --noEmit`, first 60 lines).
-- `stage_diff(node_id, field, op, value, rationale, unit?)` — the only way an agent changes an authored field. `field` is `effects_declared` (with `unit`, a function name or `(file)`; `value` must be in the effect table), `intent` (an Intent Node id), `invariants` (an invariant id) or `locked` (`true` or `false`, §3.1; not built). A diff that changes nothing is refused. The diff is stored in `.topology/.streams/agent-diffs.json` with `source: "agent"`, the rationale and the active request, and shows with the extractor's staged diffs as `agent · <field>`; the tooltip shows the rationale. Accept writes it into the contract and records it in the request's `accepted_diffs`; Revert deletes it.
+- `stage_diff(node_id, field, op, value, rationale, unit?)` — the only way an agent changes an authored field. `field` is `effects_declared` (with `unit`, a function name or `(file)`; `value` must be in the effect table), `intent` (an Intent Node id), `invariants` (an invariant id) or `locked` (`true` or `false`, §3.1). A diff that changes nothing is refused. The diff is stored in `.topology/.streams/agent-diffs.json` with `source: "agent"`, the rationale and the active request, and shows with the extractor's staged diffs as `agent · <field>`; the tooltip shows the rationale. Accept writes it into the contract and records it in the request's `accepted_diffs`; Revert deletes it.
 - `add_intent(kind, title, purpose?, body?, parent?, section?)` — a staged Intent Node (§3.2).
 - `start_request(title, text, parent?)`, `finish_request(id?)` (§3.2.1).
 
@@ -424,7 +424,7 @@ The server's instructions tell the agent to start a request before changing code
 
 ### 7.3 Discussion
 
-**Status:** Partly built. Not built: the Locked rule in free mode, touched nodes, and the setup skill.
+**Status:** Partly built. Not built: touched nodes and the setup skill.
 
 - Started with **Discuss** on the Contract tab's selection bar (the selected files, at most 20), the subgraph toolbar (§4.6), or an Intent Node's panel; or about the **whole project**, with no bound nodes, from "+ New" in the Discussions window or from the chat bubble.
 - **Discussions window.** A floating window over every tab, moved by its header and resized from its corner; its place and size are kept in the browser (`localStorage`). "Discussions" on the top bar opens or minimizes it; "—" minimizes it.
@@ -437,7 +437,7 @@ The server's instructions tell the agent to start a request before changing code
 - **Free mode**. A Discussion about the whole project starts in free mode; "Contract first" in its header turns free mode off (refused once it has edited: Finish or Clear first), and a Discussion bound to nodes starts with it off. In free mode the agent can change code as it talks, the way an agent in Claude Code does, so the user can ask for X and get X:
   - Tools: those of a Build (§7.5): `Read`, `Glob`, `Grep`, `Edit` and `Write` limited to the repo by the same permission check (no `.topology/`, `.git/` or `node_modules/`, and the Locked rule), the read-only tools of §7.2 including `typecheck` and `run_tests`, and `stage_diff` and `add_intent` at any turn, not only in Resolve. No Bash: commands that set a repo up for Patchbay, such as building Patchbay's UI and starting its server, are run before the page can load, by a setup skill outside Patchbay (not built).
   - The first allowed edit starts the Discussion's request (`Discussion: <title>`, as for Resolve; a `stage_diff` or `add_intent` before any edit writes it too, and links to it) and makes it active until Finish or Clear, so the drift its edits cause is linked to it as it appears and shows on the Contract canvas while it changes. The previous active request is restored after. A free-mode Discussion that edits counts as the repo's one running code-change task: a Build cannot start while it edits, and it cannot edit while a Build runs.
-  - (Not built.) An edit to a locked file is refused unless the request has a committed agent diff on that file's node. The refusal tells the agent to call `stage_diff` and to wait while the user accepts the diff and presses Commit contract; the Discussion then shows "Waiting for contract" until the commit.
+  - An edit to a locked file is refused unless the request has a committed agent diff on that file's node. The refusal tells the agent to call `stage_diff` and to wait while the user accepts the diff and presses Commit contract; the Discussion then shows "Waiting for contract" until the commit.
   - **Finish** (beside Resolve and Clear, shown once the Discussion has edited) runs the checks of §7.5 on the files it edited. Failed checks go back to the agent as the next turn, at most 4 runs in all, as for a Build. When they pass, Patchbay records the work as a `done` Build of the request (`source: "discussion"`, with its `edited` files, checks and transcript), sets `built_at`, and appends the agent's last message under "Built:". The request then shows Commit code (§7.5, step 3), and the Discussion's transcript and SDK session are deleted.
   - Clear stops the agent and keeps its edits in the working tree; the request stays, with its drift, so the edits can still be accepted, reverted or committed by hand.
 - **Touched nodes** (not built). A Discussion records the Contract Nodes it read (`read_node`, `read_source`, `Read`) and, in free mode, edited. The Discussions window shows "Touches N files · M edited"; "Show on canvas" opens a subgraph (§4.6) of them, edited files as the core. "Narrow to these" binds the Discussion to the chosen files, so the next turns carry their `read_node` and the conversation is about that part of the graph; it keeps free mode as it was.
@@ -451,7 +451,7 @@ Background task with a goal and target nodes. Writes results only through `stage
 
 ### 7.5 Code changes (top-down)
 
-**Status:** Partly built. Not built: the Locked rule and locked drift marking.
+**Status:** Built.
 
 Work in Patchbay is contract-first: a request's contract is accepted, then committed, then built. Accept never edits code. Each of the three steps is started by the user.
 
@@ -468,7 +468,7 @@ Code files and every other change in the working tree are left out. Before commi
 **The code-change task** (`Builds` in `src/builds.ts`) is Agent SDK turns on the user's Claude Code login (model `claude-opus-5-5`), run in the background. Each task is model calls on the user's usage, so it starts only from Build. One task runs at a time per repo.
 
 - Goal: make the code match the request's committed agent diffs and do what its committed tickets say. The first prompt carries the request's words, those diffs with their rationales, `read_node` of each node they change, and each ticket's title, purpose and body (its "Done when" included).
-- Tools: `Read`, `Glob`, `Grep`, `Edit` and `Write`, limited to files inside the repo; edits under `.topology/`, `.git/` and `node_modules/` are refused, so it changes a contract only by staging a diff. An edit to a locked file (§3.1) is refused unless the build's goal has a diff on that file's node; the refusal tells the agent to propose a contract change with `stage_diff`, which stops the build as `proposed` (not built). No shell: it checks its work with the `typecheck` and `run_tests` tools of §7.2. It also gets the other read-only tools of §7.2 and `stage_diff`. No settings, hooks or CLAUDE.md files are loaded.
+- Tools: `Read`, `Glob`, `Grep`, `Edit` and `Write`, limited to files inside the repo; edits under `.topology/`, `.git/` and `node_modules/` are refused, so it changes a contract only by staging a diff. An edit to a locked file (§3.1) is refused unless the build's goal has a diff on that file's node; the refusal tells the agent to propose a contract change with `stage_diff`, which stops the build as `proposed`. No shell: it checks its work with the `typecheck` and `run_tests` tools of §7.2. It also gets the other read-only tools of §7.2 and `stage_diff`. No settings, hooks or CLAUDE.md files are loaded.
 - While it runs, its request is the active request, so new drift caused by its edits is linked to it (§3.2.1 Linking diffs) and shows under the same request in the Staged panel. The previous active request is restored when it ends.
 - The request in the Staged panel and its card on the Intent tab show the task's state, Stop while it runs, and a Log with the checks and the transcript. States: `running`, `checking`, `done`, `proposed` (the agent staged a contract change) and `error`. The transcript is stored in `.topology/.streams/builds/<id>.json`.
 
@@ -478,7 +478,7 @@ The task is complete only when Patchbay itself (not the agent) checks, after re-
 2. the tests linked to the changed nodes (their `tests`) pass,
 3. there is no extractor drift on `effects_declared` of the changed nodes.
 
-Drift on a locked node caused by edits to other files (a new effect reached through a call) is staged like any drift and marked locked in the Staged list, so the user sees that a locked contract moved (not built).
+Drift on a locked node caused by edits to other files (a new effect reached through a call) is staged like any drift and marked locked in the Staged list, so the user sees that a locked contract moved.
 
 The changed nodes are the nodes the committed diffs change plus the Contract Nodes of the files the task edited. Other drift, such as a changed export, is staged for the user like any drift.
 
@@ -540,7 +540,7 @@ A test ID is linked to a Contract Node's `tests` when the test file (a) imports 
 4. **Intent tab + invariants**: ADR/PRD nodes, `enforced_by`, test results on cards. Done 2026-11-12: Intent Nodes are read and listed, and requests group staged diffs (§3.2.1). Nodes can stand for existing docs (`source`); this repo's `SPEC.md` is `prd-patchbay`. Intent Nodes nest by `parent` and `section`, and new ones are staged (§3.2). `enforced_by` drift (§5.4). `patchbay test` and test results on file cards and invariants (§6). Cross-layer badges between the Contract and Intent tabs (§4.1), on file and folder cards. The Intent tab as a canvas, beside the list (§4.1). Step 4 is done.
 5. **Discussions** (Resolve/Clear) and the Patchbay MCP server. MCP server done 2026-11-13 (§7.2): read tools, `stage_diff` for `effects_declared`, `intent` and `invariants`, `add_intent`, requests; `patchbay mcp` over stdio. Discussions done 2026-11-13 (§7.3); the first real Discussion and Resolve ran 2026-11-16 (the collapsing-folder ticket). Step 5 is done.
 6. **(Done 2026-11-16)** **Top-down code changes** (§7.5): Commit contract, Build, Commit code. Build from a committed ticket added 2026-11-16.
-6b. **Free mode and locked contracts**: whole-project Discussions that change code (§7.3), with Finish recording the work as a Build so Commit code works; `locked` Contract Nodes that only change contract-first (§3.1, §7.5); touched nodes and "Narrow to these" (§7.3). First slice, built: free mode for whole-project Discussions, without Bash. Known issue to handle: on Patchbay's own repo under `tsx watch`, an edit to server code restarts the server and interrupts the Discussion's turn.
+6b. **Free mode and locked contracts**: whole-project Discussions that change code (§7.3), with Finish recording the work as a Build so Commit code works; `locked` Contract Nodes that only change contract-first (§3.1, §7.5); touched nodes and "Narrow to these" (§7.3). Built: free mode for whole-project Discussions, without Bash, and locked contracts. Not built: touched nodes and "Narrow to these". Known issue to handle: on Patchbay's own repo under `tsx watch`, an edit to server code restarts the server and interrupts the Discussion's turn.
 7. **Async Workers, Data tab.**
 
 Steps 1–3 answer the question "do these cards help the user understand a repo?" before any agent work is built.

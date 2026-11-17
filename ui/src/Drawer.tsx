@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import type { RawPayload, SummaryAction } from "../../src/server/api.ts";
+import type { ContractDoc, RawPayload, SummaryAction } from "../../src/server/api.ts";
 import type { FunctionContract, ParamInfo, TypeField } from "../../src/types.ts";
 import { EffectChips } from "./effects.tsx";
 import { workerCanWrite, type Purpose, type PurposeIndex } from "./purpose.ts";
@@ -21,6 +21,7 @@ export interface DrawerProps {
   moduleAt(path: string): ModuleContract;
   moduleOfFile(source: string): ModuleContract;
   contractIdOf(source: string): string | undefined;
+  contract(id: string): ContractDoc | undefined;
   open(target: DrawerTarget): void;
   onClose(): void;
   purposes: PurposeIndex;
@@ -440,6 +441,43 @@ function RawView({ id, kind, line }: { id: string; kind: "contract" | "source"; 
   );
 }
 
+/**
+ * Lock and Unlock (SPEC §3.1): a locked file's code changes only after a contract change on it
+ * is committed. The user sets it here directly; an agent proposes it with stage_diff.
+ */
+function LockSection({ id, locked }: { id: string; locked: boolean }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const toggle = () => {
+    setBusy(true);
+    setError(null);
+    fetch("/api/contracts/locked", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ id, locked: !locked }),
+    })
+      .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <section className="lock-section">
+      <div className="flex items-center gap-2">
+        {locked && <Badge variant="outline" className={cn(CHIP_BASE, "border-(--warn)/40 text-(--warn)")}>🔒 locked</Badge>}
+        <Button variant="outline" size="sm" disabled={busy} onClick={toggle}>
+          {locked ? "Unlock" : "Lock"}
+        </Button>
+      </div>
+      <p className="muted small">
+        {locked
+          ? "Agents edit this file only after a contract change on it is committed."
+          : "Lock it to make agents change its contract, and have the change committed, before they edit its code."}
+      </p>
+      {error && <div className="warn">{error}</div>}
+    </section>
+  );
+}
+
 /** Slide-over: a function contract, a module contract, or a file's contract TOML and source. */
 export function Drawer(props: DrawerProps) {
   const { target } = props;
@@ -500,6 +538,7 @@ export function Drawer(props: DrawerProps) {
           <div className="contract file-purpose">
             <h2>{target.source}</h2>
             <PurposeSection p={props.purposes.file(target.source)} props={props} />
+            {contractId && <LockSection id={contractId} locked={props.contract(contractId)?.locked === true} />}
           </div>
         )}
         {tab !== "contract" && contractId && (

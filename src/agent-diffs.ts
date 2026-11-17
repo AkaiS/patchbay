@@ -56,10 +56,11 @@ export function stageAgentDiff(
     throw new Error(`field must be one of ${AGENT_FIELDS.join(", ")}; exports follow the code`);
   }
   const field = input.field as AgentField;
+  if (!input.rationale.trim()) throw new Error("rationale is empty: say why the change is wanted");
+  if (field === "locked") return stageLock(root, c, input, request);
   if (input.op !== "add" && input.op !== "remove") throw new Error('op must be "add" or "remove"');
   const value = input.value.trim();
   if (!value) throw new Error("value is empty");
-  if (!input.rationale.trim()) throw new Error("rationale is empty: say why the change is wanted");
   let unit: string | undefined;
   let current: string[];
   if (field === "effects_declared") {
@@ -90,8 +91,35 @@ export function stageAgentDiff(
     request,
     breaks: false,
   };
+  return store(root, diff);
+}
+
+function store(root: string, diff: StagedDiff): StagedDiff {
   writeAgentDiffs(root, [...readAgentDiffs(root).filter((d) => d.id !== diff.id), diff]);
   return diff;
+}
+
+/**
+ * `locked` (SPEC §3.1): `value` is `true` or `false` (op is ignored). Stored as `+ locked`
+ * or `− locked`, so Accept sets or removes the field.
+ */
+function stageLock(root: string, c: ContractDoc, input: StageDiffInput, request: string | null): StagedDiff {
+  const want = input.value.trim().toLowerCase();
+  if (want !== "true" && want !== "false") throw new Error('for locked, value is "true" or "false"');
+  const lock = want === "true";
+  if (lock === (c.locked === true)) throw new Error(`${c.source} is already ${lock ? "locked" : "unlocked"}`);
+  const op = lock ? "add" : "remove";
+  return store(root, {
+    id: `agent:${diffId(c.id, "locked", op, "locked")}`,
+    node: c.id,
+    field: "locked",
+    op,
+    value: "locked",
+    source: "agent",
+    rationale: input.rationale.trim(),
+    request,
+    breaks: false,
+  });
 }
 
 /** Remove agent diffs by id, after Accept or Revert. */

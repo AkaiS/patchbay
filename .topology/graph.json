@@ -127,6 +127,11 @@
       "source": "src/summarizer.ts"
     },
     {
+      "id": "src-telemetry",
+      "layer": "contract",
+      "source": "src/telemetry.ts"
+    },
+    {
       "id": "src-test-results",
       "layer": "contract",
       "source": "src/test-results.ts"
@@ -363,6 +368,12 @@
     {
       "kind": "imports",
       "from": "src-builds",
+      "to": "src-telemetry",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-builds",
       "to": "src-test-results",
       "type_only": false
     },
@@ -447,6 +458,12 @@
     {
       "kind": "imports",
       "from": "src-cli",
+      "to": "src-telemetry",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
       "to": "src-test-results",
       "type_only": false
     },
@@ -477,6 +494,18 @@
     {
       "kind": "imports",
       "from": "src-discussions",
+      "to": "src-builds",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-discussions",
+      "to": "src-commit",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-discussions",
       "to": "src-intent",
       "type_only": false
     },
@@ -497,6 +526,12 @@
       "from": "src-discussions",
       "to": "src-server-api",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-discussions",
+      "to": "src-telemetry",
+      "type_only": false
     },
     {
       "kind": "imports",

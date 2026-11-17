@@ -150,7 +150,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "fs.readdirSync() at src/topology/write.ts:174" ]
+path = [ "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "fs.readdirSync() at src/topology/write.ts:201" ]
 
 [[derived.functions]]
 name = "commitFiles"

@@ -39,20 +39,20 @@ basis = "sha256:d8a7e3b0c31b82c1"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/builds.ts#Builds", "src/discussions.ts#Discussions", "src/extract/index.ts#extract", "src/intent.ts#INTENT_KINDS", "src/intent.ts#NewIntent", "src/intent.ts#activeRequest", "src/intent.ts#addIntent", "src/intent.ts#readIntent", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/mcp/server.ts#serveStdio", "src/server/api.ts#SummaryState", "src/server/events.ts#EventHub", "src/server/server.ts#WorkerStatus", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker", "src/summarizer.ts#SUMMARY_MODEL", "src/summarizer.ts#SUMMARY_MODELS", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/test-results.ts#detectRunner", "src/test-results.ts#runTests", "src/test-results.ts#testResultsFile", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#writeTopology", "src/types.ts#EFFECTS", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
+uses = [ "src/builds.ts#Builds", "src/discussions.ts#Discussions", "src/extract/index.ts#extract", "src/intent.ts#INTENT_KINDS", "src/intent.ts#NewIntent", "src/intent.ts#activeRequest", "src/intent.ts#addIntent", "src/intent.ts#readIntent", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/mcp/server.ts#serveStdio", "src/server/api.ts#SummaryState", "src/server/events.ts#EventHub", "src/server/server.ts#WorkerStatus", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker", "src/summarizer.ts#SUMMARY_MODEL", "src/summarizer.ts#SUMMARY_MODELS", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/telemetry.ts#flushTelemetry", "src/telemetry.ts#startTelemetry", "src/test-results.ts#detectRunner", "src/test-results.ts#runTests", "src/test-results.ts#testResultsFile", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#writeTopology", "src/types.ts#EFFECTS", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
 exports = []
-imports = [ "src/builds.ts", "src/discussions.ts", "src/extract/index.ts", "src/intent.ts", "src/mcp/server.ts", "src/server/api.ts", "src/server/events.ts", "src/server/server.ts", "src/settings.ts", "src/summaries.ts", "src/summarizer.ts", "src/test-results.ts", "src/topology/write.ts", "src/types.ts", "src/watcher.ts" ]
+imports = [ "src/builds.ts", "src/discussions.ts", "src/extract/index.ts", "src/intent.ts", "src/mcp/server.ts", "src/server/api.ts", "src/server/events.ts", "src/server/server.ts", "src/settings.ts", "src/summaries.ts", "src/summarizer.ts", "src/telemetry.ts", "src/test-results.ts", "src/topology/write.ts", "src/types.ts", "src/watcher.ts" ]
 external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = []
-source_hash = "sha256:9ee7e8a607752af94b6442f55ea25e0105090b293757a706275d5a495b36f878"
+source_hash = "sha256:17d8e5850925be623f28e8e966c08790e9593f1a00aa93d4dc19e6540e1b0500"
 
 [[derived.functions]]
 name = "init"
 exported = false
-line = 51
-end_line = 74
+line = 53
+end_line = 76
 signature = "(dir: string): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -75,19 +75,19 @@ path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:52" ]
+path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:54" ]
 
 [[derived.functions]]
 name = "serve"
 exported = false
-line = 76
-end_line = 168
+line = 78
+end_line = 176
 signature = "(dir: string, port: number, open: boolean, summaries: boolean, model: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
-calls = [ "src/builds.ts#Builds.constructor", "src/cli.ts#init", "src/discussions.ts#Discussions.constructor", "src/server/events.ts#EventHub.send", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker.constructor", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.setEnabled", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
+calls = [ "src/builds.ts#Builds.constructor", "src/cli.ts#init", "src/discussions.ts#Discussions.constructor", "src/server/events.ts#EventHub.send", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker.constructor", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.setEnabled", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/telemetry.ts#flushTelemetry", "src/telemetry.ts#startTelemetry", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:47d8b81ab75b3779"
+source_hash = "sha256:9fbeb5d92bf0beb7"
 
 [[derived.functions.params]]
 name = "dir"
@@ -116,7 +116,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:77" ]
+path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:79" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -124,25 +124,25 @@ path = [ "src/cli.ts#serve", "src/cli.ts#init", "src/topology/write.ts#writeTopo
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/cli.ts#serve", "src/settings.ts#summariesEnabled", "src/settings.ts#settingsFile", "process.env at src/settings.ts:15" ]
+path = [ "src/cli.ts#serve", "src/telemetry.ts#startTelemetry", "process.env at src/telemetry.ts:25" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:166" ]
+path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:174" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts:52" ]
+path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts:54" ]
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/cli.ts#serve", "src/server/server.ts#createServer", "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:129" ]
+path = [ "src/cli.ts#serve", "src/server/server.ts#createServer", "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:152" ]
 
 [[derived.functions]]
 name = "intent"
 exported = false
-line = 171
-end_line = 192
+line = 179
+end_line = 200
 signature = "(rest: string[], o: { dir?: string; text?: string; parent?: string; section?: string; purpose?: string; }): number"
 returns = "number"
 side_effects = [ "fs_read", "fs_write" ]
@@ -196,8 +196,8 @@ path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNod
 [[derived.functions]]
 name = "request"
 exported = false
-line = 198
-end_line = 237
+line = 206
+end_line = 245
 signature = "(rest: string[], dirOption: string | undefined, text: string | undefined, parent: string | undefined): number"
 returns = "number"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -235,13 +235,13 @@ path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync()
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#request", "new Date() at src/cli.ts:212" ]
+path = [ "src/cli.ts#request", "new Date() at src/cli.ts:220" ]
 
 [[derived.functions]]
 name = "test"
 exported = false
-line = 239
-end_line = 260
+line = 247
+end_line = 268
 signature = "(root: string, extra: string[]): Promise<number>"
 returns = "Promise<number>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -278,8 +278,8 @@ path = [ "src/cli.ts#test", "src/test-results.ts#runTests", "new Date() at src/t
 [[derived.functions]]
 name = "flag"
 exported = false
-line = 263
-end_line = 268
+line = 271
+end_line = 276
 signature = "(name: string): true | undefined"
 returns = "true | undefined"
 side_effects = []
@@ -296,8 +296,8 @@ optional = false
 [[derived.functions]]
 name = "option"
 exported = false
-line = 269
-end_line = 274
+line = 277
+end_line = 282
 signature = "(name: string): string | undefined"
 returns = "string | undefined"
 side_effects = []

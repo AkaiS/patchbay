@@ -528,7 +528,14 @@ export const FileCard = memo(function FileCard({ id, data }: NodeProps<FileNode>
     <div className={useCardClass(id, "file")} style={{ height: data.height }}>
       <Handle type="target" position={Position.Left} />
       <div className="card-head">
-        <span className="card-title">{c.title || name}</span>
+        <span className="card-title">
+          {c.locked && (
+            <span className="card-lock" title="Locked: agents edit this file only after a contract change on it is committed (SPEC §3.1)">
+              🔒{" "}
+            </span>
+          )}
+          {c.title || name}
+        </span>
         <span className="card-path" title={c.source}>
           {dirLabel}
         </span>

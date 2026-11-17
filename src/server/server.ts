@@ -11,7 +11,7 @@ import type { Discussions } from "../discussions.ts";
 import type { Builds } from "../builds.ts";
 import { readTestResults } from "../test-results.ts";
 import { acceptEnforcedBy, recordAccepted, relinkOrigins, requestExists, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
-import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
+import { acceptDiffs, setLocked, TOPOLOGY_DIR } from "../topology/write.ts";
 import { commitCode, commitContract, CommitRefused, isGitRepo, withGitState } from "../git.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
@@ -242,6 +242,16 @@ export function createServer(opts: ServerOptions): http.Server {
           } catch (e) {
             return json(res, 409, { error: (e as Error).message });
           }
+          json(res, 200, { ok: true });
+        });
+      }
+
+      if (url.pathname === "/api/contracts/locked") {
+        return postJson(req, res, (body) => {
+          const { id, locked } = body as { id?: unknown; locked?: unknown };
+          if (typeof id !== "string" || typeof locked !== "boolean") return json(res, 400, { error: "expected { id: string, locked: boolean }" });
+          if (!setLocked(root, id, locked)) return json(res, 404, { error: "unknown contract" });
+          opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [id] });
           json(res, 200, { ok: true });
         });
       }

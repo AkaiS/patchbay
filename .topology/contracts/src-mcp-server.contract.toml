@@ -118,7 +118,7 @@ optional = true
 
 [[derived.functions.params.fields]]
 name = "request"
-type = "string | undefined"
+type = "string | (() => string) | undefined"
 optional = true
 
 [[derived.functions.effect_paths]]
@@ -135,7 +135,7 @@ path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "sr
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:312" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:313" ]
 
 [[derived.functions]]
 name = "serveStdio"
@@ -168,7 +168,7 @@ path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:312" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:313" ]
 
 [[derived.exports]]
 name = "sdkMcpServer"

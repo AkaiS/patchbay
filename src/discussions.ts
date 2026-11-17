@@ -7,6 +7,7 @@ import { patchbayTools, type PatchbayTool } from "./mcp/tools.ts";
 import type { Discussion, DiscussionMessage } from "./server/api.ts";
 import { activeRequest, appendRequestBody, readIntent, setActiveRequest, setRequestMeta, setRequestStatus, writeRequest } from "./intent.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";
+import { buildGoal } from "./commit.ts";
 import { traceSpan, traceTurn } from "./telemetry.ts";
 
 export type { Discussion, DiscussionMessage, DiscussionState } from "./server/api.ts";
@@ -109,6 +110,12 @@ export class Discussions {
     }
     // A turn this process is not running was cut off by a restart.
     if ((d.state === "running" || d.state === "checking") && !this.running.has(id)) return { ...d, state: "error", error: "interrupted: Patchbay stopped during this turn" };
+    // "Waiting for contract" ends for each locked node once the request commits a contract change on it.
+    if (d.waitingContract?.length) {
+      const committed = new Set(d.request ? buildGoal(readIntent(this.root).nodes, d.request).map((x) => x.node) : []);
+      const waiting = d.waitingContract.filter((n) => !committed.has(n));
+      d = { ...d, waitingContract: waiting.length ? waiting : undefined };
+    }
     return d;
   }
 
@@ -271,6 +278,12 @@ export class Discussions {
     return request;
   }
 
+  /** Nodes the Discussion's request has committed agent diffs on: its locked files it may edit (SPEC §7.3). */
+  private contractChanges(id: string): Set<string> {
+    const request = this.get(id)?.request;
+    return new Set(request ? buildGoal(readIntent(this.root).nodes, request).map((d) => d.node) : []);
+  }
+
   /**
    * Free mode's permission check: the Build's (`pathPermission`). The first allowed edit
    * takes the one code-change task and makes the Discussion's request active; each edit is
@@ -278,8 +291,14 @@ export class Discussions {
    */
   canUseTool(id: string): CanUseTool {
     return async (name, input) => {
-      const p = pathPermission(this.root, name, input, "a discussion");
-      if (!p.allow) return { behavior: "deny", message: p.message };
+      const p = pathPermission(this.root, name, input, "a discussion", this.contractChanges(id));
+      if (!p.allow) {
+        if (p.locked) {
+          const d = this.get(id);
+          if (d && !d.waitingContract?.includes(p.locked)) this.save({ ...d, waitingContract: [...(d.waitingContract ?? []), p.locked].sort() });
+        }
+        return { behavior: "deny", message: p.message };
+      }
       if (p.edit) {
         if (!this.opts.builds?.hold(id)) return { behavior: "deny", message: "A Build is changing code in this repo. Wait for it to finish, then try again." };
         const request = this.ensureRequest(id);

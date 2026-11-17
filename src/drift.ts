@@ -10,7 +10,7 @@ export type DriftField = (typeof DRIFT_FIELDS)[number];
  * declared effects, and the Intent Nodes and invariants a contract lists. Exports follow
  * the code, so changing `exports_declared` waits for top-down code changes (§7.5).
  */
-export const AGENT_FIELDS = ["effects_declared", "intent", "invariants"] as const;
+export const AGENT_FIELDS = ["effects_declared", "intent", "invariants", "locked"] as const;
 export type AgentField = (typeof AGENT_FIELDS)[number];
 export type DiffField = DriftField | AgentField;
 

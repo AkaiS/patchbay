@@ -241,6 +241,11 @@ function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken:
               <code className="grow" title={source}>
                 {source}
               </code>
+              {contract?.locked && s.some((d) => d.source !== "agent") && (
+                <span className="staged-locked" title="This node is locked (SPEC §3.1): edits to other files moved its contract. Review the change before accepting it.">
+                  🔒 locked
+                </span>
+              )}
               {contract ? (
                 <Button variant="outline" size="sm" onClick={() => props.reveal(node)} title="Open the folders down to this card">
                   Show

@@ -62,7 +62,7 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:923d1c4a2092989cba908f29bf8461426ce5c2d7f8b042b0ffca161b490ced65"
+source_hash = "sha256:70ad98cdb0efe91db1d28fd1537b4202559805d07195944aa19e0c67fd1df467"
 
 [[derived.functions]]
 name = "clamp"
@@ -440,14 +440,14 @@ optional = false
 name = "Transcript"
 exported = false
 line = 319
-end_line = 468
+end_line = 474
 signature = "({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; }): import(\"/Users/akaisengho…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:221c057b229aff29"
+source_hash = "sha256:191556bfa4412b61"
 
 [[derived.functions.params]]
 name = "{ d, NodeChip, act }"
@@ -504,5 +504,5 @@ kind = "interface"
 
 [[derived.state_types]]
 name = "DiscussionAction"
-values = [ "finish", "say", "free", "resolve", "clear" ]
+values = [ "free", "finish", "say", "resolve", "clear" ]
 

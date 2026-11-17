@@ -91,7 +91,7 @@ returns = "AcceptedDiff[]"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "src/builds.ts#Builds.start", "src/commit.ts#needsBuild", "ui/src/BuildStatus.tsx#BuildStatus" ]
+called_by = [ "src/builds.ts#Builds.start", "src/commit.ts#needsBuild", "src/discussions.ts#Discussions.contractChanges", "src/discussions.ts#Discussions.get", "ui/src/BuildStatus.tsx#BuildStatus" ]
 source_hash = "sha256:ba730a973f1e7d2d"
 
 [[derived.functions.params]]

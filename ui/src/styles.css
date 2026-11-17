@@ -217,6 +217,7 @@
 .card-dir { background: linear-gradient(180deg, color-mix(in oklch, var(--primary) 6%, var(--card)), var(--card)); border-style: dashed; border-color: color-mix(in oklch, var(--primary) 30%, transparent); }
 
 .card-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }
+.card-lock { font-size: 0.9em; }
 .card-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .folder { color: var(--primary); }
 .card-path { font-size: 11px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; direction: rtl; text-align: left; }
@@ -364,6 +365,7 @@
 .watch-status.is-error { color: var(--c-remove); }
 .staged-group { margin-bottom: 14px; }
 .staged-group-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+.staged-locked { flex: none; font-size: 11px; color: var(--warn); }
 .staged-group-head .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .staged-list .diff-line { height: auto; min-height: 22px; padding-top: 2px; padding-bottom: 2px; }
 .staged-list .diff-value { white-space: normal; word-break: break-word; }
@@ -620,6 +622,7 @@
 .discussion-msg.is-user { align-self: flex-end; max-width: 85%; background: var(--card); border: 1px solid var(--border); }
 .discussion-msg.is-assistant { background: transparent; }
 .discussion-msg.is-tool { padding: 0 9px; font-size: 11px; color: var(--faint); }
+.discussion-msg.is-waiting { color: var(--warn); border: 1px solid var(--warn); }
 .discussion-msg.is-error { color: var(--c-remove); border: 1px solid var(--c-remove); }
 .discussion-actions { display: flex; gap: 6px; align-items: center; }
 .discussion-toggle { margin-left: 12px; font-weight: 400; letter-spacing: 0; }
@@ -631,3 +634,5 @@
 .subgraph-option { display: inline-flex; align-items: center; gap: 4px; color: var(--muted-foreground); font-size: 12px; cursor: pointer; }
 .card.is-context:not(.is-spotlit):not(.is-dimmed) { opacity: 0.62; }
 }
+
+.lock-section { margin-top: 12px; }

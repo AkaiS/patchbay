@@ -168,6 +168,33 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
   return { written: extraction.files.length, created, stale, changed: changed.sort() };
 }
 
+/**
+ * Lock or unlock a Contract Node (SPEC §3.1): the user's choice, written directly like
+ * Accept. `locked` is omitted when false. Returns false when the node does not exist.
+ */
+export function setLocked(root: string, id: string, locked: boolean): boolean {
+  const file = contractFile(root, id);
+  if (!file) return false;
+  const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
+  if (locked) doc.locked = true;
+  else delete doc.locked;
+  writeIfChanged(file, renderContract(doc));
+  return true;
+}
+
+/** Locked Contract Nodes by source path: `src/auth.ts` → its contract id. */
+export function lockedSources(root: string): Map<string, string> {
+  const dir = path.join(root, TOPOLOGY_DIR, "contracts");
+  const out = new Map<string, string>();
+  if (!fs.existsSync(dir)) return out;
+  for (const name of fs.readdirSync(dir)) {
+    if (!name.endsWith(CONTRACT_SUFFIX)) continue;
+    const doc = parseToml(fs.readFileSync(path.join(dir, name), "utf8")) as Record<string, unknown>;
+    if (doc.locked === true && typeof doc.source === "string" && typeof doc.id === "string") out.set(doc.source, doc.id);
+  }
+  return out;
+}
+
 /** Contract file path for a contract id, or undefined. */
 export function contractFile(root: string, id: string): string | undefined {
   const contractsDir = path.join(root, TOPOLOGY_DIR, "contracts");
@@ -198,6 +225,12 @@ export function acceptDiffs(root: string, diffs: StagedDiff[]): string[] {
     if (exports.length > 0) {
       const current = Array.isArray(doc.exports_declared) ? (doc.exports_declared as string[]) : [];
       doc.exports_declared = applyDiffs(current, "exports_declared", exports);
+    }
+    // `locked` (SPEC §3.1): `+ locked` sets it, `− locked` removes it (omitted when false).
+    const lock = list.filter((d) => d.field === "locked").at(-1);
+    if (lock) {
+      if (lock.op === "add") doc.locked = true;
+      else delete doc.locked;
     }
     // Lists an agent proposes changes to (SPEC §7.2): `intent` and `invariants`.
     for (const field of ["intent", "invariants"] as const) {

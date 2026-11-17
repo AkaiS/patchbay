@@ -18,7 +18,7 @@ external_imports = [ "@/components" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:8f2c8a2daec9c32d04919f67d17e264cb24d95c6b69345c0a6dda4fe97c07fff"
+source_hash = "sha256:56dfb49301c857482884c50243d371ff8e1fb510b8f8a7af414c6a51bf39a287"
 
 [[derived.functions]]
 name = "count"
@@ -47,14 +47,14 @@ optional = false
 name = "BuildStatus"
 exported = true
 line = 29
-end_line = 120
+end_line = 121
 signature = "({ request, intent, staged, builds, actions, }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: …"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = [ "src/commit.ts#buildGoal", "src/commit.ts#buildTickets", "ui/src/BuildStatus.tsx#count" ]
 called_by = [ "ui/src/IntentLayer.tsx#RequestCard", "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:39e50bc36b743c9c"
+source_hash = "sha256:d9a268a4b341a9d0"
 
 [[derived.functions.params]]
 name = "{\n  request,\n  intent,\n  staged,\n  builds,\n  actions,\n}"

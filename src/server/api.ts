@@ -69,6 +69,8 @@ export interface ContractDoc {
   /** Accepted export lines (`exportLine` in src/drift.ts). */
   exports_declared: string[];
   invariants: string[];
+  /** Code changes only contract-first (SPEC §3.1). Omitted when false. */
+  locked?: boolean;
   derived: ContractDerived;
   /** Path of the contract file relative to the repo root. */
   contract_file: string;
@@ -217,6 +219,11 @@ export interface Discussion {
   free?: boolean;
   /** Free mode: repo-relative files the agent edited or wrote. */
   edited?: string[];
+  /**
+   * Locked Contract Nodes an edit was refused on (SPEC §3.1): the Discussion shows
+   * "Waiting for contract" until the request has a committed agent diff on each.
+   */
+  waitingContract?: string[];
   /** Free mode: the active request before the first edit made this Discussion's request active, restored by Finish and Clear. */
   previousActive?: string | null;
   /** The last run of Finish's checks. */

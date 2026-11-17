@@ -19,8 +19,8 @@ imports = [ "src/agent-diffs.ts", "src/intent.ts", "src/server/api.ts", "src/ser
 external_imports = [ "node:child_process", "node:fs", "node:path", "zod" ]
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 state_types = []
-tests = [ "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it" ]
-source_hash = "sha256:f6e171688c2140d9434cdc360cd7947a49bc35ea5b09be1d7d17c746d35352c7"
+tests = [ "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it" ]
+source_hash = "sha256:0faaea01524075f1bea78e223fdd6597ac140b48a4dc054416aa73f6efde58e1"
 
 [[derived.functions]]
 name = "clip"
@@ -162,7 +162,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/mcp/tools.ts#patchbayTools" ]
-source_hash = "sha256:f8cae999d200e1b6"
+source_hash = "sha256:499bdd05ee972220"
 
 [[derived.functions.params]]
 name = "c"
@@ -208,6 +208,11 @@ optional = false
 name = "invariants"
 type = "string[]"
 optional = false
+
+[[derived.functions.params.fields]]
+name = "locked"
+type = "boolean | undefined"
+optional = true
 
 [[derived.functions.params.fields]]
 name = "derived"
@@ -568,14 +573,14 @@ optional = false
 [[derived.functions]]
 name = "patchbayTools"
 exported = true
-line = 121
-end_line = 330
+line = 122
+end_line = 331
 signature = "(root: string, opts?: ToolOptions): PatchbayTool[]"
 returns = "PatchbayTool[]"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "src/intent.ts#addIntent", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/mcp/tools.ts#clip", "src/mcp/tools.ts#contractView", "src/mcp/tools.ts#findContract", "src/mcp/tools.ts#intentView", "src/mcp/tools.ts#json", "src/mcp/tools.ts#lineRange", "src/mcp/tools.ts#repoFile", "src/mcp/tools.ts#run", "src/mcp/tools.ts#str", "src/server/server.ts#readGraph", "src/test-results.ts#detectRunner", "src/test-results.ts#runTests" ]
 called_by = [ "src/builds.ts#Builds.firstPrompt", "src/builds.ts#Builds.options", "src/builds.ts#runChecks", "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.start", "src/mcp/server.ts#sdkMcpServer", "src/mcp/server.ts#serveStdio" ]
-source_hash = "sha256:54a94387c1a2e0c7"
+source_hash = "sha256:cdcbe5df3651482c"
 
 [[derived.functions.params]]
 name = "root"
@@ -589,7 +594,7 @@ optional = true
 
 [[derived.functions.params.fields]]
 name = "request"
-type = "string | undefined"
+type = "string | (() => string) | undefined"
 optional = true
 
 [[derived.functions.effect_paths]]
@@ -606,7 +611,7 @@ path = [ "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "sr
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:312" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:313" ]
 
 [[derived.exports]]
 name = "patchbayTools"

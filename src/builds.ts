@@ -9,7 +9,7 @@ import { patchbayTools, type PatchbayTool } from "./mcp/tools.ts";
 import type { AcceptedDiff, Build, BuildCheck, DiscussionMessage, IntentNode } from "./server/api.ts";
 import { readGraph } from "./server/server.ts";
 import { detectRunner, runTests } from "./test-results.ts";
-import { contractId, TOPOLOGY_DIR } from "./topology/write.ts";
+import { contractId, lockedSources, TOPOLOGY_DIR } from "./topology/write.ts";
 import { refresh } from "./watcher.ts";
 import { traceSpan, traceTurn } from "./telemetry.ts";
 
@@ -68,12 +68,16 @@ const PROTECTED = /^(\.topology|\.git|node_modules)(\/|$)/;
 /** Built-in tools of a code-change task (a Build, or a free-mode Discussion). There is no Bash: typecheck and run_tests are Patchbay tools. */
 export const CODE_TOOLS = ["Read", "Glob", "Grep", "Edit", "Write"];
 
+/** A refused edit of a locked file: the node the agent must propose a contract change on. */
+export type Permission = { allow: true; edit?: string } | { allow: false; message: string; locked?: string };
+
 /**
- * The permission check of a code-change task (SPEC §7.5): Read, Glob and Grep inside the
- * repo; Edit and Write inside the repo outside `.topology/`, `.git/` and `node_modules/`,
- * returned as `edit` so the caller records it; every other tool denied.
+ * May an agent task use this tool on this path? Reads and edits stay inside the repo;
+ * `.topology/`, `.git/` and `node_modules/` are never edited. The Locked rule (SPEC §3.1):
+ * a locked file is edited only when its node is in `mayEditLocked`, the nodes the task's
+ * committed agent diffs change.
  */
-export function pathPermission(root: string, name: string, input: Record<string, unknown>, task = "a build"): { allow: true; edit?: string } | { allow: false; message: string } {
+export function pathPermission(root: string, name: string, input: Record<string, unknown>, task = "a build", mayEditLocked: ReadonlySet<string> = new Set()): Permission {
   const raw = input.file_path ?? input.path;
   const rel = typeof raw === "string" ? inside(root, raw) : undefined;
   if (name === "Read" || name === "Glob" || name === "Grep") {
@@ -83,10 +87,19 @@ export function pathPermission(root: string, name: string, input: Record<string,
   if (name === "Edit" || name === "Write") {
     if (!rel) return { allow: false, message: "Only files inside the repository can be changed." };
     if (PROTECTED.test(rel)) return { allow: false, message: `${rel} cannot be changed by ${task}. To change a contract, call stage_diff.` };
+    const locked = lockedSources(root).get(rel);
+    if (locked && !mayEditLocked.has(locked)) return { allow: false, locked, message: lockedMessage(rel, locked, task) };
     return { allow: true, edit: rel };
   }
   return { allow: false, message: `${name} is not available in ${task}.` };
 }
+
+const lockedMessage = (rel: string, node: string, task: string) =>
+  `${rel} is locked: its code changes only contract-first, and ${task} has no committed contract change on ${node}. ` +
+  `Call stage_diff on ${node} with the contract change this edit needs (effects_declared or invariants), with a rationale. ` +
+  (task === "a build"
+    ? "Then stop: the build ends as proposed, and the user accepts and commits the contract before building again."
+    : "Then stop and tell the user: they accept the diff and press Commit contract, and you continue on their next message.");
 
 /** The next turn after failed checks. */
 export const checksFailedPrompt = (failed: BuildCheck[]) =>
@@ -370,7 +383,8 @@ export class Builds {
   /** The permission check of `pathPermission`, with edits recorded on the Build. */
   canUseTool(id: string): CanUseTool {
     return async (name, input) => {
-      const p = pathPermission(this.root, name, input);
+      const goal = new Set((this.get(id)?.goal ?? []).map((d) => d.node));
+      const p = pathPermission(this.root, name, input, "a build", goal);
       if (!p.allow) return { behavior: "deny", message: p.message };
       const b = p.edit ? this.get(id) : null;
       if (b && p.edit && !b.edited.includes(p.edit)) this.save({ ...b, edited: [...b.edited, p.edit].sort() });

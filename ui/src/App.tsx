@@ -1358,6 +1358,7 @@ function ContractCanvas({
             moduleAt={(p) => modules.get(p) ?? moduleContract(tree, fns, p)}
             moduleOfFile={(source) => modules.get(tree.fileDir.get(contractIdBySource.get(source)!)!)!}
             contractIdOf={(source) => contractIdBySource.get(source)}
+            contract={(id) => tree.contracts.get(id)}
             open={setDrawer}
             onClose={() => setDrawer(null)}
             purposes={purposes}

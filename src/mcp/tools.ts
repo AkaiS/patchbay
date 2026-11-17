@@ -48,7 +48,7 @@ function contractView(c: ContractDoc, fn?: string) {
     contract_file: c.contract_file,
     title: c.title || undefined,
     purpose: c.summaries?.["(file)"]?.text,
-    authored: { intent: c.intent, invariants: c.invariants, effects_declared: c.effects_declared, exports_declared: c.exports_declared },
+    authored: { intent: c.intent, invariants: c.invariants, effects_declared: c.effects_declared, exports_declared: c.exports_declared, locked: c.locked === true },
     derived: {
       exports: d.exports.map((e) => e.name),
       functions: d.functions.map((f) => ({ name: f.name, exported: f.exported, side_effects: f.side_effects })),
@@ -256,10 +256,10 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
     {
       name: "stage_diff",
       description:
-        "Propose a change to a Contract Node's authored field, staged for the user to Accept or Revert (the only way an agent changes an authored field). Fields: `effects_declared` (with `unit`: an exported function or \"(file)\"; value: an effect such as fs_write), `intent` (value: an Intent Node id), `invariants` (value: an invariant id). The diff is linked to the active request.",
+        "Propose a change to a Contract Node's authored field, staged for the user to Accept or Revert (the only way an agent changes an authored field). Fields: `effects_declared` (with `unit`: an exported function or \"(file)\"; value: an effect such as fs_write), `intent` (value: an Intent Node id), `invariants` (value: an invariant id), `locked` (value: \"true\" or \"false\"; op is ignored; a locked file's code changes only contract-first). The diff is linked to the active request.",
       shape: {
         node_id: z.string().describe("Contract id or source path"),
-        field: z.enum(["effects_declared", "intent", "invariants"]),
+        field: z.enum(["effects_declared", "intent", "invariants", "locked"]),
         op: z.enum(["add", "remove"]),
         value: z.string(),
         rationale: z.string().describe("Why the change is wanted, in one or two sentences"),

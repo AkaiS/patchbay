@@ -73,7 +73,7 @@ external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:2cdedfdea044c4b7f3f1654946eb7d2a9be156043124397a45941bc534b6e908"
+source_hash = "sha256:b91221b74e4492662e3daf8de292da1919a64e68415d6a5628e3d7c77dc878b2"
 
 [[derived.functions]]
 name = "CommitButton"
@@ -138,7 +138,7 @@ name = "IntentLines"
 exported = false
 line = 63
 end_line = 98
-signature = "({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/.cl…"
+signature = "({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/nod…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
@@ -217,7 +217,7 @@ name = "CausePath"
 exported = false
 line = 106
 end_line = 119
-signature = "({ cause }: { cause: NonNullable<StagedDiff[\"cause\"]>; }): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktre…"
+signature = "({ cause }: { cause: NonNullable<StagedDiff[\"cause\"]>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@t…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
@@ -368,14 +368,14 @@ optional = false
 name = "DiffSections"
 exported = false
 line = 193
-end_line = 272
+end_line = 277
 signature = "({ staged, broken, props }: { staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps; }): import(\"/Users/a…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/StagedPanel.tsx#Line", "ui/src/StagedPanel.tsx#causeGroups", "ui/src/StagedPanel.tsx#fileOf", "ui/src/StagedPanel.tsx#shortName" ]
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:8a93394e37786ecc"
+source_hash = "sha256:deec22a6a79e2861"
 
 [[derived.functions.params]]
 name = "{ staged, broken, props }"
@@ -415,9 +415,9 @@ optional = false
 [[derived.functions]]
 name = "StagedPanel"
 exported = true
-line = 278
-end_line = 382
-signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/.claude/worktrees/shadcn-component-styling-09e3…"
+line = 283
+end_line = 387
+signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
