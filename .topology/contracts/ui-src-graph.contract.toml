@@ -7,7 +7,7 @@ id = "ui-src-graph"
 source = "ui/src/graph.ts"
 title = ""
 intent = []
-exports_declared = [ "aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[]", "defaultExpanded(tree: Tree, budget?: number): Set<string>", "dirKey(path: string): string", "fileKey(id: string): string", "interface AggregatedEdge", "oneHop(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string>; }", "representative(tree: Tree, expanded: Set<string>, id: string): string", "subgraph(edges: AggregatedEdge[], core: string[], neighbors: boolean): { members: Set<string>; edges: AggregatedEdge[]; }", "type VisibleNode", "visibleNodes(tree: Tree, expanded: Set<string>): VisibleNode[]" ]
+exports_declared = [ "aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[]", "defaultExpanded(tree: Tree, budget?: number): Set<string>", "dirKey(path: string): string", "fileKey(id: string): string", "interface AggregatedEdge", "oneHop(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string>; }", "representative(tree: Tree, expanded: Set<string>, id: string): string", "subgraph(edges: AggregatedEdge[], core: string[], neighbors: boolean, extra?: string[]): { members: Set<string>; edges: AggregatedEdge[]; }", "type VisibleNode", "visibleNodes(tree: Tree, expanded: Set<string>): VisibleNode[]" ]
 invariants = []
 
 [effects_declared]
@@ -58,7 +58,7 @@ external_imports = []
 side_effects = []
 state_types = []
 tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
-source_hash = "sha256:b9b4664ce3ba6c8c28f98bef8918f61eeda9ec451f325599e610a7111efdc928"
+source_hash = "sha256:3a3b0e8c3c73ad7cd91b01858694bdb55ef76a99e8ced87aa365cc95dd0d0f4c"
 
 [[derived.functions]]
 name = "fileKey"
@@ -295,14 +295,14 @@ optional = false
 name = "subgraph"
 exported = true
 line = 115
-end_line = 129
-signature = "(edges: AggregatedEdge[], core: string[], neighbors: boolean): { members: Set<string>; edges: AggregatedEdge[]; }"
+end_line = 131
+signature = "(edges: AggregatedEdge[], core: string[], neighbors: boolean, extra?: string[]): { members: Set<string>; edges: Aggrega…"
 returns = "{ members: Set<string>; edges: AggregatedEdge[]; }"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:0a66b559b4aebbab"
+source_hash = "sha256:333cfe36f5d396c2"
 
 [[derived.functions.params]]
 name = "edges"
@@ -318,6 +318,11 @@ optional = false
 name = "neighbors"
 type = "boolean"
 optional = false
+
+[[derived.functions.params]]
+name = "extra"
+type = "string[]"
+optional = true
 
 [[derived.functions.return_fields]]
 name = "members"
@@ -357,7 +362,7 @@ signature = "(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges
 [[derived.exports]]
 name = "subgraph"
 kind = "function"
-signature = "(edges: AggregatedEdge[], core: string[], neighbors: boolean): { members: Set<string>; edges: AggregatedEdge[]; }"
+signature = "(edges: AggregatedEdge[], core: string[], neighbors: boolean, extra?: string[]): { members: Set<string>; edges: AggregatedEdge[]; }"
 
 [[derived.exports]]
 name = "VisibleNode"
