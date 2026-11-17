@@ -7,7 +7,7 @@ id = "src-usage"
 source = "src/usage.ts"
 title = ""
 intent = []
-exports_declared = [ "allInput(c: Pick<UsageCount, \"input_tokens\" | \"cache_read_input_tokens\" | \"cache_creation_input_tokens\">): number", "appendUsage(root: string, record: UsageRecord): void", "const USAGE_PROCESSES: readonly UsageProcess[]", "interface CallUsage", "interface ResultUsage", "interface UsageRecord", "interface UsageTotals", "readUsage(root: string): UsageRecord[]", "resultUsage(result: ResultUsage, model: string): CallUsage", "unknown UsageProcess", "usagePath(root: string): string", "usageReport(u: UsageTotals, requestTitle?: (id: string) => string): string", "usageTotals(records: UsageRecord[]): UsageTotals" ]
+exports_declared = [ "appendUsage(root: string, record: UsageRecord): void", "interface CallUsage", "interface UsageRecord", "readUsage(root: string): UsageRecord[]", "usageTotals(records: UsageRecord[]): UsageTotals" ]
 invariants = []
 
 [effects_declared]
@@ -15,44 +15,26 @@ appendUsage = [ "fs_write" ]
 readUsage = [ "fs_read" ]
 
 [derived]
-uses = [ "src/server/api.ts#UsageCount", "src/server/api.ts#UsageTotals", "src/topology/write.ts#TOPOLOGY_DIR" ]
+uses = [ "src/server/api.ts#UsageTotals", "src/topology/write.ts#TOPOLOGY_DIR" ]
 imports = [ "src/server/api.ts", "src/topology/write.ts" ]
 external_imports = [ "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write" ]
 state_types = []
-tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > finds a status on every section SPEC.md marks", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > ignores a status line that is not first, and sections without one", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > reads the status line that starts a section", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:462dcac78a7a4569ff430d597a3ad5196f6c84f16ce6a3955269a58ed25646d9"
+tests = [ "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
+source_hash = "sha256:2df6e7586b1f4f1d79813d5dd6dee71c87bede72a3d6a41794edfad863eea878"
 
 [[derived.functions]]
 name = "usagePath"
-exported = true
-line = 37
-end_line = 37
+exported = false
+line = 26
+end_line = 28
 signature = "(root: string): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/usage.ts#appendUsage", "src/usage.ts#readUsage" ]
-source_hash = "sha256:eae6e80ecda5d744"
-
-[[derived.functions.params]]
-name = "root"
-type = "string"
-optional = false
-
-[[derived.functions]]
-name = "legacyPath"
-exported = false
-line = 39
-end_line = 39
-signature = "(root: string): string"
-returns = "string"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "src/usage.ts#readUsage" ]
-source_hash = "sha256:1a7b4d8e382210e6"
+source_hash = "sha256:f8b1b648a29306b5"
 
 [[derived.functions.params]]
 name = "root"
@@ -62,8 +44,8 @@ optional = false
 [[derived.functions]]
 name = "appendUsage"
 exported = true
-line = 42
-end_line = 46
+line = 31
+end_line = 35
 signature = "(root: string, record: UsageRecord): void"
 returns = "void"
 side_effects = [ "fs_write" ]
@@ -87,24 +69,14 @@ type = "string"
 optional = false
 
 [[derived.functions.params.fields]]
-name = "process"
-type = "UsageProcess"
-optional = false
-
-[[derived.functions.params.fields]]
 name = "target"
 type = "string"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "kind"
-type = "\"function\" | \"file\" | \"module\" | undefined"
-optional = true
-
-[[derived.functions.params.fields]]
-name = "request"
-type = "string | undefined"
-optional = true
+type = "\"function\" | \"file\" | \"module\""
+optional = false
 
 [[derived.functions.params.fields]]
 name = "model"
@@ -143,40 +115,19 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/usage.ts#appendUsage", "fs.mkdirSync() at src/usage.ts:44" ]
-
-[[derived.functions]]
-name = "readLines"
-exported = false
-line = 48
-end_line = 65
-signature = "(file: string): UsageRecord[]"
-returns = "UsageRecord[]"
-side_effects = [ "fs_read" ]
-calls = []
-called_by = [ "src/usage.ts#readUsage" ]
-source_hash = "sha256:352f0104b76266cc"
-
-[[derived.functions.params]]
-name = "file"
-type = "string"
-optional = false
-
-[[derived.functions.effect_paths]]
-effect = "fs_read"
-path = [ "src/usage.ts#readLines", "fs.readFileSync() at src/usage.ts:50" ]
+path = [ "src/usage.ts#appendUsage", "fs.mkdirSync() at src/usage.ts:33" ]
 
 [[derived.functions]]
 name = "readUsage"
 exported = true
-line = 68
-end_line = 70
+line = 37
+end_line = 53
 signature = "(root: string): UsageRecord[]"
 returns = "UsageRecord[]"
 side_effects = [ "fs_read" ]
-calls = [ "src/usage.ts#legacyPath", "src/usage.ts#readLines", "src/usage.ts#usagePath" ]
+calls = [ "src/usage.ts#usagePath" ]
 called_by = [ "src/server/server.ts#readSummaries" ]
-source_hash = "sha256:6b3993703bb8d67f"
+source_hash = "sha256:c1b8ff478dd46c33"
 
 [[derived.functions.params]]
 name = "root"
@@ -185,94 +136,21 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/usage.ts#readUsage", "src/usage.ts#readLines", "fs.readFileSync() at src/usage.ts:50" ]
-
-[[derived.functions]]
-name = "resultUsage"
-exported = true
-line = 85
-end_line = 97
-signature = "(result: ResultUsage, model: string): CallUsage"
-returns = "CallUsage"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = []
-source_hash = "sha256:51cd472a0a331406"
-
-[[derived.functions.params]]
-name = "result"
-type = "ResultUsage"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "modelUsage"
-type = "Record<string, Partial<Record<UsageKey, number>>> | undefined"
-optional = true
-
-[[derived.functions.params.fields]]
-name = "total_cost_usd"
-type = "number | undefined"
-optional = true
-
-[[derived.functions.params.fields]]
-name = "duration_ms"
-type = "number | undefined"
-optional = true
-
-[[derived.functions.params]]
-name = "model"
-type = "string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "model"
-type = "string"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "output_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "cache_read_input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "cache_creation_input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "cost_usd"
-type = "number"
-optional = false
-
-[[derived.functions.return_fields]]
-name = "duration_ms"
-type = "number"
-optional = false
+path = [ "src/usage.ts#readUsage", "fs.readFileSync() at src/usage.ts:39" ]
 
 [[derived.functions]]
 name = "empty"
 exported = false
-line = 99
-end_line = 99
-signature = "(): UsageCount"
+line = 55
+end_line = 55
+signature = "(): { calls: number; input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input…"
 params = []
-returns = "UsageCount"
+returns = "{ calls: number; input_tokens: number; output_tokens: number; cache_read_input_tokens: number; cache_creation_input_tok…"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/usage.ts#usageTotals" ]
-source_hash = "sha256:2abe1bff9fd0d913"
+source_hash = "sha256:f05bc9be78dae19e"
 
 [[derived.functions.return_fields]]
 name = "calls"
@@ -307,131 +185,20 @@ optional = false
 [[derived.functions.return_fields]]
 name = "duration_ms"
 type = "number"
-optional = false
-
-[[derived.functions]]
-name = "add"
-exported = false
-line = 101
-end_line = 109
-signature = "(t: UsageCount, r: CallUsage): void"
-returns = "void"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "src/usage.ts#usageTotals" ]
-source_hash = "sha256:f770e296c33a1192"
-
-[[derived.functions.params]]
-name = "t"
-type = "UsageCount"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "calls"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "output_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "cache_read_input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "cache_creation_input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "cost_usd"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "duration_ms"
-type = "number"
-optional = false
-
-[[derived.functions.params]]
-name = "r"
-type = "CallUsage"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "model"
-type = "string"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "output_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "cache_read_input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "cache_creation_input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "cost_usd"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "duration_ms"
-type = "number"
-optional = false
-
-[[derived.functions]]
-name = "allInput"
-exported = true
-line = 112
-end_line = 113
-signature = "(c: Pick<UsageCount, \"input_tokens\" | \"cache_read_input_tokens\" | \"cache_creation_input_tokens\">): number"
-returns = "number"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "src/usage.ts#usageReport" ]
-source_hash = "sha256:989a6df07b153347"
-
-[[derived.functions.params]]
-name = "c"
-type = "Pick<UsageCount, \"input_tokens\" | \"cache_read_input_tokens\" | \"cache_creation_input_tokens\">"
 optional = false
 
 [[derived.functions]]
 name = "usageTotals"
 exported = true
-line = 116
-end_line = 128
+line = 58
+end_line = 73
 signature = "(records: UsageRecord[]): UsageTotals"
 returns = "UsageTotals"
 side_effects = []
 effect_paths = []
-calls = [ "src/usage.ts#add", "src/usage.ts#empty" ]
+calls = [ "src/usage.ts#empty" ]
 called_by = [ "src/server/server.ts#readSummaries" ]
-source_hash = "sha256:78109964c300f7d7"
+source_hash = "sha256:bb20b5f87de46162"
 
 [[derived.functions.params]]
 name = "records"
@@ -483,92 +250,6 @@ name = "duration_ms"
 type = "number"
 optional = false
 
-[[derived.functions]]
-name = "tokens"
-exported = false
-line = 130
-end_line = 130
-signature = "(n: number): string"
-returns = "string"
-side_effects = []
-effect_paths = []
-calls = []
-called_by = [ "src/usage.ts#usageReport" ]
-source_hash = "sha256:90ede62fb3f9eadf"
-
-[[derived.functions.params]]
-name = "n"
-type = "number"
-optional = false
-
-[[derived.functions]]
-name = "usageReport"
-exported = true
-line = 133
-end_line = 148
-signature = "(u: UsageTotals, requestTitle?: (id: string) => string): string"
-returns = "string"
-side_effects = []
-effect_paths = []
-calls = [ "src/usage.ts#allInput", "src/usage.ts#tokens" ]
-called_by = []
-source_hash = "sha256:0ac78cf8b6d129df"
-
-[[derived.functions.params]]
-name = "u"
-type = "UsageTotals"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "by_kind"
-type = "Partial<Record<\"function\" | \"file\" | \"module\", UsageCount>>"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "since"
-type = "string | undefined"
-optional = true
-
-[[derived.functions.params.fields]]
-name = "calls"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "output_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "cache_read_input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "cache_creation_input_tokens"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "cost_usd"
-type = "number"
-optional = false
-
-[[derived.functions.params.fields]]
-name = "duration_ms"
-type = "number"
-optional = false
-
-[[derived.functions.params]]
-name = "requestTitle"
-type = "(id: string) => string"
-optional = true
-
 [[derived.exports]]
 name = "appendUsage"
 kind = "function"
@@ -582,28 +263,9 @@ signature = "(root: string): UsageRecord[]"
 side_effects = [ "fs_read" ]
 
 [[derived.exports]]
-name = "resultUsage"
-kind = "function"
-signature = "(result: ResultUsage, model: string): CallUsage"
-
-[[derived.exports]]
 name = "usageTotals"
 kind = "function"
 signature = "(records: UsageRecord[]): UsageTotals"
-
-[[derived.exports]]
-name = "usageReport"
-kind = "function"
-signature = "(u: UsageTotals, requestTitle?: (id: string) => string): string"
-
-[[derived.exports]]
-name = "UsageProcess"
-kind = "unknown"
-
-[[derived.exports]]
-name = "UsageTotals"
-kind = "interface"
-reexported_from = "src/server/api.ts"
 
 [[derived.exports]]
 name = "CallUsage"
@@ -612,23 +274,4 @@ kind = "interface"
 [[derived.exports]]
 name = "UsageRecord"
 kind = "interface"
-
-[[derived.exports]]
-name = "USAGE_PROCESSES"
-kind = "const"
-signature = "readonly UsageProcess[]"
-
-[[derived.exports]]
-name = "usagePath"
-kind = "function"
-signature = "(root: string): string"
-
-[[derived.exports]]
-name = "ResultUsage"
-kind = "interface"
-
-[[derived.exports]]
-name = "allInput"
-kind = "function"
-signature = "(c: Pick<UsageCount, \"input_tokens\" | \"cache_read_input_tokens\" | \"cache_creation_input_tokens\">): number"
 
