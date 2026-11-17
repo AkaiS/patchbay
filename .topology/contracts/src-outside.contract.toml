@@ -1,0 +1,477 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-outside"
+source = "src/outside.ts"
+title = ""
+intent = []
+exports_declared = [ "editsFile(root: string): string", "finishRequest(root: string, id: string, builds: Builds): Promise<DoneResult>", "outsideEdited(root: string, id: string): string[]", "readEdits(root: string): Record<string, string[]>", "recordEdit(root: string, rel: string): boolean", "runningServerPort(root: string): number | undefined", "serverFile(root: string): string", "type DoneResult", "writeServerFile(root: string, port: number): void" ]
+invariants = []
+
+[effects_declared]
+finishRequest = [ "fs_read", "fs_write", "process_spawn", "clock", "random" ]
+outsideEdited = [ "fs_read", "process_spawn" ]
+readEdits = [ "fs_read" ]
+recordEdit = [ "fs_read", "fs_write", "process_spawn" ]
+runningServerPort = [ "fs_read" ]
+writeServerFile = [ "fs_write" ]
+
+[derived]
+uses = [ "src/builds.ts#Builds", "src/builds.ts#changedNodes", "src/intent.ts#activeRequest", "src/intent.ts#requestExists", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestMeta", "src/intent.ts#setRequestStatus", "src/server/api.ts#Build", "src/server/api.ts#BuildCheck", "src/topology/write.ts#TOPOLOGY_DIR", "src/watcher.ts#SKIP_SEGMENTS" ]
+imports = [ "src/builds.ts", "src/intent.ts", "src/server/api.ts", "src/topology/write.ts", "src/watcher.ts" ]
+external_imports = [ "node:child_process", "node:fs", "node:path" ]
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock", "random" ]
+state_types = []
+tests = [ "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done" ]
+source_hash = "sha256:f6ef60e86deb14cbd7d3349572ddc329c33603096ee362e09cdf31bd5870c2b8"
+
+[[derived.functions]]
+name = "editsFile"
+exported = true
+line = 11
+end_line = 11
+signature = "(root: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/outside.ts#readEdits", "src/outside.ts#writeEdits" ]
+source_hash = "sha256:218e15d5c245f372"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "serverFile"
+exported = true
+line = 14
+end_line = 14
+signature = "(root: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/outside.ts#runningServerPort", "src/outside.ts#writeServerFile" ]
+source_hash = "sha256:d24b817ffa2be5cc"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "git"
+exported = false
+line = 16
+end_line = 16
+signature = "(root: string, args: string[]): string"
+returns = "string"
+side_effects = [ "process_spawn" ]
+calls = []
+called_by = [ "src/outside.ts#outsideEdited", "src/outside.ts#tracked" ]
+source_hash = "sha256:ad54b78c60dc7a55"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "args"
+type = "string[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+
+[[derived.functions]]
+name = "tracked"
+exported = false
+line = 18
+end_line = 24
+signature = "(root: string, rel: string): boolean"
+returns = "boolean"
+side_effects = [ "process_spawn" ]
+calls = [ "src/outside.ts#git" ]
+called_by = [ "src/outside.ts#recordEdit" ]
+source_hash = "sha256:2820969ac410c2a9"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "rel"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/outside.ts#tracked", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+
+[[derived.functions]]
+name = "readEdits"
+exported = true
+line = 26
+end_line = 33
+signature = "(root: string): Record<string, string[]>"
+returns = "Record<string, string[]>"
+side_effects = [ "fs_read" ]
+calls = [ "src/outside.ts#editsFile" ]
+called_by = [ "src/outside.ts#clearEdits", "src/outside.ts#outsideEdited", "src/outside.ts#recordEdit" ]
+source_hash = "sha256:5155e0e1b708a3f3"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/outside.ts#readEdits", "fs.readFileSync() at src/outside.ts:28" ]
+
+[[derived.functions]]
+name = "writeEdits"
+exported = false
+line = 35
+end_line = 38
+signature = "(root: string, all: Record<string, string[]>): void"
+returns = "void"
+side_effects = [ "fs_write" ]
+calls = [ "src/outside.ts#editsFile" ]
+called_by = [ "src/outside.ts#clearEdits", "src/outside.ts#recordEdit" ]
+source_hash = "sha256:6d5db0c65ef597fa"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "all"
+type = "Record<string, string[]>"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/outside.ts#writeEdits", "fs.mkdirSync() at src/outside.ts:36" ]
+
+[[derived.functions]]
+name = "recordEdit"
+exported = true
+line = 45
+end_line = 67
+signature = "(root: string, rel: string): boolean"
+returns = "boolean"
+side_effects = [ "fs_read", "fs_write", "process_spawn" ]
+calls = [ "src/intent.ts#activeRequest", "src/outside.ts#readEdits", "src/outside.ts#tracked", "src/outside.ts#writeEdits" ]
+called_by = [ "src/cli.ts#serve" ]
+source_hash = "sha256:a17f19b585ebca70"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "rel"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/outside.ts#recordEdit", "fs.statSync() at src/outside.ts:54" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/outside.ts#recordEdit", "src/outside.ts#writeEdits", "fs.mkdirSync() at src/outside.ts:36" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/outside.ts#recordEdit", "src/outside.ts#tracked", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+
+[[derived.functions]]
+name = "clearEdits"
+exported = false
+line = 69
+end_line = 74
+signature = "(root: string, id: string): void"
+returns = "void"
+side_effects = [ "fs_read", "fs_write" ]
+calls = [ "src/outside.ts#readEdits", "src/outside.ts#writeEdits" ]
+called_by = [ "src/outside.ts#finishRequest" ]
+source_hash = "sha256:7986b93a8b67df72"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/outside.ts#clearEdits", "src/outside.ts#readEdits", "fs.readFileSync() at src/outside.ts:28" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/outside.ts#clearEdits", "src/outside.ts#writeEdits", "fs.mkdirSync() at src/outside.ts:36" ]
+
+[[derived.functions]]
+name = "outsideEdited"
+exported = true
+line = 78
+end_line = 100
+signature = "(root: string, id: string): string[]"
+returns = "string[]"
+side_effects = [ "fs_read", "process_spawn" ]
+calls = [ "src/outside.ts#git", "src/outside.ts#readEdits" ]
+called_by = [ "src/outside.ts#finishRequest" ]
+source_hash = "sha256:5c054a18dda2d602"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/outside.ts#outsideEdited", "src/outside.ts#readEdits", "fs.readFileSync() at src/outside.ts:28" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+
+[[derived.functions]]
+name = "finishRequest"
+exported = true
+line = 109
+end_line = 125
+signature = "(root: string, id: string, builds: Builds): Promise<DoneResult>"
+returns = "Promise<DoneResult>"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock", "random" ]
+calls = [ "src/builds.ts#Builds.checks", "src/builds.ts#Builds.constructor", "src/builds.ts#Builds.list", "src/builds.ts#Builds.record", "src/builds.ts#changedNodes", "src/intent.ts#activeRequest", "src/intent.ts#requestExists", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestMeta", "src/intent.ts#setRequestStatus", "src/outside.ts#clearEdits", "src/outside.ts#outsideEdited" ]
+called_by = [ "src/cli.ts#requestDone", "src/server/server.ts#createServer" ]
+source_hash = "sha256:56fdd55779672b80"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "builds"
+type = "Builds"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "run"
+type = "(_params: { prompt: string | AsyncIterable<SDKUserMessage>; options?: Options; }) => Query"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "check"
+type = "Checker"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "model"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "running"
+type = "Map<string, AbortController>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "holds"
+type = "Set<string>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "opts"
+type = "BuildsOptions"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "file"
+type = "(id: string) => string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "get"
+type = "(id: string) => Build | null"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "list"
+type = "() => Build[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "save"
+type = "(b: Build) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "start"
+type = "(request: string) => { id: string; done: Promise<void>; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "isRunning"
+type = "() => boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "hold"
+type = "(key: string) => boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "release"
+type = "(key: string) => void"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:358" ]
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:368" ]
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/outside.ts#finishRequest", "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+
+[[derived.functions.effect_paths]]
+effect = "clock"
+path = [ "src/outside.ts#finishRequest", "new Date() at src/outside.ts:121" ]
+
+[[derived.functions.effect_paths]]
+effect = "random"
+path = [ "src/outside.ts#finishRequest", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:285" ]
+
+[[derived.functions]]
+name = "runningServerPort"
+exported = true
+line = 128
+end_line = 137
+signature = "(root: string): number | undefined"
+returns = "number | undefined"
+side_effects = [ "fs_read" ]
+calls = [ "src/outside.ts#serverFile" ]
+called_by = [ "src/cli.ts#requestDone" ]
+source_hash = "sha256:f59e6e646937f68d"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/outside.ts#runningServerPort", "fs.readFileSync() at src/outside.ts:130" ]
+
+[[derived.functions]]
+name = "writeServerFile"
+exported = true
+line = 139
+end_line = 142
+signature = "(root: string, port: number): void"
+returns = "void"
+side_effects = [ "fs_write" ]
+calls = [ "src/outside.ts#serverFile" ]
+called_by = [ "src/cli.ts#serve" ]
+source_hash = "sha256:87474c75f4361af5"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "port"
+type = "number"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_write"
+path = [ "src/outside.ts#writeServerFile", "fs.mkdirSync() at src/outside.ts:140" ]
+
+[[derived.exports]]
+name = "readEdits"
+kind = "function"
+signature = "(root: string): Record<string, string[]>"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "recordEdit"
+kind = "function"
+signature = "(root: string, rel: string): boolean"
+side_effects = [ "fs_read", "fs_write", "process_spawn" ]
+
+[[derived.exports]]
+name = "outsideEdited"
+kind = "function"
+signature = "(root: string, id: string): string[]"
+side_effects = [ "fs_read", "process_spawn" ]
+
+[[derived.exports]]
+name = "finishRequest"
+kind = "function"
+signature = "(root: string, id: string, builds: Builds): Promise<DoneResult>"
+side_effects = [ "fs_read", "fs_write", "process_spawn", "clock", "random" ]
+
+[[derived.exports]]
+name = "runningServerPort"
+kind = "function"
+signature = "(root: string): number | undefined"
+side_effects = [ "fs_read" ]
+
+[[derived.exports]]
+name = "writeServerFile"
+kind = "function"
+signature = "(root: string, port: number): void"
+side_effects = [ "fs_write" ]
+
+[[derived.exports]]
+name = "editsFile"
+kind = "function"
+signature = "(root: string): string"
+
+[[derived.exports]]
+name = "serverFile"
+kind = "function"
+signature = "(root: string): string"
+
+[[derived.exports]]
+name = "DoneResult"
+kind = "type"
+
