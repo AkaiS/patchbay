@@ -15,7 +15,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import type { Drift } from "../../src/drift.ts";
 import type { Build, BuildsPayload, Discussion, DiscussionsPayload, GraphPayload, ServerEvent, SummaryAction, SummaryState } from "../../src/server/api.ts";
 import type { BuildActions } from "./BuildStatus.tsx";
-import { DiscussionComposer, DiscussionPanel } from "./DiscussionPanel.tsx";
+import { DiscussionComposer, DiscussionPanel, type DiscussionAction } from "./DiscussionPanel.tsx";
 import { CanvasContext, type CanvasCtx } from "./canvas-context.ts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -171,8 +171,8 @@ export function App() {
         setDisc((p) => ({ ...p, open: b.id, draft: null }));
         return loadDiscussions();
       });
-  const actDiscussion = (action: "say" | "resolve" | "clear", id: string, text?: string) =>
-    fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text }) })
+  const actDiscussion = (action: DiscussionAction, id: string, text?: string, free?: boolean) =>
+    fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text, free }) })
       .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
       .then(() => {
         if (action === "clear") setDisc((p) => ({ ...p, open: null, draft: null }));
@@ -309,7 +309,7 @@ export function App() {
           >
             Discussions
             {discussions.length > 0 && <span className="text-[11px] text-muted-foreground tabular-nums">{discussions.length}</span>}
-            {discussions.some((d) => d.state === "running") && <span className="text-[11px] text-muted-foreground tabular-nums"> · running</span>}
+            {discussions.some((d) => d.state === "running" || d.state === "checking") && <span className="text-[11px] text-muted-foreground tabular-nums"> · running</span>}
           </Button>
         </div>
         <Tabs value={layer} onValueChange={(v) => setLayer(v as Layer)}>
@@ -399,7 +399,7 @@ export function App() {
       ) : (
         <DiscussionComposer
           target={openDiscussion}
-          running={discussions.filter((d) => d.state === "running").length}
+          running={discussions.filter((d) => d.state === "running" || d.state === "checking").length}
           start={startDiscussion}
           say={(id, text) => actDiscussion("say", id, text)}
           detach={() => setDisc((p) => ({ ...p, open: null }))}

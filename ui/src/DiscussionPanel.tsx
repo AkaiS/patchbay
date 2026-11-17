@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
+/** `POST /api/discussions/<action>`. */
+export type DiscussionAction = "say" | "resolve" | "clear" | "finish" | "free";
+
 export interface DiscussionPanelProps {
   graph: GraphPayload;
   discussions: Discussion[];
@@ -20,13 +23,14 @@ export interface DiscussionPanelProps {
   /** Start drafting a Discussion about the whole project. */
   newProject(): void;
   start(nodes: string[], text: string): Promise<void>;
-  act(action: "say" | "resolve" | "clear", id: string, text?: string): Promise<void>;
+  act(action: DiscussionAction, id: string, text?: string, free?: boolean): Promise<void>;
   showContract(contractId: string): void;
   showIntent(id: string): void;
 }
 
 const STATE_LABEL: Record<Discussion["state"], string> = {
   running: "running",
+  checking: "checking",
   awaiting_review: "your turn",
   error: "error",
 };
@@ -180,9 +184,10 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
       ) : (
         <p className="muted small discussion-empty">
           Press + New to ask about the whole project, or select cards on the Contract tab, or an Intent Node, and press Discuss to
-          ask about them. The agent reads the
-          repo through Patchbay's tools and cannot change files. Resolve turns the outcome into staged diffs for you to accept; Clear
-          deletes the discussion.
+          ask about them. About the whole project, the agent changes code as you ask (free mode); press Contract first to have it only
+          read and propose. About selected nodes, it reads the repo through Patchbay's tools and cannot change files. Finish checks
+          the agent's edits so you can commit them; Resolve turns the outcome into staged diffs for you to accept; Clear deletes the
+          discussion.
         </p>
       )}
     </aside>
@@ -222,7 +227,7 @@ export function DiscussionComposer(props: {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const running = target?.state === "running";
+  const running = target?.state === "running" || target?.state === "checking";
   const send = () => {
     if (!text.trim() || busy || running) return;
     setBusy(true);
@@ -321,10 +326,11 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
   useEffect(() => {
     setError(null);
   }, [d.id]);
-  const running = d.state === "running";
-  const run = (action: "say" | "resolve" | "clear", t?: string) => {
+  const running = d.state === "running" || d.state === "checking";
+  const edited = d.edited ?? [];
+  const run = (action: DiscussionAction, t?: string, free?: boolean) => {
     setError(null);
-    return act(action, d.id, t).catch((e: Error) => setError(e.message));
+    return act(action, d.id, t, free).catch((e: Error) => setError(e.message));
   };
   const send = () => {
     if (!text.trim() || running) return;
@@ -333,6 +339,51 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
   return (
     <div className="discussion-body">
       <About nodes={d.nodes} NodeChip={NodeChip} />
+      {d.nodes.length === 0 && (
+        <div className="discussion-mode">
+          {d.free ? (
+            <>
+              <Badge variant="outline" className="border-primary text-primary">
+                Free mode
+              </Badge>
+              <span className="muted small grow">The agent changes code as you ask.</span>
+              <Button
+                variant="outline"
+                size="xs"
+                disabled={running || edited.length > 0}
+                onClick={() => void run("free", undefined, false)}
+                title={
+                  edited.length > 0
+                    ? "This discussion has changed code: Finish or Clear it first"
+                    : "Turn free mode off: the agent only reads, and proposes contract changes on Resolve"
+                }
+              >
+                Contract first
+              </Button>
+            </>
+          ) : (
+            <>
+              <Badge variant="outline" className="text-muted-foreground">
+                Contract first
+              </Badge>
+              <span className="muted small grow">The agent reads and proposes; it cannot change files.</span>
+              <Button variant="outline" size="xs" disabled={running} onClick={() => void run("free", undefined, true)} title="Let the agent change code as you ask">
+                Free mode
+              </Button>
+            </>
+          )}
+        </div>
+      )}
+      {edited.length > 0 && (
+        <div className="discussion-nodes">
+          <span className="muted small">
+            Edited {edited.length} file{edited.length === 1 ? "" : "s"}
+          </span>
+          {edited.map((f) => (
+            <NodeChip key={f} id={f} />
+          ))}
+        </div>
+      )}
       <div className="discussion-messages">
         {d.messages.map((m, i) => (
           <div key={i} className={`discussion-msg is-${m.role}${m.role === "assistant" ? " markdown" : ""}`}>
@@ -348,7 +399,19 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
             )}
           </div>
         ))}
-        {running && <div className="discussion-msg is-tool muted">thinking…</div>}
+        {d.state === "running" && <div className="discussion-msg is-tool muted">thinking…</div>}
+        {d.state === "checking" && <div className="discussion-msg is-tool muted">checking: typecheck, linked tests, side effects…</div>}
+        {d.state !== "checking" && d.checks?.some((c) => !c.ok) && (
+          <div className="discussion-msg is-error">
+            {d.checks
+              .filter((c) => !c.ok)
+              .map((c) => (
+                <pre key={c.name} className="whitespace-pre-wrap">
+                  {c.name}: {c.output}
+                </pre>
+              ))}
+          </div>
+        )}
         {d.state === "error" && <div className="discussion-msg is-error">Turn failed: {d.error}</div>}
         <div ref={end} />
       </div>
@@ -367,7 +430,11 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
           variant="outline"
           size="sm"
           onClick={() => void run("clear")}
-          title="Delete this discussion and its transcript. Nothing is staged."
+          title={
+            edited.length > 0
+              ? "Stop the agent and delete the transcript. Its edits stay in the working tree and its request stays, with its drift."
+              : "Delete this discussion and its transcript. Nothing is staged."
+          }
         >
           Clear
         </Button>
@@ -381,6 +448,17 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
         >
           Resolve
         </Button>
+        {d.free && edited.length > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={running}
+            onClick={() => void run("finish")}
+            title="Run typecheck, the linked tests and the side-effect check on the edited files. Failures go back to the agent; when they pass, the request shows Commit code."
+          >
+            Finish
+          </Button>
+        )}
         <Button size="sm" disabled={running || !text.trim()} onClick={send}>
           Send
         </Button>

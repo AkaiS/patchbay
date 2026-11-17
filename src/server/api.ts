@@ -190,10 +190,11 @@ export interface DiffAction {
 
 /** Server-sent event on `GET /api/events`. */
 /**
- * `running`: a turn is in progress. `awaiting_review`: the agent answered and the next
- * message is the user's. `error`: the last turn failed; the user can send another message.
+ * `running`: a turn is in progress. `checking`: Finish is running the checks (SPEC §7.3).
+ * `awaiting_review`: the agent answered and the next message is the user's. `error`: the
+ * last turn failed; the user can send another message.
  */
-export type DiscussionState = "running" | "awaiting_review" | "error";
+export type DiscussionState = "running" | "checking" | "awaiting_review" | "error";
 
 export interface DiscussionMessage {
   role: "user" | "assistant" | "tool";
@@ -210,8 +211,16 @@ export interface Discussion {
   error?: string;
   /** Agent SDK session, resumed by every turn after the first. */
   sessionId: string | null;
-  /** The request Resolve links its proposals to, written when Resolve first runs. */
+  /** The request Resolve links its proposals to, written when Resolve first runs, or in free mode at the first edit or proposal. */
   request?: string;
+  /** Free mode (SPEC §7.3): the agent can change code as it talks. */
+  free?: boolean;
+  /** Free mode: repo-relative files the agent edited or wrote. */
+  edited?: string[];
+  /** Free mode: the active request before the first edit made this Discussion's request active, restored by Finish and Clear. */
+  previousActive?: string | null;
+  /** The last run of Finish's checks. */
+  checks?: BuildCheck[];
   created: string;
   messages: DiscussionMessage[];
 }
@@ -240,6 +249,8 @@ export interface BuildCheck {
 export interface Build {
   id: string;
   request: string;
+  /** Set when a free-mode Discussion's Finish recorded the work (SPEC §7.3). */
+  source?: "discussion";
   state: BuildState;
   error?: string;
   /** The committed agent diffs this build makes the code match. */

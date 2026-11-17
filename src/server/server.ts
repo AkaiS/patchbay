@@ -219,16 +219,25 @@ export function createServer(opts: ServerOptions): http.Server {
           json(res, 200, { id });
         });
       }
-      const discussionAction = url.pathname.match(/^\/api\/discussions\/(say|resolve|clear)$/)?.[1];
+      const discussionAction = url.pathname.match(/^\/api\/discussions\/(say|resolve|clear|finish|free)$/)?.[1];
       if (discussionAction && discussions) {
         return postJson(req, res, (body) => {
-          const { id, text } = body as { id?: unknown; text?: unknown };
+          const { id, text, free } = body as { id?: unknown; text?: unknown; free?: unknown };
           if (typeof id !== "string" || !discussions.get(id)) return json(res, 404, { error: "unknown discussion" });
           if (discussionAction === "say" && (typeof text !== "string" || !text.trim())) return json(res, 400, { error: "expected { id, text: string }" });
+          if (discussionAction === "free" && typeof free !== "boolean") return json(res, 400, { error: "expected { id, free: boolean }" });
           try {
             // Turns run in the background; the UI follows them through `discussions` events.
             const work =
-              discussionAction === "say" ? discussions.say(id, text as string) : discussionAction === "resolve" ? discussions.resolve(id) : discussions.clear(id);
+              discussionAction === "say"
+                ? discussions.say(id, text as string)
+                : discussionAction === "resolve"
+                  ? discussions.resolve(id)
+                  : discussionAction === "finish"
+                    ? discussions.finish(id)
+                    : discussionAction === "free"
+                      ? discussions.setFree(id, free as boolean)
+                      : discussions.clear(id);
             void Promise.resolve(work).catch((e) => console.error(`  discussion ${id}: ${e}`));
           } catch (e) {
             return json(res, 409, { error: (e as Error).message });

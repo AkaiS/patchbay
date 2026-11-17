@@ -118,13 +118,15 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
   // Off is saved per repo in the user's settings file, so it holds across restarts.
   if (worker && !summariesEnabled(dir)) void worker.setEnabled(false);
 
+  const builds = new Builds(dir, { onChange: () => events.send({ type: "builds" }) });
   const server = createServer({
     root: dir,
     uiDir: UI_DIR,
     port,
     events,
-    discussions: new Discussions(dir, { onChange: () => events.send({ type: "discussions" }) }),
-    builds: new Builds(dir, { onChange: () => events.send({ type: "builds" }) }),
+    // Free-mode Discussions share the Builds' one code-change task (SPEC §7.3).
+    discussions: new Discussions(dir, { builds, onChange: () => events.send({ type: "discussions" }) }),
+    builds,
     workerStatus: () => ({ ...status }),
     onSummaryChange: kick,
     setSummariesEnabled: (enabled) => {

@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { deleteSession, query, type Options, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import { deleteSession, query, type CanUseTool, type Options, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import { changedNodes, checksFailedPrompt, CODE_TOOLS, MAX_ATTEMPTS, pathPermission, runChecks, type Builds, type Checker } from "./builds.ts";
 import { MCP_NAME, sdkMcpServer, sdkToolName } from "./mcp/server.ts";
 import { patchbayTools, type PatchbayTool } from "./mcp/tools.ts";
 import type { Discussion, DiscussionMessage } from "./server/api.ts";
-import { appendRequestBody, readIntent, setRequestStatus, writeRequest } from "./intent.ts";
+import { activeRequest, appendRequestBody, readIntent, setActiveRequest, setRequestMeta, setRequestStatus, writeRequest } from "./intent.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";
 
 export type { Discussion, DiscussionMessage, DiscussionState } from "./server/api.ts";
@@ -26,6 +27,16 @@ Read what you need with the patchbay tools (read_node, search_nodes, list_neighb
 
 When the developer presses Resolve, you get one last message asking you to turn the outcome into proposals. Only then can you call stage_diff and add_intent. Both only propose: the developer accepts or reverts each one in Patchbay.`;
 
+export const FREE_PROMPT = `You work on a TypeScript codebase with its developer inside Patchbay, the way a coding agent does: when the developer asks for a change, make it. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declared and actual side effects, tests, linked intent) and Intent Nodes (PRD, ADRs, tickets, invariants, requests).
+
+Read code with Read, Glob and Grep, and the graph with the patchbay tools (search_nodes, read_node, list_neighbors, read_source). Change code with Edit and Write. You cannot edit .topology/ (Patchbay's own files) and you have no shell: run the patchbay typecheck and run_tests tools to check your work. Patchbay stages the contract drift your edits cause for the developer to accept or revert.
+
+To change a contract's authored fields (effects_declared, intent, invariants) call stage_diff with a rationale; to record a decision or work to do, call add_intent. Both only propose.
+
+When the developer presses Finish, Patchbay checks that tsc passes, that the tests linked to the files you edited pass, and that their side effects match their contracts. A failed check comes back to you as the next message.
+
+Name things by their names in the code: file paths, function names, node ids. After a change, end with one line per file you changed and what changed in it.`;
+
 export const RESOLVE_PROMPT = `The developer pressed Resolve. Turn what this discussion decided into proposals:
 - stage_diff for each change to an authored field of a node the discussion was about (effects_declared, intent, invariants), with a rationale that says what in the discussion led to it;
 - add_intent for a new Intent Node if the discussion made a decision worth recording (an ADR) or found work to do (a ticket).
@@ -41,6 +52,10 @@ export interface DiscussionsOptions {
   deleteSession?: (sessionId: string, opts: { dir: string }) => Promise<void>;
   /** Called after any Discussion changes, e.g. to send a server event. */
   onChange?: () => void;
+  /** The repo's Builds: free mode shares their one code-change task and Finish records a Build. Without it, free mode is off. */
+  builds?: Builds;
+  /** Finish's checks. Stands in for the real checks in tests. */
+  check?: Checker;
 }
 
 const now = () => new Date().toISOString();
@@ -92,7 +107,7 @@ export class Discussions {
       return null;
     }
     // A turn this process is not running was cut off by a restart.
-    if (d.state === "running" && !this.running.has(id)) return { ...d, state: "error", error: "interrupted: Patchbay stopped during this turn" };
+    if ((d.state === "running" || d.state === "checking") && !this.running.has(id)) return { ...d, state: "error", error: "interrupted: Patchbay stopped during this turn" };
     return d;
   }
 
@@ -131,6 +146,8 @@ export class Discussions {
       nodes,
       state: "running",
       sessionId: null,
+      // A whole-project Discussion starts in free mode (SPEC §7.3).
+      ...(nodes.length === 0 && this.opts.builds ? { free: true } : {}),
       created: now(),
       messages: [{ role: "user", text, at: now() }],
     };
@@ -141,7 +158,7 @@ export class Discussions {
       // The bound nodes go in the first prompt, so the first answer needs no lookup.
       const bound = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((e: Error) => e.message)}\n</node>`));
       const head = nodes.length > 0 ? `Bound nodes:\n${bound.join("\n")}` : "Bound nodes: none. This discussion is about the whole project.";
-      await this.turn(d.id, `${head}\n\n${text}`, readTools);
+      await this.turn(d.id, `${head}\n\n${text}`);
     })();
     return { id: d.id, done };
   }
@@ -154,7 +171,68 @@ export class Discussions {
     d.state = "running";
     delete d.error;
     this.save(d);
-    return this.turn(id, text, readTools);
+    return this.turn(id, text);
+  }
+
+  /**
+   * Turn free mode on or off ("Contract first" turns it off). Only for a Discussion about the
+   * whole project, and not once free mode has edited: Finish or Clear it first.
+   */
+  setFree(id: string, free: boolean): void {
+    const d = this.need(id);
+    if (free && d.nodes.length > 0) throw new Error("free mode is for discussions about the whole project");
+    if (free && !this.opts.builds) throw new Error("free mode is not available");
+    if (!free && d.edited?.length) throw new Error("this discussion has changed code: finish or clear it first");
+    this.save({ ...d, free });
+  }
+
+  /**
+   * Finish a free-mode Discussion that edited (SPEC §7.3): run the checks of §7.5 on the
+   * edited files; failed checks go back to the agent, at most `MAX_ATTEMPTS` runs. When they
+   * pass, record a `done` Build, set `built_at`, append "Built:", restore the active request
+   * and delete the Discussion.
+   */
+  finish(id: string): Promise<{ ok: boolean; error?: string }> {
+    const d = this.need(id);
+    const builds = this.opts.builds;
+    if (!builds || !d.free || !d.edited?.length || !d.request) throw new Error("only a free-mode discussion that changed code can finish");
+    d.messages.push({ role: "user", text: "Finish", at: now() });
+    delete d.error;
+    this.save({ ...d, state: "checking" });
+    const abort = new AbortController();
+    this.running.set(id, abort);
+    return (async () => {
+      for (let attempts = 1; ; attempts++) {
+        this.running.set(id, abort);
+        let cur = this.get(id);
+        if (!cur || abort.signal.aborted) return { ok: false, error: "cleared" };
+        this.save({ ...cur, state: "checking" });
+        const nodes = changedNodes([], cur.edited ?? []);
+        const checks = await (this.opts.check ?? runChecks)(this.root, nodes);
+        cur = this.get(id);
+        if (!cur || abort.signal.aborted) return { ok: false, error: "cleared" };
+        const failed = checks.filter((c) => !c.ok);
+        if (failed.length === 0) {
+          builds.record({ request: cur.request!, edited: cur.edited ?? [], checks, attempts, messages: cur.messages });
+          setRequestMeta(this.root, cur.request!, { built_at: now() });
+          const summary = [...cur.messages].reverse().find((m) => m.role === "assistant")?.text;
+          if (summary) appendRequestBody(this.root, cur.request!, `Built:\n\n${summary}`);
+          this.running.delete(id);
+          await this.remove(cur);
+          return { ok: true };
+        }
+        if (attempts >= MAX_ATTEMPTS) {
+          this.running.delete(id);
+          const error = `checks still fail after ${attempts} runs: ${failed.map((c) => c.name).join(", ")}`;
+          this.save({ ...cur, checks, state: "error", error });
+          return { ok: false, error };
+        }
+        cur.messages.push({ role: "user", text: `Checks failed: ${failed.map((c) => c.name).join(", ")}`, at: now() });
+        this.save({ ...cur, checks, state: "running" });
+        await this.turn(id, checksFailedPrompt(failed));
+        if (this.get(id)?.state !== "awaiting_review") return { ok: false, error: this.get(id)?.error };
+      }
+    })();
   }
 
   /**
@@ -171,7 +249,7 @@ export class Discussions {
     delete d.error;
     this.save(d);
     return (async () => {
-      await this.turn(id, RESOLVE_PROMPT, resolveTools);
+      await this.turn(id, RESOLVE_PROMPT, true);
       const after = this.get(id);
       if (!after || after.state === "error") return { ok: false, error: after?.error };
       // The transcript is deleted, so the request keeps the agent's summary of what it proposed.
@@ -183,6 +261,39 @@ export class Discussions {
     })();
   }
 
+  /** The Discussion's request, written on first use. */
+  private ensureRequest(id: string): string {
+    const d = this.get(id)!;
+    if (d.request) return d.request;
+    const request = this.writeRequest(d);
+    this.save({ ...d, request });
+    return request;
+  }
+
+  /**
+   * Free mode's permission check: the Build's (`pathPermission`). The first allowed edit
+   * takes the one code-change task and makes the Discussion's request active; each edit is
+   * recorded in `edited`.
+   */
+  canUseTool(id: string): CanUseTool {
+    return async (name, input) => {
+      const p = pathPermission(this.root, name, input, "a discussion");
+      if (!p.allow) return { behavior: "deny", message: p.message };
+      if (p.edit) {
+        if (!this.opts.builds?.hold(id)) return { behavior: "deny", message: "A Build is changing code in this repo. Wait for it to finish, then try again." };
+        const request = this.ensureRequest(id);
+        const d = this.get(id)!;
+        if (d.previousActive === undefined) {
+          d.previousActive = activeRequest(this.root);
+          setActiveRequest(this.root, request);
+        }
+        if (!d.edited?.includes(p.edit)) d.edited = [...(d.edited ?? []), p.edit].sort();
+        this.save(d);
+      }
+      return { behavior: "allow", updatedInput: input };
+    };
+  }
+
   /** `Discussion: <title>`, nested under the first bound Intent Node that is not a request. */
   private writeRequest(d: Discussion): string {
     const intent = new Map(readIntent(this.root).nodes.map((n) => [n.id, n]));
@@ -191,7 +302,10 @@ export class Discussions {
     return writeRequest(this.root, `Discussion: ${d.title}`, `${first}\n\nBound nodes: ${d.nodes.length > 0 ? d.nodes.join(", ") : "none (the whole project)"}`, new Date(), parent);
   }
 
-  /** Stop any running turn and delete the Discussion and its SDK session. Nothing is staged. */
+  /**
+   * Stop any running turn and delete the Discussion and its SDK session. Nothing is staged.
+   * Free-mode edits stay in the working tree and the request stays, with its drift.
+   */
   async clear(id: string): Promise<void> {
     const d = this.get(id);
     if (!d) return;
@@ -208,53 +322,68 @@ export class Discussions {
 
   private async remove(d: Discussion) {
     fs.rmSync(this.file(d.id), { force: true });
+    // Free mode: give back the code-change task and the active request.
+    this.opts.builds?.release(d.id);
+    if (d.previousActive !== undefined && d.request && activeRequest(this.root) === d.request) setActiveRequest(this.root, d.previousActive);
     if (d.sessionId) {
       await (this.opts.deleteSession ?? deleteSession)(d.sessionId, { dir: this.root }).catch(() => {});
     }
     this.opts.onChange?.();
   }
 
-  private options(d: Discussion, include: (t: PatchbayTool) => boolean, abort: AbortController): Options {
+  /**
+   * Outside free mode: no built-in tools, the read tools, and `stage_diff` and `add_intent`
+   * only during Resolve. Free mode: the Build's tools and permission check, and the two
+   * proposing tools at any turn, linked to the Discussion's request.
+   */
+  private options(d: Discussion, resolving: boolean, abort: AbortController): Options {
+    const free = d.free === true && this.opts.builds !== undefined;
+    const include = free || resolving ? resolveTools : readTools;
     const allowed = patchbayTools(this.root).filter(include).map((t) => sdkToolName(t.name));
+    const request = d.request ? { request: d.request } : free ? { request: () => this.ensureRequest(d.id) } : {};
     return {
       model: this.model,
-      systemPrompt: DISCUSSION_PROMPT,
+      systemPrompt: free ? FREE_PROMPT : DISCUSSION_PROMPT,
       cwd: this.root,
-      tools: [],
-      mcpServers: { [MCP_NAME]: sdkMcpServer(this.root, include, d.request ? { request: d.request } : {}) },
+      tools: free ? CODE_TOOLS : [],
+      mcpServers: { [MCP_NAME]: sdkMcpServer(this.root, include, request) },
       strictMcpConfig: true,
-      allowedTools: allowed,
-      // Anything not in allowedTools is denied without asking: there is no one to ask.
-      permissionMode: "dontAsk",
+      ...(free
+        ? // Edit and Write are not pre-approved: canUseTool decides each one by its path.
+          { allowedTools: [...allowed, "Read", "Glob", "Grep"], permissionMode: "default" as const, canUseTool: this.canUseTool(d.id), maxTurns: 60 }
+        : // Anything not in allowedTools is denied without asking: there is no one to ask.
+          { allowedTools: allowed, permissionMode: "dontAsk" as const, maxTurns: 30 }),
       settingSources: [],
-      maxTurns: 30,
       abortController: abort,
       ...(d.sessionId ? { resume: d.sessionId } : {}),
       env: { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: "patchbay" },
     };
   }
 
-  private async turn(id: string, prompt: string, include: (t: PatchbayTool) => boolean): Promise<void> {
+  private async turn(id: string, prompt: string, resolving = false): Promise<void> {
     const abort = this.running.get(id) ?? new AbortController();
     this.running.set(id, abort);
     if (abort.signal.aborted) return void this.running.delete(id);
-    let d = this.get(id)!;
-    const push = (m: Omit<DiscussionMessage, "at">) => {
-      d.messages.push({ ...m, at: now() });
+    // Re-read before each save: canUseTool records edits in the file while the turn runs.
+    const update = (f: (d: Discussion) => void) => {
+      const d = this.get(id);
+      if (!d) return;
+      f(d);
       this.save(d);
     };
     try {
       let result: Extract<SDKMessage, { type: "result" }> | undefined;
-      for await (const m of this.run({ prompt, options: this.options(d, include, abort) })) {
+      let sessionId = this.get(id)!.sessionId;
+      for await (const m of this.run({ prompt, options: this.options(this.get(id)!, resolving, abort) })) {
         if (abort.signal.aborted) return;
-        if (!d.sessionId && "session_id" in m && m.session_id) {
-          d.sessionId = m.session_id;
-          this.save(d);
+        if (!sessionId && "session_id" in m && m.session_id) {
+          sessionId = m.session_id;
+          update((d) => (d.sessionId = m.session_id ?? null));
         }
         if (m.type === "assistant") {
           for (const block of m.message.content) {
-            if (block.type === "text" && block.text.trim()) push({ role: "assistant", text: block.text.trim() });
-            else if (block.type === "tool_use") push({ role: "tool", text: toolNote(block.name, block.input as Record<string, unknown>) });
+            if (block.type === "text" && block.text.trim()) update((d) => d.messages.push({ role: "assistant", text: block.text.trim(), at: now() }));
+            else if (block.type === "tool_use") update((d) => d.messages.push({ role: "tool", text: toolNote(block.name, block.input as Record<string, unknown>), at: now() }));
           }
         } else if (m.type === "result") result = m;
       }
@@ -262,14 +391,13 @@ export class Discussions {
       if (!result) throw new Error("Claude Code exited without a result");
       if (result.subtype !== "success") throw new Error(result.errors.join("; ") || result.subtype);
       if (result.is_error) throw new Error(result.result || "Claude Code returned an error");
-      d.state = "awaiting_review";
-      this.save(d);
+      update((d) => (d.state = "awaiting_review"));
     } catch (e) {
       if (abort.signal.aborted || !this.get(id)) return;
-      d = this.get(id)!;
-      d.state = "error";
-      d.error = (e as Error).message;
-      this.save(d);
+      update((d) => {
+        d.state = "error";
+        d.error = (e as Error).message;
+      });
     } finally {
       this.running.delete(id);
     }

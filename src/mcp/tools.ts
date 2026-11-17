@@ -113,13 +113,14 @@ const str = (v: unknown) => (typeof v === "string" ? v : undefined);
 export interface ToolOptions {
   /**
    * The request that `stage_diff` and `add_intent` link to. Unset: the active request.
-   * A Discussion's Resolve sets it to the Discussion's own request.
+   * A Discussion's Resolve sets it to the Discussion's own request; a free-mode Discussion
+   * passes a function that writes that request on first use (SPEC §7.3).
    */
-  request?: string;
+  request?: string | (() => string);
 }
 
 export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayTool[] {
-  const linkTo = () => (opts.request !== undefined ? opts.request : activeRequest(root));
+  const linkTo = () => (typeof opts.request === "function" ? opts.request() : opts.request !== undefined ? opts.request : activeRequest(root));
   const graph = () => readGraph(root);
   return [
     {

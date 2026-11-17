@@ -54,6 +54,7 @@ export function BuildStatus({
         {b && (
           <span className="grow">
             <strong>{STATE_TEXT[b.state]}</strong>
+            {b.source === "discussion" && <span className="muted"> in a discussion</span>}
             {b.edited.length > 0 && <span className="muted"> · {count(b.edited.length, "file")} changed</span>}
             {b.attempts > 0 && b.state !== "done" && <span className="muted"> · check run {b.attempts} of 4</span>}
           </span>

@@ -26,9 +26,6 @@ export const buildsDir = (root: string) => path.join(root, TOPOLOGY_DIR, ".strea
 /** Patchbay tools a Build gets: the read tools (including typecheck and run_tests) and stage_diff. */
 const buildTools = (t: PatchbayTool) => t.readOnly || t.name === "stage_diff";
 
-/** Built-in tools a Build gets. There is no Bash: typecheck and run_tests are Patchbay tools. */
-const BUILT_IN = ["Read", "Glob", "Grep", "Edit", "Write"];
-
 export const BUILD_PROMPT = `You change the code of a TypeScript repository so it matches contracts its developer accepted in Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declared and actual side effects, tests, linked intent). The developer accepted changes to the contracts of some files, or tickets that describe a code change and when it is done; your job is to make the code do what the contracts and tickets now say. For a ticket, meet its "Done when", and add or update a test for it when the files you change already have tests.
 
 Read the code with Read, Glob and Grep, and the contracts with the patchbay tools (read_node, list_neighbors, read_source). Change code only with Edit and Write. You cannot edit .topology/ (Patchbay's own files) and you have no shell: run the patchbay typecheck and run_tests tools to check your work.
@@ -66,6 +63,33 @@ function inside(root: string, p: string): string | undefined {
 }
 
 const PROTECTED = /^(\.topology|\.git|node_modules)(\/|$)/;
+
+/** Built-in tools of a code-change task (a Build, or a free-mode Discussion). There is no Bash: typecheck and run_tests are Patchbay tools. */
+export const CODE_TOOLS = ["Read", "Glob", "Grep", "Edit", "Write"];
+
+/**
+ * The permission check of a code-change task (SPEC §7.5): Read, Glob and Grep inside the
+ * repo; Edit and Write inside the repo outside `.topology/`, `.git/` and `node_modules/`,
+ * returned as `edit` so the caller records it; every other tool denied.
+ */
+export function pathPermission(root: string, name: string, input: Record<string, unknown>, task = "a build"): { allow: true; edit?: string } | { allow: false; message: string } {
+  const raw = input.file_path ?? input.path;
+  const rel = typeof raw === "string" ? inside(root, raw) : undefined;
+  if (name === "Read" || name === "Glob" || name === "Grep") {
+    if (raw === undefined || rel !== undefined || path.resolve(root, String(raw)) === root) return { allow: true };
+    return { allow: false, message: "Only files inside the repository can be read." };
+  }
+  if (name === "Edit" || name === "Write") {
+    if (!rel) return { allow: false, message: "Only files inside the repository can be changed." };
+    if (PROTECTED.test(rel)) return { allow: false, message: `${rel} cannot be changed by ${task}. To change a contract, call stage_diff.` };
+    return { allow: true, edit: rel };
+  }
+  return { allow: false, message: `${name} is not available in ${task}.` };
+}
+
+/** The next turn after failed checks. */
+export const checksFailedPrompt = (failed: BuildCheck[]) =>
+  `Patchbay ran the checks and these failed:\n\n${failed.map((c) => `## ${c.name}\n${c.output}`).join("\n\n")}\n\nFix the code so they pass.`;
 
 /**
  * The checks of SPEC §7.5: re-run the extractor, then tsc, the tests linked to the goal's
@@ -130,6 +154,8 @@ export class Builds {
   private readonly check: Checker;
   private readonly model: string;
   private readonly running = new Map<string, AbortController>();
+  /** Free-mode Discussions changing code: each counts as the repo's one code-change task (SPEC §7.3). */
+  private readonly holds = new Set<string>();
 
   constructor(
     private readonly root: string,
@@ -182,6 +208,7 @@ export class Builds {
    */
   start(request: string): { id: string; done: Promise<void> } {
     if (this.running.size > 0) throw new Error("another build is running");
+    if (this.holds.size > 0) throw new Error("a Discussion is changing code: finish or clear it first");
     const { nodes } = readIntent(this.root);
     const req = nodes.find((n) => n.id === request && n.kind === "request");
     if (!req) throw new Error(`unknown request "${request}"`);
@@ -216,6 +243,34 @@ export class Builds {
       }
     })();
     return { id: b.id, done };
+  }
+
+  /** True while a Build runs. */
+  isRunning(): boolean {
+    return this.running.size > 0;
+  }
+
+  /**
+   * Take the one code-change task for a free-mode Discussion. False while a Build runs or
+   * another Discussion holds it. Held until `release`.
+   */
+  hold(key: string): boolean {
+    if (this.holds.has(key)) return true;
+    if (this.running.size > 0 || this.holds.size > 0) return false;
+    this.holds.add(key);
+    return true;
+  }
+
+  release(key: string): void {
+    this.holds.delete(key);
+  }
+
+  /** Record a free-mode Discussion's finished work as a `done` Build, so its request shows Commit code (SPEC §7.3). */
+  record(b: Pick<Build, "request" | "edited" | "checks" | "attempts" | "messages">): Build {
+    const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
+    const build: Build = { id: `build-${stamp}-${Math.random().toString(36).slice(2, 6)}`, source: "discussion", state: "done", goal: [], sessionId: null, created: now(), ...b };
+    this.save(build);
+    return build;
   }
 
   /** Stop a running Build. Its edits stay in the working tree. */
@@ -285,7 +340,7 @@ export class Builds {
       b.state = "running";
       b.messages.push({ role: "user", text: `Checks failed: ${failed.map((c) => c.name).join(", ")}`, at: now() });
       this.save(b);
-      next = `Patchbay ran the checks and these failed:\n\n${failed.map((c) => `## ${c.name}\n${c.output}`).join("\n\n")}\n\nFix the code so they pass.`;
+      next = checksFailedPrompt(failed);
     }
   }
 
@@ -295,7 +350,7 @@ export class Builds {
       model: this.model,
       systemPrompt: BUILD_PROMPT,
       cwd: this.root,
-      tools: BUILT_IN,
+      tools: CODE_TOOLS,
       mcpServers: { [MCP_NAME]: sdkMcpServer(this.root, buildTools, { request: b.request }) },
       strictMcpConfig: true,
       allowedTools: allowed,
@@ -310,23 +365,14 @@ export class Builds {
     };
   }
 
-  /** Files inside the repo only; edits outside `.topology/`, `.git/` and `node_modules/`. Edits are recorded. */
+  /** The permission check of `pathPermission`, with edits recorded on the Build. */
   canUseTool(id: string): CanUseTool {
     return async (name, input) => {
-      const raw = input.file_path ?? input.path;
-      const rel = typeof raw === "string" ? inside(this.root, raw) : undefined;
-      if (name === "Read" || name === "Glob" || name === "Grep") {
-        if (raw === undefined || rel !== undefined || path.resolve(this.root, String(raw)) === this.root) return { behavior: "allow", updatedInput: input };
-        return { behavior: "deny", message: "Only files inside the repository can be read." };
-      }
-      if (name === "Edit" || name === "Write") {
-        if (!rel) return { behavior: "deny", message: "Only files inside the repository can be changed." };
-        if (PROTECTED.test(rel)) return { behavior: "deny", message: `${rel} cannot be changed by a build. To change a contract, call stage_diff.` };
-        const b = this.get(id);
-        if (b && !b.edited.includes(rel)) this.save({ ...b, edited: [...b.edited, rel].sort() });
-        return { behavior: "allow", updatedInput: input };
-      }
-      return { behavior: "deny", message: `${name} is not available in a build.` };
+      const p = pathPermission(this.root, name, input);
+      if (!p.allow) return { behavior: "deny", message: p.message };
+      const b = p.edit ? this.get(id) : null;
+      if (b && p.edit && !b.edited.includes(p.edit)) this.save({ ...b, edited: [...b.edited, p.edit].sort() });
+      return { behavior: "allow", updatedInput: input };
     };
   }
 
