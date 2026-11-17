@@ -56,6 +56,8 @@ All node files are human-readable and committed to git. Layout and edges are sto
 
 ### 3.1 Contract Nodes (layer `contract`)
 
+**Status:** Partly built. Not built: `locked`.
+
 One Contract Node per source file. A directory node aggregates the Contract Nodes beneath it (§4.2).
 
 File: `.topology/contracts/<path-with-dashes>.contract.toml`
@@ -112,6 +114,8 @@ There is no extraction timestamp: re-running `patchbay init` on unchanged source
 
 #### 3.1.1 Function contracts and symbol uses
 
+**Status:** Built.
+
 Each Contract Node also lists every named function in the file (exported or not: module-level functions, module-level `const f = () => …`, and methods of module-level classes) as a function contract, plus the project symbols the file uses:
 
 ```toml
@@ -143,6 +147,8 @@ path = ["src/x.ts#a", "src/y.ts#b", "fetch() at src/y.ts:40"]   # one call path 
 `fields` / `return_fields` expand an object type one level (at most 15 properties). Built-in types (`Promise`, `Map`, `Date`, arrays) are not expanded; for `Promise<T>` the fields of `T` are listed. `uses` resolves through barrels, so importing `getCommitInfo` from a package's `index.ts` records the file that declares it. Module interfaces (§4.2) are computed from `uses`.
 
 #### 3.1.2 Purpose
+
+**Status:** Built.
 
 A purpose says what a function, file or module does for its callers, in one or two sentences. It is shown under the item's name on its card. A purpose is a summarized field: a model writes it, and the user confirms it, edits it or asks for a new one. Why the item exists is a separate authored field, `intent` (ids of Intent Nodes). A purpose is written from the code and may use linked intent only for its wording.
 
@@ -199,11 +205,15 @@ Side-effect vocabulary (v1): `db_read`, `db_write`, `net_out`, `fs_read`, `fs_wr
 
 ### 3.2 Intent Nodes (layer `intent`)
 
+**Status:** Partly built. Not built: staged Contract and Data Nodes from a request, and "Break into tickets".
+
 File: `.topology/intent/<id>.<kind>.md` with kind `adr`, `prd`, `ticket`, `invariant` or `request`. YAML frontmatter plus a Markdown body. All fields are authored. When the frontmatter has no `id` or `kind`, they come from the file name. A file that cannot be read is listed in the Intent tab with the reason.
 
 Tickets are Intent Nodes, not task-tracker items: breaking a PRD into tickets often forces intent to be declared that the PRD left implicit. A ticket links to the PRD it came from (`parent: prd-…`) and can be a contract's purpose source.
 
-`source: <repo path>` makes an Intent Node stand for a doc that already exists (a `SPEC.md` written before Patchbay). The node's body is that file's text, read on every load, so the doc is not copied and cannot go stale. The Intent tab shows the doc as an outline of its `#`–`###` headings, each section opened in place and rendered as Markdown (GitHub flavor: tables, code blocks, lists). A missing source, or one outside the repo, is listed as an unreadable file. Edits to any `.md` file outside skipped folders refresh the canvas.
+`source: <repo path>` makes an Intent Node stand for a doc that already exists (a `SPEC.md` written before Patchbay). The node's body is that file's text, read on every load, so the doc is not copied and cannot go stale. The Intent tab shows the doc as an outline of its `#`–`####` headings, each section opened in place and rendered as Markdown (GitHub flavor: tables, code blocks, lists). A missing source, or one outside the repo, is listed as an unreadable file. Edits to any `.md` file outside skipped folders refresh the canvas.
+
+**Status lines.** A section of a source doc that describes something to build starts with a status line: `**Status:** Built.`, `**Status:** Partly built.` followed by what is not built, or `**Status:** Not built.` The Intent tab shows it as a badge beside the heading, and the doc card's header counts the sections in each state. Sections that describe nothing to build (purpose, glossary, build order, open questions) have none. §9 records when each step was done.
 
 **Intent produces nodes.** A request, spec or ticket can produce staged diffs and new nodes of any layer: Contract Nodes, Data Nodes, or other Intent Nodes (breaking a PRD into tickets). Built so far for Intent Nodes:
 
@@ -233,6 +243,8 @@ Free-form notes.
 
 #### 3.2.1 Requests
 
+**Status:** Built.
+
 A request is the smallest Intent Node: something the user asked for, in their words. Every change has a reason, and most reasons start as a request ("make purposes toggleable"), long before anyone writes an ADR for them. Requests let the Staged list show which diffs came from which request, instead of one flat list.
 
 ```yaml
@@ -254,15 +266,21 @@ I can see this being pretty intensive on someone's usage, so I want it to be som
 
 ### 3.3 Data Nodes (layer `data`)
 
+**Status:** Not built.
+
 File: `.topology/manifests/<id>.manifest.toml`, pointing at a `.csv`, `.json` or `.evidence.md` file. `schema`, `stats` and `sample` are derived fields computed from the backing file. `title`, `purpose` and `proposed_constraint` are authored. Data Nodes are built last (§9).
 
 ### 3.4 Edges
+
+**Status:** Partly built. Not built: `evidences` (no Data Nodes). `constrains` and `verifies` are shown as card badges and through `list_neighbors`, not stored in `graph.json`.
 
 Stored in `.topology/graph.json`. Edge kinds: `imports` (derived; kept on disk, not drawn), `calls` (derived from function contracts; drawn on the Contract tab), `constrains` (Intent → Contract, from a Contract's `invariants` list), `verifies` (test → invariant, from `enforced_by`), `evidences` (Data → Intent or Contract, authored).
 
 ## 4. UI
 
 ### 4.1 Layer tabs
+
+**Status:** Partly built. Not built: the Data tab's content and links to it; the combined view is deferred.
 
 The canvas shows one layer at a time, chosen by tabs: **Intent**, **Contract**, **Data**. Each tab has its own layout (dagre, left-to-right).
 
@@ -284,6 +302,8 @@ A combined view is deferred until the tabs have been used on a real repository.
 
 ### 4.2 Collapse
 
+**Status:** Partly built. Not built: the count of unenforced invariants on a folder card.
+
 - Contract Nodes are grouped by directory. A directory with no Contract Nodes and exactly one subdirectory is merged into it (`packages/git` + `packages/git/src` show as one `git/src` node).
 - Default collapse: expand directories breadth-first, shallowest first, while at most 30 cards are visible.
 - A collapsed directory node is a module card. It shows the module contract: the module interface (each entry with its inputs, output and side effects), then the count of internal functions and files behind it. It also shows the union of `side_effects`, count of nodes with drift, and count of unenforced invariants beneath it.
@@ -293,6 +313,8 @@ A combined view is deferred until the tabs have been used on a real repository.
 
 ### 4.3 Card interactions
 
+**Status:** Partly built. Not built: the "select neighbors" button and click-to-edit on authored fields.
+
 - 1-hop spotlight on hover: highlight direct upstream/downstream nodes, dim the rest.
 - Multi-select with no limit; "select neighbors" button on each card.
 - Click-to-edit on authored fields. Derived fields are read-only and visually distinct.
@@ -300,6 +322,8 @@ A combined view is deferred until the tabs have been used on a real repository.
 - Minimap in the bottom-left.
 
 ### 4.4 Staged diffs
+
+**Status:** Built.
 
 - Additions: green left border and tint. Removals: red left border, tint, strikethrough.
 - Each diff line has Accept (`✓`) and Revert (`↺`). Card header has Accept All.
@@ -313,9 +337,13 @@ A combined view is deferred until the tabs have been used on a real repository.
 
 ### 4.5 Streams dock
 
+**Status:** Partly built. Not built: Async Workers in the list, and framing an entry's bound nodes on click.
+
 Lists Discussions and Async Workers with state `running`, `awaiting_review`, or `idle`. Clicking an entry selects its bound nodes and pans/zooms to frame them. So far the list is the top of the Discussions window (§7.3): clicking an entry opens its transcript, and its bound nodes are links to their cards. Discussions are never `idle`; that state is for Async Workers.
 
 ### 4.6 Subgraph view
+
+**Status:** Built.
 
 The Contract canvas has two views: the **whole graph** (every file in its folders, §4.2) and a **subgraph**, which shows only some files, laid out on their own so the cards and calls between them sit together.
 
@@ -330,13 +358,19 @@ The Contract canvas has two views: the **whole graph** (every file in its folder
 
 ### 5.1 Trigger
 
+**Status:** Built.
+
 `fs.watch(root, { recursive: true })` (Node ≥ 22, no `chokidar` dependency) watches the target directory. Changes count when they are to `.ts`/`.tsx`/`.mts`/`.cts` files, `tsconfig.json`, `package.json`, `pnpm-workspace.yaml`, or `.topology/effects.toml`, outside `node_modules`, `.git`, `dist`, `build`, `out`, `coverage` and `.topology/`. After 200 ms without further changes, the extractor re-runs over the whole repo (about 1 s for changesets' 90 files, 1.8 s for bullmq's 122) and rewrites only the contract files whose content changed. At most one run is in progress; changes during a run trigger one more. Per-file incremental extraction is deferred until a full run is too slow. `patchbay [dir]` also runs one refresh at startup, since code may have changed while nothing was watching. The server announces each run over `GET /api/events` (server-sent events: `extracting`, `updated`, `error`), and the UI reloads the graph while keeping open folders and card positions: cards below a card that got taller move down; a new file or folder triggers "Tidy layout" for the open folders.
 
 ### 5.2 Parsing
 
+**Status:** Built.
+
 Uses the TypeScript compiler API (`ts.createProgram` with the repo's `tsconfig.json`) so imports and types resolve. tree-sitter is not used in v1.
 
 ### 5.3 Side-effect detection
+
+**Status:** Partly built. Not built: reporting unresolvable calls (item 4, deferred).
 
 1. **Direct effects**: match call sites against a table of known APIs (`fetch`, `axios.*`, `node:fs` / `fs/promises`, `process.env`, `child_process`, `Date.now`, `Math.random`, and DB clients: `pg`, `prisma`, `drizzle`, `mongoose`). The table is a config file in Patchbay, extendable per repo via `.topology/effects.toml`.
 2. **Transitive effects**: a function's effects = its direct effects ∪ effects of every function it references, resolved through the type checker. "References" includes calls, functions passed as arguments (`paths.map(load)`), inline callbacks, and `this.method()`. A file's `side_effects` = union over every function and initializer in the file.
@@ -347,6 +381,8 @@ Uses the TypeScript compiler API (`ts.createProgram` with the repo's `tsconfig.j
 
 ### 5.4 Drift detection
 
+**Status:** Built.
+
 After extraction, compare derived fields to authored fields and stage a diff for each mismatch:
 - Effects, per exported function: `effects_declared.<name>` is compared to that function's derived `side_effects` (transitive, so a private helper's effects count in every exported function that reaches it). A method of an exported class is keyed `Class.method`. Effects that no exported function has (top-level code, exported values such as `export const loader = new DataLoader(batch)`) are compared under `"(file)"`. A barrel declares nothing for what it re-exports: the file that declares the function does. An effect the code gained is `+` on the function that gained it, even when another function in the file already declares it; an effect it lost is `−`. The diff's cause is the shortest call path from that function to the call site.
 - An export was added, removed, or its signature changed: `exports_declared` is compared to the derived `exports`, one line per export (`name(params): T` for functions, `<kind> name: T` for consts, `<kind> name` for types). A changed signature is a `−` of the old line and a `+` of the new one. Signatures longer than the extractor's truncation limit are compared truncated. A type's body is not compared, only its name.
@@ -355,6 +391,8 @@ After extraction, compare derived fields to authored fields and stage a diff for
 `patchbay init` seeds `effects_declared` and `exports_declared` from the derived fields for contracts that have never had them, so the first run shows no drift: init means "the code as it is now is the accepted contract". The watcher never seeds, so a file created while it runs has every effect and export staged as `+`. A contract whose source file was deleted is left on disk, left out of `/api/graph`, and counted as "stale" in the top bar.
 
 ## 6. Invariants and enforcement
+
+**Status:** Partly built. Not built: a watch mode for `patchbay test`.
 
 - Every invariant has an `enforced_by` list of test IDs (`<file> > <describe> > <it>`). An invariant is either an entry in a node's `invariants` list, or an Intent Node of kind `invariant` with top-level `rule` and `enforced_by` (its id is the invariant id).
 - The extractor discovers test IDs from vitest/jest files statically.
@@ -365,11 +403,15 @@ After extraction, compare derived fields to authored fields and stage a diff for
 
 ### 7.1 Runtime
 
+**Status:** Built.
+
 Claude Agent SDK (TypeScript). Configured with `settingSources: []` so no CLAUDE.md, memory or user settings are loaded. The only context an agent receives is its prompt, the bound nodes, and what it reads through tools. It runs on the user's own Claude Code login (a claude.ai subscription, or whatever Claude Code is set up with); Patchbay never asks for or stores an API key.
 
 The purpose summarizer (§3.1.2) is the first user of the runtime. It has no tools and no MCP servers, and runs one turn per purpose. If Claude Code is not logged in, the worker reports `no-login` and the top bar says to run `claude`, then /login.
 
 ### 7.2 Patchbay MCP server
+
+**Status:** Partly built. Not built: `stage_diff` on `locked`.
 
 Patchbay's MCP server is named `patchbay`. Patchbay's own agent sessions (Discussions, §7.3) run it in process through the Agent SDK; `patchbay mcp [dir]` serves the same tools over stdio for any MCP client, such as Claude Code in the target repo. Tools (`src/mcp/tools.ts`):
 
@@ -381,6 +423,8 @@ Patchbay's MCP server is named `patchbay`. Patchbay's own agent sessions (Discus
 The server's instructions tell the agent to start a request before changing code and to read nodes before proposing diffs. Agents are not limited to 1-hop context; they pull more nodes with these tools as needed.
 
 ### 7.3 Discussion
+
+**Status:** Partly built. Not built: the Locked rule in free mode, touched nodes, and the setup skill.
 
 - Started with **Discuss** on the Contract tab's selection bar (the selected files, at most 20), the subgraph toolbar (§4.6), or an Intent Node's panel; or about the **whole project**, with no bound nodes, from "+ New" in the Discussions window or from the chat bubble.
 - **Discussions window.** A floating window over every tab, moved by its header and resized from its corner; its place and size are kept in the browser (`localStorage`). "Discussions" on the top bar opens or minimizes it; "—" minimizes it.
@@ -401,9 +445,13 @@ The server's instructions tell the agent to start a request before changing code
 
 ### 7.4 Async Worker
 
+**Status:** Not built.
+
 Background task with a goal and target nodes. Writes results only through `stage_diff` or by creating a new node with staged content. Never posts into a Discussion.
 
 ### 7.5 Code changes (top-down)
+
+**Status:** Partly built. Not built: the Locked rule and locked drift marking.
 
 Work in Patchbay is contract-first: a request's contract is accepted, then committed, then built. Accept never edits code. Each of the three steps is started by the user.
 
@@ -441,6 +489,8 @@ A failed check is sent back to the agent as the next turn, on the same SDK sessi
 API: `POST /api/requests/commit` with `{ "id" }` (step 1), `POST /api/builds` with `{ "request" }` (step 2; 409 while another runs or with nothing to build), `GET /api/builds`, `POST /api/builds/stop` with `{ "id" }`, and `POST /api/requests/commit-code` with `{ "id" }` (step 3; 409 without a finished build or while diffs are staged). A `builds` server event announces each change.
 
 ## 8. CLI and on-disk footprint
+
+**Status:** Partly built. Not built: `init` listing `.md` and `.csv` files to opt in, `manifests/`, and a published `bin`.
 
 - `patchbay [dir] [--port N] [--no-open]` — start the server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser, and watch `dir` (§5.1). Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes, edges, drift, stale contracts), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node), `GET /api/events` (server-sent events), `POST /api/diffs/accept` and `POST /api/diffs/revert` with `{ "ids": [...] }`, `POST /api/summaries` with `{ "target", "action": "confirm" | "override" | "regenerate", "text"? }`, and `POST /api/summaries/enabled` with `{ "enabled": boolean }`, `POST /api/requests` with `{ "title", "text"? }` (start a request and make it active), `POST /api/requests/active` with `{ "id": string | null }`, `POST /api/requests/status` with `{ "id", "status": "open" | "done" }`, and `POST /api/intent/accept` / `POST /api/intent/revert` with `{ "ids": [...] }` (staged Intent Nodes), `POST /api/diffs/link` with `{ "ids": [...], "request": string | null }` (link staged diffs to another request, or to none; the Staged panel's "Link to…" / "Move to…" on each request group), and `POST /api/intent/unaccept` with `{ "ids": [...] }` (409 when every id is refused, with the reasons). Purpose flags: `--no-summaries` and `--summary-model ID` (§3.1.2). The POST endpoints accept only `application/json` and reject a request whose `Origin` is not the server's own, so another web page cannot accept diffs.
 - `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes (authored fields empty, except `effects_declared` and `exports_declared`, seeded from the derived fields, §5.4), list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.

@@ -8,7 +8,7 @@ Patchbay is built with Patchbay running on this repo, so the user reviews every 
 npx tsx src/cli.ts request start "<short title>" --parent prd-patchbay --text "<the user's words>"
 ```
 
-One request per ask; an ask that arrives mid-task gets its own request. Run `npx tsx src/cli.ts request done <id>` when the ask is finished. The printed id can be truncated, so read the full id from `ls .topology/intent`.
+One request per ask; an ask that arrives mid-task gets its own request. Before `npx tsx src/cli.ts request done <id>`, update the `**Status:**` line of each SPEC.md section the work built or changed (SPEC §3.2 Status lines). Run `request done` when the ask is finished. The printed id can be truncated, so read the full id from `ls .topology/intent`.
 
 A drift diff links to the request that is active when the server first sees it (SPEC §3.2.1), so a request started after editing links nothing.
 

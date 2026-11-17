@@ -8,7 +8,7 @@ import { IntentCanvas } from "./IntentCanvas.tsx";
 import { IntentDiffs } from "./IntentDiffs.tsx";
 import { CommitButton } from "./StagedPanel.tsx";
 import { BuildStatus, type BuildActions } from "./BuildStatus.tsx";
-import { crossLinks, descendants, diffsUnder, nestingParents, requestColors } from "./intent-tree.ts";
+import { crossLinks, descendants, diffsUnder, nestingParents, requestColors, sectionStatus, type SectionStatus } from "./intent-tree.ts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -469,24 +469,33 @@ interface Section {
   text: string;
 }
 
-/** Split Markdown into `#`, `##` and `###` sections. Text before the first heading goes under the doc's title. */
+/** Split Markdown into `#` to `####` sections. Text before the first heading goes under the doc's title. */
 function sections(md: string, title: string): Section[] {
   const out: Section[] = [{ depth: 1, heading: title, text: "" }];
   let fence = false;
   for (const line of md.split("\n")) {
     if (/^\s*(```|~~~)/.test(line)) fence = !fence;
-    const h = !fence && line.match(/^(#{1,3})\s+(.*)$/);
+    const h = !fence && line.match(/^(#{1,4})\s+(.*)$/);
     if (h) out.push({ depth: h[1].length, heading: h[2].trim(), text: "" });
     else out[out.length - 1].text += line + "\n";
   }
   return out.filter((s, i) => i > 0 || s.text.trim()).map((s) => ({ ...s, text: s.text.trim() }));
 }
 
-/** An Intent Node that stands for an existing doc: the doc's outline, each section opened in place. */
+const STATUS_LABEL: Record<SectionStatus, string> = { built: "built", partly: "partly built", "not-built": "not built" };
+
+/**
+ * An Intent Node that stands for an existing doc: the doc's outline, each section opened in
+ * place, with each section's status line (SPEC §3.2) as a badge beside its heading.
+ */
 function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const { graph } = ctx;
   const [open, setOpen] = useState<Set<number>>(new Set());
   const parts = sections(node.body, node.title);
+  const statuses = parts.map((p) => sectionStatus(p.text));
+  const tally = (["built", "partly", "not-built"] as const)
+    .map((st) => [st, statuses.filter((x) => x?.status === st).length] as const)
+    .filter(([, n]) => n > 0);
   const kids = (ctx.children.get(node.id) ?? []).filter((c) => c.section);
   const under = (heading: string) => kids.filter((c) => sectionMatches(heading, c.section!));
   const toggle = (i: number) =>
@@ -524,6 +533,15 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
           </span>
         )}
       </div>
+      {tally.length > 0 && (
+        <div className="small doc-status-tally">
+          {tally.map(([st, n]) => (
+            <span key={st} className={`section-status is-${st}`}>
+              {n} {STATUS_LABEL[st]}
+            </span>
+          ))}
+        </div>
+      )}
       {node.purpose && <p className="intent-body">{node.purpose}</p>}
       <ol className="doc-outline">
         {parts.map((p, i) => {
@@ -539,6 +557,7 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
                   "h-auto min-h-6 w-full justify-start py-0.5 pr-1 pl-1 text-left text-[12.5px] whitespace-normal disabled:opacity-60",
                   p.depth < 3 && "font-semibold",
                   p.depth === 3 && "pl-4 font-normal",
+                  p.depth === 4 && "pl-7 font-normal",
                   open.has(i) && "text-primary",
                 )}
                 onClick={() => toggle(i)}
@@ -549,6 +568,11 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
                   {/* "11. Deviations" would parse as a numbered list and lose its number. */}
                   {p.heading.replace(/^(\d+)\.(\s)/, "$1\\.$2")}
                 </Markdown>
+                {statuses[i] && (
+                  <span className={`section-status is-${statuses[i]!.status}`} title={statuses[i]!.note || undefined}>
+                    {STATUS_LABEL[statuses[i]!.status]}
+                  </span>
+                )}
                 {here.length > 0 && (
                   <span className={`section-count${staged ? " has-staged" : ""}`}>
                     {countLine(here)}

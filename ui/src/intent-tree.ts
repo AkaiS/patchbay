@@ -105,3 +105,18 @@ export function crossLinks(
   for (const d of diffs) if (d.request) add(d.node, byId.get(d.request), "request");
   return { toIntent, toContract };
 }
+
+/** Build state of a source doc's section, from its status line (SPEC §3.2 Status lines). */
+export type SectionStatus = "built" | "partly" | "not-built";
+
+/**
+ * The status line that starts a section's text: `**Status:** Built.`, `**Status:** Partly
+ * built. Not built: …` or `**Status:** Not built.` Returns the state and the rest of the line,
+ * or null for a section without one.
+ */
+export function sectionStatus(text: string): { status: SectionStatus; note: string } | null {
+  const m = text.trimStart().match(/^\*\*Status:\*\*\s*(Built|Partly built|Not built)\.?[ \t]*([^\n]*)/i);
+  if (!m) return null;
+  const word = m[1].toLowerCase();
+  return { status: word === "built" ? "built" : word === "partly built" ? "partly" : "not-built", note: m[2].trim() };
+}

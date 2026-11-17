@@ -7,7 +7,7 @@ import { acceptEnforcedBy, activeRequest, actOnIntent, addIntent, nestingParent,
 import type { GraphPayload } from "../src/server/api.ts";
 import { actOnDiffs, createServer, listen, readGraph } from "../src/server/server.ts";
 import { detectRunner, parseRunnerJson, testResultsFile } from "../src/test-results.ts";
-import { crossLinks } from "../ui/src/intent-tree.ts";
+import { crossLinks, sectionStatus } from "../ui/src/intent-tree.ts";
 import { writeTopology } from "../src/topology/write.ts";
 import { isRelevant, refresh } from "../src/watcher.ts";
 
@@ -391,5 +391,23 @@ describe("accepted diffs on their request", () => {
     // Reverting records nothing.
     actOnDiffs(root, "revert", [staged[1].id]);
     expect(readGraph(root).intent.find((n) => n.id === id)!.acceptedDiffs).toHaveLength(1);
+  });
+});
+
+describe("sectionStatus (SPEC §3.2 Status lines)", () => {
+  it("reads the status line that starts a section", () => {
+    expect(sectionStatus("**Status:** Built.\n\nText.")).toEqual({ status: "built", note: "" });
+    expect(sectionStatus("\n**Status:** Partly built. Not built: `locked`.\nMore")).toEqual({ status: "partly", note: "Not built: `locked`." });
+    expect(sectionStatus("**Status:** Not built.")).toEqual({ status: "not-built", note: "" });
+  });
+  it("ignores a status line that is not first, and sections without one", () => {
+    expect(sectionStatus("Text.\n\n**Status:** Built.")).toBeNull();
+    expect(sectionStatus("")).toBeNull();
+  });
+  it("finds a status on every section SPEC.md marks", () => {
+    const spec = fs.readFileSync(path.join(import.meta.dirname, "../SPEC.md"), "utf8");
+    const lines = spec.split("\n").filter((l) => l.startsWith("**Status:**"));
+    expect(lines.length).toBeGreaterThan(0);
+    for (const l of lines) expect(sectionStatus(l), l).not.toBeNull();
   });
 });
