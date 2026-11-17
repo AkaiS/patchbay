@@ -530,6 +530,12 @@
     {
       "kind": "imports",
       "from": "src-discussions",
+      "to": "src-server-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-discussions",
       "to": "src-telemetry",
       "type_only": false
     },

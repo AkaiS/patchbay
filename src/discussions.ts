@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { deleteSession, query, type CanUseTool, type Options, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { changedNodes, checksFailedPrompt, CODE_TOOLS, MAX_ATTEMPTS, pathPermission, runChecks, type Builds, type Checker } from "./builds.ts";
+import { changedNodes, checksFailedPrompt, CODE_TOOLS, inside, MAX_ATTEMPTS, pathPermission, runChecks, type Builds, type Checker } from "./builds.ts";
 import { MCP_NAME, sdkMcpServer, sdkToolName } from "./mcp/server.ts";
 import { patchbayTools, type PatchbayTool } from "./mcp/tools.ts";
 import type { Discussion, DiscussionMessage } from "./server/api.ts";
@@ -9,6 +9,7 @@ import { activeRequest, appendRequestBody, readIntent, setActiveRequest, setRequ
 import { TOPOLOGY_DIR } from "./topology/write.ts";
 import { buildGoal } from "./commit.ts";
 import { traceSpan, traceTurn } from "./telemetry.ts";
+import { readGraph } from "./server/server.ts";
 
 export type { Discussion, DiscussionMessage, DiscussionState } from "./server/api.ts";
 
@@ -73,6 +74,27 @@ function toolNote(name: string, input: Record<string, unknown>): string {
   const short = name.startsWith(`mcp__${MCP_NAME}__`) ? name.slice(`mcp__${MCP_NAME}__`.length) : name;
   const arg = input.id ?? input.node_id ?? input.path ?? input.query ?? input.title ?? input.filter ?? "";
   return `${short} ${typeof arg === "string" ? arg : JSON.stringify(arg)}`.trim();
+}
+
+/** At most this many nodes bound by "Narrow to these", as for Discuss on a selection. */
+export const MAX_BOUND = 20;
+
+/**
+ * The Contract Node a tool call read (touched nodes, SPEC §7.3): `read_node` of a contract id,
+ * source path or `<source>#<function>`; `read_source` of a path; `Read` of a file. Undefined
+ * for other tools and for Intent Nodes. `bySource` maps source paths to contract ids.
+ */
+export function readTarget(root: string, name: string, input: Record<string, unknown>, bySource: Map<string, string>): string | undefined {
+  const short = name.startsWith(`mcp__${MCP_NAME}__`) ? name.slice(`mcp__${MCP_NAME}__`.length) : name;
+  const ids = new Set(bySource.values());
+  if (short === "read_node" && typeof input.id === "string") {
+    const id = input.id.split("#")[0];
+    return ids.has(id) ? id : bySource.get(id);
+  }
+  const raw = short === "read_source" ? input.path : short === "Read" ? input.file_path : undefined;
+  if (typeof raw !== "string") return undefined;
+  const rel = inside(root, raw);
+  return rel === undefined ? undefined : bySource.get(rel);
 }
 
 /**
@@ -145,8 +167,6 @@ export class Discussions {
    */
   start(nodes: string[], text: string): { id: string; done: Promise<void> } {
     if (!text.trim()) throw new Error("empty message");
-    const tools = new Map(patchbayTools(this.root).map((t) => [t.name, t]));
-    const read = tools.get("read_node")!;
     const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
     const d: Discussion = {
       id: `disc-${stamp}-${Math.random().toString(36).slice(2, 6)}`,
@@ -164,22 +184,53 @@ export class Discussions {
     this.running.set(d.id, new AbortController());
     const done = (async () => {
       // The bound nodes go in the first prompt, so the first answer needs no lookup.
-      const bound = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((e: Error) => e.message)}\n</node>`));
-      const head = nodes.length > 0 ? `Bound nodes:\n${bound.join("\n")}` : "Bound nodes: none. This discussion is about the whole project.";
+      const head = nodes.length > 0 ? `Bound nodes:\n${await this.boundText(nodes)}` : "Bound nodes: none. This discussion is about the whole project.";
       await this.turn(d.id, `${head}\n\n${text}`);
     })();
     return { id: d.id, done };
   }
 
-  /** The user's next message. Refused while a turn is running. */
+  /**
+   * The user's next message. Refused while a turn is running. After "Narrow to these" the
+   * prompt starts with `read_node` of the new bound nodes.
+   */
   say(id: string, text: string): Promise<void> {
     const d = this.need(id);
     if (!text.trim()) throw new Error("empty message");
+    const narrowed = d.narrowed === true;
     d.messages.push({ role: "user", text, at: now() });
     d.state = "running";
     delete d.error;
+    delete d.narrowed;
     this.save(d);
-    return this.turn(id, text);
+    if (!narrowed) return this.turn(id, text);
+    // Marked running now, as in `start`: reading the new bound nodes comes before the turn.
+    this.running.set(id, new AbortController());
+    return this.boundText(d.nodes).then((bound) =>
+      this.turn(id, `The developer narrowed this discussion to these nodes; it is now about them:\n${bound}\n\n${text}`),
+    );
+  }
+
+  /** `<node>` blocks with `read_node` of each node, for a prompt. */
+  private async boundText(nodes: string[]): Promise<string> {
+    const read = patchbayTools(this.root).find((t) => t.name === "read_node")!;
+    const blocks = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((e: Error) => e.message)}\n</node>`));
+    return blocks.join("\n");
+  }
+
+  /**
+   * "Narrow to these" (SPEC §7.3): bind the Discussion to these Contract Nodes, at most
+   * `MAX_BOUND`. The next turn's prompt carries their `read_node`; free mode stays as it was.
+   */
+  narrow(id: string, nodes: string[]): void {
+    const d = this.need(id);
+    const ids = new Set(readGraph(this.root).contracts.map((c) => c.id));
+    const chosen = [...new Set(nodes)];
+    if (chosen.length === 0) throw new Error("choose at least one file");
+    if (chosen.length > MAX_BOUND) throw new Error(`at most ${MAX_BOUND} files`);
+    const unknown = chosen.filter((n) => !ids.has(n));
+    if (unknown.length > 0) throw new Error(`not Contract Nodes: ${unknown.join(", ")}`);
+    this.save({ ...d, nodes: chosen, narrowed: true });
   }
 
   /**
@@ -394,6 +445,8 @@ export class Discussions {
     try {
       let result: Extract<SDKMessage, { type: "result" }> | undefined;
       let sessionId = this.get(id)!.sessionId;
+      // Source path → contract id, read on the first tool call of the turn.
+      let bySource: Map<string, string> | undefined;
       const info = { kind: "discussion" as const, id, model: this.model, free: this.get(id)!.free === true, resolving };
       for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(this.get(id)!, resolving, abort, env) }))) {
         if (abort.signal.aborted) return;
@@ -404,7 +457,15 @@ export class Discussions {
         if (m.type === "assistant") {
           for (const block of m.message.content) {
             if (block.type === "text" && block.text.trim()) update((d) => d.messages.push({ role: "assistant", text: block.text.trim(), at: now() }));
-            else if (block.type === "tool_use") update((d) => d.messages.push({ role: "tool", text: toolNote(block.name, block.input as Record<string, unknown>), at: now() }));
+            else if (block.type === "tool_use") {
+              const input = block.input as Record<string, unknown>;
+              bySource ??= new Map(readGraph(this.root).contracts.map((c) => [c.source, c.id]));
+              const touched = readTarget(this.root, block.name, input, bySource);
+              update((d) => {
+                d.messages.push({ role: "tool", text: toolNote(block.name, input), at: now() });
+                if (touched && !d.read?.includes(touched)) d.read = [...(d.read ?? []), touched].sort();
+              });
+            }
           }
         } else if (m.type === "result") result = m;
       }

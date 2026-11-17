@@ -116,9 +116,11 @@ export function subgraph(
   edges: AggregatedEdge[],
   core: string[],
   neighbors: boolean,
+  /** Files shown beside the core, faded like connected files (a Discussion's files it only read). */
+  extra: string[] = [],
 ): { members: Set<string>; edges: AggregatedEdge[] } {
   const coreSet = new Set(core);
-  const members = new Set(core);
+  const members = new Set([...core, ...extra]);
   if (neighbors) {
     for (const e of edges) {
       if (coreSet.has(e.from)) members.add(e.to);

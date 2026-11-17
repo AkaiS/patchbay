@@ -62,13 +62,13 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:70ad98cdb0efe91db1d28fd1537b4202559805d07195944aa19e0c67fd1df467"
+source_hash = "sha256:f55041cb92a99edc1a4f039a4c449e89466a84d92e36eb6ad056b889fcec1de7"
 
 [[derived.functions]]
 name = "clamp"
 exported = false
-line = 42
-end_line = 46
+line = 44
+end_line = 48
 signature = "(b: Box): Box"
 returns = "Box"
 side_effects = []
@@ -125,8 +125,8 @@ optional = false
 [[derived.functions]]
 name = "initialBox"
 exported = false
-line = 48
-end_line = 57
+line = 50
+end_line = 59
 signature = "(): Box"
 params = []
 returns = "Box"
@@ -159,8 +159,8 @@ optional = false
 [[derived.functions]]
 name = "saveBox"
 exported = false
-line = 59
-end_line = 65
+line = 61
+end_line = 67
 signature = "(b: Box): void"
 returns = "void"
 side_effects = []
@@ -197,15 +197,15 @@ optional = false
 [[derived.functions]]
 name = "DiscussionPanel"
 exported = true
-line = 73
-end_line = 195
+line = 75
+end_line = 197
 signature = "(props: DiscussionPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript", "ui/src/DiscussionPanel.tsx#clamp", "ui/src/DiscussionPanel.tsx#initialBox", "ui/src/DiscussionPanel.tsx#saveBox" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:0293f165efab78cd"
+source_hash = "sha256:89a8116e32f606c2"
 
 [[derived.functions.params]]
 name = "props"
@@ -254,7 +254,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "act"
-type = "(action: DiscussionAction, id: string, text?: string, free?: boolean) => Promise<void>"
+type = "(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: string[]) => Promise<void>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -265,6 +265,11 @@ optional = false
 [[derived.functions.params.fields]]
 name = "showIntent"
 type = "(id: string) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "showSubgraph"
+type = "(title: string, core: string[], extra: string[]) => void"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -285,8 +290,8 @@ optional = false
 [[derived.functions]]
 name = "About"
 exported = false
-line = 199
-end_line = 210
+line = 201
+end_line = 212
 signature = "({ nodes, NodeChip }: { nodes: string[]; NodeChip: Chip; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -328,8 +333,8 @@ optional = false
 [[derived.functions]]
 name = "DiscussionComposer"
 exported = true
-line = 217
-end_line = 281
+line = 219
+end_line = 283
 signature = "(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id:…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -391,8 +396,8 @@ optional = false
 [[derived.functions]]
 name = "NewDiscussion"
 exported = false
-line = 283
-end_line = 317
+line = 285
+end_line = 319
 signature = "({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }): import(\"/User…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -437,21 +442,84 @@ type = "string | null"
 optional = false
 
 [[derived.functions]]
+name = "Touched"
+exported = false
+line = 329
+end_line = 392
+signature = "({ d, graph, running, NodeChip, narrow, showSubgraph }: { d: Discussion; graph: GraphPayload; running: boolean; NodeChi…"
+returns = "React.JSX.Element | null"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/DiscussionPanel.tsx#Transcript" ]
+source_hash = "sha256:1d1955d659d9d2fb"
+
+[[derived.functions.params]]
+name = "{ d, graph, running, NodeChip, narrow, showSubgraph }"
+type = "{ d: Discussion; graph: GraphPayload; running: boolean; NodeChip: Chip; narrow(nodes: string[]): void; showSubgraph: Di…"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "d"
+type = "Discussion"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "graph"
+type = "GraphPayload"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "running"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "NodeChip"
+type = "Chip"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "narrow"
+type = "(nodes: string[]) => void"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "showSubgraph"
+type = "(title: string, core: string[], extra: string[]) => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
 name = "Transcript"
 exported = false
-line = 319
-end_line = 474
-signature = "({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; }): import(\"/Users/akaisengho…"
+line = 394
+end_line = 547
+signature = "({ d, NodeChip, act, graph, showSubgraph }: { d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; graph: G…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/keys.ts#onEnterSend" ]
+calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/DiscussionPanel.tsx#Touched", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:191556bfa4412b61"
+source_hash = "sha256:12b11c96c8e0106d"
 
 [[derived.functions.params]]
-name = "{ d, NodeChip, act }"
-type = "{ d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; }"
+name = "{ d, NodeChip, act, graph, showSubgraph }"
+type = "{ d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; graph: GraphPayload; showSubgraph: DiscussionPanelPr…"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -466,7 +534,17 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "act"
-type = "(action: DiscussionAction, id: string, text?: string, free?: boolean) => Promise<void>"
+type = "(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: string[]) => Promise<void>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "graph"
+type = "GraphPayload"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "showSubgraph"
+type = "(title: string, core: string[], extra: string[]) => void"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -504,5 +582,5 @@ kind = "interface"
 
 [[derived.state_types]]
 name = "DiscussionAction"
-values = [ "free", "finish", "say", "resolve", "clear" ]
+values = [ "free", "finish", "say", "narrow", "resolve", "clear" ]
 

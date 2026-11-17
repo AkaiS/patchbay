@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 /** `POST /api/discussions/<action>`. */
-export type DiscussionAction = "say" | "resolve" | "clear" | "finish" | "free";
+export type DiscussionAction = "say" | "resolve" | "clear" | "finish" | "free" | "narrow";
 
 export interface DiscussionPanelProps {
   graph: GraphPayload;
@@ -23,9 +23,11 @@ export interface DiscussionPanelProps {
   /** Start drafting a Discussion about the whole project. */
   newProject(): void;
   start(nodes: string[], text: string): Promise<void>;
-  act(action: DiscussionAction, id: string, text?: string, free?: boolean): Promise<void>;
+  act(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: string[]): Promise<void>;
   showContract(contractId: string): void;
   showIntent(id: string): void;
+  /** Open a subgraph on the Contract tab: `core` and `extra` are contract ids. */
+  showSubgraph(title: string, core: string[], extra: string[]): void;
 }
 
 const STATE_LABEL: Record<Discussion["state"], string> = {
@@ -180,7 +182,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
       {props.draft && !current ? (
         <NewDiscussion nodes={props.draft} NodeChip={NodeChip} start={props.start} />
       ) : current ? (
-        <Transcript d={current} NodeChip={NodeChip} act={props.act} />
+        <Transcript d={current} NodeChip={NodeChip} act={props.act} graph={graph} showSubgraph={props.showSubgraph} />
       ) : (
         <p className="muted small discussion-empty">
           Press + New to ask about the whole project, or select cards on the Contract tab, or an Intent Node, and press Discuss to
@@ -316,7 +318,86 @@ function NewDiscussion({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: 
   );
 }
 
-function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: DiscussionPanelProps["act"] }) {
+/** At most this many files bound by "Narrow to these" (`MAX_BOUND` on the server). */
+const MAX_BOUND = 20;
+
+/**
+ * Touched nodes (SPEC §7.3): the files the agent read or edited. "Show on canvas" opens a
+ * subgraph with the edited files as its core (the read ones beside them, faded); "Narrow to
+ * these" binds the Discussion to the checked files.
+ */
+function Touched({ d, graph, running, NodeChip, narrow, showSubgraph }: {
+  d: Discussion;
+  graph: GraphPayload;
+  running: boolean;
+  NodeChip: Chip;
+  narrow(nodes: string[]): void;
+  showSubgraph: DiscussionPanelProps["showSubgraph"];
+}) {
+  const bySource = new Map(graph.contracts.map((c) => [c.source, c.id]));
+  const ids = new Set(graph.contracts.map((c) => c.id));
+  const edited = [...new Set((d.edited ?? []).map((f) => bySource.get(f)).filter((x): x is string => x !== undefined))];
+  const read = (d.read ?? []).filter((n) => ids.has(n) && !edited.includes(n));
+  const all = [...edited, ...read];
+  // Unchecked files; every touched file starts checked.
+  const [unchecked, setUnchecked] = useState<Set<string>>(new Set());
+  if (all.length === 0) return null;
+  const chosen = all.filter((n) => !unchecked.has(n));
+  const toggle = (n: string) =>
+    setUnchecked((u) => {
+      const next = new Set(u);
+      if (!next.delete(n)) next.add(n);
+      return next;
+    });
+  const title = `Discussion: ${d.title}`;
+  return (
+    <div className="discussion-touched">
+      <div className="discussion-touched-head">
+        <span className="muted small grow">
+          Touches {all.length} file{all.length === 1 ? "" : "s"} · {edited.length} edited
+        </span>
+        <Button
+          variant="outline"
+          size="xs"
+          onClick={() => (edited.length > 0 ? showSubgraph(title, edited, read) : showSubgraph(title, read, []))}
+          title={edited.length > 0 ? "Open a subgraph of these files: the edited ones as its core" : "Open a subgraph of these files"}
+        >
+          Show on canvas
+        </Button>
+        <Button
+          variant="outline"
+          size="xs"
+          disabled={running || chosen.length === 0 || chosen.length > MAX_BOUND}
+          onClick={() => narrow(chosen)}
+          title={
+            chosen.length > MAX_BOUND
+              ? `Choose at most ${MAX_BOUND} files`
+              : "Bind this discussion to the checked files: the next message carries what they contain"
+          }
+        >
+          Narrow to these
+        </Button>
+      </div>
+      <div className="discussion-nodes">
+        {all.map((n) => (
+          <label key={n} className="discussion-touched-file">
+            <input type="checkbox" className="accent-primary" checked={!unchecked.has(n)} onChange={() => toggle(n)} />
+            <NodeChip id={n} />
+            {edited.includes(n) && <span className="muted small">edited</span>}
+          </label>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Transcript({ d, NodeChip, act, graph, showSubgraph }: {
+  d: Discussion;
+  NodeChip: Chip;
+  act: DiscussionPanelProps["act"];
+  graph: GraphPayload;
+  showSubgraph: DiscussionPanelProps["showSubgraph"];
+}) {
   const [text, setText] = useState("");
   const [error, setError] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
@@ -328,9 +409,9 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
   }, [d.id]);
   const running = d.state === "running" || d.state === "checking";
   const edited = d.edited ?? [];
-  const run = (action: DiscussionAction, t?: string, free?: boolean) => {
+  const run = (action: DiscussionAction, t?: string, free?: boolean, nodes?: string[]) => {
     setError(null);
-    return act(action, d.id, t, free).catch((e: Error) => setError(e.message));
+    return act(action, d.id, t, free, nodes).catch((e: Error) => setError(e.message));
   };
   const send = () => {
     if (!text.trim() || running) return;
@@ -339,7 +420,8 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
   return (
     <div className="discussion-body">
       <About nodes={d.nodes} NodeChip={NodeChip} />
-      {d.nodes.length === 0 && (
+      {d.narrowed && <div className="muted small">Narrowed: your next message carries these files.</div>}
+      {(d.nodes.length === 0 || d.free) && (
         <div className="discussion-mode">
           {d.free ? (
             <>
@@ -374,16 +456,7 @@ function Transcript({ d, NodeChip, act }: { d: Discussion; NodeChip: Chip; act: 
           )}
         </div>
       )}
-      {edited.length > 0 && (
-        <div className="discussion-nodes">
-          <span className="muted small">
-            Edited {edited.length} file{edited.length === 1 ? "" : "s"}
-          </span>
-          {edited.map((f) => (
-            <NodeChip key={f} id={f} />
-          ))}
-        </div>
-      )}
+      <Touched key={d.id} d={d} graph={graph} running={running} NodeChip={NodeChip} narrow={(nodes) => void run("narrow", undefined, undefined, nodes)} showSubgraph={showSubgraph} />
       <div className="discussion-messages">
         {d.messages.map((m, i) => (
           <div key={i} className={`discussion-msg is-${m.role}${m.role === "assistant" ? " markdown" : ""}`}>

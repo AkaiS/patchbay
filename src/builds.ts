@@ -58,7 +58,7 @@ export interface BuildsOptions {
 const now = () => new Date().toISOString();
 
 /** The repo-relative path of `p` when it is inside `root`, else undefined. */
-function inside(root: string, p: string): string | undefined {
+export function inside(root: string, p: string): string | undefined {
   const rel = path.relative(root, path.resolve(root, p));
   return rel && !rel.startsWith("..") && !path.isAbsolute(rel) ? rel : undefined;
 }

@@ -579,7 +579,7 @@ signature = "(root: string, opts?: ToolOptions): PatchbayTool[]"
 returns = "PatchbayTool[]"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "src/intent.ts#addIntent", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestStatus", "src/intent.ts#startRequest", "src/mcp/tools.ts#clip", "src/mcp/tools.ts#contractView", "src/mcp/tools.ts#findContract", "src/mcp/tools.ts#intentView", "src/mcp/tools.ts#json", "src/mcp/tools.ts#lineRange", "src/mcp/tools.ts#repoFile", "src/mcp/tools.ts#run", "src/mcp/tools.ts#str", "src/server/server.ts#readGraph", "src/test-results.ts#detectRunner", "src/test-results.ts#runTests" ]
-called_by = [ "src/builds.ts#Builds.firstPrompt", "src/builds.ts#Builds.options", "src/builds.ts#runChecks", "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.start", "src/mcp/server.ts#sdkMcpServer", "src/mcp/server.ts#serveStdio" ]
+called_by = [ "src/builds.ts#Builds.firstPrompt", "src/builds.ts#Builds.options", "src/builds.ts#runChecks", "src/discussions.ts#Discussions.boundText", "src/discussions.ts#Discussions.options", "src/mcp/server.ts#sdkMcpServer", "src/mcp/server.ts#serveStdio" ]
 source_hash = "sha256:cdcbe5df3651482c"
 
 [[derived.functions.params]]

@@ -612,6 +612,9 @@
 .discussion-state { flex: none; font-size: 10px; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted-foreground); }
 .discussion-state.is-running, .discussion-state.is-checking { color: var(--primary); border-color: var(--primary); }
 .discussion-mode { display: flex; align-items: center; gap: 6px; }
+.discussion-touched { display: flex; flex-direction: column; gap: 4px; }
+.discussion-touched-head { display: flex; align-items: center; gap: 6px; }
+.discussion-touched-file { display: inline-flex; align-items: center; gap: 4px; }
 .discussion-state.is-awaiting_review { color: var(--c-add); border-color: var(--c-add); }
 .discussion-state.is-error { color: var(--c-remove); border-color: var(--c-remove); }
 .discussion-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px 12px; }

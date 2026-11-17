@@ -132,6 +132,12 @@ export function App() {
     setContractTarget((t) => ({ id, n: (t?.n ?? 0) + 1 }));
     setLayer("contract");
   }, []);
+  /** A subgraph to open on the Contract tab: a Discussion's touched nodes (SPEC §7.3). */
+  const [subTarget, setSubTarget] = useState<SubTarget | null>(null);
+  const showSubgraph = useCallback((title: string, core: string[], extra: string[]) => {
+    setSubTarget((t) => ({ title, core, extra, n: (t?.n ?? 0) + 1 }));
+    setLayer("contract");
+  }, []);
   /** The intent focus: the Intent Node whose staged diffs the Contract canvas highlights. */
   const [intentFocus, setIntentFocus] = useState<string | null>(null);
   const [status, setStatus] = useState<WatchStatus>({ state: "connecting" });
@@ -171,8 +177,8 @@ export function App() {
         setDisc((p) => ({ ...p, open: b.id, draft: null }));
         return loadDiscussions();
       });
-  const actDiscussion = (action: DiscussionAction, id: string, text?: string, free?: boolean) =>
-    fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text, free }) })
+  const actDiscussion = (action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: string[]) =>
+    fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text, free, nodes }) })
       .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
       .then(() => {
         if (action === "clear") setDisc((p) => ({ ...p, open: null, draft: null }));
@@ -352,6 +358,7 @@ export function App() {
           active={layer === "contract"}
           showIntent={showIntent}
           target={contractTarget}
+          subTarget={subTarget}
           discuss={discuss}
           link={(ids, request) => void post("/api/diffs/link", { ids, request }).catch((e: Error) => setError(e.message))}
           commit={commitContract}
@@ -395,6 +402,7 @@ export function App() {
           act={actDiscussion}
           showContract={showContract}
           showIntent={showIntent}
+          showSubgraph={showSubgraph}
         />
       ) : (
         <DiscussionComposer
@@ -415,6 +423,9 @@ export function App() {
     </div>
   );
 }
+
+/** A subgraph opened from outside the canvas: `core` and `extra` are contract ids. */
+type SubTarget = { title: string; core: string[]; extra: string[]; n: number };
 
 /** Which folders are open, and where every visible card is. Changed together. */
 interface View {
@@ -632,6 +643,7 @@ function ContractCanvas({
   active,
   showIntent,
   target,
+  subTarget,
   discuss,
   link,
   commit,
@@ -650,6 +662,8 @@ function ContractCanvas({
   discuss: (nodes: string[]) => void;
   /** A contract to reveal when the tab is shown, from an Intent card's file link. */
   target: { id: string; n: number } | null;
+  /** A subgraph to open when the tab is shown, from a Discussion's "Show on canvas". */
+  subTarget: SubTarget | null;
   intentFocus: string | null;
   setIntentFocus: (id: string | null) => void;
   /** Whether the Contract tab is showing; the canvas stays mounted while hidden. */
@@ -820,12 +834,12 @@ function ContractCanvas({
    * one call away), laid out on their own. The whole graph keeps its layout while it shows.
    * A subgraph exists only while it is on screen: leaving it clears it (`leaveSub`).
    */
-  const [sub, setSub] = useState<{ title: string; core: string[]; neighbors: boolean } | null>(null);
+  const [sub, setSub] = useState<{ title: string; core: string[]; extra?: string[]; neighbors: boolean } | null>(null);
   const fileEdges = useMemo(() => aggregateEdges(tree, new Set(tree.dirs.keys()), calls), [tree, calls]);
   const subView = useMemo(() => {
     if (!sub) return null;
     const core = sub.core.filter((k) => tree.contracts.has(k.slice(2)));
-    const s = subgraph(fileEdges, core, sub.neighbors);
+    const s = subgraph(fileEdges, core, sub.neighbors, (sub.extra ?? []).filter((k) => tree.contracts.has(k.slice(2))));
     const members = [...s.members].sort();
     const positions = layoutLR(
       members.map((key) => ({ key, ...sizeOf(key) })),
@@ -834,8 +848,8 @@ function ContractCanvas({
     return { core: new Set(core), members: new Set(members), edges: s.edges, positions };
   }, [sub, fileEdges, tree, sizeOf]);
   const shownEdges = subView ? subView.edges : edges;
-  const openSubgraph = (title: string, core: string[]) => {
-    setSub({ title, core, neighbors: sub?.neighbors ?? true });
+  const openSubgraph = (title: string, core: string[], extra: string[] = []) => {
+    setSub({ title, core, extra, neighbors: sub?.neighbors ?? true });
     setSelected(new Set());
     setHovered(null);
     setFocus("all");
@@ -956,6 +970,14 @@ function ContractCanvas({
     () => crossLinks(graph.contracts, graph.intent, [...graph.drift.staged, ...graph.drift.broken]).toIntent,
     [graph],
   );
+  const openedSub = useRef(0);
+  useEffect(() => {
+    if (!active || !subTarget || openedSub.current === subTarget.n) return;
+    openedSub.current = subTarget.n;
+    openSubgraph(subTarget.title, subTarget.core.map(fileKey), subTarget.extra.map(fileKey));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active, subTarget?.n]);
+
   const revealedTarget = useRef(0);
   useEffect(() => {
     if (!active || !target || revealedTarget.current === target.n) return;

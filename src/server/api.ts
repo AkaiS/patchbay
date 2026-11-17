@@ -219,6 +219,10 @@ export interface Discussion {
   free?: boolean;
   /** Free mode: repo-relative files the agent edited or wrote. */
   edited?: string[];
+  /** Touched nodes (SPEC §7.3): Contract Nodes the agent read with read_node, read_source or Read. */
+  read?: string[];
+  /** Set by "Narrow to these": the next turn's prompt carries `read_node` of the new `nodes`. */
+  narrowed?: boolean;
   /**
    * Locked Contract Nodes an edit was refused on (SPEC §3.1): the Discussion shows
    * "Waiting for contract" until the request has a committed agent diff on each.
