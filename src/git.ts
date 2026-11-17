@@ -34,6 +34,24 @@ export function isGitRepo(root: string): boolean {
   return known;
 }
 
+/**
+ * Set `inGit` on each Intent Node in a git repo: true when its file has no change git has
+ * not committed (SPEC §7.5). In a repo with no commit yet, every file is uncommitted.
+ */
+export function withGitState(root: string, nodes: IntentNode[]): IntentNode[] {
+  if (!isGitRepo(root)) return nodes;
+  const dir = `${TOPOLOGY_DIR}/intent`;
+  let changed: Set<string>;
+  try {
+    const diff = git(root, ["diff", "--name-only", "--relative", "HEAD", "--", dir]);
+    const untracked = git(root, ["ls-files", "--others", "--exclude-standard", "--", dir]);
+    changed = new Set(`${diff}\n${untracked}`.split("\n").filter(Boolean));
+  } catch {
+    return nodes.map((n) => ({ ...n, inGit: false }));
+  }
+  return nodes.map((n) => ({ ...n, inGit: !changed.has(n.file) }));
+}
+
 /** The repo-relative contract file of a Contract Node, or an Intent Node's file, for `node`. */
 function nodeFile(root: string, nodes: IntentNode[], node: string): string | undefined {
   const contract = contractFile(root, node);
@@ -68,7 +86,7 @@ function commitFiles(root: string, req: IntentNode, files: string[], message: st
 }
 
 function needRequest(root: string, id: string): { nodes: IntentNode[]; req: IntentNode } {
-  const { nodes } = readIntent(root);
+  const nodes = withGitState(root, readIntent(root).nodes);
   const req = nodes.find((n) => n.id === id && n.kind === "request");
   if (!req) throw new CommitRefused(`unknown request "${id}"`, 404);
   if (!isGitRepo(root)) throw new CommitRefused("not a git repository", 409);

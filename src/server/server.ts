@@ -12,7 +12,7 @@ import type { Builds } from "../builds.ts";
 import { readTestResults } from "../test-results.ts";
 import { acceptEnforcedBy, recordAccepted, relinkOrigins, requestExists, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, TOPOLOGY_DIR } from "../topology/write.ts";
-import { commitCode, commitContract, CommitRefused, isGitRepo } from "../git.ts";
+import { commitCode, commitContract, CommitRefused, isGitRepo, withGitState } from "../git.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
 
@@ -56,7 +56,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
     drift: readDrift(root, contracts, intent.nodes),
     stale,
     summaries: readSummaries(root, contracts, worker),
-    intent: intent.nodes,
+    intent: withGitState(root, intent.nodes),
     intentErrors: intent.errors,
     activeRequest: activeRequest(root),
     testResults: readTestResults(root),

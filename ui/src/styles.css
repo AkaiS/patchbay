@@ -430,6 +430,9 @@ button.link:hover { text-decoration: underline; }
 .request-chip.is-active button { color: var(--accent); padding: 2px 6px; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .request-group { margin-bottom: 14px; }
 .request-group-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin: 0 0 6px; border-bottom: 1px solid var(--border); font-size: 12.5px; }
+/* The title takes the free width, so the buttons line up on the right. */
+.request-group-head > .grow { flex: 1; min-width: 0; }
+.request-group-head > button, .request-group-head > select { flex-shrink: 0; white-space: nowrap; }
 .request-kind { font-size: 10.5px; color: var(--accent); text-transform: uppercase; letter-spacing: 0.04em; }
 .request-active { color: var(--accent); }
 

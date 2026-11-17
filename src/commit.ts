@@ -2,7 +2,8 @@ import type { AcceptedDiff, IntentNode } from "./server/api.ts";
 
 /**
  * Commit contract (SPEC §7.5, step 1). A request's accepted diffs and the Intent Nodes
- * accepted under it are uncommitted until the request's `committed_at`. Pure, so the UI
+ * accepted under it are uncommitted until the request's `committed_at`, or until git has
+ * committed their file as it is (`inGit`). Pure, so the UI
  * uses it too; the git side is in `git.ts`.
  */
 
@@ -11,9 +12,10 @@ export function uncommitted(nodes: IntentNode[], request: string): { diffs: Acce
   const req = nodes.find((n) => n.id === request && n.kind === "request");
   if (!req) return { diffs: [], nodes: [] };
   const since = req.committedAt ?? "";
+  // A file git has committed as it is holds nothing uncommitted, e.g. a request committed by hand.
   return {
-    diffs: (req.acceptedDiffs ?? []).filter((d) => d.at > since),
-    nodes: nodes.filter((n) => n.request === request && !n.staged && n.accepted !== undefined && n.accepted > since),
+    diffs: req.inGit ? [] : (req.acceptedDiffs ?? []).filter((d) => d.at > since),
+    nodes: nodes.filter((n) => n.request === request && !n.staged && !n.inGit && n.accepted !== undefined && n.accepted > since),
   };
 }
 

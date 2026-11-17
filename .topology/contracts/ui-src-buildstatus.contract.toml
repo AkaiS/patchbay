@@ -12,26 +12,49 @@ invariants = []
 
 [effects_declared]
 [derived]
-uses = [ "src/commit.ts#buildGoal", "src/drift.ts#StagedDiff", "src/server/api.ts#Build", "src/server/api.ts#IntentNode" ]
+uses = [ "src/commit.ts#buildGoal", "src/commit.ts#buildTickets", "src/drift.ts#StagedDiff", "src/server/api.ts#Build", "src/server/api.ts#IntentNode" ]
 imports = [ "src/commit.ts", "src/drift.ts", "src/server/api.ts" ]
 external_imports = []
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:9774371083b720f9b112f0d5f8c1a4514e177b47027b998935300e92ba589875"
+source_hash = "sha256:9b69c7065bed110bac577d15e848747d3e90086848b3f2b43fad90e6980d4730"
+
+[[derived.functions]]
+name = "count"
+exported = false
+line = 13
+end_line = 13
+signature = "(n: number, word: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/BuildStatus.tsx#BuildStatus" ]
+source_hash = "sha256:340366ac91a53350"
+
+[[derived.functions.params]]
+name = "n"
+type = "number"
+optional = false
+
+[[derived.functions.params]]
+name = "word"
+type = "string"
+optional = false
 
 [[derived.functions]]
 name = "BuildStatus"
 exported = true
-line = 26
-end_line = 111
+line = 28
+end_line = 116
 signature = "({ request, intent, staged, builds, actions, }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: …"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
-calls = [ "src/commit.ts#buildGoal" ]
+calls = [ "src/commit.ts#buildGoal", "src/commit.ts#buildTickets", "ui/src/BuildStatus.tsx#count" ]
 called_by = [ "ui/src/IntentLayer.tsx#RequestCard", "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:c2a32d5da2b0bff8"
+source_hash = "sha256:3d3d8fd1effe8be1"
 
 [[derived.functions.params]]
 name = "{\n  request,\n  intent,\n  staged,\n  builds,\n  actions,\n}"

@@ -602,7 +602,7 @@ path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/git.ts#withGitState", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"

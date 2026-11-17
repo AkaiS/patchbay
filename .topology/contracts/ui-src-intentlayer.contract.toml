@@ -20,7 +20,7 @@ external_imports = [ "react", "react-markdown", "remark-gfm" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:ec664a4472ec1c58f85f6c2c564375e260643a814aa6921af1b07a45c485243d"
+source_hash = "sha256:5a84a9506e4fe85941ac89da3756ec8c46e39e41bed82b2be08d80aadb82aa74"
 
 [[derived.functions]]
 name = "countLine"
@@ -529,7 +529,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/IntentLayer.tsx#FileLink", "ui/src/StagedPanel.tsx#CommitButton" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:643045e73b23b6d9"
+source_hash = "sha256:18f8f809abcba80e"
 
 [[derived.functions.params]]
 name = "{ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }"

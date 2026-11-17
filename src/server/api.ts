@@ -168,6 +168,11 @@ export interface IntentNode {
   created?: string;
   /** Requests only: ISO time of the last Commit contract (SPEC §7.5). Diffs accepted after it are uncommitted. */
   committedAt?: string;
+  /**
+   * Set by the server in a git repo: true when the node's file has no changes git has not
+   * committed, so what it records (accepted diffs, an accept) is committed (SPEC §7.5).
+   */
+  inGit?: boolean;
   /** Requests only: ISO time the last Build finished its checks. Agent diffs accepted before it are built. */
   builtAt?: string;
 }
