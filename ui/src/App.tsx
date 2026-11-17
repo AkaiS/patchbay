@@ -262,7 +262,7 @@ export function App() {
     () => ({
       build: (request) => void post("/api/builds", { request }).then(loadBuilds).catch((e: Error) => setError(e.message)),
       stop: (id) => void post("/api/builds/stop", { id }).then(loadBuilds).catch((e: Error) => setError(e.message)),
-      commitCode: (id) => void post("/api/requests/commit-code", { id }).then(loadBuilds).catch((e: Error) => setError(e.message)),
+      commitCode: (id, files) => void post("/api/requests/commit-code", files ? { id, files } : { id }).then(loadBuilds).catch((e: Error) => setError(e.message)),
     }),
     [post, loadBuilds],
   );
@@ -692,7 +692,9 @@ function ContractCanvas({
   // Contracts: every function, every folder's module contract, and every card's content.
   const fns = useMemo(() => functionIndex(tree), [tree]);
   // Edges are function calls between files, not imports.
-  const calls = useMemo(() => callEdges(tree), [tree]);
+  // New calls (SPEC §4.4) are drawn as new edges.
+  const newCallKeys = useMemo(() => new Set((graph.newCalls ?? []).map((c) => `${c.from}->${c.to}`)), [graph.newCalls]);
+  const calls = useMemo(() => callEdges(tree, newCallKeys), [tree, newCallKeys]);
   const modules = useMemo(() => {
     const m = new Map<string, ModuleContract>();
     for (const path of tree.dirs.keys()) m.set(path, moduleContract(tree, fns, path));
@@ -1076,20 +1078,34 @@ function ContractCanvas({
     [],
   );
 
+  /**
+   * Edges lit by the selection: every edge touching a selected card on screen. Hovering a
+   * card lights that card's edges instead; when the pointer leaves, these come back.
+   */
+  const selectedEdges = useMemo(() => {
+    const onScreen = (k: string) => (subView ? subView.members.has(k) : visible.some((n) => n.key === k));
+    const keys = [...selected].filter(onScreen);
+    if (keys.length === 0) return null;
+    const lit = new Set<string>();
+    for (const k of keys) for (const e of oneHop(shownEdges, k).edges) lit.add(e);
+    return lit;
+  }, [selected, shownEdges, visible, subView]);
+
   const rfEdges = useMemo<Edge[]>(
     () =>
       shownEdges.map((e) => {
+        const spotEdges = ctx.spot?.edges ?? selectedEdges;
         // In the subgraph, calls into and out of the core files are always lit.
-        const lit = ctx.spot ? ctx.spot.edges.has(e.key) : !!subView && (subView.core.has(e.from) || subView.core.has(e.to));
+        const lit = spotEdges ? spotEdges.has(e.key) : !!subView && (subView.core.has(e.from) || subView.core.has(e.to));
         const offFocus = !!focusInfo && !(focusInfo.nodes.has(e.from) && focusInfo.nodes.has(e.to));
-        const dim = (!!ctx.spot && !lit) || offFocus;
+        const dim = (!!spotEdges && !lit) || offFocus;
         return {
           id: e.key,
           source: e.from,
           target: e.to,
           zIndex: CARD_Z - 1,
-          label: e.count > 1 ? String(e.count) : undefined,
-          className: ["edge", lit && "is-lit", dim && "is-dimmed", e.typeOnly && "is-type-only"]
+          label: [e.count > 1 && String(e.count), e.fresh > 0 && `+${e.fresh} new`].filter(Boolean).join(" · ") || undefined,
+          className: ["edge", lit && "is-lit", dim && "is-dimmed", e.typeOnly && "is-type-only", e.fresh > 0 && "is-new"]
             .filter(Boolean)
             .join(" "),
           markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14 },
@@ -1098,7 +1114,7 @@ function ContractCanvas({
       }),
     // ctx.spot is recomputed each render; key the memo on what it is derived from.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [shownEdges, hovered, visible, focusInfo, subView],
+    [shownEdges, hovered, visible, focusInfo, subView, selectedEdges],
   );
 
   // Frame focused nodes using layout positions (React Flow may not have measured them yet).
@@ -1225,7 +1241,7 @@ function ContractCanvas({
             </span>
             <span className="legend-note">
               Arrows are function calls: A → B means a function in A calls a function in B. The number is how many
-              caller → callee function pairs the arrow stands for. Hover a card to highlight its callers and callees.
+              caller → callee function pairs the arrow stands for. Hover or select a card to highlight its callers and callees.
             </span>
           </Panel>
           <Panel position="top-left" className="toolbar">
@@ -1356,6 +1372,7 @@ function ContractCanvas({
         {drawer?.kind === "staged" && (
           <StagedPanel
             drift={graph.drift}
+            newCalls={graph.newCalls ?? []}
             contracts={tree.contracts}
             accept={(ids) => act("accept", ids)}
             revert={(ids) => act("revert", ids)}

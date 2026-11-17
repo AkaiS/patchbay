@@ -92,6 +92,16 @@
       "source": "src/modules.ts"
     },
     {
+      "id": "src-new-calls",
+      "layer": "contract",
+      "source": "src/new-calls.ts"
+    },
+    {
+      "id": "src-outside",
+      "layer": "contract",
+      "source": "src/outside.ts"
+    },
+    {
       "id": "src-program",
       "layer": "contract",
       "source": "src/program.ts"
@@ -417,6 +427,12 @@
       "kind": "imports",
       "from": "src-cli",
       "to": "src-mcp-server",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-cli",
+      "to": "src-outside",
       "type_only": false
     },
     {
@@ -763,6 +779,54 @@
     },
     {
       "kind": "imports",
+      "from": "src-new-calls",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-new-calls",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-new-calls",
+      "to": "src-types",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-outside",
+      "to": "src-builds",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-outside",
+      "to": "src-intent",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-outside",
+      "to": "src-server-api",
+      "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-outside",
+      "to": "src-topology-write",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-outside",
+      "to": "src-watcher",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
       "from": "src-program",
       "to": "src-workspace",
       "type_only": false
@@ -819,6 +883,18 @@
       "kind": "imports",
       "from": "src-server-server",
       "to": "src-intent",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-new-calls",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-server-server",
+      "to": "src-outside",
       "type_only": false
     },
     {
