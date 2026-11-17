@@ -1,6 +1,6 @@
 import { commitReady, needsBuild, uncommitted } from "../../src/commit.ts";
 import type { Drift, StagedDiff } from "../../src/drift.ts";
-import type { Build, ContractDoc, IntentNode } from "../../src/server/api.ts";
+import type { Build, ContractDoc, IntentNode, NewCall } from "../../src/server/api.ts";
 import { BuildStatus, type BuildActions } from "./BuildStatus.tsx";
 import { useCanvas } from "./canvas-context.ts";
 import { diffLabel, diffTitle, RequestDot } from "./cards.tsx";
@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
 
 export interface StagedPanelProps {
   drift: Drift;
+  /** Calls the code has that the committed contract files do not (SPEC §4.4). */
+  newCalls: NewCall[];
   contracts: Map<string, ContractDoc>;
   accept(ids: string[]): void;
   revert(ids: string[]): void;
@@ -56,6 +58,51 @@ export function CommitButton({ request, intent, staged, builds, commit }: { requ
     >
       {ready ? "Commit contract" : "Commit now"}
     </Button>
+  );
+}
+
+/** "New calls" (SPEC §4.4): one row per file pair, its new function pairs under it, and Show. */
+function NewCalls({ calls, props }: { calls: NewCall[]; props: StagedPanelProps }) {
+  if (calls.length === 0) return null;
+  const fileOf = (id: string) => id.slice(0, id.lastIndexOf("#"));
+  const nameOf = (id: string) => id.slice(id.lastIndexOf("#") + 1);
+  const idBySource = new Map([...props.contracts.values()].map((c) => [c.source, c.id]));
+  const pairs = new Map<string, NewCall[]>();
+  for (const c of calls) {
+    const key = `${fileOf(c.from)} → ${fileOf(c.to)}`;
+    pairs.set(key, [...(pairs.get(key) ?? []), c]);
+  }
+  return (
+    <section className="request-group new-calls" aria-label="New calls">
+      <div className="request-group-head">
+        <span className="grow">
+          <strong>New calls</strong> <span className="muted">· {calls.length}</span>
+        </span>
+      </div>
+      <p className="muted small">Calls between files that the committed contract files do not have. The canvas draws their edges green and dashed until the contracts are committed.</p>
+      {[...pairs].sort(([a], [b]) => a.localeCompare(b)).map(([key, list]) => {
+        const caller = idBySource.get(fileOf(list[0].from));
+        return (
+          <div key={key} className="staged-group">
+            <div className="staged-group-head">
+              <code className="grow">{key}</code>
+              {caller && (
+                <Button variant="outline" size="sm" onClick={() => props.reveal(caller)} title="Open the folders down to the calling file's card, select it and frame it">
+                  Show
+                </Button>
+              )}
+            </div>
+            <div className="diffs">
+              {list.map((c) => (
+                <div key={`${c.from}->${c.to}`} className="diff-line is-add" title={`${c.from} → ${c.to}`}>
+                  <span className="diff-sign is-add">+</span> <code>{nameOf(c.from)}</code> calls <code>{nameOf(c.to)}</code>
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </section>
   );
 }
 
@@ -314,6 +361,7 @@ export function StagedPanel(props: StagedPanelProps) {
           effects each exported function may have) or <code>exports_declared</code>. Accept writes the change into the contract. Revert keeps the contract; if the code
           then breaks it, the line stays as ✕ until the code changes back or you accept it. New Intent Nodes are staged too: Accept keeps the file, Revert deletes it.
         </p>
+        <NewCalls calls={props.newCalls} props={props} />
         {all.length === 0 && proposed.length === 0 && <p className="muted">No drift: every contract matches its code.</p>}
         {keys.map((key) => {
           const staged = props.drift.staged.filter((d) => keyOf(d) === key);

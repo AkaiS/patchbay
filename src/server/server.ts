@@ -13,6 +13,8 @@ import { readTestResults } from "../test-results.ts";
 import { acceptEnforcedBy, recordAccepted, relinkOrigins, requestExists, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
 import { acceptDiffs, setLocked, TOPOLOGY_DIR } from "../topology/write.ts";
 import { commitCode, commitContract, CommitRefused, isGitRepo, withGitState } from "../git.ts";
+import { finishRequest } from "../outside.ts";
+import { readNewCalls } from "../new-calls.ts";
 import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
 
@@ -54,6 +56,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
     contracts,
     edges: graph.edges,
     drift: readDrift(root, contracts, intent.nodes),
+    newCalls: readNewCalls(root, contracts),
     stale,
     summaries: readSummaries(root, contracts, worker),
     intent: withGitState(root, intent.nodes),
@@ -373,13 +376,18 @@ export function createServer(opts: ServerOptions): http.Server {
       }
       if (url.pathname === "/api/requests/commit-code" && builds) {
         return postJson(req, res, (body) => {
-          const { id } = (body ?? {}) as { id?: unknown };
-          if (typeof id !== "string") return json(res, 400, { error: "expected { id: string }" });
+          const { id, files } = (body ?? {}) as { id?: unknown; files?: unknown };
+          if (typeof id !== "string") return json(res, 400, { error: "expected { id: string, files?: string[] }" });
+          if (files !== undefined && (!Array.isArray(files) || !files.every((f) => typeof f === "string"))) return json(res, 400, { error: "expected { id: string, files?: string[] }" });
           const build = builds.list().find((b) => b.request === id && b.state === "done");
           if (!build) return json(res, 409, { error: "no finished build for this request" });
           if (readGraph(root).drift.staged.some((d) => d.request === id)) return json(res, 409, { error: "accept or revert this request's staged diffs first" });
+          const chosen = (files as string[] | undefined) ?? build.edited;
+          const unknown = chosen.filter((f) => !build.edited.includes(f));
+          if (unknown.length > 0) return json(res, 400, { error: `not edited by the build: ${unknown.join(", ")}` });
+          if (chosen.length === 0) return json(res, 400, { error: "choose at least one file" });
           try {
-            const done = commitCode(root, id, build.edited);
+            const done = commitCode(root, id, chosen);
             void builds.remove(build.id);
             opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
             json(res, 200, done);
@@ -387,6 +395,22 @@ export function createServer(opts: ServerOptions): http.Server {
             if (err instanceof CommitRefused) return json(res, err.status, { error: err.message });
             throw err;
           }
+        });
+      }
+
+      if (url.pathname === "/api/requests/done" && builds) {
+        return postJson(req, res, (body) => {
+          const { id } = (body ?? {}) as { id?: unknown };
+          if (typeof id !== "string") return json(res, 400, { error: "expected { id: string }" });
+          if (!requestExists(root, id)) return json(res, 404, { error: "unknown request" });
+          finishRequest(root, id, builds).then(
+            (done) => {
+              opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+              if (done.state === "failed") return json(res, 422, { error: "checks failed", checks: done.checks });
+              json(res, 200, done);
+            },
+            (err: Error) => json(res, 500, { error: err.message }),
+          );
         });
       }
 

@@ -230,8 +230,9 @@ export function functionStatus(contract: ModuleContract, ref: FunctionRef): Func
 /**
  * File-level call edges: one edge per (caller function, callee function) pair whose
  * functions are in different files. `aggregateEdges` then counts pairs per visible edge.
+ * `newCalls` holds `<caller id>-><callee id>` of new calls (SPEC §4.4); their edges get `new`.
  */
-export function callEdges(tree: Tree): GraphEdge[] {
+export function callEdges(tree: Tree, newCalls: Set<string> = new Set()): GraphEdge[] {
   const idBySource = new Map([...tree.contracts.values()].map((c) => [c.source, c.id]));
   const out: GraphEdge[] = [];
   for (const c of tree.contracts.values()) {
@@ -240,7 +241,8 @@ export function callEdges(tree: Tree): GraphEdge[] {
         const [file] = splitId(callee);
         const to = idBySource.get(file);
         if (!to || file === c.source) continue;
-        out.push({ kind: "calls", from: c.id, to, type_only: false });
+        const fresh = newCalls.has(`${c.source}#${fn.name}->${callee}`);
+        out.push({ kind: "calls", from: c.id, to, type_only: false, ...(fresh ? { new: true } : {}) });
       }
     }
   }

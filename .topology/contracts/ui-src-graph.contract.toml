@@ -57,8 +57,8 @@ imports = [ "src/modules.ts", "src/server/api.ts" ]
 external_imports = []
 side_effects = []
 state_types = []
-tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
-source_hash = "sha256:3a3b0e8c3c73ad7cd91b01858694bdb55ef76a99e8ced87aa365cc95dd0d0f4c"
+tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the new calls on the aggregated edge (SPEC §4.4)", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
+source_hash = "sha256:565e876b3d80b2afc5a7c20b5bda2fed716d2512c288b3051b1c7650257d0c5c"
 
 [[derived.functions]]
 name = "fileKey"
@@ -218,15 +218,15 @@ optional = true
 [[derived.functions]]
 name = "aggregateEdges"
 exported = true
-line = 78
-end_line = 94
+line = 80
+end_line = 97
 signature = "(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[]"
 returns = "AggregatedEdge[]"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#representative" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:d1c525637e23e2a1"
+source_hash = "sha256:9f6a3851e7c05362"
 
 [[derived.functions.params]]
 name = "tree"
@@ -261,8 +261,8 @@ optional = false
 [[derived.functions]]
 name = "oneHop"
 exported = true
-line = 97
-end_line = 108
+line = 100
+end_line = 111
 signature = "(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string>; }"
 returns = "{ nodes: Set<string>; edges: Set<string>; }"
 side_effects = []
@@ -294,8 +294,8 @@ optional = false
 [[derived.functions]]
 name = "subgraph"
 exported = true
-line = 115
-end_line = 131
+line = 118
+end_line = 134
 signature = "(edges: AggregatedEdge[], core: string[], neighbors: boolean, extra?: string[]): { members: Set<string>; edges: Aggrega…"
 returns = "{ members: Set<string>; edges: AggregatedEdge[]; }"
 side_effects = []

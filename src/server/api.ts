@@ -81,6 +81,14 @@ export interface GraphEdge {
   from: string;
   to: string;
   type_only: boolean;
+  /** For a call edge: its function pair is a new call (SPEC §4.4). */
+  new?: boolean;
+}
+
+/** A call not yet committed (SPEC §4.4, new calls): function ids `<source path>#<name>`, in different files. */
+export interface NewCall {
+  from: string;
+  to: string;
 }
 
 /** Response of `GET /api/graph`. */
@@ -91,6 +99,8 @@ export interface GraphPayload {
   edges: GraphEdge[];
   /** Drift between authored and derived fields. */
   drift: Drift;
+  /** Call pairs the code has that the committed contract files do not (SPEC §4.4). Empty outside git. */
+  newCalls: NewCall[];
   /** Sources of contract files whose source file no longer exists. Not in `contracts`. */
   stale: string[];
   summaries: SummaryState;
@@ -260,8 +270,8 @@ export interface BuildCheck {
 export interface Build {
   id: string;
   request: string;
-  /** Set when a free-mode Discussion's Finish recorded the work (SPEC §7.3). */
-  source?: "discussion";
+  /** Set when a free-mode Discussion's Finish (SPEC §7.3) or `patchbay request done` on outside edits (§3.2.1) recorded the work. */
+  source?: "discussion" | "outside";
   state: BuildState;
   error?: string;
   /** The committed agent diffs this build makes the code match. */

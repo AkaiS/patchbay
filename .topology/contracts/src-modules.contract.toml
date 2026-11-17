@@ -7,7 +7,7 @@ id = "src-modules"
 source = "src/modules.ts"
 title = ""
 intent = []
-exports_declared = [ "buildTree(contracts: ContractDoc[]): Tree", "callEdges(tree: Tree): GraphEdge[]", "const ROOT: \"\"", "dirStats(tree: Tree, path: string): DirStats", "filesUnder(tree: Tree, path: string): string[]", "functionIndex(tree: Tree): Map<string, FunctionRef>", "functionStatus(contract: ModuleContract, ref: FunctionRef): FunctionStatus", "interface Dir", "interface DirStats", "interface FunctionRef", "interface InterfaceEntry", "interface ModuleContract", "interface Tree", "moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract", "splitId(id: string): [file: string, name: string]", "summarizedModules(tree: Tree): string[]", "type FunctionStatus" ]
+exports_declared = [ "buildTree(contracts: ContractDoc[]): Tree", "callEdges(tree: Tree, newCalls?: Set<string>): GraphEdge[]", "const ROOT: \"\"", "dirStats(tree: Tree, path: string): DirStats", "filesUnder(tree: Tree, path: string): string[]", "functionIndex(tree: Tree): Map<string, FunctionRef>", "functionStatus(contract: ModuleContract, ref: FunctionRef): FunctionStatus", "interface Dir", "interface DirStats", "interface FunctionRef", "interface InterfaceEntry", "interface ModuleContract", "interface Tree", "moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract", "splitId(id: string): [file: string, name: string]", "summarizedModules(tree: Tree): string[]", "type FunctionStatus" ]
 invariants = []
 
 [effects_declared]
@@ -71,8 +71,8 @@ uses = [ "src/server/api.ts#ContractDoc", "src/server/api.ts#GraphEdge", "src/ty
 imports = [ "src/server/api.ts", "src/types.ts" ]
 external_imports = []
 side_effects = []
-tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
-source_hash = "sha256:7330fb02c3b44adca2e7e91c3a7f435bc7eefc5f0e0e37655d675b2916736fd2"
+tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the new calls on the aggregated edge (SPEC §4.4)", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
+source_hash = "sha256:d62f985407c2a4fc5db5ea7bcea1ecac8327ac289498ed319f97f18b6f14795b"
 
 [[derived.functions]]
 name = "buildTree"
@@ -529,15 +529,15 @@ optional = false
 [[derived.functions]]
 name = "callEdges"
 exported = true
-line = 234
-end_line = 248
-signature = "(tree: Tree): GraphEdge[]"
+line = 235
+end_line = 250
+signature = "(tree: Tree, newCalls?: Set<string>): GraphEdge[]"
 returns = "GraphEdge[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#splitId" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:dc73e9dbc6b46fc0"
+source_hash = "sha256:3f3663444b6b798d"
 
 [[derived.functions.params]]
 name = "tree"
@@ -558,6 +558,11 @@ optional = false
 name = "contracts"
 type = "Map<string, ContractDoc>"
 optional = false
+
+[[derived.functions.params]]
+name = "newCalls"
+type = "Set<string>"
+optional = true
 
 [[derived.exports]]
 name = "buildTree"
@@ -602,7 +607,7 @@ signature = "(contract: ModuleContract, ref: FunctionRef): FunctionStatus"
 [[derived.exports]]
 name = "callEdges"
 kind = "function"
-signature = "(tree: Tree): GraphEdge[]"
+signature = "(tree: Tree, newCalls?: Set<string>): GraphEdge[]"
 
 [[derived.exports]]
 name = "Dir"

@@ -1,0 +1,239 @@
+# Patchbay Contract Node.
+# Authored fields (above [summaries]) change only through accepted staged diffs.
+# [summaries] are purposes written by a model; edit them in the canvas to override.
+# [derived] is rewritten by the extractor on every run; do not edit it.
+
+id = "src-new-calls"
+source = "src/new-calls.ts"
+title = ""
+intent = []
+exports_declared = [ "callPairs(c: CallSource): NewCall[]", "committedContracts(root: string): Map<string, CallSource | null>", "interface CallSource", "newCalls(current: (CallSource & { contract_file: string; })[], committed: Map<string, CallSource | null>): NewCall[]", "readNewCalls(root: string, contracts: ContractDoc[]): NewCall[]" ]
+invariants = []
+
+[effects_declared]
+committedContracts = [ "process_spawn" ]
+readNewCalls = [ "process_spawn" ]
+
+[derived]
+uses = [ "src/server/api.ts#ContractDoc", "src/server/api.ts#NewCall", "src/topology/write.ts#TOPOLOGY_DIR", "src/types.ts#FunctionContract" ]
+imports = [ "src/server/api.ts", "src/topology/write.ts", "src/types.ts" ]
+external_imports = [ "node:child_process", "smol-toml" ]
+side_effects = [ "process_spawn" ]
+state_types = []
+tests = [ "test/new-calls.test.ts > new calls from git > finds none outside a git repo", "test/new-calls.test.ts > new calls from git > marks a call added after the last commit, until the contract files are committed", "test/new-calls.test.ts > newCalls > counts a renamed caller's pairs as new", "test/new-calls.test.ts > newCalls > lists cross-file call pairs the committed copy does not have", "test/new-calls.test.ts > newCalls > treats every pair of a contract file missing from HEAD as new, and an unchanged file as having none" ]
+source_hash = "sha256:8f85a75fae87b2fd44f47bbfd8d96e57a836753d09aad3917655a7824dc29aff"
+
+[[derived.functions]]
+name = "pairKey"
+exported = false
+line = 15
+end_line = 15
+signature = "(c: NewCall): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/new-calls.ts#newCalls" ]
+source_hash = "sha256:87963d3a59f9ba8d"
+
+[[derived.functions.params]]
+name = "c"
+type = "NewCall"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "from"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "to"
+type = "string"
+optional = false
+
+[[derived.functions]]
+name = "callPairs"
+exported = true
+line = 18
+end_line = 27
+signature = "(c: CallSource): NewCall[]"
+returns = "NewCall[]"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/new-calls.ts#newCalls" ]
+source_hash = "sha256:121a9fb7f325c638"
+
+[[derived.functions.params]]
+name = "c"
+type = "CallSource"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "derived"
+type = "{ functions: Pick<FunctionContract, \"name\" | \"calls\">[]; }"
+optional = false
+
+[[derived.functions]]
+name = "newCalls"
+exported = true
+line = 35
+end_line = 50
+signature = "(current: (CallSource & { contract_file: string; })[], committed: Map<string, CallSource | null>): NewCall[]"
+returns = "NewCall[]"
+side_effects = []
+effect_paths = []
+calls = [ "src/new-calls.ts#callPairs", "src/new-calls.ts#pairKey" ]
+called_by = [ "src/new-calls.ts#readNewCalls" ]
+source_hash = "sha256:c0f078550c7f8946"
+
+[[derived.functions.params]]
+name = "current"
+type = "(CallSource & { contract_file: string; })[]"
+optional = false
+
+[[derived.functions.params]]
+name = "committed"
+type = "Map<string, CallSource | null>"
+optional = false
+
+[[derived.functions]]
+name = "git"
+exported = false
+line = 52
+end_line = 52
+signature = "(root: string, args: string[]): string"
+returns = "string"
+side_effects = [ "process_spawn" ]
+calls = []
+called_by = [ "src/new-calls.ts#committedContracts", "src/new-calls.ts#readAt" ]
+source_hash = "sha256:7483d02d9a5aed08"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "args"
+type = "string[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/new-calls.ts#git", "execFileSync() at src/new-calls.ts:52" ]
+
+[[derived.functions]]
+name = "committedContracts"
+exported = true
+line = 61
+end_line = 92
+signature = "(root: string): Map<string, CallSource | null>"
+returns = "Map<string, CallSource | null>"
+side_effects = [ "process_spawn" ]
+calls = [ "src/new-calls.ts#git", "src/new-calls.ts#readAt" ]
+called_by = [ "src/new-calls.ts#readNewCalls" ]
+source_hash = "sha256:9241a2404c0d3373"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/new-calls.ts#committedContracts", "src/new-calls.ts#git", "execFileSync() at src/new-calls.ts:52" ]
+
+[[derived.functions]]
+name = "readAt"
+exported = false
+line = 94
+end_line = 104
+signature = "(root: string, spec: string): CallSource | null"
+returns = "CallSource | null"
+side_effects = [ "process_spawn" ]
+calls = [ "src/new-calls.ts#git" ]
+called_by = [ "src/new-calls.ts#committedContracts" ]
+source_hash = "sha256:481f4aef202fb17a"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "spec"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/new-calls.ts#readAt", "src/new-calls.ts#git", "execFileSync() at src/new-calls.ts:52" ]
+
+[[derived.functions.return_fields]]
+name = "source"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "derived"
+type = "{ functions: Pick<FunctionContract, \"name\" | \"calls\">[]; }"
+optional = false
+
+[[derived.functions]]
+name = "readNewCalls"
+exported = true
+line = 107
+end_line = 110
+signature = "(root: string, contracts: ContractDoc[]): NewCall[]"
+returns = "NewCall[]"
+side_effects = [ "process_spawn" ]
+calls = [ "src/new-calls.ts#committedContracts", "src/new-calls.ts#newCalls" ]
+called_by = [ "src/server/server.ts#readGraph" ]
+source_hash = "sha256:f1ab8033223bdc5d"
+
+[[derived.functions.params]]
+name = "root"
+type = "string"
+optional = false
+
+[[derived.functions.params]]
+name = "contracts"
+type = "ContractDoc[]"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "process_spawn"
+path = [ "src/new-calls.ts#readNewCalls", "src/new-calls.ts#committedContracts", "src/new-calls.ts#git", "execFileSync() at src/new-calls.ts:52" ]
+
+[[derived.exports]]
+name = "callPairs"
+kind = "function"
+signature = "(c: CallSource): NewCall[]"
+
+[[derived.exports]]
+name = "newCalls"
+kind = "function"
+signature = "(current: (CallSource & { contract_file: string; })[], committed: Map<string, CallSource | null>): NewCall[]"
+
+[[derived.exports]]
+name = "committedContracts"
+kind = "function"
+signature = "(root: string): Map<string, CallSource | null>"
+side_effects = [ "process_spawn" ]
+
+[[derived.exports]]
+name = "readNewCalls"
+kind = "function"
+signature = "(root: string, contracts: ContractDoc[]): NewCall[]"
+side_effects = [ "process_spawn" ]
+
+[[derived.exports]]
+name = "CallSource"
+kind = "interface"
+

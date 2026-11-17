@@ -86,7 +86,7 @@ describe("collapse", () => {
   it("merges edges between collapsed nodes, counts them, and drops edges inside one node", () => {
     const expanded = new Set(["", "packages"]);
     expect(aggregateEdges(tree, expanded, edges)).toEqual([
-      { key: "d:packages/cli/src->d:packages/git/src", from: "d:packages/cli/src", to: "d:packages/git/src", count: 3, typeOnly: false },
+      { key: "d:packages/cli/src->d:packages/git/src", from: "d:packages/cli/src", to: "d:packages/git/src", count: 3, typeOnly: false, fresh: 0 },
     ]);
   });
 
@@ -176,10 +176,20 @@ describe("callEdges", () => {
     const [edge] = aggregateEdges(tree, new Set(["", "packages", "packages/cli/src", "packages/git/src"]), callEdges(tree));
     expect(edge.count).toBe(3);
   });
+
+  it("counts the new calls on the aggregated edge (SPEC §4.4)", () => {
+    const pairs = callEdges(tree).length;
+    const [first] = [...tree.contracts.values()].flatMap((c) => c.derived.functions.flatMap((fn) => fn.calls.filter((to) => !to.startsWith(c.source + "#")).map((to) => `${c.source}#${fn.name}->${to}`)));
+    const marked = callEdges(tree, new Set([first]));
+    expect(marked.filter((e) => e.new)).toHaveLength(1);
+    expect(marked).toHaveLength(pairs);
+    const [edge] = aggregateEdges(tree, new Set(["", "packages", "packages/cli/src", "packages/git/src"]), marked);
+    expect(edge.fresh).toBe(1);
+  });
 });
 
 describe("subgraph", () => {
-  const e = (from: string, to: string): AggregatedEdge => ({ key: `${from}->${to}`, from, to, count: 1, typeOnly: false });
+  const e = (from: string, to: string): AggregatedEdge => ({ key: `${from}->${to}`, from, to, count: 1, typeOnly: false, fresh: 0 });
   // a → b → c → d, and e → b
   const edges = [e("a", "b"), e("b", "c"), e("c", "d"), e("e", "b")];
 

@@ -1,0 +1,110 @@
+import { execFileSync } from "node:child_process";
+import { parse as parseToml } from "smol-toml";
+import type { ContractDoc, NewCall } from "./server/api.ts";
+import { TOPOLOGY_DIR } from "./topology/write.ts";
+import type { FunctionContract } from "./types.ts";
+
+// New calls (SPEC §4.4): call pairs the code has that the committed contract files do not.
+
+/** The part of a contract new calls are worked out from. */
+export interface CallSource {
+  source: string;
+  derived: { functions: Pick<FunctionContract, "name" | "calls">[] };
+}
+
+const pairKey = (c: NewCall) => `${c.from}->${c.to}`;
+
+/** Every (caller, callee) function pair of one contract whose callee is in another file. */
+export function callPairs(c: CallSource): NewCall[] {
+  const out: NewCall[] = [];
+  for (const fn of c.derived.functions) {
+    for (const to of fn.calls) {
+      if (to.slice(0, to.lastIndexOf("#")) === c.source) continue;
+      out.push({ from: `${c.source}#${fn.name}`, to });
+    }
+  }
+  return out;
+}
+
+/**
+ * Call pairs in `current` that the committed copies do not have. `committed` holds an entry
+ * only for contract files that differ from `HEAD`, keyed by `contract_file`: the `HEAD`
+ * copy, or null when the file is not in `HEAD` (every pair of it is new). A contract file
+ * with no entry is unchanged, so none of its pairs are new.
+ */
+export function newCalls(current: (CallSource & { contract_file: string })[], committed: Map<string, CallSource | null>): NewCall[] {
+  const out: NewCall[] = [];
+  for (const c of current) {
+    if (!committed.has(c.contract_file)) continue;
+    const base = committed.get(c.contract_file);
+    const old = new Set(base ? callPairs(base).map(pairKey) : []);
+    const seen = new Set<string>();
+    for (const p of callPairs(c)) {
+      const k = pairKey(p);
+      if (old.has(k) || seen.has(k)) continue;
+      seen.add(k);
+      out.push(p);
+    }
+  }
+  return out;
+}
+
+const git = (root: string, args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
+
+/** `HEAD` copies parsed so far, by `<HEAD sha>:<path>`; a committed file never changes. */
+const headCache = new Map<string, CallSource | null>();
+
+/**
+ * The `HEAD` copy of every contract file that differs from `HEAD` (see `newCalls`). Empty
+ * outside a git repo, or when git fails, so nothing counts as new.
+ */
+export function committedContracts(root: string): Map<string, CallSource | null> {
+  const out = new Map<string, CallSource | null>();
+  const dir = `${TOPOLOGY_DIR}/contracts`;
+  let head: string | null;
+  try {
+    git(root, ["rev-parse", "--is-inside-work-tree"]);
+  } catch {
+    return out;
+  }
+  try {
+    head = git(root, ["rev-parse", "--verify", "-q", "HEAD"]).trim();
+  } catch {
+    head = null; // No commit yet: every contract file is new.
+  }
+  try {
+    const changed = head ? git(root, ["diff", "--name-only", "--relative", "HEAD", "--", dir]) : "";
+    const untracked = git(root, ["ls-files", "--others", "--exclude-standard", "--", dir]);
+    const tracked = head ? "" : git(root, ["ls-files", "--", dir]);
+    for (const file of `${changed}\n${untracked}\n${tracked}`.split("\n").filter(Boolean)) {
+      if (!head) {
+        out.set(file, null);
+        continue;
+      }
+      const key = `${head}:./${file}`;
+      if (!headCache.has(key)) headCache.set(key, readAt(root, key));
+      out.set(file, headCache.get(key)!);
+    }
+  } catch {
+    return new Map();
+  }
+  return out;
+}
+
+function readAt(root: string, spec: string): CallSource | null {
+  let text: string;
+  try {
+    text = git(root, ["show", spec]);
+  } catch {
+    return null; // Not in HEAD.
+  }
+  const doc = parseToml(text) as unknown as Partial<ContractDoc>;
+  if (typeof doc.source !== "string" || !doc.derived) return null;
+  return { source: doc.source, derived: { functions: doc.derived.functions ?? [] } };
+}
+
+/** New calls for the contracts `GET /api/graph` returns. */
+export function readNewCalls(root: string, contracts: ContractDoc[]): NewCall[] {
+  const committed = committedContracts(root);
+  return committed.size === 0 ? [] : newCalls(contracts, committed);
+}

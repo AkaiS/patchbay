@@ -72,6 +72,8 @@ export interface AggregatedEdge {
   count: number;
   /** True when every underlying import is type-only. */
   typeOnly: boolean;
+  /** How many of the `count` pairs are new calls (SPEC §4.4). */
+  fresh: number;
 }
 
 /** Map file-level import edges onto visible nodes, merging duplicates and dropping self-loops. */
@@ -86,8 +88,9 @@ export function aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEd
     if (agg) {
       agg.count++;
       agg.typeOnly &&= e.type_only;
+      if (e.new) agg.fresh++;
     } else {
-      out.set(key, { key, from, to, count: 1, typeOnly: e.type_only });
+      out.set(key, { key, from, to, count: 1, typeOnly: e.type_only, fresh: e.new ? 1 : 0 });
     }
   }
   return [...out.values()];

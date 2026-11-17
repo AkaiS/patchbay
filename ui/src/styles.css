@@ -159,6 +159,9 @@
 .build-row { display: flex; align-items: center; gap: 6px; }
 .build-row .grow { flex: 1; min-width: 0; }
 .build-error { margin-top: 4px; color: var(--warn); white-space: pre-wrap; }
+.build-files { display: flex; flex-direction: column; gap: 2px; margin-top: 4px; }
+.build-file { display: flex; align-items: center; gap: 6px; font-size: 12px; cursor: pointer; }
+.build-file input { margin: 0; }
 .build-log summary { cursor: pointer; color: var(--muted-foreground); margin-top: 4px; }
 .build-checks, .build-messages { margin: 4px 0 0; padding-left: 18px; max-height: 240px; overflow: auto; }
 .build-checks .is-failed { color: var(--warn); }
@@ -194,6 +197,9 @@
 .react-flow__edge-path { stroke: var(--edge); }
 .edge.is-type-only .react-flow__edge-path { stroke-dasharray: 4 4; }
 .edge.is-lit .react-flow__edge-path { stroke: var(--primary); }
+/* New calls (SPEC §4.4): green and dashed until the contract files are committed. After is-lit, so a lit new edge stays green. */
+.edge.is-new .react-flow__edge-path { stroke: var(--c-add); stroke-dasharray: 6 4; }
+.edge.is-new .react-flow__edge-text { fill: var(--c-add); font-weight: 600; }
 .edge.is-dimmed { opacity: 0.08; }
 .react-flow__edge-textbg { fill: var(--bg); }
 .react-flow__edge-text { fill: var(--muted-foreground); font-size: 11px; }
