@@ -131,7 +131,7 @@ path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "sr
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/git.ts#withGitState", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -164,7 +164,7 @@ path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/git.ts#withGitState", "src/git.ts#isGitRepo", "src/git.ts#git", "execFileSync(\"git\", args, { cwd: root, e() at src/git.ts:19" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"

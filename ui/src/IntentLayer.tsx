@@ -453,7 +453,7 @@ function RequestCard({ node, diffs, graph, setActive, setStatus, showContract, c
               Make active
             </Button>
           ))}
-        {graph.git && <CommitButton request={node.id} intent={graph.intent} staged={graph.drift.staged} commit={commit} />}
+        {graph.git && <CommitButton request={node.id} intent={graph.intent} staged={graph.drift.staged} builds={builds} commit={commit} />}
         <Button variant="outline" size="sm" onClick={() => void setStatus(node.id, node.status === "done" ? "open" : "done")}>
           {node.status === "done" ? "Reopen" : "Mark done"}
         </Button>

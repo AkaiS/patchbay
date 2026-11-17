@@ -153,3 +153,24 @@ describe("POST /api/requests/commit", () => {
     }
   });
 });
+
+describe("a request committed by hand", () => {
+  it("has nothing uncommitted once git has its file, though it has no committed_at", () => {
+    const root = gitRepo();
+    const id = startRequest(root, "Stamp add");
+    editPure(root, "return a + b;", "return a + b + Date.now() * 0;");
+    actOnDiffs(root, "accept", readGraph(root).drift.staged.map((d) => d.id));
+    const ticket = addIntent(root, { kind: "ticket", title: "Later" }, id);
+    actOnIntent(root, "accept", [ticket]);
+    const before = uncommitted(readGraph(root).intent, id);
+    expect(before.diffs.length).toBeGreaterThan(0);
+    expect(before.nodes.map((n) => n.id)).toEqual([ticket]);
+
+    git(root, "add", "-A");
+    git(root, "commit", "-qm", "by hand");
+    const g = readGraph(root);
+    expect(g.intent.find((n) => n.id === id)!.committedAt).toBeUndefined();
+    expect(uncommitted(g.intent, id)).toEqual({ diffs: [], nodes: [] });
+    expect(commitReady(g.intent, g.drift.staged, id)).toBe(false);
+  });
+});

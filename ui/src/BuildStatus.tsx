@@ -1,4 +1,4 @@
-import { buildGoal } from "../../src/commit.ts";
+import { buildGoal, buildTickets } from "../../src/commit.ts";
 import type { StagedDiff } from "../../src/drift.ts";
 import type { Build, IntentNode } from "../../src/server/api.ts";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,8 @@ export interface BuildActions {
   commitCode(request: string): void;
 }
 
+const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+
 const STATE_TEXT: Record<Build["state"], string> = {
   running: "Building…",
   checking: "Checking…",
@@ -20,7 +22,7 @@ const STATE_TEXT: Record<Build["state"], string> = {
 };
 
 /**
- * A request's Build (SPEC §7.5): Build while it has committed agent diffs nobody built,
+ * A request's Build (SPEC §7.5): Build while it has committed agent diffs or tickets nobody built,
  * the latest build's state with Stop while it runs, and Commit code once it is done. Shows
  * nothing for a request with no build and nothing to build.
  */
@@ -38,10 +40,13 @@ export function BuildStatus({
   actions: BuildActions;
 }) {
   const goal = buildGoal(intent, request);
+  const tickets = buildTickets(intent, request);
+  const todo = goal.length + tickets.length;
+  const what = [goal.length > 0 && count(goal.length, "committed agent diff"), tickets.length > 0 && count(tickets.length, "committed ticket")].filter(Boolean).join(" and ");
   const b = builds.find((x) => x.request === request);
   const busy = b && (b.state === "running" || b.state === "checking");
   const anyBusy = builds.some((x) => x.state === "running" || x.state === "checking");
-  if (!b && goal.length === 0) return null;
+  if (!b && todo === 0) return null;
   const waiting = staged.filter((d) => d.request === request).length;
   return (
     <div className={`build-status${b ? ` is-${b.state}` : ""}`}>
@@ -49,24 +54,24 @@ export function BuildStatus({
         {b && (
           <span className="grow">
             <strong>{STATE_TEXT[b.state]}</strong>
-            {b.edited.length > 0 && <span className="muted"> · {b.edited.length} files changed</span>}
+            {b.edited.length > 0 && <span className="muted"> · {count(b.edited.length, "file")} changed</span>}
             {b.attempts > 0 && b.state !== "done" && <span className="muted"> · check run {b.attempts} of 4</span>}
           </span>
         )}
-        {!b && <span className="grow muted">{goal.length} committed agent diffs need code.</span>}
+        {!b && <span className="grow muted">{what} {todo === 1 ? "needs" : "need"} code.</span>}
         {busy && (
           <Button variant="outline" size="xs" onClick={() => actions.stop(b.id)} title="Stop the agent. Its edits stay in the working tree.">
             Stop
           </Button>
         )}
-        {!busy && goal.length > 0 && (
+        {!busy && todo > 0 && (
           <Button
             variant="outline"
             size="xs"
             className="disabled:pointer-events-auto disabled:cursor-not-allowed"
             disabled={anyBusy}
             onClick={() => actions.build(request)}
-            title={anyBusy ? "Another build is running." : `Start an agent that changes the code to match ${goal.length} committed agent diffs. Uses your Claude usage.`}
+            title={anyBusy ? "Another build is running." : `Start an agent that changes the code for ${what}. Uses your Claude usage.`}
           >
             {b ? "Build again" : "Build"}
           </Button>
