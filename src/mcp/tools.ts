@@ -61,12 +61,43 @@ function contractView(c: ContractDoc, fn?: string) {
   };
 }
 
+/** The requests at or under an Intent Node, following `parent` (SPEC §4.4 intent focus). */
+function requestsUnder(nodes: IntentNode[], id: string): Set<string> {
+  const out = new Set<string>();
+  const seen = new Set<string>();
+  const walk = (at: string) => {
+    if (seen.has(at)) return;
+    seen.add(at);
+    const n = nodes.find((x) => x.id === at);
+    if (n?.kind === "request") out.add(at);
+    for (const c of nodes) if (c.parent === at) walk(c.id);
+  };
+  walk(id);
+  return out;
+}
+
 function intentView(n: IntentNode, graph: GraphPayload) {
+  const reqs = requestsUnder(graph.intent, n.id);
+  const diff = (state: "staged" | "reverted") => (d: GraphPayload["drift"]["staged"][number]) => ({
+    state,
+    node: d.node,
+    field: d.field,
+    op: d.op,
+    value: d.value,
+    ...(d.unit ? { unit: d.unit } : {}),
+    source: d.source,
+    request: d.request,
+    ...(d.rationale ? { rationale: d.rationale } : {}),
+    ...(d.cause ? { cause: d.cause.edge ? `${d.cause.edge.from} -> ${d.cause.edge.to} (${d.cause.site})` : d.cause.site } : {}),
+  });
+  const mine = (d: { request?: string | null }) => !!d.request && reqs.has(d.request);
+  const diffs = [...graph.drift.staged.filter(mine).map(diff("staged")), ...graph.drift.broken.filter(mine).map(diff("reverted"))];
   return {
     layer: "intent",
     ...n,
     body: clip(n.body),
     nested: graph.intent.filter((x) => x.parent === n.id).map((x) => ({ id: x.id, kind: x.kind, title: x.title })),
+    ...(diffs.length > 0 ? { diffs } : {}),
   };
 }
 
@@ -126,7 +157,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
     {
       name: "read_node",
       description:
-        "Read one node: a Contract Node by contract id, source path, or `<source>#<function>`; or an Intent Node (PRD, ADR, ticket, invariant, request) by id. Returns its authored and derived fields as JSON.",
+        "Read one node: a Contract Node by contract id, source path, or `<source>#<function>`; or an Intent Node (PRD, ADR, ticket, invariant, request) by id. Returns its authored and derived fields as JSON; an Intent Node also lists the staged and reverted diffs of the requests under it.",
       shape: { id: z.string().describe("Contract id (src-cli), source path (src/cli.ts), `src/cli.ts#init`, or Intent Node id") },
       readOnly: true,
       async handler({ id }) {

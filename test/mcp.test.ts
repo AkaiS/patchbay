@@ -111,6 +111,24 @@ describe("agent diffs", () => {
   });
 });
 
+describe("read_node of an Intent Node", () => {
+  it("lists the staged diffs of the requests under it (SPEC §7.2)", async () => {
+    const root = freshRepo();
+    const tools = new Map(patchbayTools(root).map((t) => [t.name, t]));
+    const read = async (id: string) => JSON.parse(await tools.get("read_node")!.handler({ id }));
+    await tools.get("start_request")!.handler({ title: "Store writes", text: "store.save writes" });
+    const req = activeRequest(root)!;
+    expect((await read(req)).diffs).toBeUndefined();
+    await tools.get("stage_diff")!.handler({ node_id: "src/store.ts", field: "effects_declared", unit: "save", op: "add", value: "net_out", rationale: "save posts" });
+    const c = readGraph(root).contracts.find((x) => x.source === "src/store.ts")!;
+    expect((await read(req)).diffs).toEqual([
+      expect.objectContaining({ state: "staged", node: c.id, field: "effects_declared", op: "add", value: "net_out", unit: "save", source: "agent", request: req, rationale: "save posts" }),
+    ]);
+    const parent = readIntent(root).nodes.find((n) => n.id === req)!.parent;
+    if (parent) expect((await read(parent)).diffs).toHaveLength(1);
+  });
+});
+
 describe("linking staged diffs to a request", () => {
   it("relinks extractor and agent diffs, and leaves other ids alone", async () => {
     const root = freshRepo();
