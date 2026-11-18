@@ -79,7 +79,7 @@ function NewCalls({ calls, props }: { calls: NewCall[]; props: StagedPanelProps 
           <strong>New calls</strong> <span className="muted">· {calls.length}</span>
         </span>
       </div>
-      <p className="muted small">Calls between files that the committed contract files do not have. The canvas draws their edges green and dashed until the contracts are committed.</p>
+      <p className="muted small">Calls between files that the committed contract files do not have, with the effects each callee has. A call can bring an effect its caller already declares, which stages no diff. The canvas draws their edges green and dashed until the contracts are committed.</p>
       {[...pairs].sort(([a], [b]) => a.localeCompare(b)).map(([key, list]) => {
         const caller = idBySource.get(fileOf(list[0].from));
         return (
@@ -96,6 +96,14 @@ function NewCalls({ calls, props }: { calls: NewCall[]; props: StagedPanelProps 
               {list.map((c) => (
                 <div key={`${c.from}->${c.to}`} className="diff-line is-add" title={`${c.from} → ${c.to}`}>
                   <span className="diff-sign is-add">+</span> <code>{nameOf(c.from)}</code> calls <code>{nameOf(c.to)}</code>
+                  {c.effects.length > 0 && (
+                    <>
+                      {" · "}
+                      {c.effects.map((e) => (
+                        <code key={e} className="new-call-effect">{e}</code>
+                      ))}
+                    </>
+                  )}
                 </div>
               ))}
             </div>

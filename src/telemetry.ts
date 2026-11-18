@@ -212,8 +212,11 @@ export async function* traceTurn(info: TurnInfo, start: (env: Record<string, str
   }
 }
 
-/** A span around `fn`, e.g. Finish's checks. Without telemetry, just `fn`. */
-export function traceSpan<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: () => Promise<R>): Promise<R> {
+/**
+ * A span around `fn`, e.g. Finish's checks. `fn` gets the span, to add attributes it learns
+ * while it runs. Without telemetry, just `fn`, with no span.
+ */
+export function traceSpan<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: (span?: Span) => Promise<R>): Promise<R> {
   if (!enabled) return fn();
   return logfire.span(msg, { attributes: attrs, callback: fn });
 }

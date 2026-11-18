@@ -81,14 +81,16 @@ export interface GraphEdge {
   from: string;
   to: string;
   type_only: boolean;
-  /** For a call edge: its function pair is a new call (SPEC §4.4). */
-  new?: boolean;
+  /** For a call edge whose function pair is a new call (SPEC §4.4): that call. */
+  new?: NewCall;
 }
 
 /** A call not yet committed (SPEC §4.4, new calls): function ids `<source path>#<name>`, in different files. */
 export interface NewCall {
   from: string;
   to: string;
+  /** The callee's `side_effects` (transitive): what the new call brings to the caller. */
+  effects: string[];
 }
 
 /** Response of `GET /api/graph`. */
@@ -240,6 +242,8 @@ export interface Discussion {
   waitingContract?: string[];
   /** Free mode: the active request before the first edit made this Discussion's request active, restored by Finish and Clear. */
   previousActive?: string | null;
+  /** Files Revert put back since the agent's last turn; its next prompt names them. */
+  reverted?: string[];
   /** The last run of Finish's checks. */
   checks?: BuildCheck[];
   created: string;

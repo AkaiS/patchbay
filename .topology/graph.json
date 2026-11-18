@@ -954,6 +954,12 @@
     {
       "kind": "imports",
       "from": "src-summaries",
+      "to": "src-telemetry",
+      "type_only": false
+    },
+    {
+      "kind": "imports",
+      "from": "src-summaries",
       "to": "src-topology-write",
       "type_only": false
     },
@@ -974,6 +980,12 @@
       "from": "src-summarizer",
       "to": "src-summaries",
       "type_only": true
+    },
+    {
+      "kind": "imports",
+      "from": "src-summarizer",
+      "to": "src-telemetry",
+      "type_only": false
     },
     {
       "kind": "imports",

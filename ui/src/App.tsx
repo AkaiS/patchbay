@@ -11,7 +11,7 @@ import {
   type Edge,
   type NodeChange,
 } from "@xyflow/react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { Drift } from "../../src/drift.ts";
 import type { Build, BuildsPayload, Discussion, DiscussionsPayload, GraphPayload, ServerEvent, SummaryAction, SummaryState } from "../../src/server/api.ts";
 import type { BuildActions } from "./BuildStatus.tsx";
@@ -53,7 +53,7 @@ import {
   type ModuleContract,
   type Tree,
 } from "../../src/modules.ts";
-import { aggregateEdges, defaultExpanded, dirKey, fileKey, oneHop, subgraph, visibleNodes } from "./graph.ts";
+import { aggregateEdges, defaultExpanded, dirKey, fileKey, newCallLine, oneHop, subgraph, visibleNodes, type AggregatedEdge } from "./graph.ts";
 import { purposeIndex } from "./purpose.ts";
 import {
   collapseInPlace,
@@ -410,6 +410,7 @@ export function App() {
           running={discussions.filter((d) => d.state === "running" || d.state === "checking").length}
           start={startDiscussion}
           say={(id, text) => actDiscussion("say", id, text)}
+          stop={(id) => actDiscussion("stop", id)}
           detach={() => setDisc((p) => ({ ...p, open: null }))}
           expand={() => setDisc((p) => ({ ...p, window: true, draft: null }))}
         />
@@ -438,6 +439,21 @@ interface View {
 }
 
 /** Frames of the open folders of `tree`, from card positions. */
+/**
+ * An edge's label: its pair count, "+N new" for new calls, and for a new edge an SVG
+ * `<title>` listing each new call with its effects, shown on hover (SPEC §4.4).
+ */
+function newEdgeLabel(e: AggregatedEdge): ReactNode {
+  const text = [e.count > 1 && String(e.count), e.fresh > 0 && `+${e.fresh} new`].filter(Boolean).join(" · ");
+  if (e.newCalls.length === 0) return text || undefined;
+  return (
+    <>
+      <title>{e.newCalls.map(newCallLine).join("\n")}</title>
+      {text}
+    </>
+  );
+}
+
 function framesOf(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>, sizeOf: (key: string) => Size) {
   const open = [...expanded].filter((p) => p !== ROOT && tree.dirs.has(p));
   const children = (path: string) => {
@@ -693,7 +709,7 @@ function ContractCanvas({
   const fns = useMemo(() => functionIndex(tree), [tree]);
   // Edges are function calls between files, not imports.
   // New calls (SPEC §4.4) are drawn as new edges.
-  const newCallKeys = useMemo(() => new Set((graph.newCalls ?? []).map((c) => `${c.from}->${c.to}`)), [graph.newCalls]);
+  const newCallKeys = useMemo(() => new Map((graph.newCalls ?? []).map((c) => [`${c.from}->${c.to}`, c])), [graph.newCalls]);
   const calls = useMemo(() => callEdges(tree, newCallKeys), [tree, newCallKeys]);
   const modules = useMemo(() => {
     const m = new Map<string, ModuleContract>();
@@ -1104,7 +1120,7 @@ function ContractCanvas({
           source: e.from,
           target: e.to,
           zIndex: CARD_Z - 1,
-          label: [e.count > 1 && String(e.count), e.fresh > 0 && `+${e.fresh} new`].filter(Boolean).join(" · ") || undefined,
+          label: newEdgeLabel(e),
           className: ["edge", lit && "is-lit", dim && "is-dimmed", e.typeOnly && "is-type-only", e.fresh > 0 && "is-new"]
             .filter(Boolean)
             .join(" "),
@@ -1339,6 +1355,14 @@ function ContractCanvas({
                   Subgraph
                 </Button>
               )}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => discuss([focusInfo.id, ...focusInfo.files].slice(0, 20))}
+                title="Ask the agent about these diffs: binds the request and its files (at most 20)"
+              >
+                Discuss
+              </Button>
               <Button variant="outline" size="icon-xs" onClick={() => setIntentFocus(null)} title="Stop highlighting (Esc)">
                 ✕
               </Button>

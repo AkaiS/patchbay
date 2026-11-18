@@ -1,5 +1,6 @@
 import { query, type Options } from "@anthropic-ai/claude-agent-sdk";
-import type { Summarize } from "./summaries.ts";
+import type { Summarize, SummaryAbout } from "./summaries.ts";
+import { traceSpan } from "./telemetry.ts";
 import type { CallUsage } from "./usage.ts";
 
 /** Model used by `serve` unless `--summary-model` names another. */
@@ -60,8 +61,10 @@ export function isLoginError(message: string): boolean {
  * `SYSTEM_PROMPT` in place of Claude Code's system prompt, no tools, no settings,
  * hooks, MCP servers or CLAUDE.md files, one turn, and low effort: a purpose is short
  * and the input holds every fact it needs.
+ * Each call is a span, `purpose call {id}`, with the target, the model, the outcome and the
+ * token usage (SPEC §7.6).
  */
-export function summaryCall(opts: SummarizerOptions = {}): (input: string) => Promise<SummaryCall> {
+export function summaryCall(opts: SummarizerOptions = {}): (input: string, about?: SummaryAbout) => Promise<SummaryCall> {
   const model = opts.model ?? SUMMARY_MODEL;
   const run = opts.run ?? query;
   const options: Options = {
@@ -76,7 +79,28 @@ export function summaryCall(opts: SummarizerOptions = {}): (input: string) => Pr
     persistSession: false,
     env: { ...process.env, CLAUDE_AGENT_SDK_CLIENT_APP: "patchbay" },
   };
-  return async (input) => {
+  return (input, about) =>
+    traceSpan(
+      "purpose call {id}",
+      {
+        id: about?.id ?? "",
+        ...(about ? { target_kind: about.kind, [about.kind === "module" ? "module" : "contract"]: about.owner } : {}),
+        model,
+      },
+      async (span) => {
+        try {
+          const r = await once(input);
+          span?.setAttributes({ outcome: "ok", ...spanUsage(r), text_chars: r.text.length });
+          return r;
+        } catch (e) {
+          const call = e instanceof RefusalError ? e.call : undefined;
+          span?.setAttributes({ outcome: call ? "refusal" : "error", error: e instanceof Error ? e.message : String(e), ...(call ? spanUsage(call) : {}) });
+          throw e;
+        }
+      },
+    );
+
+  async function once(input: string): Promise<SummaryCall> {
     let result;
     for await (const message of run({ prompt: input, options })) {
       if (message.type === "result") result = message;
@@ -103,14 +127,26 @@ export function summaryCall(opts: SummarizerOptions = {}): (input: string) => Pr
     const text = result.result.trim();
     if (!text) throw new Error(`empty purpose (stop_reason: ${result.stop_reason})`);
     return { ...call, text };
-  };
+  }
 }
+
+/** A call's served model, stop reason and token usage, as span attributes. */
+const spanUsage = (c: Omit<SummaryCall, "text">) => ({
+  served_model: c.model,
+  stop_reason: c.stop_reason ?? "",
+  input_tokens: c.usage.input_tokens,
+  output_tokens: c.usage.output_tokens,
+  cache_read_input_tokens: c.usage.cache_read_input_tokens,
+  cache_creation_input_tokens: c.usage.cache_creation_input_tokens,
+  total_cost_usd: c.usage.cost_usd,
+  duration_ms: c.usage.duration_ms,
+});
 
 /** The `Summarize` function `SummaryWorker` calls: the text and the call's usage. */
 export function claudeSummarizer(opts: SummarizerOptions = {}): Summarize {
   const call = summaryCall(opts);
-  return async (input) => {
-    const r = await call(input);
+  return async (input, about) => {
+    const r = await call(input, about);
     return { text: r.text, usage: r.usage };
   };
 }

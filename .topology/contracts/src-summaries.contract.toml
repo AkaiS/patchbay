@@ -7,7 +7,7 @@ id = "src-summaries"
 source = "src/summaries.ts"
 title = ""
 intent = []
-exports_declared = [ "applySummaryAction(root: string, contracts: ContractDoc[], action: SummaryAction): boolean", "class SummaryWorker", "const FILE_KEY: \"(file)\"", "interface SummaryTarget", "interface WorkerEvents", "nextSummary(target: SummaryTarget, text: string): Summary", "pendingTargets(targets: SummaryTarget[]): SummaryTarget[]", "readModuleSummaries(root: string): Record<string, Summary>", "staleOverrides(targets: SummaryTarget[]): string[]", "summaryTargets(root: string, contracts: ContractDoc[]): SummaryTarget[]", "type Summarize", "type TargetKind", "writeSummary(root: string, target: Pick<SummaryTarget, \"kind\" | \"owner\" | \"key\">, summary: Summary | null): void" ]
+exports_declared = [ "applySummaryAction(root: string, contracts: ContractDoc[], action: SummaryAction): boolean", "class SummaryWorker", "const FILE_KEY: \"(file)\"", "interface SummaryTarget", "interface WorkerEvents", "nextSummary(target: SummaryTarget, text: string): Summary", "pendingTargets(targets: SummaryTarget[]): SummaryTarget[]", "readModuleSummaries(root: string): Record<string, Summary>", "staleOverrides(targets: SummaryTarget[]): string[]", "summaryTargets(root: string, contracts: ContractDoc[]): SummaryTarget[]", "type Summarize", "type SummaryAbout", "type TargetKind", "writeSummary(root: string, target: Pick<SummaryTarget, \"kind\" | \"owner\" | \"key\">, summary: Summary | null): void" ]
 invariants = []
 
 [effects_declared]
@@ -20,7 +20,7 @@ writeSummary = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Computes summary targets for functions, files and modules with basis hashes and model prompts, reports pending and stale-override targets, stores summaries in contract and module TOML files, applies user summary actions, and provides SummaryWorker to write pending summaries concurrently."
-basis = "sha256:b3c5ba690c35faef"
+basis = "sha256:2d5ea4877cd4ee27"
 status = "unreviewed"
 
 [summaries."SummaryWorker.busy"]
@@ -35,22 +35,22 @@ status = "unreviewed"
 
 [summaries."SummaryWorker.kick"]
 text = "Starts a summary pass via `run`, which reads and writes summary files. Resolves immediately without work when disabled; if a pass is already running, it sets `again` so another pass follows, and resolves immediately."
-basis = "sha256:d83949e9b841174d"
+basis = "sha256:db0f2f99d7160b79"
 status = "unreviewed"
 
 [summaries."SummaryWorker.run"]
-text = "Summarizes pending targets level by level in concurrent batches, writing each with `writeSummary` and reporting progress and errors through `events`; restarts when `again` is set, pauses when disabled, and stops if every call in a batch fails."
-basis = "sha256:029bf6da580b8218"
+text = "Summarizes pending targets level by level in concurrent batches, writing each with `writeSummary`, recording usage with `appendUsage`, and reporting progress and errors through `events`; restarts on `again`, pauses when disabled, stops if a whole batch fails."
+basis = "sha256:c029ce6359f3a508"
 status = "unreviewed"
 
 [summaries."SummaryWorker.setEnabled"]
 text = "Turns summary generation on or off; enabling starts a run via `kick` (which writes summary files), while disabling resolves immediately and, if no run is active, reports the pending target count with status \"paused\" through `onProgress`."
-basis = "sha256:749edcdf33c6605b"
+basis = "sha256:3ae1dead008c1132"
 status = "unreviewed"
 
 [summaries.applySummaryAction]
 text = "Applies a confirm, override or regenerate `SummaryAction` to the summary target with id `action.target`, rewriting or deleting its stored summary via `writeSummary`. Returns false if the target, current summary or override text is missing."
-basis = "sha256:241c979083aca8aa"
+basis = "sha256:e029093424d0b187"
 status = "unreviewed"
 
 [summaries.describeFunction]
@@ -70,7 +70,7 @@ status = "unreviewed"
 
 [summaries.intentText]
 text = "Reads the intent Markdown files for the given `ids` from the `intent` folder under `root`'s `TOPOLOGY_DIR` and joins them under `--- id ---` headers, marking unfound ids `(missing)`. Returns \"\" if `ids` is empty or the folder is absent."
-basis = "sha256:46bdc59c5610e165"
+basis = "sha256:7b3bcfae5afc0e74"
 status = "unreviewed"
 
 [summaries.modulePath]
@@ -90,7 +90,7 @@ status = "unreviewed"
 
 [summaries.readModuleSummaries]
 text = "Reads every `*.module.toml` file under `<root>/TOPOLOGY_DIR/modules` and returns their summaries keyed by each file's `path`; returns an empty record if the directory is missing and skips files lacking a `path` or `summary`."
-basis = "sha256:db996b6113b861f9"
+basis = "sha256:f4aa6fc06598f12d"
 status = "unreviewed"
 
 [summaries.section]
@@ -105,7 +105,7 @@ status = "unreviewed"
 
 [summaries.summaryTargets]
 text = "Builds the list of SummaryTarget entries (one per function, file, and summarized module) from the given contracts, each with its id, inputs, basis hash, and prompt input. Reads each contract's source file under root."
-basis = "sha256:70742c22c75bd5ce"
+basis = "sha256:acab1f490fbd8870"
 status = "unreviewed"
 
 [summaries.withCurrent]
@@ -115,22 +115,22 @@ status = "unreviewed"
 
 [summaries.writeSummary]
 text = "Persists or clears a Summary for target: for a module, writes or deletes its module-purpose TOML file; otherwise sets or removes the target.key entry in the owner's contract file's [summaries] table. Does nothing if no contract file exists."
-basis = "sha256:ebe51df619c23271"
+basis = "sha256:5c04f5ce06bee8e7"
 status = "unreviewed"
 
 [derived]
-uses = [ "src/modules.ts#buildTree", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/modules.ts#summarizedModules", "src/server/api.ts#ContractDoc", "src/server/api.ts#FILE_KEY", "src/server/api.ts#Summary", "src/server/api.ts#SummaryAction", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractFile", "src/topology/write.ts#renderContract", "src/types.ts#FunctionContract", "src/usage.ts#CallUsage", "src/usage.ts#appendUsage" ]
-imports = [ "src/modules.ts", "src/server/api.ts", "src/topology/write.ts", "src/types.ts", "src/usage.ts" ]
+uses = [ "src/modules.ts#buildTree", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/modules.ts#summarizedModules", "src/server/api.ts#ContractDoc", "src/server/api.ts#FILE_KEY", "src/server/api.ts#Summary", "src/server/api.ts#SummaryAction", "src/telemetry.ts#traceSpan", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractFile", "src/topology/write.ts#renderContract", "src/types.ts#FunctionContract", "src/usage.ts#CallUsage", "src/usage.ts#appendUsage" ]
+imports = [ "src/modules.ts", "src/server/api.ts", "src/telemetry.ts", "src/topology/write.ts", "src/types.ts", "src/usage.ts" ]
 external_imports = [ "node:crypto", "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
-tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > finds a status on every section SPEC.md marks", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > ignores a status line that is not first, and sections without one", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > reads the status line that starts a section", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:feab227753a14eed0bba0fdd0d211f815c98de311790c35d0bc70d3338fdc570"
+tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the new calls on the aggregated edge (SPEC §4.4)", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > finds a status on every section SPEC.md marks", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > ignores a status line that is not first, and sections without one", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > reads the status line that starts a section", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done", "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
+source_hash = "sha256:7f6fc8b4da6956187e4bc66c72519e0535210c3aaac2b60f89b952655fa660f0"
 
 [[derived.functions]]
 name = "hash"
 exported = false
-line = 46
-end_line = 47
+line = 47
+end_line = 48
 signature = "(...parts: string[]): string"
 returns = "string"
 side_effects = []
@@ -147,8 +147,8 @@ optional = false
 [[derived.functions]]
 name = "intentText"
 exported = false
-line = 50
-end_line = 60
+line = 51
+end_line = 61
 signature = "(root: string, ids: string[]): string"
 returns = "string"
 side_effects = [ "fs_read" ]
@@ -168,13 +168,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#intentText", "fs.existsSync() at src/summaries.ts:52" ]
+path = [ "src/summaries.ts#intentText", "fs.existsSync() at src/summaries.ts:53" ]
 
 [[derived.functions]]
 name = "fnSignature"
 exported = false
-line = 62
-end_line = 64
+line = 63
+end_line = 65
 signature = "(fn: FunctionContract): string"
 returns = "string"
 side_effects = []
@@ -256,8 +256,8 @@ optional = false
 [[derived.functions]]
 name = "describeFunction"
 exported = false
-line = 66
-end_line = 81
+line = 67
+end_line = 82
 signature = "(fn: FunctionContract): string"
 returns = "string"
 side_effects = []
@@ -339,8 +339,8 @@ optional = false
 [[derived.functions]]
 name = "section"
 exported = false
-line = 83
-end_line = 85
+line = 84
+end_line = 86
 signature = "(title: string, body: string): string"
 returns = "string"
 side_effects = []
@@ -362,8 +362,8 @@ optional = false
 [[derived.functions]]
 name = "withCurrent"
 exported = false
-line = 87
-end_line = 89
+line = 88
+end_line = 90
 signature = "(parts: string[], current?: Summary): string"
 returns = "string"
 side_effects = []
@@ -400,8 +400,8 @@ optional = false
 [[derived.functions]]
 name = "modulePath"
 exported = false
-line = 91
-end_line = 94
+line = 92
+end_line = 95
 signature = "(root: string, modPath: string): string"
 returns = "string"
 side_effects = []
@@ -423,8 +423,8 @@ optional = false
 [[derived.functions]]
 name = "readModuleSummaries"
 exported = true
-line = 97
-end_line = 107
+line = 98
+end_line = 108
 signature = "(root: string): Record<string, Summary>"
 returns = "Record<string, Summary>"
 side_effects = [ "fs_read" ]
@@ -439,13 +439,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#readModuleSummaries", "fs.existsSync() at src/summaries.ts:100" ]
+path = [ "src/summaries.ts#readModuleSummaries", "fs.existsSync() at src/summaries.ts:101" ]
 
 [[derived.functions]]
 name = "summaryTargets"
 exported = true
-line = 110
-end_line = 232
+line = 111
+end_line = 233
 signature = "(root: string, contracts: ContractDoc[]): SummaryTarget[]"
 returns = "SummaryTarget[]"
 side_effects = [ "fs_read" ]
@@ -465,13 +465,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:112" ]
+path = [ "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:113" ]
 
 [[derived.functions]]
 name = "pendingTargets"
 exported = true
-line = 235
-end_line = 239
+line = 236
+end_line = 240
 signature = "(targets: SummaryTarget[]): SummaryTarget[]"
 returns = "SummaryTarget[]"
 side_effects = []
@@ -488,8 +488,8 @@ optional = false
 [[derived.functions]]
 name = "staleOverrides"
 exported = true
-line = 242
-end_line = 244
+line = 243
+end_line = 245
 signature = "(targets: SummaryTarget[]): string[]"
 returns = "string[]"
 side_effects = []
@@ -506,8 +506,8 @@ optional = false
 [[derived.functions]]
 name = "writeSummary"
 exported = true
-line = 247
-end_line = 277
+line = 248
+end_line = 278
 signature = "(root: string, target: Pick<SummaryTarget, \"kind\" | \"owner\" | \"key\">, summary: Summary | null): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
@@ -547,17 +547,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:265" ]
+path = [ "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:266" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
+path = [ "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:252" ]
 
 [[derived.functions]]
 name = "nextSummary"
 exported = true
-line = 280
-end_line = 284
+line = 281
+end_line = 285
 signature = "(target: SummaryTarget, text: string): Summary"
 returns = "Summary"
 side_effects = []
@@ -639,8 +639,8 @@ optional = false
 [[derived.functions]]
 name = "applySummaryAction"
 exported = true
-line = 295
-end_line = 314
+line = 296
+end_line = 315
 signature = "(root: string, contracts: ContractDoc[], action: SummaryAction): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
@@ -680,17 +680,17 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:265" ]
+path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:266" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
+path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:252" ]
 
 [[derived.functions]]
 name = "SummaryWorker.constructor"
 exported = true
-line = 334
-end_line = 340
+line = 338
+end_line = 344
 signature = "(root: string, readContracts: () => ContractDoc[], summarize: Summarize, events: WorkerEvents, concurrency?: number): S…"
 returns = "SummaryWorker"
 side_effects = []
@@ -737,8 +737,8 @@ optional = true
 [[derived.functions]]
 name = "SummaryWorker.busy"
 exported = true
-line = 342
-end_line = 344
+line = 346
+end_line = 348
 signature = "(): boolean"
 params = []
 returns = "boolean"
@@ -751,8 +751,8 @@ source_hash = "sha256:f36cbe5e8bfb3d1d"
 [[derived.functions]]
 name = "SummaryWorker.setEnabled"
 exported = true
-line = 350
-end_line = 357
+line = 354
+end_line = 361
 signature = "(on: boolean): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -767,21 +767,21 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:112" ]
+path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.ts:113" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
+path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:252" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:396" ]
+path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:402" ]
 
 [[derived.functions]]
 name = "SummaryWorker.kick"
 exported = true
-line = 359
-end_line = 366
+line = 363
+end_line = 370
 signature = "(): Promise<void>"
 params = []
 returns = "Promise<void>"
@@ -792,40 +792,40 @@ source_hash = "sha256:214f44fb3cd1ed0f"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:265" ]
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:266" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:252" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:396" ]
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:402" ]
 
 [[derived.functions]]
 name = "SummaryWorker.run"
 exported = false
-line = 368
-end_line = 421
+line = 372
+end_line = 427
 signature = "(): Promise<void>"
 params = []
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "clock" ]
-calls = [ "src/summaries.ts#nextSummary", "src/summaries.ts#pendingTargets", "src/summaries.ts#summaryTargets", "src/summaries.ts#writeSummary", "src/usage.ts#appendUsage" ]
+calls = [ "src/summaries.ts#nextSummary", "src/summaries.ts#pendingTargets", "src/summaries.ts#summaryTargets", "src/summaries.ts#writeSummary", "src/telemetry.ts#traceSpan", "src/usage.ts#appendUsage" ]
 called_by = [ "src/summaries.ts#SummaryWorker.kick" ]
-source_hash = "sha256:1a2b4d0fe74465da"
+source_hash = "sha256:8f0fdc96cadf2bbf"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:265" ]
+path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:266" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:251" ]
+path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:252" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:396" ]
+path = [ "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:402" ]
 
 [[derived.exports]]
 name = "readModuleSummaries"
@@ -879,6 +879,10 @@ kind = "type"
 [[derived.exports]]
 name = "SummaryTarget"
 kind = "interface"
+
+[[derived.exports]]
+name = "SummaryAbout"
+kind = "type"
 
 [[derived.exports]]
 name = "Summarize"

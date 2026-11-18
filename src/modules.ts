@@ -1,4 +1,4 @@
-import type { ContractDoc, GraphEdge } from "./server/api.ts";
+import type { ContractDoc, GraphEdge, NewCall } from "./server/api.ts";
 import { EFFECTS, type Effect, type ExportKind, type FunctionContract } from "./types.ts";
 
 // The module model: which folders are modules, what each one's interface is, and the
@@ -230,9 +230,9 @@ export function functionStatus(contract: ModuleContract, ref: FunctionRef): Func
 /**
  * File-level call edges: one edge per (caller function, callee function) pair whose
  * functions are in different files. `aggregateEdges` then counts pairs per visible edge.
- * `newCalls` holds `<caller id>-><callee id>` of new calls (SPEC §4.4); their edges get `new`.
+ * `newCalls` maps `<caller id>-><callee id>` to its new call (SPEC §4.4); its edge gets `new`.
  */
-export function callEdges(tree: Tree, newCalls: Set<string> = new Set()): GraphEdge[] {
+export function callEdges(tree: Tree, newCalls: Map<string, NewCall> = new Map()): GraphEdge[] {
   const idBySource = new Map([...tree.contracts.values()].map((c) => [c.source, c.id]));
   const out: GraphEdge[] = [];
   for (const c of tree.contracts.values()) {
@@ -241,8 +241,8 @@ export function callEdges(tree: Tree, newCalls: Set<string> = new Set()): GraphE
         const [file] = splitId(callee);
         const to = idBySource.get(file);
         if (!to || file === c.source) continue;
-        const fresh = newCalls.has(`${c.source}#${fn.name}->${callee}`);
-        out.push({ kind: "calls", from: c.id, to, type_only: false, ...(fresh ? { new: true } : {}) });
+        const fresh = newCalls.get(`${c.source}#${fn.name}->${callee}`);
+        out.push({ kind: "calls", from: c.id, to, type_only: false, ...(fresh ? { new: fresh } : {}) });
       }
     }
   }

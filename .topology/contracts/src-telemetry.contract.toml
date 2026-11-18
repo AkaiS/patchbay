@@ -7,7 +7,7 @@ id = "src-telemetry"
 source = "src/telemetry.ts"
 title = ""
 intent = []
-exports_declared = [ "claudeCodeEnv(turn: Span, info: TurnInfo): Record<string, string>", "flushTelemetry(): Promise<void>", "interface TurnInfo", "startTelemetry(version: string, local?: SpanProcessor[] | undefined): boolean", "telemetryEnabled(): boolean", "traceSpan<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: () => Promise<R>): Promise<R>", "traceTurn(info: TurnInfo, start: (env: Record<string, string>) => AsyncIterable<SDKMessage>): AsyncGenerator<SDKMessage, any, any>" ]
+exports_declared = [ "claudeCodeEnv(turn: Span, info: TurnInfo): Record<string, string>", "flushTelemetry(): Promise<void>", "interface TurnInfo", "startTelemetry(version: string, local?: SpanProcessor[] | undefined): boolean", "telemetryEnabled(): boolean", "traceSpan<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: (span?: Span | undefined) => Promise<R>): Promise<R>", "traceTurn(info: TurnInfo, start: (env: Record<string, string>) => AsyncIterable<SDKMessage>): AsyncGenerator<SDKMessage, any, any>" ]
 invariants = []
 
 [effects_declared]
@@ -15,14 +15,69 @@ claudeCodeEnv = [ "env_read" ]
 startTelemetry = [ "fs_read", "env_read" ]
 traceTurn = [ "env_read", "clock" ]
 
+[summaries."(file)"]
+text = "Optional Logfire tracing of Patchbay's agent turns: `startTelemetry` configures it when a token or credential file exists, `traceTurn` and `traceSpan` record spans, `claudeCodeEnv` routes Claude Code's own telemetry under a turn, and `flushTelemetry` sends queued data."
+basis = "sha256:54dae0c6ae33be48"
+status = "unreviewed"
+
+[summaries.claudeCodeEnv]
+text = "Builds the environment variables that make a Claude Code run export OTLP telemetry to Logfire under the `turn` span, tagged with `info.kind` and `info.id`; existing `process.env` values override the defaults, and it calls `writeToken`."
+basis = "sha256:ef4bf67fe7a1200f"
+status = "unreviewed"
+
+[summaries.cut]
+text = "Truncates `s` to at most `max` characters (default 2000), appending `…` when it was cut, and returns the string unchanged if it already fits."
+basis = "sha256:382ede716da195a1"
+status = "unreviewed"
+
+[summaries.flushTelemetry]
+text = "When telemetry is enabled, forces logfire to send any buffered telemetry and waits for it to finish; does nothing otherwise. Flush errors are swallowed, so the returned promise always resolves."
+basis = "sha256:5ffc87c62459d4d8"
+status = "unreviewed"
+
+[summaries.hasCredentialFile]
+text = "Returns true if `logfire_credentials.json` exists in the directory named by `LOGFIRE_CREDENTIALS_DIR`, or in `.logfire` under the current working directory when that variable is unset."
+basis = "sha256:846e676e9295a9c6"
+status = "unreviewed"
+
+[summaries.shortTool]
+text = "Returns the tool `name` with any leading `mcp__<server>__` prefix removed, so MCP tool names read as their bare tool name in `traceTurn` telemetry; other names are returned unchanged."
+basis = "sha256:83cbae4b8a3d281c"
+status = "unreviewed"
+
+[summaries.startTelemetry]
+text = "Configures Logfire tracing for the given service `version`, once per process, and returns whether telemetry is on; it returns false without configuring when there is no `LOGFIRE_TOKEN`, no credential file and no `local` span processors. Given `local` processors, spans go only to them, not Logfire."
+basis = "sha256:86c8fe9e5b9bf607"
+status = "unreviewed"
+
+[summaries.telemetryEnabled]
+text = "Returns whether telemetry is currently enabled, reading the module's `enabled` flag; takes no arguments and has no side effects."
+basis = "sha256:ecaa7f117a74d120"
+status = "unreviewed"
+
+[summaries.traceSpan]
+text = "Runs `fn` inside a Logfire span named `msg` with `attrs` as attributes and returns its result; when telemetry is disabled, calls `fn` with no span and no tracing."
+basis = "sha256:cc6c63d1b80bf445"
+status = "unreviewed"
+
+[summaries.traceTurn]
+text = "Runs a discussion or build turn via `start`, re-yielding every SDK message unchanged; when telemetry is enabled, records a Logfire span for the turn with model-response and tool child spans, and reports errors before rethrowing."
+basis = "sha256:40ee055ce3820e6f"
+status = "unreviewed"
+
+[summaries.writeToken]
+text = "Returns the Logfire write token: `logfire.logfireConfig.token` when it is a non-empty string, otherwise the `LOGFIRE_TOKEN` environment variable, or an empty string if neither is set."
+basis = "sha256:0db5e83613ae5118"
+status = "unreviewed"
+
 [derived]
 uses = []
 imports = []
 external_imports = [ "@anthropic-ai/claude-agent-sdk", "@opentelemetry/api", "@opentelemetry/sdk-trace-base", "@pydantic/logfire-node", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "env_read", "clock" ]
 state_types = []
-tests = [ "test/telemetry.test.ts > Telemetry (SPEC §7.6) > passes messages through with an empty env while off", "test/telemetry.test.ts > Telemetry (SPEC §7.6) > traces a turn with model responses, tools and checks, and hands Claude Code its trace" ]
-source_hash = "sha256:61a8db2ffe2904ed9ba1ff9c74218c32284308688ea580cbdc74159299debecf"
+tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/telemetry.test.ts > Telemetry (SPEC §7.6) > passes messages through with an empty env while off", "test/telemetry.test.ts > Telemetry (SPEC §7.6) > traces a turn with model responses, tools and checks, and hands Claude Code its trace" ]
+source_hash = "sha256:9c08755f63ce13bce1c85071c61494fbe08aa89b51e235a90296599d65c75ca6"
 
 [[derived.functions]]
 name = "telemetryEnabled"
@@ -305,15 +360,15 @@ path = [ "src/telemetry.ts#traceTurn", "new Date() at src/telemetry.ts:173" ]
 [[derived.functions]]
 name = "traceSpan"
 exported = true
-line = 216
-end_line = 219
-signature = "<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: () => Promise<R>): Promise<R>"
+line = 219
+end_line = 222
+signature = "<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: (span?: Span) => Promise<R>): Promise<R>"
 returns = "Promise<R>"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "src/builds.ts#Builds.loop", "src/discussions.ts#Discussions.finish" ]
-source_hash = "sha256:061b3a0498b9015d"
+called_by = [ "src/builds.ts#Builds.loop", "src/discussions.ts#Discussions.finish", "src/summaries.ts#SummaryWorker.run", "src/summarizer.ts#summaryCall" ]
+source_hash = "sha256:1f6f346055734d1d"
 
 [[derived.functions.params]]
 name = "msg"
@@ -327,7 +382,7 @@ optional = false
 
 [[derived.functions.params]]
 name = "fn"
-type = "() => Promise<R>"
+type = "(span?: Span) => Promise<R>"
 optional = false
 
 [[derived.exports]]
@@ -356,7 +411,7 @@ side_effects = [ "env_read", "clock" ]
 [[derived.exports]]
 name = "traceSpan"
 kind = "function"
-signature = "<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: () => Promise<R>): Promise<R>"
+signature = "<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: (span?: Span | undefined) => Promise<R>): Promise<R>"
 
 [[derived.exports]]
 name = "telemetryEnabled"

@@ -9,14 +9,15 @@ import type { FunctionContract } from "./types.ts";
 /** The part of a contract new calls are worked out from. */
 export interface CallSource {
   source: string;
-  derived: { functions: Pick<FunctionContract, "name" | "calls">[] };
+  derived: { functions: (Pick<FunctionContract, "name" | "calls"> & { side_effects?: string[] })[] };
 }
 
-const pairKey = (c: NewCall) => `${c.from}->${c.to}`;
+type CallPair = Pick<NewCall, "from" | "to">;
+const pairKey = (c: CallPair) => `${c.from}->${c.to}`;
 
 /** Every (caller, callee) function pair of one contract whose callee is in another file. */
-export function callPairs(c: CallSource): NewCall[] {
-  const out: NewCall[] = [];
+export function callPairs(c: CallSource): CallPair[] {
+  const out: CallPair[] = [];
   for (const fn of c.derived.functions) {
     for (const to of fn.calls) {
       if (to.slice(0, to.lastIndexOf("#")) === c.source) continue;
@@ -30,9 +31,11 @@ export function callPairs(c: CallSource): NewCall[] {
  * Call pairs in `current` that the committed copies do not have. `committed` holds an entry
  * only for contract files that differ from `HEAD`, keyed by `contract_file`: the `HEAD`
  * copy, or null when the file is not in `HEAD` (every pair of it is new). A contract file
- * with no entry is unchanged, so none of its pairs are new.
+ * with no entry is unchanged, so none of its pairs are new. Each new call carries its
+ * callee's `side_effects` from `current` (SPEC §4.4, effects on new calls).
  */
 export function newCalls(current: (CallSource & { contract_file: string })[], committed: Map<string, CallSource | null>): NewCall[] {
+  const effectsOf = new Map<string, string[]>(current.flatMap((c) => c.derived.functions.map((fn) => [`${c.source}#${fn.name}`, fn.side_effects ?? []] as const)));
   const out: NewCall[] = [];
   for (const c of current) {
     if (!committed.has(c.contract_file)) continue;
@@ -43,7 +46,7 @@ export function newCalls(current: (CallSource & { contract_file: string })[], co
       const k = pairKey(p);
       if (old.has(k) || seen.has(k)) continue;
       seen.add(k);
-      out.push(p);
+      out.push({ ...p, effects: [...(effectsOf.get(p.to) ?? [])] });
     }
   }
   return out;

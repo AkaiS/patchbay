@@ -6,6 +6,7 @@ import { buildTree, functionIndex, moduleContract, summarizedModules } from "./m
 import { FILE_KEY, type ContractDoc, type Summary, type SummaryAction } from "./server/api.ts";
 import { contractFile, renderContract, TOPOLOGY_DIR } from "./topology/write.ts";
 import type { FunctionContract } from "./types.ts";
+import { traceSpan } from "./telemetry.ts";
 import { appendUsage, type CallUsage } from "./usage.ts";
 
 /**
@@ -313,8 +314,11 @@ export function applySummaryAction(root: string, contracts: ContractDoc[], actio
   return true;
 }
 
+/** Which target a `Summarize` call is for, for its trace span (SPEC §7.6). */
+export type SummaryAbout = Pick<SummaryTarget, "id" | "kind" | "owner">;
+
 /** Writes one purpose. Returns the text, or the text with the call's token usage. */
-export type Summarize = (input: string) => Promise<string | { text: string; usage?: CallUsage }>;
+export type Summarize = (input: string, about?: SummaryAbout) => Promise<string | { text: string; usage?: CallUsage }>;
 
 export interface WorkerEvents {
   /** `paused`: `setEnabled(false)` stopped the run with `pending` targets left. */
@@ -388,7 +392,9 @@ export class SummaryWorker {
           this.events.onProgress(queue.length, "running");
           for (let i = 0; i < level.length; i += this.concurrency) {
             const batch = level.slice(i, i + this.concurrency);
-            const results = await Promise.allSettled(batch.map((t) => this.summarize(t.input)));
+            const results = await traceSpan("purpose batch", { kind: batch[0].kind, order, size: batch.length, targets: batch.map((t) => t.id).join(",") }, () =>
+              Promise.allSettled(batch.map((t) => this.summarize(t.input, { id: t.id, kind: t.kind, owner: t.owner }))),
+            );
             results.forEach((r, j) => {
               if (r.status === "fulfilled") {
                 const { text, usage } = typeof r.value === "string" ? { text: r.value, usage: undefined } : r.value;

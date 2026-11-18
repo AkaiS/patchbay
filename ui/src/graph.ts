@@ -1,4 +1,4 @@
-import type { GraphEdge } from "../../src/server/api.ts";
+import type { GraphEdge, NewCall } from "../../src/server/api.ts";
 import { ROOT, type Tree } from "../../src/modules.ts";
 
 // Canvas view state over the module tree in `src/modules.ts`: which nodes are visible for
@@ -74,6 +74,13 @@ export interface AggregatedEdge {
   typeOnly: boolean;
   /** How many of the `count` pairs are new calls (SPEC §4.4). */
   fresh: number;
+  /** Those new calls, with their effects. */
+  newCalls: NewCall[];
+}
+
+/** One new call for a tooltip: `src/a.ts#saveUser → src/b.ts#writeCache · fs_write` (SPEC §4.4). */
+export function newCallLine(c: NewCall): string {
+  return `${c.from} → ${c.to}${c.effects.length ? ` · ${c.effects.join(", ")}` : ""}`;
 }
 
 /** Map file-level import edges onto visible nodes, merging duplicates and dropping self-loops. */
@@ -88,9 +95,12 @@ export function aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEd
     if (agg) {
       agg.count++;
       agg.typeOnly &&= e.type_only;
-      if (e.new) agg.fresh++;
+      if (e.new) {
+        agg.fresh++;
+        agg.newCalls.push(e.new);
+      }
     } else {
-      out.set(key, { key, from, to, count: 1, typeOnly: e.type_only, fresh: e.new ? 1 : 0 });
+      out.set(key, { key, from, to, count: 1, typeOnly: e.type_only, fresh: e.new ? 1 : 0, newCalls: e.new ? [e.new] : [] });
     }
   }
   return [...out.values()];
