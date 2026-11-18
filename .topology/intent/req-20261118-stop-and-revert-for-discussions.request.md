@@ -2,7 +2,7 @@
 id: req-20261118-stop-and-revert-for-discussions
 kind: request
 title: Stop and Revert for Discussions
-status: open
+status: done
 created: 2026-11-18T02:11:21.030Z
 parent: prd-patchbay
 accepted_diffs:
@@ -94,6 +94,7 @@ accepted_diffs:
       Eleme…"
     at: 2026-11-18T02:24:14.740Z
     source: extractor
-committed_at: 2026-11-18T02:24:18.674Z
+committed_at: 2026-11-18T02:35:26.893Z
+built_at: 2026-11-18T02:28:51.343Z
 ---
 There is no pause button or revert button for the discussions.

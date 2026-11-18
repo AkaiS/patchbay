@@ -10,7 +10,7 @@ import { dropAgentDiffs, readAgentDiffs, relinkAgentDiffs } from "../agent-diffs
 import type { Discussions } from "../discussions.ts";
 import type { Builds } from "../builds.ts";
 import { readTestResults } from "../test-results.ts";
-import { acceptEnforcedBy, recordAccepted, relinkOrigins, requestExists, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setRequestStatus, startRequest } from "../intent.ts";
+import { acceptEnforcedBy, recordAccepted, relinkOrigins, requestExists, activeRequest, actOnIntent, readIntent, unacceptIntent, recordOrigins, setActiveRequest, setIssueStatus, setRequestStatus, startRequest, writeIssue } from "../intent.ts";
 import { acceptDiffs, setLocked, TOPOLOGY_DIR } from "../topology/write.ts";
 import { commitCode, commitContract, CommitRefused, isGitRepo, withGitState } from "../git.ts";
 import { finishRequest } from "../outside.ts";
@@ -222,7 +222,7 @@ export function createServer(opts: ServerOptions): http.Server {
           json(res, 200, { id });
         });
       }
-      const discussionAction = url.pathname.match(/^\/api\/discussions\/(say|resolve|clear|finish|free|narrow)$/)?.[1];
+      const discussionAction = url.pathname.match(/^\/api\/discussions\/(say|resolve|resolve-issue|clear|finish|free|narrow|stop|revert)$/)?.[1];
       if (discussionAction && discussions) {
         return postJson(req, res, (body) => {
           const { id, text, free, nodes } = body as { id?: unknown; text?: unknown; free?: unknown; nodes?: unknown };
@@ -238,13 +238,19 @@ export function createServer(opts: ServerOptions): http.Server {
                 ? discussions.say(id, text as string)
                 : discussionAction === "resolve"
                   ? discussions.resolve(id)
+                  : discussionAction === "resolve-issue"
+                    ? discussions.resolve(id, "issue")
                   : discussionAction === "finish"
                     ? discussions.finish(id)
                     : discussionAction === "free"
                       ? discussions.setFree(id, free as boolean)
                       : discussionAction === "narrow"
                         ? discussions.narrow(id, nodes as string[])
-                        : discussions.clear(id);
+                        : discussionAction === "stop"
+                          ? discussions.stop(id)
+                          : discussionAction === "revert"
+                            ? discussions.revert(id)
+                            : discussions.clear(id);
             void Promise.resolve(work).catch((e) => console.error(`  discussion ${id}: ${e}`));
           } catch (e) {
             return json(res, 409, { error: (e as Error).message });
@@ -310,6 +316,32 @@ export function createServer(opts: ServerOptions): http.Server {
           const id = startRequest(root, title.trim(), text ?? "");
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
           json(res, 200, { id });
+        });
+      }
+
+      if (url.pathname === "/api/issues") {
+        return postJson(req, res, (body) => {
+          const { title, text, parent } = body as { title?: unknown; text?: unknown; parent?: unknown };
+          if (typeof title !== "string" || !title.trim() || (text !== undefined && typeof text !== "string") || (parent !== undefined && typeof parent !== "string")) {
+            return json(res, 400, { error: "expected { title: string, text?: string, parent?: string }" });
+          }
+          try {
+            const id = writeIssue(root, title.trim(), text ?? "", new Date(), parent);
+            opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+            json(res, 200, { id });
+          } catch (e) {
+            json(res, 409, { error: (e as Error).message });
+          }
+        });
+      }
+
+      if (url.pathname === "/api/issues/status") {
+        return postJson(req, res, (body) => {
+          const { id, status } = body as { id?: unknown; status?: unknown };
+          if (typeof id !== "string" || (status !== "open" && status !== "done")) return json(res, 400, { error: 'expected { id: string, status: "open" | "done" }' });
+          if (!setIssueStatus(root, id, status)) return json(res, 404, { error: "unknown issue" });
+          opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
+          json(res, 200, { ok: true });
         });
       }
 

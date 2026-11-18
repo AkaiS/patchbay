@@ -23,6 +23,7 @@ export const discussionsDir = (root: string) => path.join(root, TOPOLOGY_DIR, ".
 const readTools = (t: PatchbayTool) => t.readOnly;
 /** Tools during Resolve: the read tools plus the two that only propose changes. */
 const resolveTools = (t: PatchbayTool) => t.readOnly || t.name === "stage_diff" || t.name === "add_intent";
+const issueTools = (t: PatchbayTool) => t.readOnly || t.name === "add_intent";
 
 export const DISCUSSION_PROMPT = `You discuss one part of a TypeScript codebase with its developer inside Patchbay. Patchbay shows the repo as Contract Nodes (one per source file: exports, functions, declared and actual side effects, tests, linked intent) and Intent Nodes (PRD, ADRs, tickets, invariants, requests). The discussion is bound to the nodes listed in the first message, or, when the first message lists none, to the whole project: then start from search_nodes and read_node to find the parts the developer asks about.
 
@@ -44,6 +45,13 @@ export const RESOLVE_PROMPT = `The developer pressed Resolve. Turn what this dis
 - stage_diff for each change to an authored field of a node the discussion was about (effects_declared, intent, invariants), with a rationale that says what in the discussion led to it;
 - add_intent for a new Intent Node if the discussion made a decision worth recording (an ADR) or found work to do (a ticket).
 Propose only what the discussion settled. If it settled nothing that fits, propose nothing. End with one line per proposal, or "Nothing to propose." and why.`;
+
+/** "Resolve as issue" (SPEC §7.3): record the problem, choose no fix. */
+export const ISSUE_PROMPT = `The developer pressed "Resolve as issue". They want the problem this discussion found recorded, without deciding how to solve it yet. Call add_intent once, with kind "issue":
+- title: names the problem, not a fix;
+- body (Markdown): what is wrong and where it shows; the evidence (files, functions, diffs, with ids or paths); what is still unclear, and the options discussed with their trade-offs, without choosing one;
+- parent: the bound Intent Node it belongs under, if the discussion was about one.
+End with the issue's title on one line.`;
 
 type Run = typeof query;
 
@@ -181,11 +189,12 @@ export class Discussions {
     };
     this.save(d);
     // Marked running now: reading the bound nodes comes before the turn starts.
-    this.running.set(d.id, new AbortController());
+    const abort = new AbortController();
+    this.running.set(d.id, abort);
     const done = (async () => {
       // The bound nodes go in the first prompt, so the first answer needs no lookup.
       const head = nodes.length > 0 ? `Bound nodes:\n${await this.boundText(nodes)}` : "Bound nodes: none. This discussion is about the whole project.";
-      await this.turn(d.id, `${head}\n\n${text}`);
+      await this.turn(d.id, `${head}\n\n${text}`, false, abort);
     })();
     return { id: d.id, done };
   }
@@ -198,17 +207,84 @@ export class Discussions {
     const d = this.need(id);
     if (!text.trim()) throw new Error("empty message");
     const narrowed = d.narrowed === true;
+    // Revert put files back behind the agent's back: its next prompt says which.
+    const reverted = d.reverted ? `The developer reverted your edits: these files are back as they were before you edited them: ${d.reverted.join(", ")}.\n\n` : "";
     d.messages.push({ role: "user", text, at: now() });
     d.state = "running";
     delete d.error;
     delete d.narrowed;
+    delete d.reverted;
     this.save(d);
-    if (!narrowed) return this.turn(id, text);
+    if (!narrowed) return this.turn(id, `${reverted}${text}`).then(() => {});
     // Marked running now, as in `start`: reading the new bound nodes comes before the turn.
-    this.running.set(id, new AbortController());
+    const abort = new AbortController();
+    this.running.set(id, abort);
     return this.boundText(d.nodes).then((bound) =>
-      this.turn(id, `The developer narrowed this discussion to these nodes; it is now about them:\n${bound}\n\n${text}`),
+      this.turn(id, `${reverted}The developer narrowed this discussion to these nodes; it is now about them:\n${bound}\n\n${text}`, false, abort).then(() => {}),
     );
+  }
+
+  /**
+   * Stop (SPEC §7.3): end the running turn, or Finish's checks, and keep the transcript and
+   * the SDK session. The Discussion waits for the user's next message.
+   */
+  stop(id: string): void {
+    const d = this.get(id);
+    if (!d) throw new Error(`no discussion ${id}`);
+    const abort = this.running.get(id);
+    if (!abort) throw new Error("no turn is running");
+    abort.abort();
+    this.running.delete(id);
+    d.messages.push({ role: "tool", text: "Stopped.", at: now() });
+    this.save({ ...d, state: "awaiting_review" });
+  }
+
+  /**
+   * Revert (SPEC §7.3): put back each file the Discussion edited as it was before its first
+   * edit here, from `<id>.before.json`, and delete the files it created. A file edited before
+   * snapshots were kept stays as it is, in `edited`.
+   */
+  revert(id: string): string[] {
+    const d = this.need(id);
+    if (!d.edited?.length) throw new Error("this discussion has not changed code");
+    const before = this.readBefore(id);
+    const done: string[] = [];
+    for (const rel of d.edited) {
+      if (!(rel in before)) continue;
+      const abs = path.join(this.root, rel);
+      const was = before[rel];
+      if (was === null) fs.rmSync(abs, { force: true });
+      else {
+        fs.mkdirSync(path.dirname(abs), { recursive: true });
+        fs.writeFileSync(abs, Buffer.from(was, "base64"));
+      }
+      done.push(rel);
+    }
+    if (done.length === 0) throw new Error("no saved copies of these files: they were edited before Revert existed");
+    const left = d.edited.filter((f) => !done.includes(f));
+    fs.rmSync(this.beforeFile(id), { force: true });
+    if (left.length > 0) this.writeBefore(id, Object.fromEntries(left.filter((f) => f in before).map((f) => [f, before[f]])));
+    else this.opts.builds?.release(id);
+    d.messages.push({ role: "tool", text: `Reverted: ${done.join(", ")}`, at: now() });
+    this.save({ ...d, edited: left, reverted: [...new Set([...(d.reverted ?? []), ...done])].sort(), checks: undefined });
+    return done;
+  }
+
+  private beforeFile(id: string) {
+    return this.file(id).replace(/\.json$/, ".before.json");
+  }
+
+  /** Free mode: each edited file's content (base64) before the Discussion's first edit of it, or null when it did not exist. */
+  private readBefore(id: string): Record<string, string | null> {
+    try {
+      return JSON.parse(fs.readFileSync(this.beforeFile(id), "utf8")) as Record<string, string | null>;
+    } catch {
+      return {};
+    }
+  }
+
+  private writeBefore(id: string, all: Record<string, string | null>) {
+    fs.writeFileSync(this.beforeFile(id), JSON.stringify(all) + "\n");
   }
 
   /** `<node>` blocks with `read_node` of each node, for a prompt. */
@@ -262,14 +338,16 @@ export class Discussions {
     this.running.set(id, abort);
     return (async () => {
       for (let attempts = 1; ; attempts++) {
+        // Stop or Clear: the controller is aborted and already out of `running`.
+        if (abort.signal.aborted) return { ok: false, error: "stopped" };
         this.running.set(id, abort);
         let cur = this.get(id);
-        if (!cur || abort.signal.aborted) return { ok: false, error: "cleared" };
+        if (!cur) return { ok: false, error: "cleared" };
         this.save({ ...cur, state: "checking" });
         const nodes = changedNodes([], cur.edited ?? []);
         const checks = await traceSpan("discussion checks {id}", { id, nodes: nodes.join(",") }, () => (this.opts.check ?? runChecks)(this.root, nodes));
         cur = this.get(id);
-        if (!cur || abort.signal.aborted) return { ok: false, error: "cleared" };
+        if (!cur || abort.signal.aborted) return { ok: false, error: "stopped" };
         const failed = checks.filter((c) => !c.ok);
         if (failed.length === 0) {
           builds.record({ request: cur.request!, edited: cur.edited ?? [], checks, attempts, messages: cur.messages });
@@ -288,8 +366,7 @@ export class Discussions {
         }
         cur.messages.push({ role: "user", text: `Checks failed: ${failed.map((c) => c.name).join(", ")}`, at: now() });
         this.save({ ...cur, checks, state: "running" });
-        await this.turn(id, checksFailedPrompt(failed));
-        if (this.get(id)?.state !== "awaiting_review") return { ok: false, error: this.get(id)?.error };
+        if (!(await this.turn(id, checksFailedPrompt(failed), false, abort))) return { ok: false, error: this.get(id)?.error ?? "stopped" };
       }
     })();
   }
@@ -298,19 +375,20 @@ export class Discussions {
    * One last turn with `stage_diff` and `add_intent`, then delete the Discussion. If the
    * turn fails, the Discussion stays, with the error, so the user can retry or Clear.
    */
-  resolve(id: string): Promise<{ ok: boolean; error?: string }> {
+  resolve(id: string, as: "proposals" | "issue" = "proposals"): Promise<{ ok: boolean; error?: string }> {
     const d = this.need(id);
+    const issue = as === "issue";
     // Proposals are linked to a request of the Discussion's own, not to whichever request
     // is active, and the active request is left as it is. A retried Resolve reuses it.
     d.request ??= this.writeRequest(d);
-    d.messages.push({ role: "user", text: "Resolve", at: now() });
+    d.messages.push({ role: "user", text: issue ? "Resolve as issue" : "Resolve", at: now() });
     d.state = "running";
     delete d.error;
     this.save(d);
     return (async () => {
-      await this.turn(id, RESOLVE_PROMPT, true);
+      const completed = await this.turn(id, issue ? ISSUE_PROMPT : RESOLVE_PROMPT, issue ? "issue" : true);
       const after = this.get(id);
-      if (!after || after.state === "error") return { ok: false, error: after?.error };
+      if (!completed || !after) return { ok: false, error: after?.error ?? "stopped" };
       // The transcript is deleted, so the request keeps the agent's summary of what it proposed.
       const summary = [...after.messages].reverse().find((m) => m.role === "assistant")?.text;
       if (summary) appendRequestBody(this.root, after.request!, `Resolved:\n\n${summary}`);
@@ -358,6 +436,11 @@ export class Discussions {
           d.previousActive = activeRequest(this.root);
           setActiveRequest(this.root, request);
         }
+        const before = this.readBefore(id);
+        if (!(p.edit in before)) {
+          const abs = path.join(this.root, p.edit);
+          this.writeBefore(id, { ...before, [p.edit]: fs.existsSync(abs) ? fs.readFileSync(abs).toString("base64") : null });
+        }
         if (!d.edited?.includes(p.edit)) d.edited = [...(d.edited ?? []), p.edit].sort();
         this.save(d);
       }
@@ -381,6 +464,7 @@ export class Discussions {
     const d = this.get(id);
     if (!d) return;
     this.running.get(id)?.abort();
+    this.running.delete(id);
     await this.remove(d);
   }
 
@@ -393,6 +477,7 @@ export class Discussions {
 
   private async remove(d: Discussion) {
     fs.rmSync(this.file(d.id), { force: true });
+    fs.rmSync(this.beforeFile(d.id), { force: true });
     // Free mode: give back the code-change task and the active request.
     this.opts.builds?.release(d.id);
     if (d.previousActive !== undefined && d.request && activeRequest(this.root) === d.request) setActiveRequest(this.root, d.previousActive);
@@ -407,19 +492,25 @@ export class Discussions {
    * only during Resolve. Free mode: the Build's tools and permission check, and the two
    * proposing tools at any turn, linked to the Discussion's request.
    */
-  private options(d: Discussion, resolving: boolean, abort: AbortController, telemetryEnv: Record<string, string> = {}): Options {
+  private options(d: Discussion, resolving: boolean | "issue", abort: AbortController, telemetryEnv: Record<string, string> = {}): Options {
     const free = d.free === true && this.opts.builds !== undefined;
-    const include = free || resolving ? resolveTools : readTools;
+    const issue = resolving === "issue";
+    const include = issue ? issueTools : free || resolving ? resolveTools : readTools;
     const allowed = patchbayTools(this.root).filter(include).map((t) => sdkToolName(t.name));
-    const request = d.request ? { request: d.request } : free ? { request: () => this.ensureRequest(d.id) } : {};
+    const request = {
+      ...(d.request ? { request: d.request } : free ? { request: () => this.ensureRequest(d.id) } : {}),
+      ...(issue ? { intentKinds: ["issue" as const] } : {}),
+    };
+    // "Resolve as issue" only records: no code tools, even in free mode.
+    const edits = free && !issue;
     return {
       model: this.model,
       systemPrompt: free ? FREE_PROMPT : DISCUSSION_PROMPT,
       cwd: this.root,
-      tools: free ? CODE_TOOLS : [],
+      tools: edits ? CODE_TOOLS : [],
       mcpServers: { [MCP_NAME]: sdkMcpServer(this.root, include, request) },
       strictMcpConfig: true,
-      ...(free
+      ...(edits
         ? // Edit and Write are not pre-approved: canUseTool decides each one by its path.
           { allowedTools: [...allowed, "Read", "Glob", "Grep"], permissionMode: "default" as const, canUseTool: this.canUseTool(d.id), maxTurns: 60 }
         : // Anything not in allowedTools is denied without asking: there is no one to ask.
@@ -431,10 +522,15 @@ export class Discussions {
     };
   }
 
-  private async turn(id: string, prompt: string, resolving = false): Promise<void> {
-    const abort = this.running.get(id) ?? new AbortController();
+  /**
+   * One agent turn. `abort` is the controller `start`, `say` or `finish` put in `running`
+   * before their own work; Stop and Clear abort it and take it out. True when the turn ended
+   * with an answer.
+   */
+  private async turn(id: string, prompt: string, resolving: boolean | "issue" = false, given?: AbortController): Promise<boolean> {
+    const abort = given ?? new AbortController();
+    if (abort.signal.aborted) return false;
     this.running.set(id, abort);
-    if (abort.signal.aborted) return void this.running.delete(id);
     // Re-read before each save: canUseTool records edits in the file while the turn runs.
     const update = (f: (d: Discussion) => void) => {
       const d = this.get(id);
@@ -447,9 +543,9 @@ export class Discussions {
       let sessionId = this.get(id)!.sessionId;
       // Source path → contract id, read on the first tool call of the turn.
       let bySource: Map<string, string> | undefined;
-      const info = { kind: "discussion" as const, id, model: this.model, free: this.get(id)!.free === true, resolving };
+      const info = { kind: "discussion" as const, id, model: this.model, free: this.get(id)!.free === true, resolving: resolving !== false };
       for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(this.get(id)!, resolving, abort, env) }))) {
-        if (abort.signal.aborted) return;
+        if (abort.signal.aborted) return false;
         if (!sessionId && "session_id" in m && m.session_id) {
           sessionId = m.session_id;
           update((d) => (d.sessionId = m.session_id ?? null));
@@ -469,19 +565,21 @@ export class Discussions {
           }
         } else if (m.type === "result") result = m;
       }
-      if (abort.signal.aborted || !this.get(id)) return;
+      if (abort.signal.aborted || !this.get(id)) return false;
       if (!result) throw new Error("Claude Code exited without a result");
       if (result.subtype !== "success") throw new Error(result.errors.join("; ") || result.subtype);
       if (result.is_error) throw new Error(result.result || "Claude Code returned an error");
       update((d) => (d.state = "awaiting_review"));
+      return true;
     } catch (e) {
-      if (abort.signal.aborted || !this.get(id)) return;
+      if (abort.signal.aborted || !this.get(id)) return false;
       update((d) => {
         d.state = "error";
         d.error = (e as Error).message;
       });
+      return false;
     } finally {
-      this.running.delete(id);
+      if (this.running.get(id) === abort) this.running.delete(id);
     }
   }
 }

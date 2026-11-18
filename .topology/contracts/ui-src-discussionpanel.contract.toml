@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `DiscussionPanel`, a draggable, resizable Discussions window listing discussions with a new-discussion form or transcript (saving its box to localStorage), and `DiscussionComposer`, the minimized chat bubble that replies to a target or starts a whole-project Discussion."
-basis = "sha256:9f9e08a8a498e767"
+basis = "sha256:e50b010eca050110"
 status = "unreviewed"
 
 [summaries.About]
@@ -42,8 +42,8 @@ basis = "sha256:ca94c1d3c4496623"
 status = "unreviewed"
 
 [summaries.Transcript]
-text = "Renders discussion `d`'s transcript, touched nodes, checks and reply box, and calls `act` with `d.id` to say, clear, resolve, revert, finish, stop, narrow or toggle free mode. Input is disabled while running or checking; `act` failures show inline."
-basis = "sha256:7b69bc61bf206068"
+text = "Renders discussion `d`'s transcript, touched nodes, checks and reply box, and calls `act` with `d.id` to say, clear, resolve, resolve-issue, revert, finish, stop, narrow or toggle free mode. Input is disabled while running or checking; `act` failures show inline."
+basis = "sha256:c6c9f2dd41aff39b"
 status = "unreviewed"
 
 [summaries.clamp]
@@ -67,7 +67,7 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:7315a91d03f268690eb9036e6fb3dc12ef74dbdfc0dd8c782e21af951072bc49"
+source_hash = "sha256:6a2931ac3ccfe7490bb63050c666f30e77f9f96ae6f232142e107292846a119a"
 
 [[derived.functions]]
 name = "clamp"
@@ -518,14 +518,14 @@ optional = false
 name = "Transcript"
 exported = false
 line = 407
-end_line = 579
+end_line = 588
 signature = "({ d, NodeChip, act, graph, showSubgraph }: { d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; graph: G…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/DiscussionPanel.tsx#Touched", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:233eec616104e364"
+source_hash = "sha256:91dfda5bee13788e"
 
 [[derived.functions.params]]
 name = "{ d, NodeChip, act, graph, showSubgraph }"
@@ -592,5 +592,5 @@ kind = "interface"
 
 [[derived.state_types]]
 name = "DiscussionAction"
-values = [ "free", "finish", "say", "narrow", "resolve", "stop", "revert", "clear" ]
+values = [ "free", "finish", "say", "narrow", "resolve", "resolve-issue", "stop", "revert", "clear" ]
 

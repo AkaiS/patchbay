@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 /** `POST /api/discussions/<action>`. */
-export type DiscussionAction = "say" | "resolve" | "clear" | "finish" | "free" | "narrow";
+export type DiscussionAction = "say" | "resolve" | "resolve-issue" | "clear" | "finish" | "free" | "narrow" | "stop" | "revert";
 
 export interface DiscussionPanelProps {
   graph: GraphPayload;
@@ -221,6 +221,8 @@ export function DiscussionComposer(props: {
   running: number;
   start(nodes: string[], text: string): Promise<void>;
   say(id: string, text: string): Promise<void>;
+  /** Stop the running turn of `target` (SPEC §7.3). */
+  stop(id: string): Promise<void>;
   /** Stop replying to `target`: the next message starts a new Discussion. */
   detach(): void;
   expand(): void;
@@ -271,9 +273,20 @@ export function DiscussionComposer(props: {
           onChange={(e) => setText(e.target.value)}
           onKeyDown={onEnterSend(send)}
         />
-        <Button size="icon-sm" disabled={!text.trim() || busy || running} onClick={send} title="Send (Enter)">
-          ↑
-        </Button>
+        {running && target ? (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => void props.stop(target.id).catch((e: Error) => setError(e.message))}
+            title="Stop the agent. The transcript stays; your next message continues it."
+          >
+            Stop
+          </Button>
+        ) : (
+          <Button size="icon-sm" disabled={!text.trim() || busy || running} onClick={send} title="Send (Enter)">
+            ↑
+          </Button>
+        )}
         <Button variant="outline" size="sm" onClick={props.expand} title="Open the Discussions window">
           ⤢{props.running > 0 && <span className="count"> {props.running} running</span>}
         </Button>
@@ -527,6 +540,28 @@ function Transcript({ d, NodeChip, act, graph, showSubgraph }: {
         >
           Resolve
         </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={running}
+          onClick={() => void run("resolve-issue")}
+          title="One last agent turn that writes up the problem this discussion found as one staged issue, choosing no fix, then deletes the transcript"
+        >
+          Resolve as issue
+        </Button>
+        {d.free && edited.length > 0 && (
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={running}
+            onClick={() => {
+              if (window.confirm(`Put back ${edited.join(", ")} as they were before this discussion edited them? The agent's changes to them are lost.`)) void run("revert");
+            }}
+            title={`Put back the ${edited.length === 1 ? "file" : `${edited.length} files`} this discussion edited as they were before its first edit, and delete the files it created`}
+          >
+            Revert
+          </Button>
+        )}
         {d.free && edited.length > 0 && (
           <Button
             variant="outline"
@@ -538,9 +573,15 @@ function Transcript({ d, NodeChip, act, graph, showSubgraph }: {
             Finish
           </Button>
         )}
-        <Button size="sm" disabled={running || !text.trim()} onClick={send}>
-          Send
-        </Button>
+        {running ? (
+          <Button size="sm" variant="outline" onClick={() => void run("stop")} title="Stop the agent. The transcript stays; your next message continues it.">
+            Stop
+          </Button>
+        ) : (
+          <Button size="sm" disabled={!text.trim()} onClick={send}>
+            Send
+          </Button>
+        )}
       </div>
     </div>
   );
