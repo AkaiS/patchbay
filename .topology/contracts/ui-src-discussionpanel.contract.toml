@@ -7,28 +7,28 @@ id = "ui-src-discussionpanel"
 source = "ui/src/DiscussionPanel.tsx"
 title = ""
 intent = []
-exports_declared = [ "DiscussionComposer(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id: string, text: string): Promise<void>; detach(): void; expand(): void; }): Eleme…", "DiscussionPanel(props: DiscussionPanelProps): Element", "interface DiscussionPanelProps", "type DiscussionAction" ]
+exports_declared = [ "DiscussionComposer(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id: string, text: string): Promise<void>; stop(id: string): Promise<...>; detach():…", "DiscussionPanel(props: DiscussionPanelProps): Element", "interface DiscussionPanelProps", "type DiscussionAction" ]
 invariants = []
 
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `DiscussionPanel`, a draggable, resizable Discussions window listing discussions with a new-discussion form or transcript (saving its box to localStorage), and `DiscussionComposer`, the minimized chat bubble that replies to a target or starts a whole-project Discussion."
-basis = "sha256:57297d4486f37718"
+basis = "sha256:9f9e08a8a498e767"
 status = "unreviewed"
 
 [summaries.About]
 text = "Renders an \"About\" row listing the discussion's subject nodes as `NodeChip` chips, or a single \"the whole project\" chip when `nodes` is empty."
-basis = "sha256:6b9e4d87b105b4e1"
+basis = "sha256:d3002b0c1f4f52b2"
 status = "unreviewed"
 
 [summaries.DiscussionComposer]
-text = "Renders the chat input bar that sends text via `say` to the `target` Discussion, or via `start` as a new whole-project Discussion when none. Disables sending while the target is running, shows send errors and the `running` count."
-basis = "sha256:e6f020911cc52b11"
+text = "Renders the chat input bar that sends text via `say` to the `target` Discussion, or via `start` as a new whole-project Discussion. While the target is running it offers `stop`, and it shows send errors, the `running` count, `detach` and `expand` controls."
+basis = "sha256:1b8345164597706e"
 status = "unreviewed"
 
 [summaries.DiscussionPanel]
 text = "Renders the draggable, resizable Discussions window listing `discussions`, showing a `NewDiscussion` form for `draft` or the open discussion's `Transcript`, with node chips that call `showContract`/`showIntent`; saves its position and size via `saveBox`."
-basis = "sha256:111dcb9fa3570c84"
+basis = "sha256:430f18e1c62f2543"
 status = "unreviewed"
 
 [summaries.NewDiscussion]
@@ -36,9 +36,14 @@ text = "Renders a form for starting a discussion about the given `nodes` (or the
 basis = "sha256:1ea7ba9403033811"
 status = "unreviewed"
 
+[summaries.Touched]
+text = "Lists the graph files discussion `d` edited or read as checkable `NodeChip`s; \"Show on canvas\" calls `showSubgraph` with edited files as core, and \"Narrow to these\" passes up to `MAX_BOUND` checked files to `narrow`. Renders null when none."
+basis = "sha256:ca94c1d3c4496623"
+status = "unreviewed"
+
 [summaries.Transcript]
-text = "Renders discussion `d`'s transcript, with the nodes it is about and a reply box, and calls `act` with `d.id` to say, resolve or clear. Input is disabled while `d.state` is \"running\"; `act` failures are shown inline."
-basis = "sha256:6ed9296fe5b5fb15"
+text = "Renders discussion `d`'s transcript, touched nodes, checks and reply box, and calls `act` with `d.id` to say, clear, resolve, revert, finish, stop, narrow or toggle free mode. Input is disabled while running or checking; `act` failures show inline."
+basis = "sha256:7b69bc61bf206068"
 status = "unreviewed"
 
 [summaries.clamp]
@@ -62,7 +67,7 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:f55041cb92a99edc1a4f039a4c449e89466a84d92e36eb6ad056b889fcec1de7"
+source_hash = "sha256:7315a91d03f268690eb9036e6fb3dc12ef74dbdfc0dd8c782e21af951072bc49"
 
 [[derived.functions]]
 name = "clamp"
@@ -334,14 +339,14 @@ optional = false
 name = "DiscussionComposer"
 exported = true
 line = 219
-end_line = 283
+end_line = 296
 signature = "(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id:…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:ccf5fe07ebc804f3"
+source_hash = "sha256:40f1ad82a778ef2a"
 
 [[derived.functions.params]]
 name = "props"
@@ -366,6 +371,11 @@ optional = false
 [[derived.functions.params.fields]]
 name = "say"
 type = "(id: string, text: string) => Promise<void>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "stop"
+type = "(id: string) => Promise<void>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -396,8 +406,8 @@ optional = false
 [[derived.functions]]
 name = "NewDiscussion"
 exported = false
-line = 285
-end_line = 319
+line = 298
+end_line = 332
 signature = "({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }): import(\"/User…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -444,8 +454,8 @@ optional = false
 [[derived.functions]]
 name = "Touched"
 exported = false
-line = 329
-end_line = 392
+line = 342
+end_line = 405
 signature = "({ d, graph, running, NodeChip, narrow, showSubgraph }: { d: Discussion; graph: GraphPayload; running: boolean; NodeChi…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -507,15 +517,15 @@ optional = false
 [[derived.functions]]
 name = "Transcript"
 exported = false
-line = 394
-end_line = 547
+line = 407
+end_line = 579
 signature = "({ d, NodeChip, act, graph, showSubgraph }: { d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; graph: G…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/DiscussionPanel.tsx#Touched", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:12b11c96c8e0106d"
+source_hash = "sha256:233eec616104e364"
 
 [[derived.functions.params]]
 name = "{ d, NodeChip, act, graph, showSubgraph }"
@@ -570,7 +580,7 @@ signature = "(props: DiscussionPanelProps): Element"
 [[derived.exports]]
 name = "DiscussionComposer"
 kind = "function"
-signature = "(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id: string, text: string): Promise<void>; detach(): void; expand(): void; }): Eleme…"
+signature = "(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id: string, text: string): Promise<void>; stop(id: string): Promise<...>; detach():…"
 
 [[derived.exports]]
 name = "DiscussionAction"
@@ -582,5 +592,5 @@ kind = "interface"
 
 [[derived.state_types]]
 name = "DiscussionAction"
-values = [ "free", "finish", "say", "narrow", "resolve", "clear" ]
+values = [ "free", "finish", "say", "narrow", "resolve", "stop", "revert", "clear" ]
 
