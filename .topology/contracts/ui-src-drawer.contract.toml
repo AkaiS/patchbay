@@ -14,23 +14,23 @@ invariants = []
 Drawer = [ "net_out" ]
 
 [summaries."(file)"]
-text = "Provides the `Drawer` slide-over and its `DrawerTarget`/`DrawerProps` types, showing a module, function or file contract with editable purposes via `summarize`, plus raw TOML and source tabs fetched from `/api/raw`."
-basis = "sha256:479c7c23d58dfda5"
+text = "Provides the `Drawer` slide-over and its `DrawerTarget`/`DrawerProps` types, showing a module, function or file contract with editable purposes via `summarize`, raw TOML and source from `/api/raw`, and a file lock toggle that POSTs `/api/contracts/locked`."
+basis = "sha256:db66a3ca6e5c130c"
 status = "unreviewed"
 
 [summaries.ClassOrValueView]
 text = "Renders the drawer view for a class or value `id`: its name, file, and the same-file methods in `props.fns` named `name.*`, each opening that function via `props.open`; otherwise a note that it is a type or value."
-basis = "sha256:809c61e3b8243325"
+basis = "sha256:d747bd21eb436126"
 status = "unreviewed"
 
 [summaries.Drawer]
-text = "Renders the contract details drawer for a `DrawerTarget` (module, function or file), with tabs for the contract view, raw TOML and source. Raw tabs fetch the contract or source over the network; the close button calls `onClose`."
-basis = "sha256:5e02ec98ffe48903"
+text = "Renders the contract details drawer for a `DrawerTarget` (module, function or file), with tabs for the contract view, raw TOML and source; file targets show their purpose and a lock control that writes over the network. Close calls `onClose`."
+basis = "sha256:fab2724b3efe8c4c"
 status = "unreviewed"
 
 [summaries.Fields]
 text = "Renders the given `fields` as a `<ul className=\"fields\">` list, one `name?: type` code entry per `TypeField` (with `?` when optional). Returns null when `fields` is missing or empty."
-basis = "sha256:9ad2e3828c05a0c5"
+basis = "sha256:82e8c1e3636dca4b"
 status = "unreviewed"
 
 [summaries.FnLink]
@@ -40,32 +40,37 @@ status = "unreviewed"
 
 [summaries.FunctionView]
 text = "Renders the drawer panel for one function given its `fnRef` and `DrawerProps`: name with status, purpose, inputs, output, side-effect paths, callers, callees and signature, with `FnLink` entries that open other functions via `props.open`."
-basis = "sha256:c5be0bea08e3a3ef"
+basis = "sha256:867d6952270aad94"
+status = "unreviewed"
+
+[summaries.LockSection]
+text = "Renders the lock badge and a Lock/Unlock button for the item `id`; clicking POSTs the toggled `locked` value to `/api/contracts/locked` and shows any server error inline."
+basis = "sha256:ef308d9120f322a0"
 status = "unreviewed"
 
 [summaries.ModuleView]
 text = "Renders the drawer's module contract for the folder at `path`: its purpose, its interface (imports from outside, or index exports if none) with side-effect chips, and internal functions grouped by file, each linking to `props.open`."
-basis = "sha256:d69b5f48c682f9ec"
+basis = "sha256:683b8fab64c99c8c"
 status = "unreviewed"
 
 [summaries.Param]
 text = "Renders one function parameter `p` as a list item showing its name, a `?` when optional, and its type, followed by its nested `fields` via `Fields`."
-basis = "sha256:384a663bdfdb4f8d"
+basis = "sha256:341da4e93bf03f72"
 status = "unreviewed"
 
 [summaries.PurposeSection]
 text = "Renders the drawer's Purpose section for purpose `p`: shows its text and status chips, and lets the user Confirm, Edit (override), or Regenerate it via `props.summarize`. Shows worker-unavailable hints and request errors."
-basis = "sha256:c53c7bd49c04ab48"
+basis = "sha256:7fe77ca8572d5c5f"
 status = "unreviewed"
 
 [summaries.RawView]
 text = "Fetches the raw contract or source text for `id` from `/api/raw` and renders it with its path and line numbers, highlighting and scrolling to `line` if given; shows loading or error states."
-basis = "sha256:8e9ac42f27b67214"
+basis = "sha256:1a3de76ec50fbecf"
 status = "unreviewed"
 
 [summaries.SourceLink]
 text = "Renders a \"View source and contract TOML\" button that opens the file drawer for the contract of `source` via `props.open`; returns null when `props.contractIdOf(source)` finds no contract."
-basis = "sha256:3a21dfc11b18e521"
+basis = "sha256:6c10d4dcb0ede9f0"
 status = "unreviewed"
 
 [derived]

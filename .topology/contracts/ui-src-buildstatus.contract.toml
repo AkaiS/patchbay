@@ -11,20 +11,35 @@ exports_declared = [ "BuildStatus({ request, intent, staged, builds, actions, }:
 invariants = []
 
 [effects_declared]
+[summaries."(file)"]
+text = "Provides `BuildStatus`, which shows a request's Build state with Build, Stop and Commit code buttons, file checkboxes for outside builds and a check/message log, and `BuildActions`, the callbacks those buttons call."
+basis = "sha256:152b0194298d1f40"
+status = "unreviewed"
+
+[summaries.BuildStatus]
+text = "Shows the build state for `request` and offers Build, Stop and Commit code buttons that call `actions`, plus file checkboxes for outside builds and a check/message log; returns null when there is no build and nothing needs code."
+basis = "sha256:3aaa2b384404d89a"
+status = "unreviewed"
+
+[summaries.count]
+text = "Formats `n` followed by `word` as a count label, appending \"s\" to `word` unless `n` is exactly 1 (e.g. \"1 file\", \"3 files\")."
+basis = "sha256:143ac2df5c33f848"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/commit.ts#buildGoal", "src/commit.ts#buildTickets", "src/drift.ts#StagedDiff", "src/server/api.ts#Build", "src/server/api.ts#IntentNode" ]
 imports = [ "src/commit.ts", "src/drift.ts", "src/server/api.ts" ]
-external_imports = [ "@/components" ]
+external_imports = [ "@/components", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:56dfb49301c857482884c50243d371ff8e1fb510b8f8a7af414c6a51bf39a287"
+source_hash = "sha256:3a2319781351c53a171c1e6bf2be378d7f648bed4fe7d43fb250ee25fc4ee583"
 
 [[derived.functions]]
 name = "count"
 exported = false
-line = 14
-end_line = 14
+line = 15
+end_line = 15
 signature = "(n: number, word: string): string"
 returns = "string"
 side_effects = []
@@ -46,15 +61,15 @@ optional = false
 [[derived.functions]]
 name = "BuildStatus"
 exported = true
-line = 29
-end_line = 121
+line = 30
+end_line = 150
 signature = "({ request, intent, staged, builds, actions, }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: …"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = [ "src/commit.ts#buildGoal", "src/commit.ts#buildTickets", "ui/src/BuildStatus.tsx#count" ]
 called_by = [ "ui/src/IntentLayer.tsx#RequestCard", "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:d9a268a4b341a9d0"
+source_hash = "sha256:a56c08dce0d7168a"
 
 [[derived.functions.params]]
 name = "{\n  request,\n  intent,\n  staged,\n  builds,\n  actions,\n}"

@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Defines the shared extraction data model: the `Effect` list `EFFECTS`, export, parameter and function-contract shapes, `ContractDerived`, `FileExtraction`, `ImportEdge` and `Extraction`, plus `sortEffects` for deduplicating effects into canonical `EFFECTS` order."
-basis = "sha256:46dda4f641fbe348"
+basis = "sha256:13e92eb4a79ea876"
 status = "unreviewed"
 
 [summaries.sortEffects]
@@ -26,14 +26,14 @@ uses = []
 imports = []
 external_imports = []
 side_effects = []
-tests = [ "test/extract.test.ts > extract: basic fixture > creates one contract per source file and excludes tests, test helpers and .d.ts files", "test/extract.test.ts > extract: basic fixture > credits a barrel that no test imports with the tests of the files it re-exports from", "test/extract.test.ts > extract: basic fixture > credits a test that imports through a barrel to both the barrel and the declaring file", "test/extract.test.ts > extract: basic fixture > detects direct fs effects, including renamed named imports", "test/extract.test.ts > extract: basic fixture > detects global fetch and process.env", "test/extract.test.ts > extract: basic fixture > extracts signatures and state types", "test/extract.test.ts > extract: basic fixture > follows a function passed into a module-level constructed value", "test/extract.test.ts > extract: basic fixture > links test IDs to the source files their test file imports", "test/extract.test.ts > extract: basic fixture > matches methods on typed client instances by the declaring module", "test/extract.test.ts > extract: basic fixture > propagates effects through calls, callbacks passed by reference, and this-methods", "test/extract.test.ts > extract: basic fixture > records re-exports and import edges, marking type-only imports", "test/extract.test.ts > extract: basic fixture > reports pure functions as having no effects", "test/extract.test.ts > extract: basic fixture > traces a client built from an uninstalled module through a local default export", "test/extract.test.ts > extract: function contracts > expands the fields of an awaited object return type", "test/extract.test.ts > extract: function contracts > lists exported and internal functions, including class methods", "test/extract.test.ts > extract: function contracts > records callers and callees, but not imports or re-exports", "test/extract.test.ts > extract: function contracts > records inputs and output", "test/extract.test.ts > extract: function contracts > records the call path that causes each effect, through module-level values", "test/extract.test.ts > extract: function contracts > records the project symbols a file uses, resolved through barrels", "test/extract.test.ts > extract: monorepo fixture > detects effects from an import whose package is not installed", "test/extract.test.ts > extract: monorepo fixture > resolves workspace package imports to source and propagates effects across packages", "test/extract.test.ts > writeTopology > writes contract files and graph.json, and keeps authored fields on re-run" ]
-source_hash = "sha256:f3eb0ea7c9ca829408a2880230f26de6b0e553418497e465aa1b38d646017e0d"
+tests = []
+source_hash = "sha256:95108ebc8bc3ef98a842b1f7aebe20c9b76306c385a1a54d4c4e79c196ae8195"
 
 [[derived.functions]]
 name = "sortEffects"
 exported = true
-line = 115
-end_line = 118
+line = 117
+end_line = 120
 signature = "(effects: Iterable<Effect>): Effect[]"
 returns = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
 side_effects = []

@@ -11,6 +11,21 @@ exports_declared = [ "onEnterSend(send: () => void): (e: KeyboardEvent<Element>)
 invariants = []
 
 [effects_declared]
+[summaries."(file)"]
+text = "Provides the Enter-to-send key rule for Discussion text boxes: `sendsOnEnter` reports whether a key event should send (Enter without Shift, not IME composing), and `onEnterSend` wraps a `send` callback as an `onKeyDown` handler that prevents default."
+basis = "sha256:123225edaf341ba3"
+status = "unreviewed"
+
+[summaries.onEnterSend]
+text = "Returns a keyboard event handler that calls `send` and prevents the default action when `sendsOnEnter` reports that the key press should send, such as Enter without Shift while not composing. Otherwise it does nothing."
+basis = "sha256:2af3ef95dc088a70"
+status = "unreviewed"
+
+[summaries.sendsOnEnter]
+text = "Returns true when a key event `e` should send: the key is Enter, Shift is not held, and no IME composition is in progress (`isComposing` false)."
+basis = "sha256:1b33344384d3fd8e"
+status = "unreviewed"
+
 [derived]
 uses = []
 imports = []

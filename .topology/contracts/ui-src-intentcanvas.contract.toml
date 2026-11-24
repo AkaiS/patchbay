@@ -18,12 +18,12 @@ status = "unreviewed"
 
 [summaries.IntentCanvas]
 text = "Renders the Intent canvas for the given graph, staged diffs, colors and selection by wrapping IntentFlow in its own ReactFlowProvider, keeping its React Flow store separate from the Contract canvas's."
-basis = "sha256:16f337cc5c293d8a"
+basis = "sha256:c5d99c044a997b96"
 status = "unreviewed"
 
 [summaries.IntentFlow]
 text = "Renders `graph.intent` as a non-editable left-to-right ReactFlow tree of intent nodes, showing per-node diff and child counts, request colors and active state. Clicking a node toggles it through `select`; clicking the pane clears selection."
-basis = "sha256:bb0a97d77b3ad85e"
+basis = "sha256:a5d0e55ebe9f57cb"
 status = "unreviewed"
 
 [derived]

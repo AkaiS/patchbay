@@ -15,7 +15,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "Provides the React Flow cards FileCard, DirCard and FrameCard; fileCardModel and dirCardModel, which build card data (rows, purpose, drift, height) from contracts; and diffLabel, diffTitle and RequestDot for showing staged diffs. Card buttons call canvas context handlers."
-basis = "sha256:8ce2ba24ad08e10d"
+basis = "sha256:1c2bd76e38ca40bb"
 status = "unreviewed"
 
 [summaries.Actions]
@@ -24,38 +24,38 @@ basis = "sha256:f026d42bf6662d1a"
 status = "unreviewed"
 
 [summaries.DiffBlock]
-text = "Renders a card's staged and contract-breaking diffs from `drift`, up to `MAX_DIFF_LINES`, with per-line accept/revert buttons, \"Accept all\", and a link to Staged for overflow; returns null when there are none."
-basis = "sha256:a1db6b50238352fd"
+text = "Renders a card's staged and contract-breaking diffs from `drift`, focused-intent diffs first, up to `MAX_DIFF_LINES`, with per-line accept (revert only for staged), \"Accept all\", and an overflow link to Staged; returns null when there are none."
+basis = "sha256:c0b451cb3d9aaa59"
 status = "unreviewed"
 
 [summaries.DirTestsFoot]
 text = "Renders a TestsFoot for the directory at `path`, listing the deduplicated tests derived from the contracts of every file under it via `useCanvas`. The footer's last-ran label reads the current time."
-basis = "sha256:6974ce644366adc0"
+basis = "sha256:410633b50428b0cb"
 status = "unreviewed"
 
 [summaries.LinkBadges]
 text = "Renders badges counting the Intent Nodes linked to the given `contractIds`, grouped by link reason and node kind; clicking a badge calls `showIntent` for a single node or opens a menu listing them. Returns null when there are no links."
-basis = "sha256:7cc777c457cf788f"
+basis = "sha256:7b376506c5be4181"
 status = "unreviewed"
 
 [summaries.PurposeLine]
 text = "Renders a Purpose's text as a div styled by its status, stale and queued flags, with a tooltip explaining its status; shows \"purpose queued…\" or \"no purpose\" when `p` has no text."
-basis = "sha256:9c0679c41aa393a0"
+basis = "sha256:94b30ebe3c119982"
 status = "unreviewed"
 
 [summaries.RequestDot]
 text = "Renders a dot in the color of the request a diff came from; clicking it toggles `focusIntent` to highlight every diff from that request. Shows a grey \"not linked\" dot when `request` is missing or unknown."
-basis = "sha256:65c2252f895b8f62"
+basis = "sha256:4fc6bb50663fef7c"
 status = "unreviewed"
 
 [summaries.Rows]
 text = "Renders a list of `FnRow` entries as compact signature rows (name, params, return type, `MiniEffects`), each titled with its purpose and status; clicking a row opens that function's full contract via `useCanvas().openFunction`."
-basis = "sha256:a1b1243656ff0e77"
+basis = "sha256:f05b7d138281fbc8"
 status = "unreviewed"
 
 [summaries.TestsFoot]
 text = "Renders a card footer summarising the given `tests` against the canvas's `testResults`: test count plus failed, all-passed or not-run counts, with a tooltip listing the last-run time and failed test names; shows \"no tests\" when empty."
-basis = "sha256:884fbd8d277c360e"
+basis = "sha256:36535b143a240f5d"
 status = "unreviewed"
 
 [summaries.diffLabel]
@@ -80,7 +80,7 @@ status = "unreviewed"
 
 [summaries.fileCardModel]
 text = "Builds the FileCardModel for a file's card from its ContractDoc: function rows sorted by status and capped at MAX_ROWS, hidden and private counts, own type names, file purpose, drift, and computed card height."
-basis = "sha256:d710b6b8c942c099"
+basis = "sha256:ba215903e5cefe68"
 status = "unreviewed"
 
 [summaries.rowOf]
@@ -105,7 +105,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:989eb96e9d6503faaaf5e02c32537f871728b92c19c0522dfa4a322d8a2b30ed"
+source_hash = "sha256:11a3e15a5a7ec61da21da2e1d18fe141fa187e3ed6272da3ad1f9e232e400d4b"
 
 [[derived.functions]]
 name = "driftHeight"
@@ -1149,8 +1149,8 @@ optional = false
 [[derived.functions]]
 name = "LinkBadges"
 exported = false
-line = 443
-end_line = 492
+line = 444
+end_line = 493
 signature = "({ contractIds }: { contractIds: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/i…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -1187,8 +1187,8 @@ optional = false
 [[derived.functions]]
 name = "DirTestsFoot"
 exported = false
-line = 495
-end_line = 499
+line = 496
+end_line = 500
 signature = "({ path }: { path: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -1228,8 +1228,8 @@ optional = false
 [[derived.functions]]
 name = "TestsFoot"
 exported = false
-line = 502
-end_line = 519
+line = 503
+end_line = 520
 signature = "({ tests }: { tests: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.E…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]

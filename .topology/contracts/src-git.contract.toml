@@ -16,6 +16,56 @@ commitContract = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 isGitRepo = [ "process_spawn" ]
 withGitState = [ "process_spawn" ]
 
+[summaries."(file)"]
+text = "Git integration for intent requests: `isGitRepo` and `withGitState` mark which Intent Nodes are committed, and `commitContract` and `commitCode` run git to commit a request's files and stamp `committed_at`. Both throw `CommitRefused` with a 404 or 409 status."
+basis = "sha256:ee50c4b25d13ecdd"
+status = "unreviewed"
+
+[summaries."CommitRefused.constructor"]
+text = "Creates a CommitRefused error with the given message and an HTTP status, 404 or 409, that is kept on the readonly `status` field so the server can report why a commit was refused."
+basis = "sha256:049cdb3e68723069"
+status = "unreviewed"
+
+[summaries.commitCode]
+text = "Commits the request `id`'s edited files that still exist or are tracked, plus their contract files, uncommitted nodes, and `graph.json`, marking the request done with `committed_at`; returns the commit `hash` and `files`. Throws `CommitRefused` (409) when no edited files qualify."
+basis = "sha256:c1c8e5ed96cc187f"
+status = "unreviewed"
+
+[summaries.commitContract]
+text = "Commits request `id`'s file plus all nodes and diff-touched node files accepted since its last commit as `Contract: <title>`, recording `committed_at` from `now`; returns the commit hash and files. Throws `CommitRefused` (409) when nothing is uncommitted."
+basis = "sha256:6619fadeca6e0316"
+status = "unreviewed"
+
+[summaries.commitFiles]
+text = "Writes `fields` into the request `req`'s metadata, then stages and commits only the deduplicated, sorted `files` with `message`, returning the commit hash and file list; on failure restores the request file, unstages, and throws."
+basis = "sha256:514e1df219132c35"
+status = "unreviewed"
+
+[summaries.git]
+text = "Runs `git` synchronously with `args` in the `root` directory and returns its stdout as trimmed UTF-8 text; throws if the git process exits with an error."
+basis = "sha256:aa070c1af297950f"
+status = "unreviewed"
+
+[summaries.isGitRepo]
+text = "Returns whether `root` is inside a git work tree by running `git rev-parse --is-inside-work-tree` on first call, treating any git failure as false, and caches the result per `root` in `gitRepos`."
+basis = "sha256:7d160a3b81e04276"
+status = "unreviewed"
+
+[summaries.needRequest]
+text = "Loads the intent nodes for `root` with git state applied and returns them with the request node matching `id`. Throws `CommitRefused` (404) if no such request exists, or (409) if `root` is not a git repository."
+basis = "sha256:a35d2f1f06ee1822"
+status = "unreviewed"
+
+[summaries.nodeFile]
+text = "Returns the root-relative path of the contract file for `node` if one exists on disk; otherwise returns the `file` of the matching entry in `nodes`, or undefined. Reads the filesystem via `contractFile`."
+basis = "sha256:da6f54e6ad7f407b"
+status = "unreviewed"
+
+[summaries.withGitState]
+text = "Returns copies of `nodes` with `inGit` set to true only when the node's file under `${TOPOLOGY_DIR}/intent` is committed and unchanged from HEAD. Runs `git`; returns `nodes` untouched outside a git repo and marks all false if git fails."
+basis = "sha256:eff3be1392aee67b"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/commit.ts#uncommitted", "src/intent.ts#readIntent", "src/intent.ts#setRequestMeta", "src/server/api.ts#IntentNode", "src/topology/write.ts#TOPOLOGY_DIR", "src/topology/write.ts#contractFile", "src/topology/write.ts#contractId" ]
 imports = [ "src/commit.ts", "src/intent.ts", "src/server/api.ts", "src/topology/write.ts" ]
@@ -150,7 +200,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "fs.readdirSync() at src/topology/write.ts:201" ]
+path = [ "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "fs.readdirSync() at src/topology/write.ts:202" ]
 
 [[derived.functions]]
 name = "commitFiles"

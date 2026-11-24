@@ -33,7 +33,7 @@ status = "unreviewed"
 
 [summaries.layoutLR]
 text = "Lays out `boxes` left-to-right with dagre, using `edges` between known, distinct keys as ranking links, and returns each box's top-left `Pos` keyed by its `key`."
-basis = "sha256:cc38dac019f273ac"
+basis = "sha256:b27823945e50f8b7"
 status = "unreviewed"
 
 [summaries.layoutNested]

@@ -3,7 +3,7 @@
 path = "src"
 
 [summary]
-text = "Exposes Patchbay's shared data model and API types, the module model built from ContractDocs (buildTree, moduleContract, dirStats, callEdges, functionStatus), readGraph to load a repo's topology into a GraphPayload (may write reverted state), and summaryTargets for summary inputs."
-basis = "sha256:ed750303b1ff6663"
+text = "Exposes Patchbay's shared data model and HTTP API types, the module model built from ContractDocs (buildTree, moduleContract, dirStats, callEdges, functionStatus, summarizedModules), Drift and StagedDiff types, and pure commit and Build checks (uncommitted, commitReady, buildGoal, needsBuild)."
+basis = "sha256:84e9f03316cc6f85"
 status = "unreviewed"
 

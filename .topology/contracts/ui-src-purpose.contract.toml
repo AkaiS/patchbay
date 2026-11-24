@@ -13,17 +13,17 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `purposeIndex`, which turns a `Tree` and `SummaryState` into `Purpose` lookups by function id, file source or module path, plus worker status and pending/stale counts; and `workerCanWrite`, which tells whether the worker can write purposes."
-basis = "sha256:5a377d7ab3601084"
+basis = "sha256:3c4cc2efef16e685"
 status = "unreviewed"
 
 [summaries.purposeIndex]
 text = "Builds lookups from `tree` and `state` that return the `Purpose` (text, status, queued, stale) for a function id, file source or module path, falling back to the sole file's purpose for unsummarized modules; also exposes worker status, error, and pending/stale counts."
-basis = "sha256:c6e9eb90e232bab4"
+basis = "sha256:b06968bd4fcf632b"
 status = "unreviewed"
 
 [summaries.workerCanWrite]
-text = "Current purpose omits \"paused\", so it's inaccurate.\n\nType guard that returns true when the summary `worker` state is \"idle\", \"running\" or \"error\", meaning purposes can be written, and false for \"no-login\", \"paused\" or \"off\"."
-basis = "sha256:46288a49dedcfbc9"
+text = "Type guard that returns true when the summary `worker` state is \"idle\", \"running\" or \"error\", meaning purposes can be written, and false for \"no-login\", \"paused\" or \"off\"."
+basis = "sha256:135b4639484350f3"
 status = "unreviewed"
 
 [derived]

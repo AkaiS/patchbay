@@ -15,12 +15,12 @@ App = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "Exports `App`, the root Patchbay page: loads `/api/graph`, discussions and builds, reloads on `/api/events`, and renders the Intent/Contract/Data tabs and Discussions panel, POSTing diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:f7781c0023e24145"
+basis = "sha256:56f6ee109ddc800a"
 status = "unreviewed"
 
 [summaries.App]
 text = "Root Patchbay page: loads /api/graph, discussions and builds, refreshes on /api/events, and renders the Intent/Contract/Data tabs with the Discussions panel. It POSTs diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:86e1c57d177d427f"
+basis = "sha256:ffb87e86d84296cc"
 status = "unreviewed"
 
 [summaries.ContractCanvas]
@@ -85,7 +85,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:bef104e9f0adda6dec4f544dfe9821723d82690d2b4d1fd2e2fd72b3798ecaa3"
+source_hash = "sha256:f4048fd4bc171b5048be3a84a40a9d49a897d5aefb23126015a7b85c886e16d8"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -172,14 +172,14 @@ optional = false
 name = "App"
 exported = true
 line = 119
-end_line = 426
+end_line = 428
 signature = "(): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 params = []
 returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:ace8865ec28b2c8f"
+source_hash = "sha256:6308be311a201a08"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
@@ -207,8 +207,8 @@ optional = false
 [[derived.functions]]
 name = "newEdgeLabel"
 exported = false
-line = 446
-end_line = 455
+line = 448
+end_line = 457
 signature = "(e: AggregatedEdge): ReactNode"
 returns = "ReactNode"
 side_effects = []
@@ -260,8 +260,8 @@ optional = false
 [[derived.functions]]
 name = "framesOf"
 exported = false
-line = 457
-end_line = 467
+line = 459
+end_line = 469
 signature = "(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>"
 returns = "Map<string, Rect>"
 side_effects = []
@@ -308,8 +308,8 @@ optional = false
 [[derived.functions]]
 name = "ancestorsOf"
 exported = false
-line = 470
-end_line = 478
+line = 472
+end_line = 480
 signature = "(tree: Tree, key: string): string[]"
 returns = "string[]"
 side_effects = []
@@ -346,8 +346,8 @@ optional = false
 [[derived.functions]]
 name = "RequestChip"
 exported = false
-line = 485
-end_line = 523
+line = 487
+end_line = 525
 signature = "({ graph, start, stop, open, }: { graph: GraphPayload; start: (title: string, text: string) => Promise<void>; stop: () …"
 returns = "React.JSX.Element"
 side_effects = []
@@ -399,8 +399,8 @@ optional = false
 [[derived.functions]]
 name = "NewRequest"
 exported = false
-line = 525
-end_line = 562
+line = 527
+end_line = 564
 signature = "({ start, close }: { start: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -442,8 +442,8 @@ optional = false
 [[derived.functions]]
 name = "tokens"
 exported = false
-line = 564
-end_line = 564
+line = 566
+end_line = 566
 signature = "(n: number): string"
 returns = "string"
 side_effects = []
@@ -460,8 +460,8 @@ optional = false
 [[derived.functions]]
 name = "usageLine"
 exported = false
-line = 567
-end_line = 582
+line = 569
+end_line = 584
 signature = "(u: SummaryState[\"usage\"] | undefined): string"
 returns = "string"
 side_effects = []
@@ -523,8 +523,8 @@ optional = false
 [[derived.functions]]
 name = "PurposeBadge"
 exported = false
-line = 585
-end_line = 639
+line = 587
+end_line = 641
 signature = "({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void>; }): import(\"/Users/akaisenghor/…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -566,8 +566,8 @@ optional = false
 [[derived.functions]]
 name = "ContractCanvas"
 exported = false
-line = 652
-end_line = 1434
+line = 654
+end_line = 1436
 signature = "({ graph, act, actIntent, summarize, intentFocus, setIntentFocus, active, showIntent, target, subTarget, discuss, link,…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]

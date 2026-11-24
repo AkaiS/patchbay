@@ -15,6 +15,36 @@ detectRunner = [ "fs_read" ]
 readTestResults = [ "fs_read" ]
 runTests = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 
+[summaries."(file)"]
+text = "Detects a project's vitest or jest runner, runs its tests via `npx`, parses the JSON report into `TestResults` keyed by test id, and saves or reads them at `.streams/test-results.json` under `TOPOLOGY_DIR`."
+basis = "sha256:86c402142a2556d9"
+status = "unreviewed"
+
+[summaries.detectRunner]
+text = "Reads `package.json` under `root` and returns the test runner it depends on, `\"vitest\"` or `\"jest\"` (vitest wins if both), from `dependencies` or `devDependencies`. Returns `null` if neither is listed or the file is missing or unparseable."
+basis = "sha256:ffed4df3db1ade8b"
+status = "unreviewed"
+
+[summaries.parseRunnerJson]
+text = "Converts a Vitest/Jest JSON report into `TestResults`, keying each test by its root-relative file path, ancestor titles and title joined with \" > \", and recording files that failed without assertions in `failedFiles` (messages truncated to 2000 characters)."
+basis = "sha256:0d3e1fbdbd6d1eec"
+status = "unreviewed"
+
+[summaries.readTestResults]
+text = "Reads the saved test results file for the project at `root` (located by `testResultsFile`) and returns it as `TestResults`, or `null` if the file is missing or not valid JSON."
+basis = "sha256:589357522686dd72"
+status = "unreviewed"
+
+[summaries.runTests]
+text = "Runs the project's vitest or jest suite in `root` via `npx` with `extraArgs`, parses the JSON report into `TestResults`, writes it to `testResultsFile(root)`, and returns the results with the runner's exit code. Throws if no JSON report was produced."
+basis = "sha256:90aa2ca1cf535db0"
+status = "unreviewed"
+
+[summaries.testResultsFile]
+text = "Returns the path of the test results file for the project at `root`: `test-results.json` under the `.streams` folder of `TOPOLOGY_DIR`. It only builds the path and does not read or create the file."
+basis = "sha256:27a92626d57d93d2"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/api.ts#TestResults", "src/server/api.ts#TestStatus", "src/topology/write.ts#TOPOLOGY_DIR" ]
 imports = [ "src/server/api.ts", "src/topology/write.ts" ]

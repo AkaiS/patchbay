@@ -11,6 +11,51 @@ exports_declared = [ "childrenOf(nodes: IntentNode[]): Map<string, IntentNode[]>
 invariants = []
 
 [effects_declared]
+[summaries."(file)"]
+text = "Intent Node tree helpers shared by the Intent tab, Staged list and Contract canvas: nesting by `parent`, descendants, requests and staged diffs under a node, per-request colors, Contract–Intent `crossLinks`, and parsing a section's `**Status:**` line."
+basis = "sha256:0011829149953829"
+status = "unreviewed"
+
+[summaries.childrenOf]
+text = "Groups `nodes` by their nesting parent from `nestingParents`, returning a `Map` from each parent id to its child `IntentNode`s in input order; nodes without a parent are omitted."
+basis = "sha256:72791aec211976d2"
+status = "unreviewed"
+
+[summaries.crossLinks]
+text = "Links contracts to intent nodes via their `intent` ids, `invariants` (resolved to the holding node) and staged diffs' `request`, returning `toIntent` (contract id → deduplicated `CrossLink`s) and `toContract` (node id → contract ids)."
+basis = "sha256:357cc16d6376baf4"
+status = "unreviewed"
+
+[summaries.descendants]
+text = "Returns every IntentNode below the node `id` in the `children` map, in depth-first pre-order (each child followed by its own descendants), excluding the node itself; returns an empty array when `id` has no children."
+basis = "sha256:f1b4c0e2393f775a"
+status = "unreviewed"
+
+[summaries.diffsUnder]
+text = "Returns the staged diffs whose `request` belongs to one of the requests under the intent node `id` in `nodes`, as found by `requestsUnder`; diffs with no `request` are left out."
+basis = "sha256:21d538077e3de8c9"
+status = "unreviewed"
+
+[summaries.nestingParents]
+text = "Maps each intent node's id to its parent id for nesting, or to undefined when the node has no parent, its parent is not among `nodes`, or its parent chain loops back into a cycle."
+basis = "sha256:92af7ac971c220b4"
+status = "unreviewed"
+
+[summaries.requestColors]
+text = "Assigns each `request` node in `nodes` a color from `COLORS`, newest `created` first and cycling when colors run out. Returns a `Map` from request node id to color; non-request nodes are omitted."
+basis = "sha256:8c1bbd65c7341afd"
+status = "unreviewed"
+
+[summaries.requestsUnder]
+text = "Returns the ids of every `request` node in the subtree rooted at `id` within `nodes`, including `id` itself when that node is a request."
+basis = "sha256:65bccb212be3af66"
+status = "unreviewed"
+
+[summaries.sectionStatus]
+text = "Parses a leading `**Status:**` line (Built, Partly built or Not built, case-insensitive) from a section's text and returns its `status` (`built`, `partly`, `not-built`) plus the trailing `note`, or null if absent."
+basis = "sha256:f338fef9f870d36b"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#IntentNode" ]
 imports = [ "src/drift.ts", "src/server/api.ts" ]

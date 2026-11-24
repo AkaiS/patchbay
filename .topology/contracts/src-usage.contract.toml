@@ -14,6 +14,36 @@ invariants = []
 appendUsage = [ "fs_write" ]
 readUsage = [ "fs_read" ]
 
+[summaries."(file)"]
+text = "Records token, cost and duration usage of each purpose call by appending `UsageRecord` lines to `.streams/summary-usage.jsonl` under `TOPOLOGY_DIR`, reads them back, and sums them into `UsageTotals` overall and per kind."
+basis = "sha256:d3757eadfca1a4e3"
+status = "unreviewed"
+
+[summaries.appendUsage]
+text = "Appends `record` as one JSON line to the usage log at `usagePath(root)`, creating the log's parent directory if it does not exist."
+basis = "sha256:4c4e9d067f53e825"
+status = "unreviewed"
+
+[summaries.empty]
+text = "Returns a new usage totals object with `calls`, `input_tokens`, `output_tokens`, `cache_read_input_tokens`, `cache_creation_input_tokens`, `cost_usd` and `duration_ms` all set to zero, used by `usageTotals` as a starting accumulator."
+basis = "sha256:071d67e38d1488f5"
+status = "unreviewed"
+
+[summaries.readUsage]
+text = "Reads the usage log at `usagePath(root)` and returns its lines parsed as `UsageRecord` entries, skipping blank or malformed lines; returns an empty array if the file is missing or unreadable."
+basis = "sha256:d6a49a67207f93d2"
+status = "unreviewed"
+
+[summaries.usagePath]
+text = "Returns the path to the summary usage log, `summary-usage.jsonl` in the `.streams` folder under `TOPOLOGY_DIR` in `root`. It only builds the path and does not touch the file system."
+basis = "sha256:3bcff04543a87431"
+status = "unreviewed"
+
+[summaries.usageTotals]
+text = "Sums `records` into a `UsageTotals`: call count, token counts, `cost_usd` and `duration_ms` overall and per kind in `by_kind`, with `since` set to the first record's `at`."
+basis = "sha256:6defa6a45e376d4e"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/api.ts#UsageTotals", "src/topology/write.ts#TOPOLOGY_DIR" ]
 imports = [ "src/server/api.ts", "src/topology/write.ts" ]

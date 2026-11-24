@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides CanvasContext and the useCanvas hook, giving cards the hover spotlight, selection and canvas actions (expand, collapse, open contracts, accept or revert staged diffs, showStaged) without putting them in node data; useCanvas throws outside a provider."
-basis = "sha256:dd8da640db3d2033"
+basis = "sha256:1086413c16a07d1e"
 status = "unreviewed"
 
 [summaries.useCanvas]
 text = "Returns the CanvasCtx from CanvasContext: spotlight and selection state plus canvas actions (expand, collapse, open, accept, revert, showStaged). Throws if called outside a CanvasContext provider."
-basis = "sha256:3ce14164e8ac20f7"
+basis = "sha256:cd0c661a9d29fdec"
 status = "unreviewed"
 
 [derived]

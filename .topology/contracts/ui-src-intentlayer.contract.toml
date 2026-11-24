@@ -13,6 +13,81 @@ invariants = []
 [effects_declared]
 IntentLayer = [ "clock" ]
 
+[summaries."(file)"]
+text = "Provides `IntentLayer`, the Intent tab component that renders the graph's Intent Nodes as a nested list by kind or as an `IntentCanvas`, with an `IntentDiffs` panel and the list/canvas choice stored in localStorage; also exports `sectionMatches`."
+basis = "sha256:55b5061124b701c8"
+status = "unreviewed"
+
+[summaries.Branch]
+text = "Renders an intent `node` as a selectable `NodeCard` with toggle and \"Show staged diffs on Contract\" buttons, recursively nesting its loose children when open; clicks call `ctx.select`, `ctx.toggle` or `ctx.showOnCanvas`."
+basis = "sha256:f50bd2eefab4af67"
+status = "unreviewed"
+
+[summaries.DocCard]
+text = "Renders a doc `IntentNode` as a card with its source, section count and built/partly/not-built tally, plus a collapsible outline of `sections`; opening a section shows its text and child intents as `Branch`es, auto-opening the one containing `ctx.target`."
+basis = "sha256:0c799398a2703acd"
+status = "unreviewed"
+
+[summaries.FileLink]
+text = "Renders a file reference: when `source` is given, a button showing `source` that calls `show(id)` to show the file on the Contract tab; otherwise plain `<code>` text of `id`."
+basis = "sha256:72a8b0341b91acfc"
+status = "unreviewed"
+
+[summaries.IntentCard]
+text = "Renders an intent node as a card with its title, kind, purpose, decisions, invariants with enforced_by test status, and linked Contract Node files; buttons call ctx.setIssueStatus to close or reopen issues and ctx.actDiffs to accept or revert missing-test diffs."
+basis = "sha256:8d005cde63c0fd1e"
+status = "unreviewed"
+
+[summaries.IntentLayer]
+text = "Renders the graph's Intent Nodes as a nested list grouped by kind, or as an IntentCanvas, with an IntentDiffs panel for the selected node. It opens and scrolls to `target`, and remembers the list/canvas view in localStorage."
+basis = "sha256:82c82384469e92f9"
+status = "unreviewed"
+
+[summaries.NewIssue]
+text = "Renders a form for recording a new issue: calls `write` with the trimmed title and optional Markdown text, then `close` on success, showing the error message on failure. Cancel or Escape calls `close`."
+basis = "sha256:f40671189caf76d8"
+status = "unreviewed"
+
+[summaries.NodeCard]
+text = "Renders an IntentNode as a RequestCard, DocCard or IntentCard; staged nodes get Accept/Revert buttons calling ctx.actIntent, and accepted ones get an Undo accept button calling ctx.unacceptIntent, disabled once children or Contract Nodes build on it."
+basis = "sha256:c53f5157d7e7be9d"
+status = "unreviewed"
+
+[summaries.RequestCard]
+text = "Renders a request intent `node` as a card showing its status, linked staged `diffs` grouped by file, and buttons to make it active or stop, mark done or reopen, and commit, plus `BuildStatus` when `graph.git` is set."
+basis = "sha256:7a24840d74746c75"
+status = "unreviewed"
+
+[summaries.byOrder]
+text = "Returns a comparator for sorting `IntentNode`s: the node whose id equals `active` first, then staged nodes, then `open` status, then newest `created`, then by `title` alphabetically."
+basis = "sha256:c0ddfc8b3c62d990"
+status = "unreviewed"
+
+[summaries.countLine]
+text = "Summarizes `nodes` as a comma-separated count per `IntentKind`, in `ORDER`, using singular or `PLURAL` labels (e.g. \"2 decisions, 1 PRD\"); kinds with no nodes are omitted."
+basis = "sha256:7a45a2f8d14bd0d7"
+status = "unreviewed"
+
+[summaries.headingNumber]
+text = "Extracts the leading section number (such as \"2\" or \"3.1.4\") from heading text `h`, with no trailing dot. Returns `undefined` when the heading does not start with a number followed by whitespace."
+basis = "sha256:dee76498f5af90ef"
+status = "unreviewed"
+
+[summaries.sectionMatches]
+text = "Returns true when `heading` refers to `section`: either the heading equals the trimmed `section` exactly, or the heading's number (from `headingNumber`) equals `section` with whitespace and a trailing period removed."
+basis = "sha256:099dfe0600a4ca49"
+status = "unreviewed"
+
+[summaries.sectionOf]
+text = "Returns the heading of the section in `doc`'s body that matches `child.section`, or undefined when the child names no section or no heading in `doc` matches it."
+basis = "sha256:5701a2ac541718ba"
+status = "unreviewed"
+
+[summaries.sections]
+text = "Splits the markdown `md` into `Section`s at headings `#` to `####` outside code fences, each with `depth`, `heading` and trimmed `text`; text before the first heading goes in a leading `title` section, which is dropped if empty."
+basis = "sha256:8e9e12391f69925f"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/drift.ts#StagedDiff", "src/server/api.ts#Build", "src/server/api.ts#GraphPayload", "src/server/api.ts#IntentKind", "src/server/api.ts#IntentNode", "ui/src/BuildStatus.tsx#BuildActions", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/IntentCanvas.tsx#IntentCanvas", "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/StagedPanel.tsx#CommitButton", "ui/src/intent-tree.ts#SectionStatus", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors", "ui/src/intent-tree.ts#sectionStatus", "ui/src/test-status.ts#OUTCOME_MARK", "ui/src/test-status.ts#outcome", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
 imports = [ "src/drift.ts", "src/server/api.ts", "ui/src/BuildStatus.tsx", "ui/src/IntentCanvas.tsx", "ui/src/IntentDiffs.tsx", "ui/src/StagedPanel.tsx", "ui/src/intent-tree.ts", "ui/src/test-status.ts" ]
@@ -20,13 +95,13 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:a6b1a6491e996389d62bae550ce31efa660ca7df26c10a254f409cd3d9a0df68"
+source_hash = "sha256:deeab2d199c3c23d0cc9598d4d0f5c1fb6a805190d94c335048b942cc25a6382"
 
 [[derived.functions]]
 name = "countLine"
 exported = false
-line = 63
-end_line = 69
+line = 69
+end_line = 75
 signature = "(nodes: IntentNode[]): string"
 returns = "string"
 side_effects = []
@@ -43,8 +118,8 @@ optional = false
 [[derived.functions]]
 name = "headingNumber"
 exported = false
-line = 72
-end_line = 72
+line = 78
+end_line = 78
 signature = "(h: string): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -61,8 +136,8 @@ optional = false
 [[derived.functions]]
 name = "sectionMatches"
 exported = true
-line = 75
-end_line = 78
+line = 81
+end_line = 84
 signature = "(heading: string, section: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -84,14 +159,14 @@ optional = false
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 97
-end_line = 261
+line = 104
+end_line = 275
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
-calls = [ "ui/src/IntentCanvas.tsx#IntentCanvas", "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#byOrder", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors" ]
+calls = [ "ui/src/IntentCanvas.tsx#IntentCanvas", "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NewIssue", "ui/src/IntentLayer.tsx#byOrder", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:5eb2fe9a215f4814"
+source_hash = "sha256:cc8e324d30154b64"
 
 [[derived.functions.params]]
 name = "props"
@@ -110,6 +185,16 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "setStatus"
+type = "(id: string, status: \"open\" | \"done\") => Promise<void>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "writeIssue"
+type = "(title: string, text: string) => Promise<void>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "setIssueStatus"
 type = "(id: string, status: \"open\" | \"done\") => Promise<void>"
 optional = false
 
@@ -163,11 +248,6 @@ name = "discuss"
 type = "(nodes: string[]) => void"
 optional = false
 
-[[derived.functions.params.fields]]
-name = "showIntent"
-type = "(id: string) => void"
-optional = false
-
 [[derived.functions.effect_paths]]
 effect = "clock"
 path = [ "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
@@ -190,8 +270,8 @@ optional = false
 [[derived.functions]]
 name = "byOrder"
 exported = false
-line = 264
-end_line = 270
+line = 278
+end_line = 284
 signature = "(active: string | null): (a: IntentNode, b: IntentNode) => number"
 returns = "(a: IntentNode, b: IntentNode) => number"
 side_effects = []
@@ -208,8 +288,8 @@ optional = false
 [[derived.functions]]
 name = "Branch"
 exported = false
-line = 273
-end_line = 329
+line = 287
+end_line = 343
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -254,8 +334,8 @@ optional = false
 [[derived.functions]]
 name = "sectionOf"
 exported = false
-line = 332
-end_line = 335
+line = 346
+end_line = 349
 signature = "(doc: IntentNode, child: IntentNode): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -427,8 +507,8 @@ optional = true
 [[derived.functions]]
 name = "NodeCard"
 exported = false
-line = 337
-end_line = 393
+line = 351
+end_line = 407
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -473,8 +553,8 @@ optional = false
 [[derived.functions]]
 name = "FileLink"
 exported = false
-line = 396
-end_line = 403
+line = 410
+end_line = 417
 signature = "({ id, source, show }: { id: string; source?: string; show(id: string): void; }): import(\"/Users/akaisenghor/Projects/p…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -521,8 +601,8 @@ optional = false
 [[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 405
-end_line = 464
+line = 419
+end_line = 478
 signature = "({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: S…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -554,8 +634,8 @@ optional = false
 [[derived.functions]]
 name = "sections"
 exported = false
-line = 473
-end_line = 483
+line = 487
+end_line = 497
 signature = "(md: string, title: string): Section[]"
 returns = "Section[]"
 side_effects = []
@@ -577,8 +657,8 @@ optional = false
 [[derived.functions]]
 name = "DocCard"
 exported = false
-line = 491
-end_line = 605
+line = 505
+end_line = 619
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -621,16 +701,59 @@ type = "string | null"
 optional = false
 
 [[derived.functions]]
+name = "NewIssue"
+exported = false
+line = 622
+end_line = 658
+signature = "({ write, close }: { write: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
+returns = "React.JSX.Element"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
+source_hash = "sha256:f8b81208d0367626"
+
+[[derived.functions.params]]
+name = "{ write, close }"
+type = "{ write: (title: string, text: string) => Promise<void>; close: () => void; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "write"
+type = "(title: string, text: string) => Promise<void>"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "close"
+type = "() => void"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "type"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "props"
+type = "any"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "key"
+type = "string | null"
+optional = false
+
+[[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 607
-end_line = 721
+line = 660
+end_line = 794
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#FileLink", "ui/src/test-status.ts#outcome", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:e2b4deba5971eaa3"
+source_hash = "sha256:a00e80f80417a72d"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"

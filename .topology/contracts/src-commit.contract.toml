@@ -11,6 +11,36 @@ exports_declared = [ "buildGoal(nodes: IntentNode[], request: string): AcceptedD
 invariants = []
 
 [effects_declared]
+[summaries."(file)"]
+text = "Pure Commit contract and Build checks for a request: `uncommitted` and `commitReady` find accepted diffs and Intent Nodes not yet committed, while `buildGoal`, `buildTickets` and `needsBuild` find committed agent code diffs and tickets awaiting a Build."
+basis = "sha256:470881ab2d4fef1d"
+status = "unreviewed"
+
+[summaries.buildGoal]
+text = "Returns the agent-sourced accepted diffs on code fields for the committed request `request` that were accepted after its last build (`builtAt`) and no later than `committedAt`; returns an empty array if the request is missing or uncommitted."
+basis = "sha256:b9f4baa8cbe5c038"
+status = "unreviewed"
+
+[summaries.buildTickets]
+text = "Returns the unstaged tickets of the committed request `request` whose `accepted` time falls after its `builtAt` and no later than its `committedAt`. Returns an empty array if the request is missing or uncommitted."
+basis = "sha256:f25b7abefabcb823"
+status = "unreviewed"
+
+[summaries.commitReady]
+text = "Returns true when `request` has uncommitted diffs or nodes (per `uncommitted`) and nothing for that request is still staged, neither in `staged` nor among `nodes` marked `staged`."
+basis = "sha256:4d6a094185c74988"
+status = "unreviewed"
+
+[summaries.needsBuild]
+text = "Returns true when the given intent `nodes` and `request` would produce at least one build goal or build ticket, as computed by `buildGoal` and `buildTickets`. Otherwise returns false."
+basis = "sha256:eb2e408d626c2f1b"
+status = "unreviewed"
+
+[summaries.uncommitted]
+text = "Returns the accepted diffs and unstaged nodes of the given `request` accepted since its `committedAt`, excluding anything already `inGit`; returns empty lists if `request` is not a request node."
+basis = "sha256:1da85e88c705533e"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/api.ts#AcceptedDiff", "src/server/api.ts#IntentNode" ]
 imports = [ "src/server/api.ts" ]

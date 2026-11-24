@@ -18,12 +18,12 @@ status = "unreviewed"
 
 [summaries.EffectChips]
 text = "Renders each effect name in `effects` as a chip styled by its effect group and showing its short label, or a single \"none\" chip with the `empty` text (default \"no side effects\") when the list is empty."
-basis = "sha256:a787c47362c35d3c"
+basis = "sha256:68186f63d34e7677"
 status = "unreviewed"
 
 [summaries.MiniEffects]
 text = "Renders a list of effect names as compact chips inside a `mini-effects` span, showing each effect's `SHORT` label with the full name as a tooltip and colouring it by its `GROUP` (falling back to `env`)."
-basis = "sha256:cc18d625e10baea7"
+basis = "sha256:0b5ce7ad725b2ac2"
 status = "unreviewed"
 
 [derived]

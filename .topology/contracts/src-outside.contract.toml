@@ -18,6 +18,71 @@ recordEdit = [ "fs_read", "fs_write", "process_spawn" ]
 runningServerPort = [ "fs_read" ]
 writeServerFile = [ "fs_write" ]
 
+[summaries."(file)"]
+text = "Tracks outside edits per request in `.topology/.streams/request-edits.json` (`recordEdit`, `readEdits`, `outsideEdited`) and closes requests with `finishRequest`, checking edits into an \"outside\" build. Also records and reads the running server's port in `server.json`."
+basis = "sha256:088c8c67afe287d9"
+status = "unreviewed"
+
+[summaries.clearEdits]
+text = "Removes the recorded edits for request `id` from the edits store under `root`, rewriting the store via `writeEdits`; does nothing if `id` has no entry."
+basis = "sha256:fed0635f442c5422"
+status = "unreviewed"
+
+[summaries.editsFile]
+text = "Returns the path to the `request-edits.json` file under the `.streams` folder of `TOPOLOGY_DIR` in the given `root`, used by `readEdits` and `writeEdits`."
+basis = "sha256:8b3cf9ee7045cb16"
+status = "unreviewed"
+
+[summaries.finishRequest]
+text = "Closes request `id`: marks it done if already built or nothing was edited outside; otherwise checks the edited files, returning \"failed\" on any failure, or records an \"outside\" build and clears edits. Throws for unknown requests."
+basis = "sha256:da9e739b42f8e535"
+status = "unreviewed"
+
+[summaries.git]
+text = "Runs `git` synchronously with `args` in the `root` directory and returns its stdout as a UTF-8 string; spawns a child process and throws if git exits non-zero."
+basis = "sha256:3e7165301384007d"
+status = "unreviewed"
+
+[summaries.outsideEdited]
+text = "Returns the paths recorded for edit request `id` under `root` that `git status` reports as changed, relative to `root`. Returns an empty list when nothing was recorded or git fails."
+basis = "sha256:433ca23f173e3a06"
+status = "unreviewed"
+
+[summaries.readEdits]
+text = "Reads the outside-edits JSON file for `root` (located by `editsFile`) and returns its entries whose values are arrays, keyed as stored. Returns an empty object if the file is missing or unparseable."
+basis = "sha256:67b6791f1e515174"
+status = "unreviewed"
+
+[summaries.recordEdit]
+text = "Adds the file path `rel` to the edit list of the active request under `root` and saves it, returning true only when newly added. Skipped paths, directories and duplicates return false; untracked deleted files are removed from the list instead."
+basis = "sha256:fdb6a0862c8df532"
+status = "unreviewed"
+
+[summaries.runningServerPort]
+text = "Reads the server file for `root` and returns its `port` if the recorded `pid` is still a live process; returns undefined when the file is missing, malformed or the process is gone."
+basis = "sha256:6ee9b4f0b1b35aff"
+status = "unreviewed"
+
+[summaries.serverFile]
+text = "Returns the path of the `server.json` file under `TOPOLOGY_DIR/.streams` in the given `root`, where the running server's details are recorded. Pure path computation; it does not touch the filesystem."
+basis = "sha256:254cd2dbd8c502a6"
+status = "unreviewed"
+
+[summaries.tracked]
+text = "Returns whether the path `rel` is tracked by git in the repository at `root`, by spawning `git ls-files`; returns false if git fails."
+basis = "sha256:d40a37be64df920b"
+status = "unreviewed"
+
+[summaries.writeEdits]
+text = "Overwrites the edits file under `root` (from `editsFile`) with `all`, a map of keys to string lists, as pretty-printed JSON. Creates the file's parent directory if needed."
+basis = "sha256:dc906013f1735f0b"
+status = "unreviewed"
+
+[summaries.writeServerFile]
+text = "Records the running server for `root` by writing its `port` and the current process `pid` as JSON to the path from `serverFile(root)`, creating the parent directory if needed and overwriting any existing file."
+basis = "sha256:d853e90f31b2e3ff"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/builds.ts#Builds", "src/builds.ts#changedNodes", "src/intent.ts#activeRequest", "src/intent.ts#requestExists", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestMeta", "src/intent.ts#setRequestStatus", "src/server/api.ts#Build", "src/server/api.ts#BuildCheck", "src/topology/write.ts#TOPOLOGY_DIR", "src/watcher.ts#SKIP_SEGMENTS" ]
 imports = [ "src/builds.ts", "src/intent.ts", "src/server/api.ts", "src/topology/write.ts", "src/watcher.ts" ]
@@ -360,11 +425,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:358" ]
+path = [ "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:379" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:368" ]
+path = [ "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:389" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"

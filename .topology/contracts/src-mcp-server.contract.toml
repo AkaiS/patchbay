@@ -14,6 +14,31 @@ invariants = []
 sdkMcpServer = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 serveStdio = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 
+[summaries."(file)"]
+text = "Serves the Patchbay tools for a project root as an MCP server named `MCP_NAME`, either in-process for Agent SDK Discussions (`sdkMcpServer`, optionally filtered) or over stdio (`serveStdio`); `sdkToolName` gives SDK-qualified tool names. Tool calls may write files and run git."
+basis = "sha256:c2f29b3f6382f326"
+status = "unreviewed"
+
+[summaries.sdkMcpServer]
+text = "Builds an in-process MCP server config exposing the Patchbay tools for `root`, filtered by `include`, with each tool marked read-only per `readOnly`. Tool calls may read and write request files, run git, and read the clock."
+basis = "sha256:442cf614d8a13a75"
+status = "unreviewed"
+
+[summaries.sdkToolName]
+text = "Returns the Agent SDK's fully qualified name for a Patchbay MCP tool, `mcp__${MCP_NAME}__${name}`, so `Builds.options` and `Discussions.options` can reference the tool by the name the SDK expects."
+basis = "sha256:93ed26a8121fe1ef"
+status = "unreviewed"
+
+[summaries.serveStdio]
+text = "Starts an MCP server over stdio that exposes every `patchbayTools(root)` tool for the given project root, flagging read-only ones; tool calls may read and write intent files and run git."
+basis = "sha256:2d753adc70e81d81"
+status = "unreviewed"
+
+[summaries.textResult]
+text = "Runs the PatchbayTool `t`'s handler with `args` and wraps its string output as an MCP text result; if the handler throws, returns the error message as text with `isError: true` instead of rejecting."
+basis = "sha256:492c36aa65b85b59"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/mcp/tools.ts#PatchbayTool", "src/mcp/tools.ts#ToolOptions", "src/mcp/tools.ts#patchbayTools" ]
 imports = [ "src/mcp/tools.ts" ]
@@ -121,13 +146,18 @@ name = "request"
 type = "string | (() => string) | undefined"
 optional = true
 
+[[derived.functions.params.fields]]
+name = "intentKinds"
+type = "(\"adr\" | \"prd\" | \"ticket\" | \"issue\" | \"invariant\")[] | undefined"
+optional = true
+
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:387" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:408" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:368" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:389" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -135,7 +165,7 @@ path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "sr
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:313" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:346" ]
 
 [[derived.functions]]
 name = "serveStdio"
@@ -156,11 +186,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:387" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:408" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:368" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:389" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -168,7 +198,7 @@ path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:313" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:346" ]
 
 [[derived.exports]]
 name = "sdkMcpServer"

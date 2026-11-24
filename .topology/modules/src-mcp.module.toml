@@ -1,0 +1,9 @@
+# Patchbay module purpose (a summarized field, SPEC §3.1.2).
+
+path = "src/mcp"
+
+[summary]
+text = "Exposes the Patchbay agent tools (graph, search, source reading, `run_tests`, `typecheck`, staging diffs, Intent Nodes and requests) for a project root, as `PatchbayTool`s, an in-process Agent SDK MCP server, or a stdio MCP server. Tool calls may write files and run git."
+basis = "sha256:ce4d1c32d929febe"
+status = "unreviewed"
+

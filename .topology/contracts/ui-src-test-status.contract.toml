@@ -13,6 +13,26 @@ invariants = []
 [effects_declared]
 ranLabel = [ "clock" ]
 
+[summaries."(file)"]
+text = "Reads the last `patchbay test` results for the UI: each test id's `Outcome` (or \"not run\") with its `OUTCOME_MARK`, per-outcome counts and failure lines via `tally`, and a clock-relative last-run label via `ranLabel`."
+basis = "sha256:d5fb2baa1836e8ef"
+status = "unreviewed"
+
+[summaries.outcome]
+text = "Returns the recorded `TestStatus` for test `id` from `results`, or `\"not run\"` when `results` is null or has no entry for that id."
+basis = "sha256:082d03bfc2eb3478"
+status = "unreviewed"
+
+[summaries.ranLabel]
+text = "Returns a label saying how long ago `results.ranAt` was relative to the current clock (just now, minutes, hours or days) and which runner ran, or \"patchbay test has not run\" when `results` is null."
+basis = "sha256:650c64ffd2fa4d90"
+status = "unreviewed"
+
+[summaries.tally]
+text = "Counts the `outcome` of each test id in `ids` against `results` (passed, failed, skipped, not run) and returns those `counts` plus a `failed` list of \"✗ id\" lines, each with the first line of its failure message."
+basis = "sha256:cd37c76957e4a1f2"
+status = "unreviewed"
+
 [derived]
 uses = [ "src/server/api.ts#TestResults", "src/server/api.ts#TestStatus" ]
 imports = [ "src/server/api.ts" ]
@@ -185,5 +205,5 @@ signature = "Record<Outcome, string>"
 
 [[derived.state_types]]
 name = "Outcome"
-values = [ "passed", "failed", "skipped", "not run" ]
+values = [ "failed", "passed", "skipped", "not run" ]
 

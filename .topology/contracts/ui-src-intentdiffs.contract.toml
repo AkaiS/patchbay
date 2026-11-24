@@ -18,7 +18,7 @@ status = "unreviewed"
 
 [summaries.IntentDiffs]
 text = "Renders a side panel listing the staged, reverted and accepted diffs of every request nested under the intent `node`, grouped by request and file. Accept, revert, discuss, close and navigation actions call the matching `props` callbacks."
-basis = "sha256:d3f9fb989ee107e9"
+basis = "sha256:b5304e6509660742"
 status = "unreviewed"
 
 [derived]
