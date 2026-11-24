@@ -48,14 +48,17 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
       contract_file: `${TOPOLOGY_DIR}/contracts/${name}`,
     });
   }
-  const graph = JSON.parse(fs.readFileSync(path.join(dir, "graph.json"), "utf8")) as { edges: GraphEdge[] };
+  const graph = JSON.parse(fs.readFileSync(path.join(dir, "graph.json"), "utf8")) as { edges: GraphEdge[]; tests?: string[] };
+  // A graph.json written before `tests` was stored lists only the tests credited to some contract.
+  const tests = graph.tests ?? [...new Set(contracts.flatMap((c) => c.derived.tests))].sort();
   const intent = readIntent(root);
   return {
     root,
     name: path.basename(root),
     contracts,
     edges: graph.edges,
-    drift: readDrift(root, contracts, intent.nodes),
+    tests,
+    drift: readDrift(root, contracts, intent.nodes, tests),
     newCalls: readNewCalls(root, contracts),
     stale,
     summaries: readSummaries(root, contracts, worker),
@@ -83,13 +86,13 @@ function readSummaries(root: string, contracts: ContractDoc[], worker: WorkerSta
  * Drift for `contracts`. Forgets reverted ids whose drift is gone, so a recurrence is
  * staged again, and links each diff to the request active when it was first seen.
  */
-function readDrift(root: string, contracts: ContractDoc[], intent: IntentNode[]) {
+function readDrift(root: string, contracts: ContractDoc[], intent: IntentNode[], tests: string[]) {
   const reverted = readReverted(root);
-  const current = computeDrift(contracts, new Set(), intent).staged.map((d) => d.id);
+  const current = computeDrift(contracts, new Set(), intent, tests).staged.map((d) => d.id);
   const kept = new Set(current.filter((id) => reverted.has(id)));
   if (kept.size !== reverted.size) writeReverted(root, kept);
   const origins = recordOrigins(root, current);
-  const drift = computeDrift(contracts, kept, intent);
+  const drift = computeDrift(contracts, kept, intent, tests);
   for (const d of [...drift.staged, ...drift.broken]) d.request = origins.get(d.id) ?? null;
   // Agent diffs carry the request active when they were staged.
   drift.staged.push(...readAgentDiffs(root));

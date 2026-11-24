@@ -110,7 +110,7 @@ kind = "type"
 
 There is no extraction timestamp: re-running `patchbay init` on unchanged source produces byte-identical files, so `.topology/` only shows git diffs when code changed.
 
-**Locked.** `locked = true` marks a file whose code must change contract-first, such as code that guards security or consistency: an agent edits it only to build a committed agent diff on its node (§7.5). Every other file can be changed in free mode (§7.3). "Lock" and "Unlock" on the file card's panel write the field directly: it is the user's choice, like Accept. An agent can only propose it, with `stage_diff(field: "locked")`. A locked card shows a lock.
+**Locked.** `locked = true` marks a file whose code must change contract-first (see §3.1.3 for repo-level locks and task-level write scopes).
 
 #### 3.1.1 Function contracts and symbol uses
 
@@ -203,13 +203,24 @@ To go back to rev 2:
 
 Side-effect vocabulary (v1): `db_read`, `db_write`, `net_out`, `fs_read`, `fs_write`, `env_read`, `process_spawn`, `clock`, `random`.
 
+#### 3.1.3 Locks
+
+**Status:** Partly built. Not built: task-level write scopes.
+
+Locks constrain which files an agent may edit, at two levels:
+
+- **Repo-level locks (built):** `locked = true` on a Contract Node marks a file whose code must change contract-first, such as code that guards security or consistency. No agent edits it except to build a committed agent diff on its node (§7.5); every other file can be changed in free mode (§7.3). "Lock" and "Unlock" on the file card's panel write the field directly (the user's choice, like Accept). An agent can only propose it with `stage_diff(field: "locked")`. A locked card shows a lock.
+- **Task-level write scopes (not built):** per-session write allowlists on a Discussion or Build. Even when other files in the repo are unlocked, a specific agent operation may be restricted to edit only a chosen set of bound files or modules, enforced by the same `pathPermission` / `canUseTool` gate (§7.3, §7.5). This lets the user confine an agent to one subsystem without locking the rest of the repo.
+
 ### 3.2 Intent Nodes (layer `intent`)
 
 **Status:** Partly built. Not built: staged Contract and Data Nodes from a request, and "Break into tickets".
 
-File: `.topology/intent/<id>.<kind>.md` with kind `adr`, `prd`, `ticket`, `invariant` or `request`. YAML frontmatter plus a Markdown body. All fields are authored. When the frontmatter has no `id` or `kind`, they come from the file name. A file that cannot be read is listed in the Intent tab with the reason.
+File: `.topology/intent/<id>.<kind>.md` with kind `adr`, `prd`, `ticket`, `issue`, `invariant` or `request`. YAML frontmatter plus a Markdown body. All fields are authored. When the frontmatter has no `id` or `kind`, they come from the file name. A file that cannot be read is listed in the Intent tab with the reason.
 
 Tickets are Intent Nodes, not task-tracker items: breaking a PRD into tickets often forces intent to be declared that the PRD left implicit. A ticket links to the PRD it came from (`parent: prd-…`) and can be a contract's purpose source.
+
+**Issues.** An issue records a problem the user noticed, with no fix chosen: what is wrong, where it shows, and what is still unclear. It has `status: open` (the default) or `done`, like a request, and is never built: a ticket nested under it (`parent: issue-…`) says what to do about it. "+ Issue" at the top of the Intent tab writes one from a title and the user's words, not staged (the words are the user's), with `created`; `POST /api/issues {title, text?}`. A Discussion's "Resolve as issue" (§7.3) proposes one, staged.
 
 `source: <repo path>` makes an Intent Node stand for a doc that already exists (a `SPEC.md` written before Patchbay). The node's body is that file's text, read on every load, so the doc is not copied and cannot go stale. The Intent tab shows the doc as an outline of its `#`–`####` headings, each section opened in place and rendered as Markdown (GitHub flavor: tables, code blocks, lists). A missing source, or one outside the repo, is listed as an unreadable file. Edits to any `.md` file outside skipped folders refresh the canvas.
 
@@ -225,7 +236,7 @@ Tickets are Intent Nodes, not task-tracker items: breaking a PRD into tickets of
 ```yaml
 ---
 id: adr-0003-invoice-is-pure
-kind: adr            # adr | prd | ticket | invariant | request
+kind: adr            # adr | prd | ticket | issue | invariant | request
 title: Invoice building is pure
 purpose: Keep invoice math testable without a DB.
 chosen: buildInvoice takes all inputs as arguments and returns a value.
@@ -291,7 +302,7 @@ The canvas shows one layer at a time, chosen by tabs: **Intent**, **Contract**, 
 
 Tabs are for reading. Writing, and starting work with a model, is an overlay opened from any tab, depending on what is selected and what kind of work is being started; today the only overlay is the "+ Request" form in the top bar.
 
-The Intent tab has two views, switched at its top left and remembered per browser. **List** (the default) shows every Intent Node by kind, PRDs first, then ADRs, tickets, invariants and requests. A node with `source` shows the doc's outline. A request card shows its words, status, and the staged diffs linked to it. Other cards show purpose, chosen and rejected options, invariants with each `enforced_by` test, marking the ones no test has (Remove accepts the diff, Keep reverts it), and the Contract Nodes whose `intent` lists them.
+The Intent tab has two views, switched at its top left and remembered per browser. **List** (the default) shows every Intent Node by kind, PRDs first, then ADRs, tickets, issues (open ones first, each with its status), invariants and requests. A node with `source` shows the doc's outline. A request card shows its words, status, and the staged diffs linked to it. Other cards show purpose, chosen and rejected options, invariants with each `enforced_by` test, marking the ones no test has (Remove accepts the diff, Keep reverts it), and the Contract Nodes whose `intent` lists them.
 
 **Canvas** lays out one card per Intent Node, left to right with dagre like the Contract tab, with an edge from each parent to the nodes nested under it, labelled with the doc section (`§4.1`). A staged node has a dashed border and edge. Unparented requests stack in the first column. Clicking a card selects it, as in the list.
 
@@ -410,6 +421,38 @@ After extraction, compare derived fields to authored fields and stage a diff for
 - `patchbay test` runs the test runner with JSON output and stores results in `.topology/.streams/test-results.json`: the run's start time, the runner, a status (`passed`, `failed`, `skipped`) per test id, the first 2000 characters of each failure message, and the error of each test file that failed to load. A test id from the runner is `<file> > <describe…> > <it>`, the same id the extractor finds statically; an `it.each` title with placeholders gets a different id at run time and shows as "not run". There is no watch mode yet.
 - Invariant cards show pass/fail per linked test. An invariant with empty `enforced_by` shows as **unenforced**. Contract file and folder cards show "N tests · all passed" (a folder counts every test of the files under it), "· K failed" or "· K not run" against the last run; the tooltip lists the failed tests and when the run was. A test not in the last run is "not run", so results go stale silently until the next `patchbay test`.
 
+### 6.1 State map
+
+**Status:** Partly built. Built: flat string-literal union and enum extraction (`derived.state_types`). Not built: discriminated unions, state interactions and transitions, State Map view, unconstrained-state diagnostics, and state drift.
+
+A state map shows the domain states the system can reach and which functions can move it between them, without requiring the developer to read implementation branches line by line.
+
+- **State extraction:** extend `derived.state_types` beyond flat string-literal unions and enums to include **discriminated unions** (tagged unions carrying per-state payloads, e.g., `{ state: "running", abort } | { state: "error", error }`).
+- **Path-insensitive state interactions:** static extraction does not evaluate `if` conditions or simulate `while` loops. Instead, it over-approximates reachability per function by recording:
+  - **Writers / producers:** which state values a function assigns or returns.
+  - **Guards:** `if` / `switch` checks on the state field itself, which identify precondition (`from`) states.
+  - **Transitions:** observable `from → to` edges per function. Arbitrary business conditions remain inside the black box; tests and invariants verify that the right inputs produce the right state, output, and side effects.
+- **Scope (avoiding state explosion):** never render the global Cartesian product of all states in an application.
+  - **Primary view:** one state machine per domain state type (states as nodes, writing functions as edges, guarded functions listed on states, with badges for invariants and tests covering each transition). Most domain state types have 3–8 states and stay readable at a glance.
+  - **System-level view:** cross-entity relationships are shown as coupling edges between small state machines (e.g., `BuildState.running` blocks `Discussion` free-mode edits; `Discussion.finish` creates a `Build` in `done`), not by multiplying their states together.
+- **Unconstrained-state diagnostics:** if a single state type accumulates excessive values/writers, or an entity mixes many orthogonal optional/boolean flags alongside a state field, flag it as a structural smell indicating options are not constrained into a clean discriminated union.
+- **State drift:** stage diffs in `drift.ts` when code adds or removes a state value or when a new function begins mutating a state field, reviewed with the same Accept / Revert flow as `effects_declared`.
+
+### 6.2 Behavioral and structural verification
+
+**Status:** Partly built. Built: static test discovery, `patchbay test`, `enforced_by` drift, module interface computation, and runtime-only test crediting. Not built: `source_hash`-bound test staleness, the link path and fan-out anomalies, a runtime coverage cross-check, module boundary contracts, cycle detection, type-shape drift, purity caveats, and automated invariant bootstrapping.
+
+Trusting a codebase without reading every line requires verifying both **behavior** (that inputs produce expected outputs, state transitions, and side effects) and **structure** (that boundaries stay tight enough for humans and agents to make changes without blast-radius creep).
+
+- **Behavioral verification:**
+  - **Accurate test attribution:** a test file credits all of its tests to (a) each project file it imports at runtime, (b) the file declaring each value it imports, so a test importing through a barrel credits both, and (c) each barrel that re-exports a value the test imports from anywhere. An import written as type-only, or whose target has no runtime value (an interface imported without `type`), credits nothing, and a barrel that re-exports only types gets no tests. `graph.json` stores every discovered test id as `tests`, and `enforced_by` drift and the UI's test counts read that list, so a test whose file credits nothing is still found. `runChecks` (§7.5) runs the test files credited to the changed Contract Nodes, so it runs fewer files than when type-only imports and whole-file re-export inheritance credited tests. Not built: surface the link path (like `effect_paths`) and fan-out anomalies, and optionally cross-check static links against runtime coverage (`vitest --coverage`).
+  - **Staleness & coverage honesty:** record each contract's `source_hash` alongside results in `test-results.json` so edits immediately mark affected cards as `stale` instead of showing a green checkmark from an older run. In `runChecks` (§7.5), distinguish "no linked tests" (warning) from "tests passed", and explicitly run every `enforced_by` test for invariants attached to changed contracts.
+  - **Invariant adoption & richer checks:** support automated bootstrapping (e.g., via an Async Worker) that proposes staged `invariants`, `enforced_by` links, and `locked` flags from existing tests and high-fan-in modules. Leave room to attach additional behavioral verification signals—such as mutation testing, property/fuzz tests, and contract tests—to the same Contract and Invariant nodes.
+- **Structural verification:**
+  - **Module boundary contracts & cycle detection:** allow `.topology/modules/*.module.toml` to declare `allowed_deps` / `forbidden_deps` (layering rules), automatically detect and flag circular dependencies (file-level and module-level), and stage drift when a previously internal file or symbol becomes part of a module's external interface.
+  - **Exported type-shape drift:** compare the fields (or a structural hash) of exported interfaces and type aliases in `exports_declared`, so breaking changes to shared data shapes stage drift on the defining file.
+  - **Purity caveats:** surface an indicator when a function with `side_effects = []` makes unresolvable or `any`-typed calls (§5.3), so "pure" means verified pure rather than unchecked.
+
 ## 7. Agents
 
 ### 7.1 Runtime
@@ -444,6 +487,7 @@ The server's instructions tell the agent to start a request before changing code
 - Multi-turn. The agent can read anything through the read-only tools of §7.2; outside free mode it can call `stage_diff` and `add_intent` only during Resolve and has no built-in tools (no file edits, no shell). In both modes it loads no settings, hooks or CLAUDE.md files. The first prompt carries `read_node` of each bound node.
 - Each message is one Agent SDK `query()` with the user's Claude Code login (model `claude-opus-5-5`); turns after the first resume the same SDK session. The transcript (messages, tool calls as one line each, state) is stored in `.topology/.streams/discussions/<id>.json`. States: `running`, `awaiting_review` (the agent answered; the next message is the user's), `error` (the turn failed, or Patchbay stopped during it; the user can send another message). A message sent while a turn runs is refused.
 - **Resolve**: one last turn with `RESOLVE_PROMPT`: the agent converts the discussion's outcome into staged diffs on the bound nodes (and may propose a new Intent Node, e.g. an ADR). Its proposals are linked to a request of the discussion's own, `Discussion: <title>`, nested under the first bound Intent Node that is not a request; the active request is not changed. When the turn succeeds, the agent's last message is appended to that request's body under "Resolved:", the request is marked done, and the transcript and the SDK session are deleted. If the turn fails, the discussion stays, with the error; a retried Resolve reuses the same request.
+- **Resolve as issue** (beside Resolve): the same, with `ISSUE_PROMPT` in place of `RESOLVE_PROMPT` and only `add_intent` with kind `issue`. The agent writes up the problem the discussion found as one staged issue: a title that names the problem, and a body with what is wrong, the evidence (files, functions, diffs) and the open questions or options discussed, without choosing one. For a discussion that found a problem the user has not decided how to solve.
 - **Clear**: stops a running turn; the transcript and the SDK session are deleted; nothing is staged.
 - **Stop** (shown while a turn runs, in place of Send): ends the running turn and keeps the transcript and the SDK session. The transcript gets a "Stopped." note and the Discussion waits for the user's next message, which resumes the same SDK session. Stop during Finish's checks ends them; nothing is recorded.
 - **Free mode**. A Discussion about the whole project starts in free mode; "Contract first" in its header turns free mode off (refused once it has edited: Finish or Clear first), and a Discussion bound to nodes starts with it off. In free mode the agent can change code as it talks, the way an agent in Claude Code does, so the user can ask for X and get X:
@@ -529,7 +573,7 @@ When `LOGFIRE_TOKEN` is set in the environment that starts the server, or the Lo
 - `patchbay [dir] [--port N] [--no-open]` — start the server for `dir` (default `cwd`) on 127.0.0.1 (default port 4870, next free port if taken), print the URL, open the browser, and watch `dir` (§5.1). Runs `init` first if `.topology/graph.json` is missing. API: `GET /api/graph` (all Contract Nodes, edges, drift, stale contracts), `GET /api/raw?id=<contract id>&kind=contract|source` (only files named by a Contract Node), `GET /api/events` (server-sent events), `POST /api/diffs/accept` and `POST /api/diffs/revert` with `{ "ids": [...] }`, `POST /api/summaries` with `{ "target", "action": "confirm" | "override" | "regenerate", "text"? }`, and `POST /api/summaries/enabled` with `{ "enabled": boolean }`, `POST /api/requests` with `{ "title", "text"? }` (start a request and make it active), `POST /api/requests/active` with `{ "id": string | null }`, `POST /api/requests/status` with `{ "id", "status": "open" | "done" }`, and `POST /api/intent/accept` / `POST /api/intent/revert` with `{ "ids": [...] }` (staged Intent Nodes), `POST /api/diffs/link` with `{ "ids": [...], "request": string | null }` (link staged diffs to another request, or to none; the Staged panel's "Link to…" / "Move to…" on each request group), and `POST /api/intent/unaccept` with `{ "ids": [...] }` (409 when every id is refused, with the reasons). Purpose flags: `--no-summaries` and `--summary-model ID` (§3.1.2). With `LOGFIRE_TOKEN` or a `.logfire/` credential, agent turns are traced to Logfire (§7.6). The POST endpoints accept only `application/json` and reject a request whose `Origin` is not the server's own, so another web page cannot accept diffs.
 - `patchbay init [dir]` — run the extractor over the repo, create `.topology/`, generate Contract Nodes (authored fields empty, except `effects_declared` and `exports_declared`, seeded from the derived fields, §5.4), list existing `.md`/`.csv` files for the user to opt in as Intent/Data Nodes.
 - `patchbay request start <title> [--text T] [--parent ID] | stop | done [id]` (no subcommand: show the active request), `--dir D` for the repo — start, stop or finish a request (§3.2.1). Works without the server running.
-- `patchbay intent add <prd|adr|ticket|invariant> <title> [--parent ID] [--section S] [--purpose P] [--text T] [--dir D]` — write a staged Intent Node linked to the active request (§3.2).
+- `patchbay intent add <prd|adr|ticket|issue|invariant> <title> [--parent ID] [--section S] [--purpose P] [--text T] [--dir D]` — write a staged Intent Node linked to the active request (§3.2).
 - `patchbay mcp [dir]` — serve the Patchbay MCP server (§7.2) over stdio for `dir`. To use it from Claude Code in the target repo, add it to that repo's `.mcp.json` as `{"mcpServers": {"patchbay": {"command": "npx", "args": ["tsx", "<patchbay checkout>/src/cli.ts", "mcp"]}}}` (Patchbay has no published `bin` yet).
 - `patchbay test [dir] [-- runner args]` — run the repo's tests (vitest if `package.json` lists it, else jest) with JSON output and write `.topology/.streams/test-results.json` (§6). Exits with the runner's exit code. Works without the server running; a running server picks up the new file through the watcher.
 
@@ -574,7 +618,7 @@ Steps 1–3 answer the question "do these cards help the user understand a repo?
 - **Default collapse level** for repos with a flat `src/`.
 - **Whether a combined (all layers) view is needed** after using the tabs.
 - **Purpose for existing repos**: decided 2026-11-11: a model writes purposes from the code, so a repo without PRDs or tickets still has them (§3.1.2, §11). Open: how an existing repo gets Intent Nodes. `source` covers docs that exist; requests made before Patchbay could be reconstructed from agent transcripts or git history, not yet decided. Revisit the purpose decision after the Intent tab (step 4) is built.
-- **State transitions**: state types are extracted; which function moves state A → B is not, and static analysis alone may not be enough.
+- **State transitions**: specified in §6.1 (path-insensitive extraction of writers, guards, and transitions per state type; static analysis alone may need runtime/test cross-checking for dynamic state updates).
 
 ## 11. Deviations from rev 2
 

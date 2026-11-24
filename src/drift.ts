@@ -231,14 +231,15 @@ export function intentDrift(nodes: IntentNode[], testIds: Set<string>): StagedDi
 /**
  * Compare every contract's authored fields to its derived fields. `reverted` holds ids
  * of diffs the user reverted: they leave `staged`, and the ones that break the contract
- * are listed in `broken`.
+ * are listed in `broken`. `tests` is every test id the extractor found; without it, the
+ * tests credited to some contract are used.
  */
-export function computeDrift(contracts: ContractDoc[], reverted: Set<string>, intent: IntentNode[] = []): Drift {
+export function computeDrift(contracts: ContractDoc[], reverted: Set<string>, intent: IntentNode[] = [], tests?: string[]): Drift {
   const staged: StagedDiff[] = [];
   const broken: StagedDiff[] = [];
   const bySource = new Map(contracts.map((c) => [c.source, c]));
   const reexported = (src: string) => bySource.get(src)?.derived.side_effects;
-  const testIds = new Set(contracts.flatMap((c) => c.derived.tests));
+  const testIds = new Set(tests ?? contracts.flatMap((c) => c.derived.tests));
   const declares = declaresIn(contracts);
   for (const d of [...contracts.flatMap((c) => contractDrift(c, reexported, declares)), ...intentDrift(intent, testIds)]) {
     if (!reverted.has(d.id)) staged.push(d);

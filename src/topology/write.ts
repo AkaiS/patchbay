@@ -161,6 +161,7 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
       to: idFor.get(e.to)!,
       type_only: e.type_only,
     })),
+    tests: extraction.testIds,
     ...(layout !== undefined ? { layout } : {}),
   };
   writeIfChanged(graphPath, JSON.stringify(graph, null, 2) + "\n");

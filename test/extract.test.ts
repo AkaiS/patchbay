@@ -4,6 +4,7 @@ import path from "node:path";
 import { parse as parseToml } from "smol-toml";
 import { describe, expect, it } from "vitest";
 import { extract } from "../src/extract/index.ts";
+import { readGraph } from "../src/server/server.ts";
 import { writeTopology } from "../src/topology/write.ts";
 import type { Extraction, FileExtraction } from "../src/types.ts";
 
@@ -172,6 +173,67 @@ describe("extract: function contracts", () => {
   it("records the project symbols a file uses, resolved through barrels", () => {
     expect(file(ex, "src/service.ts").derived.uses).toEqual(["src/store.ts#load", "src/store.ts#save"]);
     expect(file(ex, "src/pool-user.ts").derived.uses).toEqual(["src/pool.ts#pool"]);
+  });
+});
+
+describe("extract: test crediting (SPEC §6.2)", () => {
+  const ex = extract(path.join(FIXTURES, "crediting"));
+  const tests = (source: string) => file(ex, source).derived.tests;
+  const USED = "src/shared-used.test.ts > calls used";
+  const OTHER = "src/shared-other.test.ts > calls other";
+  const NS = "src/shapes-ns.test.ts > reads the shape version";
+  const STORE = "src/store.test.ts > loads";
+  const SERVICE = "src/service.test.ts > runs through the barrel";
+
+  it("credits no file for an `import type`, nor for an interface imported without `type`", () => {
+    expect(tests("src/model.ts")).toEqual([]);
+  });
+
+  it("credits a barrel only with the tests that import the symbol it re-exports", () => {
+    expect(tests("src/shared.ts")).toEqual([OTHER, USED]);
+    expect(tests("src/one.ts")).toEqual([USED]);
+  });
+
+  it("credits a barrel that re-exports only types with no tests, even through `import * as`", () => {
+    expect(tests("src/shapes.ts")).toEqual([NS]);
+    expect(tests("src/shape-types.ts")).toEqual([]);
+  });
+
+  it("credits a barrel that renames a re-export with the tests that import the declared name", () => {
+    expect(tests("src/store.ts")).toEqual([STORE]);
+    expect(tests("src/alias.ts")).toEqual([STORE]);
+  });
+
+  it("credits a test that imports through a barrel to both the barrel and the declaring file", () => {
+    expect(tests("src/index.ts")).toEqual([SERVICE]);
+    expect(tests("src/service.ts")).toEqual([SERVICE]);
+  });
+
+  it("lists every discovered test, including ones that credit no file", () => {
+    expect(ex.testIds).toContain("src/type-import.test.ts > uses a type-only import");
+    expect(ex.testIds).toContain("src/plain-type-import.test.ts > imports an interface without the type keyword");
+    expect(ex.testIds).toHaveLength(ex.testCount);
+  });
+
+  it("keeps type imports in derived.uses and edges", () => {
+    expect(file(ex, "src/user.ts").derived.uses).toEqual(["src/model.ts#Model"]);
+    expect(ex.edges).toContainEqual({ from: "src/user.ts", to: "src/model.ts", type_only: true });
+  });
+
+  it("stages no enforced_by diff for a test that credits no file", () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "patchbay-crediting-"));
+    fs.cpSync(path.join(FIXTURES, "crediting"), tmp, { recursive: true });
+    writeTopology(extract(tmp), { seed: true });
+    fs.mkdirSync(path.join(tmp, ".topology/intent"), { recursive: true });
+    fs.writeFileSync(
+      path.join(tmp, ".topology/intent/inv-model-shape.invariant.md"),
+      `---\nrule: A model has an id.\nenforced_by:\n  - "src/type-import.test.ts > uses a type-only import"\n---\n`,
+    );
+    const graph = JSON.parse(fs.readFileSync(path.join(tmp, ".topology/graph.json"), "utf8"));
+    expect(graph.tests).toContain("src/type-import.test.ts > uses a type-only import");
+    const payload = readGraph(tmp);
+    expect(payload.tests).toEqual(graph.tests);
+    expect(payload.drift.staged.filter((d) => d.field === "enforced_by")).toEqual([]);
   });
 });
 

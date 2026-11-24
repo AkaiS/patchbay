@@ -41,12 +41,74 @@ function importedSymbols(sf: ts.SourceFile, project: Project): { file: string; n
   return [...out.values()];
 }
 
+/** What a test file imports at runtime, used to credit its tests (SPEC §6.2). */
+interface RuntimeImports {
+  /** Project files with at least one runtime import: a value binding, a side-effect import, `import()` or `require()`. */
+  files: Set<string>;
+  /** Imported values, resolved through re-export chains to their declaring symbol. */
+  symbols: Set<ts.Symbol>;
+  /** Files imported as a namespace (`import * as x`): every runtime symbol of the file counts as imported. */
+  namespaces: Set<string>;
+}
+
+/**
+ * The runtime imports of a test file. An import written as type-only, or whose target has
+ * no runtime value (an interface imported without `type`), is skipped.
+ */
+function runtimeImports(sf: ts.SourceFile, project: Project): RuntimeImports {
+  const { checker } = project;
+  const out: RuntimeImports = { files: new Set(), symbols: new Set(), namespaces: new Set() };
+  const fileOf = (specifier: ts.Expression) =>
+    ts.isStringLiteralLike(specifier) ? project.resolve(specifier.text, sf.fileName) : undefined;
+  /** Records the value an import binding resolves to; returns false when it is a type. */
+  const value = (id: ts.Identifier): boolean => {
+    const sym = checker.getSymbolAtLocation(id);
+    if (!sym) return false;
+    const target = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
+    if (!(target.flags & ts.SymbolFlags.Value)) return false;
+    const decl = target.declarations?.[0];
+    if (decl && ts.isSourceFile(decl)) out.namespaces.add(decl.fileName);
+    else out.symbols.add(target);
+    return true;
+  };
+  const visit = (node: ts.Node) => {
+    if (ts.isImportDeclaration(node)) {
+      const file = fileOf(node.moduleSpecifier);
+      const clause = node.importClause;
+      let runtime = !clause;
+      if (clause && !clause.isTypeOnly) {
+        if (clause.name && value(clause.name)) runtime = true;
+        const bindings = clause.namedBindings;
+        if (bindings && ts.isNamespaceImport(bindings) && value(bindings.name)) runtime = true;
+        if (bindings && ts.isNamedImports(bindings)) {
+          for (const e of bindings.elements) if (!e.isTypeOnly && value(e.name)) runtime = true;
+        }
+      }
+      if (file && runtime) out.files.add(file);
+    } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && !node.isTypeOnly) {
+      const file = fileOf(node.moduleSpecifier);
+      if (file) out.files.add(file);
+    } else if (
+      ts.isCallExpression(node) &&
+      node.arguments.length === 1 &&
+      (node.expression.kind === ts.SyntaxKind.ImportKeyword ||
+        (ts.isIdentifier(node.expression) && node.expression.text === "require"))
+    ) {
+      const file = fileOf(node.arguments[0]);
+      if (file) out.files.add(file);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return out;
+}
+
 export function extract(rootDir: string): Extraction {
   const project = loadProject(rootDir);
   const table = loadEffectTable(project.root);
   const effects = analyzeEffects(project, table);
   const functions = extractFunctions(project, effects);
-  const { program } = project;
+  const { program, checker } = project;
 
   const files: FileExtraction[] = [];
   const byPath = new Map<string, FileExtraction>();
@@ -82,9 +144,9 @@ export function extract(rootDir: string): Extraction {
     byPath.set(sf.fileName, file);
   }
 
-  // Link each test to (a) the source files its test file imports and (b) the files
-  // that declare the symbols it imports, so a test importing through a barrel
-  // also credits the file the function is defined in.
+  // Credit each test (SPEC §6.2) to (a) the source files its test file imports at runtime
+  // and (b) the files declaring the values it imports, so a test importing through a
+  // barrel also credits the file the function is defined in. Type-only imports credit nothing.
   const tests = new Map<string, Set<string>>();
   const credit = (abs: string, ids: Iterable<string>) => {
     if (!byPath.has(abs)) return;
@@ -92,7 +154,14 @@ export function extract(rootDir: string): Extraction {
     if (!set) tests.set(abs, (set = new Set()));
     for (const id of ids) set.add(id);
   };
-  let testCount = 0;
+  const add = <K>(map: Map<K, Set<string>>, key: K, ids: string[]) => {
+    let set = map.get(key);
+    if (!set) map.set(key, (set = new Set()));
+    ids.forEach((id) => set.add(id));
+  };
+  const bySymbol = new Map<ts.Symbol, Set<string>>();
+  const byNamespace = new Map<string, Set<string>>();
+  const testIds: string[] = [];
   const testFiles: string[] = [];
   for (const sf of program.getSourceFiles()) {
     if (!project.tests.has(sf.fileName)) continue;
@@ -100,28 +169,39 @@ export function extract(rootDir: string): Extraction {
     const ids = extractTestIds(sf, rel);
     if (ids.length === 0) continue;
     testFiles.push(rel);
-    testCount += ids.length;
-    for (const abs of extractImports(sf, project).local.keys()) credit(abs, ids);
-    for (const { file } of importedSymbols(sf, project)) credit(file, ids);
+    testIds.push(...ids);
+    const runtime = runtimeImports(sf, project);
+    for (const abs of runtime.files) credit(abs, ids);
+    for (const sym of runtime.symbols) {
+      for (const decl of sym.declarations ?? []) credit(decl.getSourceFile().fileName, ids);
+      add(bySymbol, sym, ids);
+    }
+    for (const abs of runtime.namespaces) {
+      credit(abs, ids);
+      add(byNamespace, abs, ids);
+    }
   }
 
-  // (c) A barrel's re-exports are tested wherever the re-exported file is tested.
-  const reexportTests = new Map<string, Set<string>>();
-  for (const [abs, file] of byPath) {
-    const sources = new Set(
-      file.derived.exports.flatMap((e) => (e.reexported_from ? [e.reexported_from] : [])),
-    );
-    const inherited = new Set<string>();
-    for (const src of sources) {
-      for (const id of tests.get(project.root + "/" + src) ?? []) inherited.add(id);
+  // (c) A barrel gets the tests that import, from anywhere, a value it re-exports.
+  // Tests that import through the barrel itself are already credited by (a).
+  for (const abs of byPath.keys()) {
+    const sf = program.getSourceFile(abs);
+    const moduleSymbol = sf && checker.getSymbolAtLocation(sf);
+    if (!moduleSymbol) continue;
+    for (const sym of checker.getExportsOfModule(moduleSymbol)) {
+      if (!(sym.flags & ts.SymbolFlags.Alias)) continue;
+      const target = checker.getAliasedSymbol(sym);
+      if (!(target.flags & ts.SymbolFlags.Value)) continue;
+      const declFile = target.declarations?.[0]?.getSourceFile().fileName;
+      if (!declFile || declFile === abs) continue;
+      credit(abs, bySymbol.get(target) ?? []);
+      credit(abs, byNamespace.get(declFile) ?? []);
     }
-    reexportTests.set(abs, inherited);
   }
-  for (const [abs, inherited] of reexportTests) credit(abs, inherited);
 
   for (const [abs, file] of byPath) file.derived.tests = [...(tests.get(abs) ?? [])].sort();
 
   files.sort((a, b) => a.source.localeCompare(b.source));
   edges.sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));
-  return { root: project.root, files, edges, testFiles: testFiles.sort(), testCount };
+  return { root: project.root, files, edges, testFiles: testFiles.sort(), testIds: testIds.sort(), testCount: testIds.length };
 }

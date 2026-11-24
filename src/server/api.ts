@@ -99,6 +99,8 @@ export interface GraphPayload {
   name: string;
   contracts: ContractDoc[];
   edges: GraphEdge[];
+  /** Every test id the extractor found, including tests that credit no Contract Node (SPEC §6.2). */
+  tests: string[];
   /** Drift between authored and derived fields. */
   drift: Drift;
   /** Call pairs the code has that the committed contract files do not (SPEC §4.4). Empty outside git. */
@@ -146,7 +148,7 @@ export interface AcceptedDiff {
   rationale?: string;
 }
 
-export type IntentKind = "request" | "adr" | "prd" | "ticket" | "invariant";
+export type IntentKind = "request" | "adr" | "prd" | "ticket" | "issue" | "invariant";
 
 /** One Intent Node (SPEC §3.2), from `.topology/intent/<id>.<kind>.md`. */
 export interface IntentNode {
