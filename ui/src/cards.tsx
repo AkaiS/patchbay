@@ -430,6 +430,7 @@ const KIND_WORD: Record<string, [string, string]> = {
   prd: ["PRD", "PRDs"],
   adr: ["ADR", "ADRs"],
   ticket: ["ticket", "tickets"],
+  issue: ["issue", "issues"],
   invariant: ["invariant", "invariants"],
   request: ["request", "requests"],
 };

@@ -12,7 +12,7 @@ import { TOPOLOGY_DIR } from "./topology/write.ts";
  * it, so the Staged list can group diffs by the request that caused them.
  */
 
-export const INTENT_KINDS: readonly IntentKind[] = ["request", "adr", "prd", "ticket", "invariant"];
+export const INTENT_KINDS: readonly IntentKind[] = ["request", "adr", "prd", "ticket", "issue", "invariant"];
 
 const intentDir = (root: string) => path.join(root, TOPOLOGY_DIR, "intent");
 const streamsFile = (root: string, name: string) => path.join(root, TOPOLOGY_DIR, ".streams", name);
@@ -58,7 +58,7 @@ export function parseIntent(name: string, text: string): IntentNode {
     staged: meta.staged === true ? true : undefined,
     request: str(meta.request),
     accepted: str(meta.accepted),
-    status: meta.status === "done" ? "done" : kind === "request" ? "open" : undefined,
+    status: meta.status === "done" ? "done" : kind === "request" || kind === "issue" ? "open" : undefined,
     created: str(meta.created),
     committedAt: str(meta.committed_at),
     builtAt: str(meta.built_at),
@@ -191,6 +191,26 @@ export function writeRequest(root: string, title: string, text = "", now = new D
   return writeNode(root, base, "request", { title, status: "open", created: now.toISOString(), ...(parent ? { parent } : {}) }, text);
 }
 
+/**
+ * Write an open issue (SPEC §3.2): a problem the user noticed, in their words, with no fix
+ * chosen. Not staged, since the words are the user's. Returns its id.
+ */
+export function writeIssue(root: string, title: string, text = "", now = new Date(), parent?: string): string {
+  if (parent && !readIntent(root).nodes.some((x) => x.id === parent)) throw new Error(`unknown parent "${parent}"`);
+  return writeNode(root, `issue-${slug(title) || "issue"}`, "issue", { title, status: "open", created: now.toISOString(), ...(parent ? { parent } : {}) }, text);
+}
+
+/** Mark an issue open or done. False for an unknown issue. */
+export function setIssueStatus(root: string, id: string, status: "open" | "done"): boolean {
+  const file = path.join(intentDir(root), `${id}.issue.md`);
+  if (!fs.existsSync(file)) return false;
+  const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
+  if (!m) return false;
+  const meta = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), status };
+  fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
+  return true;
+}
+
 /** Append a paragraph to a request's body. Returns false for an unknown request. */
 export function appendRequestBody(root: string, id: string, text: string): boolean {
   const file = requestFile(root, id);
@@ -235,6 +255,7 @@ export function addIntent(root: string, n: NewIntent, request: string | null = a
     ...(n.parent ? { parent: n.parent } : {}),
     ...(n.section ? { section: n.section } : {}),
     ...(n.purpose ? { purpose: n.purpose } : {}),
+    ...(n.kind === "issue" ? { status: "open", created: new Date().toISOString() } : {}),
     staged: true,
     ...(request ? { request } : {}),
   };

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { StagedDiff } from "../../src/drift.ts";
@@ -17,6 +19,10 @@ export interface IntentLayerProps {
   graph: GraphPayload;
   setActive(id: string | null): Promise<void>;
   setStatus(id: string, status: "open" | "done"): Promise<void>;
+  /** "+ Issue" (SPEC §3.2): write an open issue in the user's words. */
+  writeIssue(title: string, text: string): Promise<void>;
+  /** Close or reopen an issue. */
+  setIssueStatus(id: string, status: "open" | "done"): Promise<void>;
   /** Commit contract for a request (SPEC §7.5). */
   commit(id: string): void;
   builds: Build[];
@@ -57,7 +63,7 @@ interface Ctx extends IntentLayerProps {
   select(id: string | null): void;
 }
 
-const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "tickets", invariant: "invariants", request: "requests" };
+const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "tickets", issue: "issues", invariant: "invariants", request: "requests" };
 
 /** "3 tickets, 1 request", for a collapsed node. */
 function countLine(nodes: IntentNode[]): string {
@@ -81,12 +87,13 @@ const KIND_LABEL: Record<IntentKind, string> = {
   prd: "PRDs",
   adr: "Decisions (ADRs)",
   ticket: "Tickets",
+  issue: "Issues",
   invariant: "Invariants",
   request: "Requests",
 };
 
 /** Widest intent first: what the product is for, then decisions, then work items and asks. */
-const ORDER: IntentKind[] = ["prd", "adr", "ticket", "invariant", "request"];
+const ORDER: IntentKind[] = ["prd", "adr", "ticket", "issue", "invariant", "request"];
 
 /**
  * The Intent tab (SPEC §4.1): every Intent Node by kind, for reading. Requests show the
@@ -147,6 +154,7 @@ export function IntentLayer(props: IntentLayerProps) {
       // Storage blocked: the choice lasts until reload.
     }
   };
+  const [writingIssue, setWritingIssue] = useState(false);
   const viewSwitch = (
     <div className="intent-view-switch">
       {(["list", "canvas"] as const).map((v) => (
@@ -223,7 +231,13 @@ export function IntentLayer(props: IntentLayerProps) {
   return (
     <div className={`intent-layout${selectedNode ? " has-panel" : ""}`}>
     <div className="intent-layer">
-      {viewSwitch}
+      <div className="intent-top">
+        {viewSwitch}
+        <Button variant="outline" size="xs" onClick={() => setWritingIssue((w) => !w)} title="Record a problem you noticed, without choosing how to solve it">
+          + Issue
+        </Button>
+      </div>
+      {writingIssue && <NewIssue write={props.writeIssue} close={() => setWritingIssue(false)} />}
       {graph.intentErrors.map((e) => (
         <p key={e.file + e.message} className="warn small">
           <code>{e.file}</code>: {e.message}
@@ -604,6 +618,45 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   );
 }
 
+/** "+ Issue": a title and the user's words; writes an open issue that is not staged. */
+function NewIssue({ write, close }: { write: (title: string, text: string) => Promise<void>; close: () => void }) {
+  const [title, setTitle] = useState("");
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const submit = () => {
+    if (!title.trim() || busy) return;
+    setBusy(true);
+    setError(null);
+    write(title.trim(), text)
+      .then(close)
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setBusy(false));
+  };
+  return (
+    <form
+      className="new-issue"
+      onKeyDown={(e) => e.key === "Escape" && close()}
+      onSubmit={(e) => {
+        e.preventDefault();
+        submit();
+      }}
+    >
+      <Input autoFocus value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Issue: name the problem" />
+      <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={4} placeholder="What is wrong, where you saw it, what is unclear (Markdown, optional)" />
+      {error && <p className="warn small">{error}</p>}
+      <div className="new-issue-actions">
+        <Button variant="ghost" size="sm" type="button" onClick={close}>
+          Cancel
+        </Button>
+        <Button size="sm" type="submit" disabled={busy || !title.trim()} title="Write an open issue under .topology/intent/">
+          Record issue
+        </Button>
+      </div>
+    </form>
+  );
+}
+
 function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const { graph } = ctx;
   const sources = new Map(graph.contracts.map((c) => [c.id, c.source]));
@@ -615,12 +668,27 @@ function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const missing = (inv: string, test: string) =>
     ctx.diffs.find((d) => d.field === "enforced_by" && d.node === node.id && d.unit === inv && d.value === test);
   return (
-    <article className="intent-card">
+    <article className={cn("intent-card", node.kind === "issue" && node.status === "done" && "is-done")}>
       <header>
         <strong>{node.title}</strong>
         <Badge variant="outline" className="text-muted-foreground">
           {node.kind}
         </Badge>
+        {node.kind === "issue" && (
+          <>
+            <span className="muted small">{node.status}</span>
+            {!node.staged && (
+              <Button
+                variant="outline"
+                size="xs"
+                onClick={() => void ctx.setIssueStatus(node.id, node.status === "done" ? "open" : "done")}
+                title={node.status === "done" ? "Reopen this issue" : "Mark this issue done: solved, or no longer a problem"}
+              >
+                {node.status === "done" ? "Reopen" : "Close"}
+              </Button>
+            )}
+          </>
+        )}
       </header>
       <div className="muted small">
         <code>{node.id}</code>
@@ -632,6 +700,11 @@ function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
         )}
       </div>
       {node.purpose && <p className="intent-body">{node.purpose}</p>}
+      {node.kind === "issue" && node.body && (
+        <div className="intent-body markdown small">
+          <Markdown remarkPlugins={[remarkGfm]}>{node.body}</Markdown>
+        </div>
+      )}
       {node.chosen && (
         <p className="small">
           <span className="muted">Chosen:</span> {node.chosen}

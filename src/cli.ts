@@ -37,7 +37,7 @@ const USAGE = `Usage:
            [--parent ID]                    asked for) and make it active: staged diffs first seen
   patchbay request stop | done [id]          while it is active are linked to it. --parent nests it
   patchbay request                           under a ticket. [--dir D]
-  patchbay intent add <kind> <title>         Propose an Intent Node (prd, adr, ticket, invariant),
+  patchbay intent add <kind> <title>         Propose an Intent Node (prd, adr, ticket, issue, invariant),
            [--parent ID] [--section S]      staged until you accept it and linked to the active
            [--purpose P] [--text T]         request. --section is a heading of the parent's doc,
                                             e.g. "4.1". [--dir D]

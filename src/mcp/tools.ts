@@ -148,6 +148,8 @@ export interface ToolOptions {
    * passes a function that writes that request on first use (SPEC §7.3).
    */
   request?: string | (() => string);
+  /** The kinds `add_intent` may write. Unset: every kind but request. "Resolve as issue" passes `["issue"]`. */
+  intentKinds?: Exclude<IntentKind, "request">[];
 }
 
 export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayTool[] {
@@ -157,7 +159,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
     {
       name: "read_node",
       description:
-        "Read one node: a Contract Node by contract id, source path, or `<source>#<function>`; or an Intent Node (PRD, ADR, ticket, invariant, request) by id. Returns its authored and derived fields as JSON; an Intent Node also lists the staged and reverted diffs of the requests under it.",
+        "Read one node: a Contract Node by contract id, source path, or `<source>#<function>`; or an Intent Node (PRD, ADR, ticket, issue, invariant, request) by id. Returns its authored and derived fields as JSON; an Intent Node also lists the staged and reverted diffs of the requests under it.",
       shape: { id: z.string().describe("Contract id (src-cli), source path (src/cli.ts), `src/cli.ts#init`, or Intent Node id") },
       readOnly: true,
       async handler({ id }) {
@@ -312,9 +314,9 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
     {
       name: "add_intent",
       description:
-        "Propose a new Intent Node (prd, adr, ticket, invariant), staged until the user accepts it, linked to the active request. Use `parent` (an Intent Node id) and `section` (a heading number of the parent's doc, e.g. \"4.1\") to nest it.",
+        "Propose a new Intent Node, staged until the user accepts it, linked to the active request: a prd, an adr (a decision), a ticket (work to do), an issue (a problem, with no fix chosen) or an invariant. Use `parent` (an Intent Node id) and `section` (a heading number of the parent's doc, e.g. \"4.1\") to nest it.",
       shape: {
-        kind: z.enum(INTENT_KINDS.filter((k) => k !== "request") as [IntentKind, ...IntentKind[]]),
+        kind: z.enum((opts.intentKinds ?? INTENT_KINDS.filter((k) => k !== "request")) as [IntentKind, ...IntentKind[]]),
         title: z.string(),
         purpose: z.string().optional(),
         body: z.string().optional(),

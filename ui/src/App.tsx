@@ -372,6 +372,8 @@ export function App() {
             graph={graph}
             setActive={setActiveRequest}
             setStatus={setRequestStatus}
+            writeIssue={(title, text) => post("/api/issues", { title, text })}
+            setIssueStatus={(id, status) => post("/api/issues/status", { id, status }).catch((e: Error) => setError(e.message))}
             commit={commitContract}
             builds={builds}
             buildActions={buildActions}
