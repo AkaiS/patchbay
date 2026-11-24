@@ -109,6 +109,8 @@ export interface Extraction {
   files: FileExtraction[];
   edges: ImportEdge[];
   testFiles: string[];
+  /** Every test id found, including tests whose file credits no Contract Node. */
+  testIds: string[];
   testCount: number;
 }
 

@@ -334,7 +334,7 @@ export function App() {
           <PurposeBadge s={graph.summaries} setEnabled={setSummariesEnabled} />
           <span className="muted">
             {graph.contracts.reduce((n, c) => n + c.derived.functions.length, 0)} functions ·{" "}
-            {new Set(graph.contracts.flatMap((c) => c.derived.tests)).size} tests
+            {graph.tests.length} tests
           </span>
           {graph.stale.length > 0 && (
             <span className="warn" title={`Contract files whose source was deleted:\n${graph.stale.join("\n")}`}>

@@ -611,7 +611,7 @@ function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const linked = [...(ctx.linkedContracts.get(node.id) ?? [])]
     .filter((id) => sources.has(id))
     .sort((a, b) => sources.get(a)!.localeCompare(sources.get(b)!));
-  const tests = new Set(graph.contracts.flatMap((c) => c.derived.tests));
+  const tests = new Set(graph.tests);
   const missing = (inv: string, test: string) =>
     ctx.diffs.find((d) => d.field === "enforced_by" && d.node === node.id && d.unit === inv && d.value === test);
   return (
