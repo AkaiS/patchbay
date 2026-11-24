@@ -2,7 +2,7 @@ import fs from "node:fs";
 import { extract } from "./extract/index.ts";
 import { TOPOLOGY_DIR, writeTopology } from "./topology/write.ts";
 
-const SKIP_SEGMENTS = new Set(["node_modules", ".git", "dist", "build", "out", "coverage"]);
+export const SKIP_SEGMENTS = new Set(["node_modules", ".git", "dist", "build", "out", "coverage"]);
 const CONFIG_FILES = new Set(["tsconfig.json", "package.json", "pnpm-workspace.yaml"]);
 
 /**
@@ -46,6 +46,8 @@ export interface WatchHandlers {
   onStart(): void;
   onDone(result: RefreshResult): void;
   onError(err: unknown): void;
+  /** Called with every changed path (repo-relative, `/`-separated), relevant or not. */
+  onFile?(rel: string): void;
 }
 
 /**
@@ -82,7 +84,10 @@ export function watchRepo(root: string, handlers: WatchHandlers, debounceMs = 20
   };
 
   const watcher = fs.watch(root, { recursive: true }, (_event, filename) => {
-    if (filename && isRelevant(filename.toString().split(/[\\/]/).join("/"))) schedule();
+    if (!filename) return;
+    const rel = filename.toString().split(/[\\/]/).join("/");
+    handlers.onFile?.(rel);
+    if (isRelevant(rel)) schedule();
   });
   return {
     close() {

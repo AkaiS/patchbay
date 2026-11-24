@@ -6,8 +6,9 @@ import { EventHub } from "./server/events.ts";
 import type { SummaryState } from "./server/api.ts";
 import { createServer, listen, readGraph, type WorkerStatus } from "./server/server.ts";
 import { Discussions } from "./discussions.ts";
-import { Builds } from "./builds.ts";
-import { activeRequest, addIntent, INTENT_KINDS, readIntent, setActiveRequest, setRequestStatus, startRequest, type NewIntent } from "./intent.ts";
+import { Builds, type BuildCheck } from "./builds.ts";
+import { finishRequest, recordEdit, runningServerPort, writeServerFile, type DoneResult } from "./outside.ts";
+import { activeRequest, addIntent, INTENT_KINDS, readIntent, requestExists, setActiveRequest, startRequest, type NewIntent } from "./intent.ts";
 import { setSummariesEnabled, summariesEnabled } from "./settings.ts";
 import { SummaryWorker } from "./summaries.ts";
 import { claudeSummarizer, isLoginError, SUMMARY_MODEL, SUMMARY_MODELS } from "./summarizer.ts";
@@ -146,6 +147,7 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
     },
   });
   const bound = await listen(server, port);
+  writeServerFile(dir, bound);
   const url = `http://127.0.0.1:${bound}`;
   const staged = () => readGraph(dir).drift.staged.length;
   console.log(`patchbay serving ${dir}\n  ${url}\n  watching for changes · ${staged()} staged diffs`);
@@ -161,6 +163,14 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
         console.log(`  updated ${changed.join(", ")} (${ms} ms) · ${staged()} staged diffs`);
         // A changed contract changes basis hashes, which queues its purposes again.
         kick();
+      }
+    },
+    // Outside edits (SPEC §3.2.1): files changed under the active request.
+    onFile: (rel) => {
+      try {
+        recordEdit(dir, rel);
+      } catch (err) {
+        console.error(`  recording ${rel} failed: ${err}`);
       }
     },
     onError: (err) => {
@@ -203,7 +213,7 @@ function intent(
  * `patchbay request start <title> [--text T]`, `stop`, `done [id]`, or no subcommand to
  * show the active request. `--dir D` names the repo (default: the current directory).
  */
-function request(rest: string[], dirOption: string | undefined, text: string | undefined, parent: string | undefined): number {
+async function request(rest: string[], dirOption: string | undefined, text: string | undefined, parent: string | undefined): Promise<number> {
   const dir = path.resolve(dirOption ?? process.cwd());
   const [sub, ...words] = rest;
   const titleOf = (id: string | null) => (id ? (readIntent(dir).nodes.find((n) => n.id === id)?.title ?? id) : "");
@@ -228,12 +238,11 @@ function request(rest: string[], dirOption: string | undefined, text: string | u
   }
   if (sub === "done") {
     const id = words[0] ?? activeRequest(dir);
-    if (!id || !setRequestStatus(dir, id, "done")) {
+    if (!id || !requestExists(dir, id)) {
       console.error(id ? `unknown request ${id}` : "no active request");
       return 1;
     }
-    console.log(`done: ${id}`);
-    return 0;
+    return requestDone(dir, id);
   }
   if (sub === undefined) {
     const id = activeRequest(dir);
@@ -242,6 +251,40 @@ function request(rest: string[], dirOption: string | undefined, text: string | u
   }
   console.error("usage: patchbay request [start <title> [--text T] | stop | done [id]] [--dir D]");
   return 2;
+}
+
+/**
+ * `patchbay request done` (SPEC §3.2.1): with outside edits, check them and record a Build,
+ * through the running server when there is one, so the app shows it at once.
+ */
+async function requestDone(dir: string, id: string): Promise<number> {
+  let done: DoneResult | { state: "error"; error: string };
+  const port = runningServerPort(dir);
+  if (port !== undefined) {
+    console.log(`checking with the server on port ${port}…`);
+    const res = await fetch(`http://127.0.0.1:${port}/api/requests/done`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
+    const body = (await res.json()) as DoneResult & { error?: string; checks?: BuildCheck[] };
+    done = res.status === 422 ? { state: "failed", checks: body.checks ?? [] } : res.ok ? body : { state: "error", error: body.error ?? `server answered ${res.status}` };
+  } else {
+    done = await finishRequest(dir, id, new Builds(dir));
+  }
+  if (done.state === "error") {
+    console.error(done.error);
+    return 1;
+  }
+  if (done.state === "failed") {
+    for (const c of done.checks) console.error(`${c.ok ? "✓" : "✗"} ${c.name}${c.ok ? "" : `\n${c.output}`}`);
+    if (done.checks.some((c) => c.name === "drift" && !c.ok)) console.error("The drift is staged in the app: the user accepts or reverts it, then run request done again.");
+    console.error(`checks failed: ${id} stays active`);
+    return 1;
+  }
+  if (done.state === "built") {
+    console.log(`checked ${done.build.edited.length} edited files: ${done.build.edited.join(", ")}`);
+    console.log(`built: ${id} (Commit code in the app)`);
+    return 0;
+  }
+  console.log(`done: ${id}`);
+  return 0;
 }
 
 async function test(root: string, extra: string[]): Promise<number> {
@@ -287,7 +330,7 @@ if (flag("--help") || flag("-h")) {
   const dir = option("--dir");
   const text = option("--text");
   const parent = option("--parent");
-  process.exitCode = request(args.slice(1), dir, text, parent);
+  process.exitCode = await request(args.slice(1), dir, text, parent);
 } else if (args[0] === "intent") {
   const opts = { dir: option("--dir"), text: option("--text"), parent: option("--parent"), section: option("--section"), purpose: option("--purpose") };
   process.exitCode = intent(args.slice(1), opts);

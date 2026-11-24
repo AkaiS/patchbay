@@ -279,12 +279,17 @@ export class Builds {
     this.holds.delete(key);
   }
 
-  /** Record a free-mode Discussion's finished work as a `done` Build, so its request shows Commit code (SPEC §7.3). */
-  record(b: Pick<Build, "request" | "edited" | "checks" | "attempts" | "messages">): Build {
+  /** Record work done without a Build as a `done` Build, so its request shows Commit code: a free-mode Discussion's (SPEC §7.3), or outside edits (§3.2.1). */
+  record(b: Pick<Build, "request" | "edited" | "checks" | "attempts" | "messages"> & { source?: Build["source"] }): Build {
     const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
     const build: Build = { id: `build-${stamp}-${Math.random().toString(36).slice(2, 6)}`, source: "discussion", state: "done", goal: [], sessionId: null, created: now(), ...b };
     this.save(build);
     return build;
+  }
+
+  /** Run the checks of SPEC §7.5 on these Contract Nodes, with this repo's checker. */
+  checks(nodes: string[]): Promise<BuildCheck[]> {
+    return this.check(this.root, nodes);
   }
 
   /** Stop a running Build. Its edits stay in the working tree. */
