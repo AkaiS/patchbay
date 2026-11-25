@@ -20,7 +20,7 @@ export function isRelevant(rel: string): boolean {
   if (rel === `${TOPOLOGY_DIR}/.streams/agent-diffs.json`) { return true; }
   const parts = rel.split("/");
   if (parts.some((p) => SKIP_SEGMENTS.has(p) || p === TOPOLOGY_DIR)) { return false; }
-  const base = parts[parts.length - 1];
+  const base = parts.at(-1) ?? "";
   // Markdown: an Intent Node's `source` doc (SPEC.md, say) is shown in the Intent tab.
   return /\.(c|m)?tsx?$/.test(base) || /\.md$/.test(base) || CONFIG_FILES.has(base);
 }

@@ -122,7 +122,7 @@ function repoFile(root: string, rel: string): string {
   const inside = path.relative(root, abs);
   if (inside.startsWith("..") || path.isAbsolute(inside)) { throw new Error("path is outside the repo"); }
   const parts = inside.split(path.sep);
-  if (parts.some((p) => p === ".git" || p === "node_modules") || /^\.env/.test(parts[parts.length - 1])) {
+  if (parts.some((p) => p === ".git" || p === "node_modules") || /^\.env/.test(parts.at(-1) ?? "")) {
     throw new Error("this path is not served (.git, node_modules, .env files)");
   }
   if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) { throw new Error(`no file ${rel}`); }

@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Detects drift between Contract Nodes' authored `effects_declared` (per unit) and `exports_declared` and their derived fields, and between invariants' `enforced_by` and extracted tests, producing `StagedDiff`s split into `staged` and `broken` by reverts; applies accepted diffs."
-basis = "sha256:a29a10510a2033c5"
+basis = "sha256:d0bf9833d5be8870"
 status = "unreviewed"
 
 [summaries.applyDiffs]
@@ -33,7 +33,7 @@ status = "unreviewed"
 
 [summaries.causeOf]
 text = "Finds the shortest non-empty effect path to `effect` in the contract's derived functions (only `unit` unless `FILE_UNIT`) and returns it as a `StagedDiff` cause with `site` as its last element and `edge` at the first intermediate function that `declares` the effect, or undefined."
-basis = "sha256:cb41a65cc1fa858f"
+basis = "sha256:2ba9ab5fbf691b63"
 status = "unreviewed"
 
 [summaries.computeDrift]
@@ -87,7 +87,7 @@ imports = [ "src/server/api.ts", "src/types.ts" ]
 external_imports = []
 side_effects = []
 tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes" ]
-source_hash = "sha256:27f15ccd6f6bb16e656df70b1037c9caee06f9b1d83771201806ab1a6ce9a6be"
+source_hash = "sha256:33dd0a927a55f8d0f31c0e2204141e58315383de7224ac05c37229d846adceae"
 
 [[derived.functions]]
 name = "byVocabulary"
@@ -328,7 +328,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/drift.ts#contractDrift" ]
-source_hash = "sha256:95d1ea11fe1f8343"
+source_hash = "sha256:e0e3de4f46a2c4e2"
 
 [[derived.functions.params]]
 name = "c"

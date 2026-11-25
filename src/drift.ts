@@ -146,7 +146,7 @@ function causeOf(c: ContractDoc, effect: string, unit: string, declares: Declare
   }
   if (!best) { return undefined; }
   const path = best;
-  const cause: NonNullable<StagedDiff["cause"]> = { path, site: path[path.length - 1] };
+  const cause: NonNullable<StagedDiff["cause"]> = { path, site: path.at(-1) ?? "" };
   // The last entry is the call site, not a function.
   const at = path.findIndex((fn, i) => i > 0 && i < path.length - 1 && declares(fn, effect));
   if (at > 0) { cause.edge = { from: path[at - 1], to: path[at] }; }

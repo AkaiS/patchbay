@@ -256,7 +256,7 @@ function FunctionView({ fnRef, props }: { fnRef: FunctionRef; props: DrawerProps
                     </li>
                   ))}
                   <li className="site">
-                    <code>{p.path[p.path.length - 1]}</code>
+                    <code>{p.path.at(-1)}</code>
                   </li>
                 </ol>
               </li>

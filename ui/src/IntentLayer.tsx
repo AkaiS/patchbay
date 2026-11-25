@@ -488,12 +488,16 @@ interface Section {
 /** Split Markdown into `#` to `####` sections. Text before the first heading goes under the doc's title. */
 function sections(md: string, title: string): Array<Section> {
   const out: Array<Section> = [{ depth: 1, heading: title, text: "" }];
+  let current = out[0];
   let fence = false;
   for (const line of md.split("\n")) {
     if (/^\s*(```|~~~)/.test(line)) { fence = !fence; }
     const h = !fence && line.match(/^(#{1,4})\s+(.*)$/);
-    if (h) { out.push({ depth: h[1].length, heading: h[2].trim(), text: "" }); }
-    else { out[out.length - 1].text += line + "\n"; }
+    if (h) {
+      current = { depth: h[1].length, heading: h[2].trim(), text: "" };
+      out.push(current);
+    }
+    else { current.text += line + "\n"; }
   }
   return out.filter((s, i) => i > 0 || s.text.trim()).map((s) => ({ ...s, text: s.text.trim() }));
 }

@@ -50,7 +50,7 @@ export function relPath(root: string, abs: string): string {
 export function isTestPath(rel: string): boolean {
   if (TEST_FILE.test(rel)) { return true; }
   const parts = rel.split("/");
-  if (TEST_HELPER_FILE.test(parts[parts.length - 1])) { return true; }
+  if (TEST_HELPER_FILE.test(parts.at(-1) ?? "")) { return true; }
   return parts.slice(0, -1).some((d) => TEST_DIRS.has(d));
 }
 

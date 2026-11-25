@@ -231,7 +231,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
             const path: Array<string> = [];
             for (const u of p.units) {
               const label = labelOf(u);
-              if (label && path[path.length - 1] !== label) { path.push(label); }
+              if (label && path.at(-1) !== label) { path.push(label); }
             }
             path.push(p.site);
             return [{ effect, path }];
