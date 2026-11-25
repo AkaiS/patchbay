@@ -16,7 +16,6 @@ export default defineConfig({
     'quality/no-chained-type-assertions': 'off',
     'quality/no-conditional-empty-object-spread': 'off',
     'quality/no-known-value-widening': 'off',
-    'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
     'react/set-state-in-effect': 'off',
     'typescript/no-non-null-assertion': 'off',

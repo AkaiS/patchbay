@@ -2,6 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { describe, expect, it } from "vitest";
 import { createServer, listen, readGraph } from "../src/server/server.ts";
 import { Discussions, RESOLVE_PROMPT, discussionsDir } from "../src/discussions.ts";
@@ -29,7 +30,7 @@ function fakeAgent(root: string, reply: (call: Call) => string, fail?: (call: Ca
       yield { type: "system", subtype: "init", session_id: "sess-1" };
       if (params.prompt === RESOLVE_PROMPT) {
         // Through the MCP server the session was given, as the agent would call it.
-        const server = (params.options.mcpServers!.patchbay as unknown as { instance: { _registeredTools: Record<string, { handler(a: unknown, extra: unknown): Promise<unknown> }> } }).instance;
+        const server = (params.options.mcpServers!.patchbay as unknown as { instance: { _registeredTools: Record<string, { handler(a: unknown, extra: unknown): Promise<CallToolResult> }> } }).instance;
         await server._registeredTools.stage_diff.handler(
           { node_id: "src/store.ts", field: "effects_declared", unit: "save", op: "add", value: "net_out", rationale: "we agreed save posts to the backup service" },
           {},

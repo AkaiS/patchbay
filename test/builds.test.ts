@@ -3,6 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import type { Options } from "@anthropic-ai/claude-agent-sdk";
+import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { describe, expect, it } from "vitest";
 import { stageAgentDiff } from "../src/agent-diffs.ts";
 import { Builds, changedNodes } from "../src/builds.ts";
@@ -155,7 +156,7 @@ describe("Builds", () => {
   it("stops as proposed when the agent stages a contract change", async () => {
     const { root, request } = repoToBuild();
     const agent = fakeAgent(async (c) => {
-      const server = (c.options.mcpServers!.patchbay as unknown as { instance: { _registeredTools: Record<string, { handler(a: unknown, extra: unknown): Promise<unknown> }> } }).instance;
+      const server = (c.options.mcpServers!.patchbay as unknown as { instance: { _registeredTools: Record<string, { handler(a: unknown, extra: unknown): Promise<CallToolResult> }> } }).instance;
       await server._registeredTools.stage_diff.handler({ node_id: "src/pure.ts", field: "effects_declared", unit: "add", op: "add", value: "random", rationale: "needs a seed" }, {});
     });
     let checked = false;

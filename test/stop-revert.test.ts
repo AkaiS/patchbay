@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import type { Options } from "@anthropic-ai/claude-agent-sdk";
+import type { Options, query } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, it } from "vitest";
 import { Builds } from "../src/builds.ts";
 import { Discussions } from "../src/discussions.ts";
@@ -79,7 +79,7 @@ describe("Stop and Revert (SPEC §7.3)", () => {
     const { id, done } = ds.start([], "hello");
     await done;
     // The Resolve prompt has no "hang", so hang the stub on the resolving turn instead.
-    const hanging = ((params: Call) => (a.run as unknown as (p: Call) => unknown)({ ...params, prompt: `hang ${params.prompt}` })) as never;
+    const hanging = ((params: Call) => (a.run as typeof query)({ ...params, prompt: `hang ${params.prompt}` })) as never;
     const ds2 = new Discussions(root, { run: hanging });
     const resolved = ds2.resolve(id);
     await tick();
