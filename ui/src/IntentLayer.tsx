@@ -71,9 +71,10 @@ const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "
 function countLine(nodes: Array<IntentNode>): string {
   const by = new Map<IntentKind, number>();
   for (const n of nodes) { by.set(n.kind, (by.get(n.kind) ?? 0) + 1); }
-  return ORDER.filter((k) => by.has(k))
-    .map((k) => `${by.get(k)} ${by.get(k) === 1 ? PLURAL[k].replace(/s$/, "") : PLURAL[k]}`)
-    .join(", ");
+  return ORDER.flatMap((k) => {
+    const count = by.get(k);
+    return count === undefined ? [] : [`${count} ${count === 1 ? PLURAL[k].replace(/s$/, "") : PLURAL[k]}`];
+  }).join(", ");
 }
 
 /** The heading number of "4.1 Layer tabs" or "11. Deviations", if any. */
@@ -499,7 +500,7 @@ function sections(md: string, title: string): Array<Section> {
     }
     else { current.text += line + "\n"; }
   }
-  return out.filter((s, i) => i > 0 || s.text.trim()).map((s) => ({ ...s, text: s.text.trim() }));
+  return out.flatMap((s, i) => (i > 0 || s.text.trim() ? [{ ...s, text: s.text.trim() }] : []));
 }
 
 const STATUS_LABEL: Record<SectionStatus, string> = { built: "built", partly: "partly built", "not-built": "not built" };
@@ -512,9 +513,10 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const [open, setOpen] = useState<Set<number>>(new Set());
   const parts = sections(node.body, node.title);
   const statuses = parts.map((p) => sectionStatus(p.text));
-  const tally = (["built", "partly", "not-built"] as const)
-    .map((st) => [st, statuses.filter((x) => x?.status === st).length] as const)
-    .filter(([, n]) => n > 0);
+  const tally = (["built", "partly", "not-built"] as const).flatMap((st) => {
+    const n = statuses.filter((x) => x?.status === st).length;
+    return n > 0 ? [[st, n] as const] : [];
+  });
   const kids = (ctx.children.get(node.id) ?? []).filter((c) => c.section);
   const under = (heading: string) => kids.filter((c) => sectionMatches(heading, c.section!));
   const toggle = (i: number) =>

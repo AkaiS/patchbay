@@ -243,7 +243,7 @@ export function pendingTargets(targets: Array<SummaryTarget>): Array<SummaryTarg
 
 /** Overridden summaries whose inputs changed since the user wrote them. */
 export function staleOverrides(targets: Array<SummaryTarget>): Array<string> {
-  return targets.filter((t) => t.current?.status === "overridden" && t.current.basis !== t.basis).map((t) => t.id);
+  return targets.flatMap((t) => (t.current?.status === "overridden" && t.current.basis !== t.basis ? [t.id] : []));
 }
 
 /** Store one target's summary (or remove it with `null`). */

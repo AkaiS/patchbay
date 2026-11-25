@@ -13,7 +13,6 @@ export default defineConfig({
   rules: {
     // Migration baseline: rules that failed when the preset was adopted.
     // Each one is re-enabled with its fixes, or kept off with a reason.
-    'quality/no-array-filter-map': 'off',
     'quality/no-chained-type-assertions': 'off',
     'quality/no-conditional-empty-object-spread': 'off',
     'quality/no-known-value-widening': 'off',

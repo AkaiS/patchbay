@@ -20,7 +20,7 @@ writeSummary = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Computes summary targets for functions, files and modules with basis hashes and model prompts, reports pending and stale-override targets, stores summaries in contract and module TOML files, applies user summary actions, and provides SummaryWorker to write pending summaries concurrently."
-basis = "sha256:2acc936b5b79dac9"
+basis = "sha256:df8d8bd9f60f45d4"
 status = "unreviewed"
 
 [summaries."SummaryWorker.busy"]
@@ -100,7 +100,7 @@ status = "unreviewed"
 
 [summaries.staleOverrides]
 text = "Returns the ids of `targets` whose current summary has status \"overridden\" but whose recorded `basis` no longer matches the target's current `basis`, meaning a user override is now stale."
-basis = "sha256:d28c8a3af8dbef06"
+basis = "sha256:e81798a8f3229132"
 status = "unreviewed"
 
 [summaries.summaryTargets]
@@ -124,7 +124,7 @@ imports = [ "src/modules.ts", "src/server/api.ts", "src/telemetry.ts", "src/topo
 external_imports = [ "node:crypto", "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:000c20d3f10210aa9e173f495db6925be842b1a156d297cbf27421bd266b6456"
+source_hash = "sha256:3ca78415faf961adb8f00b8ae6c3c43d1f5dd7154a4a53df7b865b1ac1569e75"
 
 [[derived.functions]]
 name = "hash"
@@ -496,7 +496,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/server/server.ts#readSummaries" ]
-source_hash = "sha256:456517b8f3c38abe"
+source_hash = "sha256:51cc3e64411b0fcf"
 
 [[derived.functions.params]]
 name = "targets"

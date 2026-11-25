@@ -108,14 +108,14 @@ export function actOnDiffs(root: string, action: "accept" | "revert", ids: Array
   if (action === "accept") {
     const written = [...acceptDiffs(root, diffs.filter((d) => d.field !== "enforced_by")), ...acceptEnforcedBy(root, diffs.filter((d) => d.field === "enforced_by"))];
     recordAccepted(root, diffs);
-    dropAgentDiffs(root, new Set(diffs.filter((d) => d.source === "agent").map((d) => d.id)));
+    dropAgentDiffs(root, new Set(diffs.flatMap((d) => (d.source === "agent" ? [d.id] : []))));
     const reverted = readReverted(root);
     diffs.forEach((d) => reverted.delete(d.id));
     writeReverted(root, reverted);
     return written;
   }
   // Reverting an agent's diff deletes it: it never breaks the contract.
-  dropAgentDiffs(root, new Set(diffs.filter((d) => d.source === "agent").map((d) => d.id)));
+  dropAgentDiffs(root, new Set(diffs.flatMap((d) => (d.source === "agent" ? [d.id] : []))));
   const reverted = readReverted(root);
   diffs.filter((d) => d.source !== "agent").forEach((d) => reverted.add(d.id));
   writeReverted(root, reverted);

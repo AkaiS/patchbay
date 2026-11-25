@@ -15,7 +15,7 @@ IntentLayer = [ "clock" ]
 
 [summaries."(file)"]
 text = "Provides `IntentLayer`, the Intent tab component that renders the graph's Intent Nodes as a nested list by kind or as an `IntentCanvas`, with an `IntentDiffs` panel and the list/canvas choice stored in localStorage; also exports `sectionMatches`."
-basis = "sha256:60110546ab019a0a"
+basis = "sha256:cbf0b2cecaa92282"
 status = "unreviewed"
 
 [summaries.Branch]
@@ -25,7 +25,7 @@ status = "unreviewed"
 
 [summaries.DocCard]
 text = "Renders a doc `IntentNode` as a card with its source, section count and built/partly/not-built tally, plus a collapsible outline of `sections`; opening a section shows its text and child intents as `Branch`es, auto-opening the one containing `ctx.target`."
-basis = "sha256:b72f8701cb1e6c63"
+basis = "sha256:d57e64d2f2ef31ee"
 status = "unreviewed"
 
 [summaries.FileLink]
@@ -65,7 +65,7 @@ status = "unreviewed"
 
 [summaries.countLine]
 text = "Summarizes `nodes` as a comma-separated count per `IntentKind`, in `ORDER`, using singular or `PLURAL` labels (e.g. \"2 decisions, 1 PRD\"); kinds with no nodes are omitted."
-basis = "sha256:99ce8c8a3558c2f0"
+basis = "sha256:ff6dbf9096d27365"
 status = "unreviewed"
 
 [summaries.headingNumber]
@@ -85,7 +85,7 @@ status = "unreviewed"
 
 [summaries.sections]
 text = "Splits the markdown `md` into `Section`s at headings `#` to `####` outside code fences, each with `depth`, `heading` and trimmed `text`; text before the first heading goes in a leading `title` section, which is dropped if empty."
-basis = "sha256:e48d1d1c47c39f21"
+basis = "sha256:ebb9c55bb29e07b5"
 status = "unreviewed"
 
 [derived]
@@ -95,20 +95,20 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:96d14c48be3846bea38cedb8f963e3ccca080f5f71a2f497ee53062e7cc64d46"
+source_hash = "sha256:d07489929e1d792b3bcce37658ef38c4c1ce7840e1583d717d499b78ad8a12a5"
 
 [[derived.functions]]
 name = "countLine"
 exported = false
 line = 71
-end_line = 77
+end_line = 78
 signature = "(nodes: Array<IntentNode>): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#DocCard" ]
-source_hash = "sha256:198c09491e201b06"
+source_hash = "sha256:7a4c248fd9c6ef70"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -118,8 +118,8 @@ optional = false
 [[derived.functions]]
 name = "headingNumber"
 exported = false
-line = 80
-end_line = 80
+line = 81
+end_line = 81
 signature = "(h: string): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -136,8 +136,8 @@ optional = false
 [[derived.functions]]
 name = "sectionMatches"
 exported = true
-line = 83
-end_line = 86
+line = 84
+end_line = 87
 signature = "(heading: string, section: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -159,8 +159,8 @@ optional = false
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 106
-end_line = 277
+line = 107
+end_line = 278
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -270,8 +270,8 @@ optional = false
 [[derived.functions]]
 name = "byOrder"
 exported = false
-line = 280
-end_line = 286
+line = 281
+end_line = 287
 signature = "(active: string | null): (a: IntentNode, b: IntentNode) => number"
 returns = "(a: IntentNode, b: IntentNode) => number"
 side_effects = []
@@ -288,8 +288,8 @@ optional = false
 [[derived.functions]]
 name = "Branch"
 exported = false
-line = 289
-end_line = 345
+line = 290
+end_line = 346
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -334,8 +334,8 @@ optional = false
 [[derived.functions]]
 name = "sectionOf"
 exported = false
-line = 348
-end_line = 351
+line = 349
+end_line = 352
 signature = "(doc: IntentNode, child: IntentNode): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -507,8 +507,8 @@ optional = true
 [[derived.functions]]
 name = "NodeCard"
 exported = false
-line = 353
-end_line = 409
+line = 354
+end_line = 410
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -553,8 +553,8 @@ optional = false
 [[derived.functions]]
 name = "FileLink"
 exported = false
-line = 412
-end_line = 419
+line = 413
+end_line = 420
 signature = "({ id, source, show }: { id: string; source?: string; show: (id: string) => void; }): import(\"/Users/akaisenghor/Projec…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -601,8 +601,8 @@ optional = false
 [[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 421
-end_line = 480
+line = 422
+end_line = 481
 signature = "({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: A…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -634,15 +634,15 @@ optional = false
 [[derived.functions]]
 name = "sections"
 exported = false
-line = 489
-end_line = 503
+line = 490
+end_line = 504
 signature = "(md: string, title: string): Array<Section>"
 returns = "Section[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#sectionOf" ]
-source_hash = "sha256:2cb11543915b0e6c"
+source_hash = "sha256:d0c0f1a359c6f1e5"
 
 [[derived.functions.params]]
 name = "md"
@@ -657,14 +657,14 @@ optional = false
 [[derived.functions]]
 name = "DocCard"
 exported = false
-line = 511
-end_line = 624
+line = 512
+end_line = 626
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections", "ui/src/intent-tree.ts#sectionStatus" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:1a5bada3885fcdc5"
+source_hash = "sha256:4cadf2ee51fdaeec"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -703,8 +703,8 @@ optional = false
 [[derived.functions]]
 name = "NewIssue"
 exported = false
-line = 627
-end_line = 663
+line = 629
+end_line = 665
 signature = "({ write, close }: { write: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -746,8 +746,8 @@ optional = false
 [[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 665
-end_line = 799
+line = 667
+end_line = 801
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
