@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `extractExports`, which lists a source file's exports as `ExportInfo` (kind, truncated signature, `reexported_from`, `side_effects`) and collects its string-literal union and enum `stateTypes`, returned together as `FileExports`."
-basis = "sha256:2811d8feba6e1c73"
+basis = "sha256:6ad96e47f9c761e1"
 status = "unreviewed"
 
 [summaries.extractExports]
 text = "Lists every export of the source file `sf` as `ExportInfo` (kind, signature, `reexported_from`, `side_effects` from `effects`), and collects string-literal union and enum types declared in that file as `stateTypes`. Returns empty lists if the module has no symbol."
-basis = "sha256:36b568e4965fa404"
+basis = "sha256:f29f3d33b0741725"
 status = "unreviewed"
 
 [summaries.isFunctionValue]
@@ -43,7 +43,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:a5888d98f4457be556d9ab8b8e1c976903f97934c51196267730b9c5ff377f4a"
+source_hash = "sha256:b9e092cbb9a2923d4b470ef7e923732202a6166cf64748017c3997821fcc8c51"
 
 [[derived.functions]]
 name = "truncate"
@@ -260,7 +260,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/extract/exports.ts#kindOf", "src/extract/exports.ts#truncate", "src/types.ts#sortEffects" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:8d0eb97890a50c87"
+source_hash = "sha256:d00281fc0ff676f2"
 
 [[derived.functions.params]]
 name = "sf"

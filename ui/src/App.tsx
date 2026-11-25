@@ -1169,9 +1169,9 @@ function ContractCanvas({
             // A plain click on the card that is already the only selection opens its drawer:
             // the module contract for a folder, the contract file and source for a file.
             if (!e.shiftKey && !e.metaKey && selected.size === 1 && selected.has(n.id)) {
-              if (n.type === "dir") { setDrawer({ kind: "module", path: (n).data.path }); }
+              if (n.type === "dir") { setDrawer({ kind: "module", path: n.data.path }); }
               else if (n.type === "file") {
-                const { contract } = (n).data;
+                const { contract } = n.data;
                 setDrawer({ kind: "file", id: contract.id, source: contract.source });
               }
               return;
@@ -1187,7 +1187,7 @@ function ContractCanvas({
             });
           }}
           onNodeDoubleClick={(_, n) => {
-            if (n.type === "dir") { ctx.expand((n).data.path); }
+            if (n.type === "dir") { ctx.expand(n.data.path); }
           }}
           onPaneClick={() => setSelected(new Set())}
         >
