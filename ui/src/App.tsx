@@ -163,7 +163,7 @@ export function App() {
         setGraph(JSON.parse(text) as GraphPayload);
         setError(null);
       })
-      .catch((error_: Error) => setError(error_.message));
+      .catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_)));
   }, []);
   useEffect(() => void load(), [load]);
   /** The summary worker announces every batch; reload at most once a second while it runs. */
@@ -204,7 +204,7 @@ export function App() {
       })
         .then((r) => (r.ok ? undefined : r.json().then((b) => { throw new Error(b.error); })))
         .then(load)
-        .catch((error_: Error) => setError(error_.message));
+        .catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_)));
     },
     [load],
   );
@@ -220,19 +220,19 @@ export function App() {
   const setActiveRequest = useCallback((id: string | null) => post("/api/requests/active", { id }), [post]);
   const setRequestStatus = useCallback((id: string, status: "open" | "done") => post("/api/requests/status", { id, status }), [post]);
   /** Commit contract (SPEC §7.5): commit a request's accepted contract files and its request file. */
-  const commitContract = useCallback((id: string) => void post("/api/requests/commit", { id }).catch((error_: Error) => setError(error_.message)), [post]);
+  const commitContract = useCallback((id: string) => void post("/api/requests/commit", { id }).catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_))), [post]);
   const buildActions = useMemo<BuildActions>(
     () => ({
-      build: (request) => void post("/api/builds", { request }).then(loadBuilds).catch((error_: Error) => setError(error_.message)),
-      stop: (id) => void post("/api/builds/stop", { id }).then(loadBuilds).catch((error_: Error) => setError(error_.message)),
-      commitCode: (id, files) => void post("/api/requests/commit-code", files ? { id, files } : { id }).then(loadBuilds).catch((error_: Error) => setError(error_.message)),
+      build: (request) => void post("/api/builds", { request }).then(loadBuilds).catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_))),
+      stop: (id) => void post("/api/builds/stop", { id }).then(loadBuilds).catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_))),
+      commitCode: (id, files) => void post("/api/requests/commit-code", files ? { id, files } : { id }).then(loadBuilds).catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_))),
     }),
     [post, loadBuilds],
   );
   /** Accept or revert staged Intent Nodes (SPEC §3.2). */
   const actIntent = useCallback(
     (action: "accept" | "revert", ids: Array<string>) => {
-      post(`/api/intent/${action}`, { ids }).catch((error_: Error) => setError(error_.message));
+      post(`/api/intent/${action}`, { ids }).catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_)));
     },
     [post],
   );
@@ -323,7 +323,7 @@ export function App() {
           target={contractTarget}
           subTarget={subTarget}
           discuss={discuss}
-          link={(ids, request) => void post("/api/diffs/link", { ids, request }).catch((error_: Error) => setError(error_.message))}
+          link={(ids, request) => void post("/api/diffs/link", { ids, request }).catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_)))}
           commit={commitContract}
           builds={builds}
           buildActions={buildActions}
@@ -336,7 +336,7 @@ export function App() {
             setActive={setActiveRequest}
             setStatus={setRequestStatus}
             writeIssue={(title, text) => post("/api/issues", { title, text })}
-            setIssueStatus={(id, status) => post("/api/issues/status", { id, status }).catch((error_: Error) => setError(error_.message))}
+            setIssueStatus={(id, status) => post("/api/issues/status", { id, status }).catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_)))}
             commit={commitContract}
             builds={builds}
             buildActions={buildActions}
@@ -346,7 +346,7 @@ export function App() {
             showContract={showContract}
             showIntent={showIntent}
             discuss={discuss}
-            unacceptIntent={(ids) => void post("/api/intent/unaccept", { ids }).catch((error_: Error) => setError(error_.message))}
+            unacceptIntent={(ids) => void post("/api/intent/unaccept", { ids }).catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_)))}
             showOnCanvas={(id) => {
               setIntentFocus(id);
               setLayer("contract");

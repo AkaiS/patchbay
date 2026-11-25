@@ -15,7 +15,7 @@ IntentLayer = [ "clock" ]
 
 [summaries."(file)"]
 text = "Provides `IntentLayer`, the Intent tab component that renders the graph's Intent Nodes as a nested list by kind or as an `IntentCanvas`, with an `IntentDiffs` panel and the list/canvas choice stored in localStorage; also exports `sectionMatches`."
-basis = "sha256:0b30e9b90118908e"
+basis = "sha256:412c16f4d0e0bb2a"
 status = "unreviewed"
 
 [summaries.Branch]
@@ -45,7 +45,7 @@ status = "unreviewed"
 
 [summaries.NewIssue]
 text = "Renders a form for recording a new issue: calls `write` with the trimmed title and optional Markdown text, then `close` on success, showing the error message on failure. Cancel or Escape calls `close`."
-basis = "sha256:7eb5e655404d3982"
+basis = "sha256:d33ae8487f9a4e0d"
 status = "unreviewed"
 
 [summaries.NodeCard]
@@ -95,7 +95,7 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:7d41915316b1dafc0ab8c8e488b37f19b8942f45a4ea7407e871661f1fb99512"
+source_hash = "sha256:7ef66b1e7a0d4f32a7eb27df646003ccd59439cb687aa128d557bce79b2c10e8"
 
 [[derived.functions]]
 name = "countLine"
@@ -711,7 +711,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:db49329e5ec439c6"
+source_hash = "sha256:b6d2a5eca90e5b40"
 
 [[derived.functions.params]]
 name = "{ write, close }"

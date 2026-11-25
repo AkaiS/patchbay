@@ -255,7 +255,7 @@ export function createServer(opts: ServerOptions): http.Server {
                           : discussionAction === "revert"
                             ? discussions.revert(id)
                             : discussions.clear(id);
-            void Promise.resolve(work).catch((error) => console.error(`  discussion ${id}: ${error}`));
+            void Promise.resolve(work).catch((error: unknown) => console.error(`  discussion ${id}: ${error}`));
           } catch (error) {
             return json(res, 409, { error: (error as Error).message });
           }
@@ -445,7 +445,7 @@ export function createServer(opts: ServerOptions): http.Server {
               if (done.state === "failed") { return json(res, 422, { error: "checks failed", checks: done.checks }); }
               json(res, 200, done);
             },
-            (error: Error) => json(res, 500, { error: error.message }),
+            (error: unknown) => json(res, 500, { error: error instanceof Error ? error.message : String(error) }),
           );
         });
       }

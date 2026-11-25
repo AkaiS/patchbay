@@ -15,7 +15,7 @@ Drawer = [ "net_out" ]
 
 [summaries."(file)"]
 text = "Provides the `Drawer` slide-over and its `DrawerTarget`/`DrawerProps` types, showing a module, function or file contract with editable purposes via `summarize`, raw TOML and source from `/api/raw`, and a file lock toggle that POSTs `/api/contracts/locked`."
-basis = "sha256:58ff05956baf41d2"
+basis = "sha256:a4158cab0364f98c"
 status = "unreviewed"
 
 [summaries.ClassOrValueView]
@@ -45,7 +45,7 @@ status = "unreviewed"
 
 [summaries.LockSection]
 text = "Renders the lock badge and a Lock/Unlock button for the item `id`; clicking POSTs the toggled `locked` value to `/api/contracts/locked` and shows any server error inline."
-basis = "sha256:b3478adb921ba5f5"
+basis = "sha256:192f8137e27274a2"
 status = "unreviewed"
 
 [summaries.ModuleView]
@@ -60,12 +60,12 @@ status = "unreviewed"
 
 [summaries.PurposeSection]
 text = "Renders the drawer's Purpose section for purpose `p`: shows its text and status chips, and lets the user Confirm, Edit (override), or Regenerate it via `props.summarize`. Shows worker-unavailable hints and request errors."
-basis = "sha256:ef7a7dd3ee16a010"
+basis = "sha256:668dce2f864fee8d"
 status = "unreviewed"
 
 [summaries.RawView]
 text = "Fetches the raw contract or source text for `id` from `/api/raw` and renders it with its path and line numbers, highlighting and scrolling to `line` if given; shows loading or error states."
-basis = "sha256:676a13a68a8f4619"
+basis = "sha256:e1aa3ebbb8c038de"
 status = "unreviewed"
 
 [summaries.SourceLink]
@@ -80,7 +80,7 @@ external_imports = [ "@/components", "@/lib", "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:68fc7321a8448971eea3d054515d32748035c93faed797c6130ef9cb54b220bb"
+source_hash = "sha256:955472f21cdf4a5ac98ce0acf4da8c959dd706a696228ddcdbe2ac59581327b0"
 
 [[derived.functions]]
 name = "PurposeSection"
@@ -93,7 +93,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/purpose.ts#workerCanWrite" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView" ]
-source_hash = "sha256:d64b7499dbcda137"
+source_hash = "sha256:c542522f1cfa8209"
 
 [[derived.functions.params]]
 name = "{ p, props }"
@@ -388,7 +388,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = []
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:716a02940656b6ed"
+source_hash = "sha256:0b33a5e79e607490"
 
 [[derived.functions.params]]
 name = "{ id, kind, line }"
@@ -439,7 +439,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = []
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:a54ee9de9de545b1"
+source_hash = "sha256:85a6d294441bd904"
 
 [[derived.functions.params]]
 name = "{ id, locked }"

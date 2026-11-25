@@ -12,13 +12,18 @@ invariants = []
 
 [effects_declared]
 [summaries."(file)"]
-text = "Provides `cn`, which combines class name inputs (strings, arrays, conditional objects) into one class string, resolving conflicting Tailwind classes so later ones win."
-basis = "sha256:4c50763745192726"
+text = "Provides `cn`, which combines class name inputs (strings, arrays, conditional objects) into one class string, with later conflicting Tailwind classes winning."
+basis = "sha256:4492492d1696693c"
 status = "unreviewed"
 
 [summaries.cn]
 text = "Combines class name inputs (strings, arrays, conditional objects) via `clsx` and resolves conflicting Tailwind classes with `twMerge`, returning a single class string."
 basis = "sha256:4d2c76d4e2e821d2"
+status = "unreviewed"
+
+[summaries.errorMessage]
+text = "Turns any thrown value into a display string: returns `error.message` when `error` is an `Error`, otherwise `String(error)`."
+basis = "sha256:c60a4e2bbede5511"
 status = "unreviewed"
 
 [derived]

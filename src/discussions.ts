@@ -293,7 +293,7 @@ export class Discussions {
   /** `<node>` blocks with `read_node` of each node, for a prompt. */
   private async boundText(nodes: Array<string>): Promise<string> {
     const read = patchbayTools(this.root).find((t) => t.name === "read_node")!;
-    const blocks = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((error: Error) => error.message)}\n</node>`));
+    const blocks = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))}\n</node>`));
     return blocks.join("\n");
   }
 

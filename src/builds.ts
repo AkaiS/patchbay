@@ -318,7 +318,7 @@ export class Builds {
     if (goal.length > 0) {
       const diffs = goal.map((d) => `- ${d.node}: ${d.op === "add" ? "add" : "remove"} ${d.field}${d.unit ? ` for ${d.unit}` : ""}: ${d.value}${d.rationale ? `\n  Why: ${d.rationale}` : ""}`);
       const read = await Promise.all(
-        [...new Set(goal.map((d) => d.node))].map(async (n) => `<node id="${n}">\n${await tools.get("read_node")!.handler({ id: n }).catch((error: Error) => error.message)}\n</node>`),
+        [...new Set(goal.map((d) => d.node))].map(async (n) => `<node id="${n}">\n${await tools.get("read_node")!.handler({ id: n }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))}\n</node>`),
       );
       parts.push(`Accepted contract changes to build:\n${diffs.join("\n")}`, `The nodes as they are now:\n${read.join("\n")}`);
     }

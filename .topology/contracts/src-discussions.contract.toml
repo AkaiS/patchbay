@@ -26,7 +26,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "Provides the `Discussions` class, which stores Discussions as JSON under `discussionsDir` and runs their Claude Code turns: start, say, stop, narrow, free-mode edits with revert and Finish, Resolve into proposals, and clear. Also exports the prompts and `readTarget`."
-basis = "sha256:af08483a1e4e6533"
+basis = "sha256:dd280fed5ad98bc1"
 status = "unreviewed"
 
 [summaries."Discussions.beforeFile"]
@@ -36,7 +36,7 @@ status = "unreviewed"
 
 [summaries."Discussions.boundText"]
 text = "Reads each node id with the patchbay `read_node` tool and returns their contents joined as `<node id=\"…\">` blocks, with an error message in place of any node that fails to read; may touch git, request files and the clock."
-basis = "sha256:2d931a78826be1e7"
+basis = "sha256:1d488a28defa6081"
 status = "unreviewed"
 
 [summaries."Discussions.canUseTool"]
@@ -106,7 +106,7 @@ status = "unreviewed"
 
 [summaries."Discussions.remove"]
 text = "Deletes discussion `d`'s file and before-file, releases its build task, restores `previousActive` as the active request if `d.request` is still active, deletes its session if `sessionId` is set (ignoring errors), then calls `onChange`."
-basis = "sha256:e63219b1d50dd849"
+basis = "sha256:79cda098ba273dd9"
 status = "unreviewed"
 
 [summaries."Discussions.resolve"]
@@ -206,7 +206,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > discusses the whole project when no nodes are bound", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > POST /api/discussions/stop and /revert", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Revert puts back the edited files as they were before the Discussion's first edit", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop during Resolve keeps the Discussion", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop ends the running turn, keeps the transcript, and the next message resumes the session", "test/touched.test.ts > Touched nodes (SPEC §7.3) > Narrow to these binds the Discussion and the next prompt carries their read_node, once", "test/touched.test.ts > Touched nodes (SPEC §7.3) > POST /api/discussions/narrow", "test/touched.test.ts > Touched nodes (SPEC §7.3) > a Discussion records the Contract Nodes it read, once each", "test/touched.test.ts > Touched nodes (SPEC §7.3) > readTarget maps read_node, read_source and Read to a Contract Node" ]
-source_hash = "sha256:190d8ac4f8d7bfd6b104cbad63da6973eba69291a2a8d9c969e74034546efd84"
+source_hash = "sha256:5235e41e053bd6dc3aac1ec8015fca61349bb6fa8792f404614703d3d7dad1a3"
 
 [[derived.functions]]
 name = "discussionsDir"
@@ -957,7 +957,7 @@ returns = "Promise<string>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/mcp/tools.ts#patchbayTools" ]
 called_by = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.start" ]
-source_hash = "sha256:5807358fc3204191"
+source_hash = "sha256:7c8d69c25ed4efb0"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -966,11 +966,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:410" ]
+path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:413" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:391" ]
+path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:394" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1545,7 +1545,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.remove", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:410" ]
+path = [ "src/discussions.ts#Discussions.remove", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:413" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
