@@ -17,12 +17,12 @@ resolveWorkspaceImport = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Provides repo filesystem discovery: `walkRepo` collects sorted TypeScript `sources`, `tests` and `decls`, `isTestPath` and POSIX path helpers classify paths, and `findWorkspacePackages`/`resolveWorkspaceImport` map workspace package imports to source files. Reads from disk."
-basis = "sha256:2330a494596788c4"
+basis = "sha256:3521ad36aa58bbf9"
 status = "unreviewed"
 
 [summaries.expandGlob]
 text = "Resolves a workspace `glob` relative to `root` into directory paths: `dir/*` lists immediate subdirectories, `dir/**` lists all nested subdirectories, otherwise returns the joined path. Reads the filesystem, skipping dot-directories and `node_modules`."
-basis = "sha256:85c8a06ebe0850b0"
+basis = "sha256:c637dd3ddf7c6df4"
 status = "unreviewed"
 
 [summaries.findWorkspacePackages]
@@ -32,12 +32,17 @@ status = "unreviewed"
 
 [summaries.firstExisting]
 text = "Returns the POSIX-style path of the first existing file in `dir` formed by trying each of `stems` with each extension in `SOURCE_EXTS`, in order, or `undefined` if none exists. Reads the filesystem."
-basis = "sha256:320a774a6f97f345"
+basis = "sha256:a3ca94a33d397d7a"
 status = "unreviewed"
 
 [summaries.isTestPath]
 text = "Returns true when the repo-relative path `rel` is a test file: it matches `TEST_FILE`, its file name matches `TEST_HELPER_FILE`, or any parent directory is in `TEST_DIRS`."
 basis = "sha256:69a8f2ea537e3d4e"
+status = "unreviewed"
+
+[summaries.listDirs]
+text = "Returns the paths (joined with `dir`) of the immediate subdirectories of `dir`, skipping dot-directories and `node_modules`; returns an empty array if `dir` does not exist. Reads the filesystem synchronously."
+basis = "sha256:43b4a841a6fc0aa1"
 status = "unreviewed"
 
 [summaries.pickExportTarget]
@@ -57,7 +62,7 @@ status = "unreviewed"
 
 [summaries.resolveWorkspaceImport]
 text = "Resolves an import specifier naming a workspace package (or its subpath) to an existing source file path in that package, using its `exports`, `source`/`module`/`main`/`types` fields and `src/` fallbacks. Checks the filesystem; returns undefined if unmatched."
-basis = "sha256:d3c5413c3d8badf9"
+basis = "sha256:ddf30b1feccb0ec6"
 status = "unreviewed"
 
 [summaries.toPosix]
@@ -82,7 +87,7 @@ external_imports = [ "node:fs", "node:path", "yaml" ]
 side_effects = [ "fs_read" ]
 state_types = []
 tests = []
-source_hash = "sha256:004664c10bf213a058a9a627275b46074e37f93a138f21094e5bd9eb0313e027"
+source_hash = "sha256:a40d47c25f66518eea22ab0397a201e7422e85a7edb42f5ab14b120cf12e9464"
 
 [[derived.functions]]
 name = "toPosix"
@@ -222,16 +227,37 @@ effect = "fs_read"
 path = [ "src/workspace.ts#workspaceGlobs", "fs.existsSync() at src/workspace.ts:96" ]
 
 [[derived.functions]]
-name = "expandGlob"
+name = "listDirs"
 exported = false
 line = 109
-end_line = 131
-signature = "(root: string, glob: string): Array<string>"
+end_line = 115
+signature = "(dir: string): string[]"
 returns = "string[]"
 side_effects = [ "fs_read" ]
 calls = []
+called_by = [ "src/workspace.ts#expandGlob" ]
+source_hash = "sha256:a47cecccdff2adad"
+
+[[derived.functions.params]]
+name = "dir"
+type = "string"
+optional = false
+
+[[derived.functions.effect_paths]]
+effect = "fs_read"
+path = [ "src/workspace.ts#listDirs", "fs.existsSync() at src/workspace.ts:110" ]
+
+[[derived.functions]]
+name = "expandGlob"
+exported = false
+line = 117
+end_line = 132
+signature = "(root: string, glob: string): Array<string>"
+returns = "string[]"
+side_effects = [ "fs_read" ]
+calls = [ "src/workspace.ts#listDirs" ]
 called_by = [ "src/workspace.ts#findWorkspacePackages" ]
-source_hash = "sha256:4cc19d74d8d638a3"
+source_hash = "sha256:611aecaec505d1e9"
 
 [[derived.functions.params]]
 name = "root"
@@ -245,13 +271,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/workspace.ts#expandGlob", "fs.existsSync() at src/workspace.ts:112" ]
+path = [ "src/workspace.ts#expandGlob", "src/workspace.ts#listDirs", "fs.existsSync() at src/workspace.ts:110" ]
 
 [[derived.functions]]
 name = "findWorkspacePackages"
 exported = true
-line = 133
-end_line = 145
+line = 134
+end_line = 146
 signature = "(root: string): Array<WorkspacePackage>"
 returns = "WorkspacePackage[]"
 side_effects = [ "fs_read" ]
@@ -271,8 +297,8 @@ path = [ "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#workspaceGl
 [[derived.functions]]
 name = "pickExportTarget"
 exported = false
-line = 148
-end_line = 161
+line = 149
+end_line = 162
 signature = "(target: unknown): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -289,8 +315,8 @@ optional = false
 [[derived.functions]]
 name = "firstExisting"
 exported = false
-line = 165
-end_line = 173
+line = 166
+end_line = 174
 signature = "(dir: string, stems: Array<string>): string | undefined"
 returns = "string | undefined"
 side_effects = [ "fs_read" ]
@@ -310,13 +336,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/workspace.ts#firstExisting", "fs.existsSync() at src/workspace.ts:169" ]
+path = [ "src/workspace.ts#firstExisting", "fs.existsSync() at src/workspace.ts:170" ]
 
 [[derived.functions]]
 name = "resolveWorkspaceImport"
 exported = true
-line = 179
-end_line = 212
+line = 180
+end_line = 213
 signature = "(specifier: string, packages: Array<WorkspacePackage>): string | undefined"
 returns = "string | undefined"
 side_effects = [ "fs_read" ]
@@ -336,7 +362,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/workspace.ts#resolveWorkspaceImport", "src/workspace.ts#firstExisting", "fs.existsSync() at src/workspace.ts:169" ]
+path = [ "src/workspace.ts#resolveWorkspaceImport", "src/workspace.ts#firstExisting", "fs.existsSync() at src/workspace.ts:170" ]
 
 [[derived.exports]]
 name = "toPosix"

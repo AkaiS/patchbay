@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `StagedPanel`, the Staged drawer listing new calls, drift diffs, broken contracts and staged Intent Nodes grouped by request, with accept, revert, link, highlight, commit and build controls; `CommitButton` commits a request's accepted work; `StagedPanelProps` types its inputs."
-basis = "sha256:b22964eb7ead7a25"
+basis = "sha256:1b9fec2cc74ad4d7"
 status = "unreviewed"
 
 [summaries.CausePath]
@@ -48,12 +48,12 @@ status = "unreviewed"
 
 [summaries.NewCalls]
 text = "Renders the \"New calls\" section listing `calls` not yet in committed contract files, grouped by caller → callee file with each callee's effects and a Show button calling `props.reveal` on the caller's card; returns null when `calls` is empty."
-basis = "sha256:dea7a7e64d1795b4"
+basis = "sha256:90e1e6398ca0699e"
 status = "unreviewed"
 
 [summaries.StagedPanel]
 text = "Renders the Staged drawer listing `drift` diffs, broken contracts and staged Intent Nodes grouped by request, with accept, link, highlight, commit and build controls per group. Buttons call `accept`, `actIntent`, `link`, `commit`, `focusIntent` and `onClose`."
-basis = "sha256:bcf098711c0cbc95"
+basis = "sha256:4b2d28222a5fd4ec"
 status = "unreviewed"
 
 [summaries.causeGroups]
@@ -63,7 +63,17 @@ status = "unreviewed"
 
 [summaries.fileOf]
 text = "Returns the file path part of a step ID by dropping everything from the last \"#\" onward. If the step has no \"#\", it drops only the final character."
-basis = "sha256:c734f41edb9bf8a0"
+basis = "sha256:d8849483679d5f60"
+status = "unreviewed"
+
+[summaries.keyOf]
+text = "Returns the grouping key for a staged diff in `StagedPanel`: its `request`, or an empty string when `request` is null or missing."
+basis = "sha256:f28fc9b7073f9c59"
+status = "unreviewed"
+
+[summaries.nameOf]
+text = "Returns the item name from an item id by taking the text after the last \"#\" (e.g. \"ui/src/StagedPanel.tsx#NewCalls\" gives \"NewCalls\"); an id with no \"#\" is returned whole."
+basis = "sha256:cbff0f0016bbdab6"
 status = "unreviewed"
 
 [summaries.shortName]
@@ -78,7 +88,7 @@ external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:13a7e918b9152ac563a1a5e02a796d1522a773baecd0748c73d5efc74e1426bf"
+source_hash = "sha256:ac8ad1c3d666ab7b4926634a4563f861f632cd6c9c1832d81862dabb8ffb4238"
 
 [[derived.functions]]
 name = "CommitButton"
@@ -139,17 +149,35 @@ type = "string | null"
 optional = false
 
 [[derived.functions]]
+name = "nameOf"
+exported = false
+line = 66
+end_line = 66
+signature = "(id: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/StagedPanel.tsx#NewCalls" ]
+source_hash = "sha256:be09d6e6862ca395"
+
+[[derived.functions.params]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions]]
 name = "NewCalls"
 exported = false
-line = 67
+line = 69
 end_line = 117
 signature = "({ calls, props }: { calls: Array<NewCall>; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/n…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
-calls = []
+calls = [ "ui/src/StagedPanel.tsx#fileOf", "ui/src/StagedPanel.tsx#nameOf" ]
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:6673b9d9cdb2055f"
+source_hash = "sha256:b782ba91f65150a8"
 
 [[derived.functions.params]]
 name = "{ calls, props }"
@@ -252,7 +280,7 @@ returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
-called_by = [ "ui/src/StagedPanel.tsx#DiffSections" ]
+called_by = [ "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#NewCalls" ]
 source_hash = "sha256:e46df4e087d8e121"
 
 [[derived.functions.params]]
@@ -461,17 +489,95 @@ type = "string | null"
 optional = false
 
 [[derived.functions]]
+name = "keyOf"
+exported = false
+line = 336
+end_line = 336
+signature = "(d: StagedDiff): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
+source_hash = "sha256:9a161e8e3d1f2ea6"
+
+[[derived.functions.params]]
+name = "d"
+type = "StagedDiff"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "id"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "node"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "field"
+type = "DiffField"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "unit"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "candidates"
+type = "string[] | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "op"
+type = "\"add\" | \"remove\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "value"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "\"agent\" | \"extractor\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "rationale"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "request"
+type = "string | null | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "breaks"
+type = "boolean"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cause"
+type = "{ path: Array<string>; site: string; edge?: { from: string; to: string; }; } | undefined"
+optional = true
+
+[[derived.functions]]
 name = "StagedPanel"
 exported = true
-line = 340
-end_line = 445
+line = 342
+end_line = 446
 signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "src/commit.ts#commitReady", "src/commit.ts#needsBuild", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/StagedPanel.tsx#CommitButton", "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#IntentLines", "ui/src/StagedPanel.tsx#LinkSelect", "ui/src/StagedPanel.tsx#NewCalls", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot" ]
+calls = [ "src/commit.ts#commitReady", "src/commit.ts#needsBuild", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/StagedPanel.tsx#CommitButton", "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#IntentLines", "ui/src/StagedPanel.tsx#LinkSelect", "ui/src/StagedPanel.tsx#NewCalls", "ui/src/StagedPanel.tsx#keyOf", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:6c95385ce54a1107"
+source_hash = "sha256:dbdb5551fc6a31e4"
 
 [[derived.functions.params]]
 name = "props"

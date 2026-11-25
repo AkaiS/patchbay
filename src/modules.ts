@@ -30,6 +30,8 @@ export interface Tree {
 
 export const ROOT = "";
 
+const baseName = (p: string) => p.slice(p.lastIndexOf("/") + 1);
+
 export function buildTree(contracts: Array<ContractDoc>): Tree {
   // Raw tree: every directory segment.
   const rawChildren = new Map<string, Set<string>>([[ROOT, new Set()]]);
@@ -50,7 +52,6 @@ export function buildTree(contracts: Array<ContractDoc>): Tree {
 
   const dirs = new Map<string, Dir>();
   const fileDir = new Map<string, string>();
-  const baseName = (p: string) => p.slice(p.lastIndexOf("/") + 1);
 
   const add = (rawPath: string, parent: string | null, labelPrefix: string, depth: number) => {
     let path = rawPath;

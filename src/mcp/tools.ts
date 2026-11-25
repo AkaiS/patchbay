@@ -77,20 +77,21 @@ function requestsUnder(nodes: Array<IntentNode>, id: string): Set<string> {
   return out;
 }
 
+const diff = (state: "staged" | "reverted") => (d: GraphPayload["drift"]["staged"][number]) => ({
+  state,
+  node: d.node,
+  field: d.field,
+  op: d.op,
+  value: d.value,
+  ...(d.unit ? { unit: d.unit } : {}),
+  source: d.source,
+  request: d.request,
+  ...(d.rationale ? { rationale: d.rationale } : {}),
+  ...(d.cause ? { cause: d.cause.edge ? `${d.cause.edge.from} -> ${d.cause.edge.to} (${d.cause.site})` : d.cause.site } : {}),
+});
+
 function intentView(n: IntentNode, graph: GraphPayload) {
   const reqs = requestsUnder(graph.intent, n.id);
-  const diff = (state: "staged" | "reverted") => (d: GraphPayload["drift"]["staged"][number]) => ({
-    state,
-    node: d.node,
-    field: d.field,
-    op: d.op,
-    value: d.value,
-    ...(d.unit ? { unit: d.unit } : {}),
-    source: d.source,
-    request: d.request,
-    ...(d.rationale ? { rationale: d.rationale } : {}),
-    ...(d.cause ? { cause: d.cause.edge ? `${d.cause.edge.from} -> ${d.cause.edge.to} (${d.cause.site})` : d.cause.site } : {}),
-  });
   const mine = (d: { request?: string | null }) => !!d.request && reqs.has(d.request);
   const diffs = [...graph.drift.staged.filter(mine).map(diff("staged")), ...graph.drift.broken.filter(mine).map(diff("reverted"))];
   return {

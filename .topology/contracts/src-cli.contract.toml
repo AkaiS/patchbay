@@ -15,7 +15,12 @@ invariants = []
 
 [summaries."(file)"]
 text = "The `patchbay` command-line entry point: `init` writes the contract topology, the default command serves and watches the canvas, and `request`, `intent`, `test` and `mcp` manage requests, stage intents, run tests and serve MCP tools."
-basis = "sha256:52d09693e8d6c616"
+basis = "sha256:9bc8941985a51508"
+status = "unreviewed"
+
+[summaries.failed]
+text = "Logs `err` to stderr as an indented \"summary worker failed: …\" message; used by `serve` to report summary worker errors without stopping."
+basis = "sha256:f4eefd7bbf617adf"
 status = "unreviewed"
 
 [summaries.flag]
@@ -40,17 +45,17 @@ status = "unreviewed"
 
 [summaries.request]
 text = "Runs the `patchbay request` subcommands in the project directory: `start` begins a new active request, `stop` clears it, `done` finishes the active or named request via `requestDone`, and no subcommand prints the active request. Returns the exit code."
-basis = "sha256:b67f59015c89a985"
+basis = "sha256:59a6eb0cc508e50f"
 status = "unreviewed"
 
 [summaries.requestDone]
 text = "Finishes request `id` in project `dir`, via the running server's `/api/requests/done` if one is up, otherwise through `finishRequest` locally; prints check results and returns exit code 0 when done or built, 1 on error or failed checks."
-basis = "sha256:26ef63498eca52e6"
+basis = "sha256:2501ecad745a02d5"
 status = "unreviewed"
 
 [summaries.serve]
 text = "Starts the Patchbay server for `dir` on `port`, initializing or refreshing the topology first, then watches the repo and pushes events. Optionally runs a `SummaryWorker` with `model` and opens the browser; sets exit code 1 if the UI isn't built."
-basis = "sha256:f018ccd3f4acf318"
+basis = "sha256:40ef24766fe12014"
 status = "unreviewed"
 
 [summaries.test]
@@ -66,7 +71,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "net_out", "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = []
-source_hash = "sha256:a2a1d4439fdb4e6b2393dbd6ff3788f29e94e16b0120b62c62a95fee30109cd1"
+source_hash = "sha256:41c20bb908d0a0cb80394e96a5bef2f00856ec5d59831f37924430b5bc61e0c5"
 
 [[derived.functions]]
 name = "init"
@@ -98,16 +103,34 @@ effect = "clock"
 path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:59" ]
 
 [[derived.functions]]
-name = "serve"
+name = "failed"
 exported = false
 line = 83
-end_line = 190
+end_line = 83
+signature = "(err: unknown): void"
+returns = "void"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/cli.ts#serve" ]
+source_hash = "sha256:2d6ff37607b36224"
+
+[[derived.functions.params]]
+name = "err"
+type = "unknown"
+optional = false
+
+[[derived.functions]]
+name = "serve"
+exported = false
+line = 85
+end_line = 191
 signature = "(dir: string, port: number, open: boolean, summaries: boolean, model: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
-calls = [ "src/builds.ts#Builds.constructor", "src/cli.ts#init", "src/discussions.ts#Discussions.constructor", "src/outside.ts#recordEdit", "src/outside.ts#writeServerFile", "src/server/events.ts#EventHub.send", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker.constructor", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.setEnabled", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/telemetry.ts#flushTelemetry", "src/telemetry.ts#startTelemetry", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
+calls = [ "src/builds.ts#Builds.constructor", "src/cli.ts#failed", "src/cli.ts#init", "src/discussions.ts#Discussions.constructor", "src/outside.ts#recordEdit", "src/outside.ts#writeServerFile", "src/server/events.ts#EventHub.send", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker.constructor", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.setEnabled", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/telemetry.ts#flushTelemetry", "src/telemetry.ts#startTelemetry", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:222de62b1446a004"
+source_hash = "sha256:f893b4b5c23b45c6"
 
 [[derived.functions.params]]
 name = "dir"
@@ -136,7 +159,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:84" ]
+path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:86" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -148,7 +171,7 @@ path = [ "src/cli.ts#serve", "src/telemetry.ts#startTelemetry", "process.env at 
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:188" ]
+path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:189" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -161,8 +184,8 @@ path = [ "src/cli.ts#serve", "src/server/server.ts#createServer", "src/discussio
 [[derived.functions]]
 name = "intent"
 exported = false
-line = 193
-end_line = 214
+line = 194
+end_line = 215
 signature = "(rest: Array<string>, o: { dir?: string; text?: string; parent?: string; section?: string; purpose?: string; }): number"
 returns = "number"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -220,8 +243,8 @@ path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "new Date() at src/inte
 [[derived.functions]]
 name = "request"
 exported = false
-line = 220
-end_line = 258
+line = 221
+end_line = 259
 signature = "(rest: Array<string>, dirOption: string | undefined, text: string | undefined, parent: string | undefined): Promise<num…"
 returns = "Promise<number>"
 side_effects = [ "net_out", "fs_read", "fs_write", "process_spawn", "clock", "random" ]
@@ -251,7 +274,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "fetch() at src/cli.ts:269" ]
+path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "fetch() at src/cli.ts:270" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
@@ -267,7 +290,7 @@ path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "src/outside.ts#finishR
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#request", "new Date() at src/cli.ts:234" ]
+path = [ "src/cli.ts#request", "new Date() at src/cli.ts:235" ]
 
 [[derived.functions.effect_paths]]
 effect = "random"
@@ -276,8 +299,8 @@ path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "src/outside.ts#finishR
 [[derived.functions]]
 name = "requestDone"
 exported = false
-line = 264
-end_line = 292
+line = 265
+end_line = 293
 signature = "(dir: string, id: string): Promise<number>"
 returns = "Promise<number>"
 side_effects = [ "net_out", "fs_read", "fs_write", "process_spawn", "clock", "random" ]
@@ -297,7 +320,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "src/cli.ts#requestDone", "fetch() at src/cli.ts:269" ]
+path = [ "src/cli.ts#requestDone", "fetch() at src/cli.ts:270" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
@@ -322,8 +345,8 @@ path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/builds.t
 [[derived.functions]]
 name = "test"
 exported = false
-line = 294
-end_line = 315
+line = 295
+end_line = 316
 signature = "(root: string, extra: Array<string>): Promise<number>"
 returns = "Promise<number>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -360,8 +383,8 @@ path = [ "src/cli.ts#test", "src/test-results.ts#runTests", "new Date() at src/t
 [[derived.functions]]
 name = "flag"
 exported = false
-line = 318
-end_line = 323
+line = 319
+end_line = 324
 signature = "(name: string): true | undefined"
 returns = "true | undefined"
 side_effects = []
@@ -378,8 +401,8 @@ optional = false
 [[derived.functions]]
 name = "option"
 exported = false
-line = 324
-end_line = 329
+line = 325
+end_line = 330
 signature = "(name: string): string | undefined"
 returns = "string | undefined"
 side_effects = []

@@ -15,7 +15,7 @@ App = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "Exports `App`, the root Patchbay page: loads `/api/graph`, discussions and builds, reloads on `/api/events`, and renders the Intent/Contract/Data tabs and Discussions panel, POSTing diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:7f8a0c7ddf0caeb9"
+basis = "sha256:0db023a147736b17"
 status = "unreviewed"
 
 [summaries.App]
@@ -48,6 +48,11 @@ text = "Renders a status `<span>` for the given `WatchStatus`: extracting, extra
 basis = "sha256:f85471532cb7e918"
 status = "unreviewed"
 
+[summaries.allInput]
+text = "Returns the total input token count for a usage record by summing `input_tokens`, `cache_read_input_tokens` and `cache_creation_input_tokens`."
+basis = "sha256:7b03ad9ec24a7680"
+status = "unreviewed"
+
 [summaries.ancestorsOf]
 text = "Returns the directory paths enclosing a canvas node `key` (`f:`-prefixed file or directory key) in `tree`, ordered from the top level down to the immediate parent, excluding `ROOT`."
 basis = "sha256:d32e10a049bf6851"
@@ -75,7 +80,7 @@ status = "unreviewed"
 
 [summaries.usageLine]
 text = "Formats purpose-call usage totals `u` into a multi-line string: calls since date, input/cache/output tokens, API-price cost estimate, and per-kind average tokens per call. Returns \"No purpose calls recorded yet.\" when `u` is missing or has zero calls."
-basis = "sha256:a9e4d174a4d2e3aa"
+basis = "sha256:902f0956fd0ba15b"
 status = "unreviewed"
 
 [derived]
@@ -85,7 +90,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:bcb45ac1f1945a867ea930e8628f393b322f164ef51f4fc4eee5221b2e3f4b7b"
+source_hash = "sha256:849a635426ece258f1825ccbcf104d14ab58338b111a6b20671a4b4be9eaea3c"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -458,17 +463,50 @@ type = "number"
 optional = false
 
 [[derived.functions]]
+name = "allInput"
+exported = false
+line = 531
+end_line = 532
+signature = "(c: { input_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number; }): number"
+returns = "number"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#usageLine" ]
+source_hash = "sha256:b4a4d3d74f62ddc8"
+
+[[derived.functions.params]]
+name = "c"
+type = "{ input_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number; }"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cache_read_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "cache_creation_input_tokens"
+type = "number"
+optional = false
+
+[[derived.functions]]
 name = "usageLine"
 exported = false
-line = 532
-end_line = 547
+line = 535
+end_line = 548
 signature = "(u: SummaryState[\"usage\"] | undefined): string"
 returns = "string"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/App.tsx#tokens" ]
+calls = [ "ui/src/App.tsx#allInput", "ui/src/App.tsx#tokens" ]
 called_by = [ "ui/src/App.tsx#PurposeBadge" ]
-source_hash = "sha256:260b566a1f892196"
+source_hash = "sha256:ee13551f15ec3653"
 
 [[derived.functions.params]]
 name = "u"
@@ -523,8 +561,8 @@ optional = false
 [[derived.functions]]
 name = "PurposeBadge"
 exported = false
-line = 550
-end_line = 604
+line = 551
+end_line = 605
 signature = "({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void>; }): import(\"/Users/akaisenghor/…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -566,8 +604,8 @@ optional = false
 [[derived.functions]]
 name = "ContractCanvas"
 exported = false
-line = 617
-end_line = 1399
+line = 618
+end_line = 1400
 signature = "({ graph, act, actIntent, summarize, intentFocus, setIntentFocus, active, showIntent, target, subTarget, discuss, link,…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]

@@ -528,11 +528,12 @@ function NewRequest({ start, close }: { start: (title: string, text: string) => 
 
 const tokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `${Math.round(n / 1e3)}k` : String(n));
 
+const allInput = (c: { input_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }) =>
+  c.input_tokens + c.cache_read_input_tokens + c.cache_creation_input_tokens;
+
 /** Token use of every recorded purpose call, for the Purposes switch tooltip. */
 function usageLine(u: SummaryState["usage"] | undefined): string {
   if (!u || u.calls === 0) { return "No purpose calls recorded yet."; }
-  const allInput = (c: { input_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }) =>
-    c.input_tokens + c.cache_read_input_tokens + c.cache_creation_input_tokens;
   const kinds = (["function", "file", "module"] as const).flatMap((k) => {
     const c = u.by_kind[k];
     if (!c) { return []; }

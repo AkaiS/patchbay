@@ -13,12 +13,17 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `analyzeEffects`, which classifies the external effects of every function, initializer and file top level in a `Project` using an `EffectTable`. It propagates them along call edges and returns an `EffectAnalysis` for per-unit, per-file and per-declaration effects and effect paths."
-basis = "sha256:56f057c3c13550c4"
+basis = "sha256:3453ac5769f65f6a"
 status = "unreviewed"
 
 [summaries.analyzeEffects]
 text = "Classifies the external effects of every function, initializer and file top level in the project's source files using `table`, propagates them along call edges, and returns an `EffectAnalysis` for querying effects per unit, file or declaration and tracing an effect's path."
-basis = "sha256:82222f61c0c25a8f"
+basis = "sha256:8b37626f59c890cd"
+status = "unreviewed"
+
+[summaries.calleeText]
+text = "Returns a call target's name as text: an identifier's name, or `object.member` for a property access on a plain identifier. Returns `undefined` for any other expression shape."
+basis = "sha256:dfb99299a1075060"
 status = "unreviewed"
 
 [summaries.importSpecifierOf]
@@ -53,7 +58,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:adcc7da50d9da9aa4e3e9d3fe09af3ac79b25fcce38c17d05a4e739d60266a4e"
+source_hash = "sha256:a341430dbb4b9fcbb7245a2885f6a2e7d92cb1544f72b429e079394d0444d0cb"
 
 [[derived.functions]]
 name = "isFunctionWithBody"
@@ -508,17 +513,110 @@ type = "(sourceFile?: ts.SourceFile) => readonly ts.Node[]"
 optional = false
 
 [[derived.functions]]
+name = "calleeText"
+exported = false
+line = 117
+end_line = 123
+signature = "(expr: ts.Expression): string | undefined"
+returns = "string | undefined"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/extract/effects.ts#analyzeEffects" ]
+source_hash = "sha256:d8d70e2193875607"
+
+[[derived.functions.params]]
+name = "expr"
+type = "ts.Expression"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "_expressionBrand"
+type = "any"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "kind"
+type = "ts.SyntaxKind"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "flags"
+type = "ts.NodeFlags"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "parent"
+type = "ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getSourceFile"
+type = "() => ts.SourceFile"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildCount"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildAt"
+type = "(index: number, sourceFile?: ts.SourceFile) => ts.Node"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getChildren"
+type = "(sourceFile?: ts.SourceFile) => readonly ts.Node[]"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getStart"
+type = "(sourceFile?: ts.SourceFile, includeJsDocComment?: boolean) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullStart"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getEnd"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getWidth"
+type = "(sourceFile?: ts.SourceFileLike) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullWidth"
+type = "() => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getLeadingTriviaWidth"
+type = "(sourceFile?: ts.SourceFile) => number"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "getFullText"
+type = "(sourceFile?: ts.SourceFile) => string"
+optional = false
+
+[[derived.functions]]
 name = "analyzeEffects"
 exported = true
-line = 117
+line = 125
 end_line = 419
 signature = "(project: Project, table: EffectTable): EffectAnalysis"
 returns = "EffectAnalysis"
 side_effects = []
 effect_paths = []
-calls = [ "src/effects/table.ts#effectsFor", "src/extract/effects.ts#importSpecifierOf", "src/extract/effects.ts#isDeclarationNameOf", "src/extract/effects.ts#isFunctionWithBody", "src/extract/effects.ts#originModule", "src/extract/effects.ts#rootIdentifier" ]
+calls = [ "src/effects/table.ts#effectsFor", "src/extract/effects.ts#calleeText", "src/extract/effects.ts#importSpecifierOf", "src/extract/effects.ts#isDeclarationNameOf", "src/extract/effects.ts#isFunctionWithBody", "src/extract/effects.ts#originModule", "src/extract/effects.ts#rootIdentifier" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:f426896c54d61eec"
+source_hash = "sha256:8c04235af4094b8f"
 
 [[derived.functions.params]]
 name = "project"

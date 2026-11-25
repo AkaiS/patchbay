@@ -63,11 +63,11 @@ export function CommitButton({ request, intent, staged, builds, commit }: { requ
   );
 }
 
+const nameOf = (id: string) => id.slice(id.lastIndexOf("#") + 1);
+
 /** "New calls" (SPEC §4.4): one row per file pair, its new function pairs under it, and Show. */
 function NewCalls({ calls, props }: { calls: Array<NewCall>; props: StagedPanelProps }) {
   if (calls.length === 0) { return null; }
-  const fileOf = (id: string) => id.slice(0, id.lastIndexOf("#"));
-  const nameOf = (id: string) => id.slice(id.lastIndexOf("#") + 1);
   const idBySource = new Map([...props.contracts.values()].map((c) => [c.source, c.id]));
   const pairs = new Map<string, Array<NewCall>>();
   for (const c of calls) {
@@ -333,6 +333,8 @@ function DiffSections({ staged, broken, props }: { staged: Array<StagedDiff>; br
   );
 }
 
+const keyOf = (d: StagedDiff) => d.request ?? "";
+
 /**
  * Every staged diff in the repo, including ones inside collapsed folders, grouped by the
  * request that was active when each was first seen (SPEC §3.2.1), then by Contract Node.
@@ -340,7 +342,6 @@ function DiffSections({ staged, broken, props }: { staged: Array<StagedDiff>; br
 export function StagedPanel(props: StagedPanelProps) {
   const canvas = useCanvas();
   const all = [...props.drift.staged, ...props.drift.broken];
-  const keyOf = (d: StagedDiff) => d.request ?? "";
   const proposed = props.intent.filter((n) => n.staged);
   // Requests with accepted, uncommitted work stay listed so they can be committed (SPEC §7.5).
   const toCommit = props.git ? [...props.requests.keys()].filter((id) => commitReady(props.intent, props.drift.staged, id)) : [];

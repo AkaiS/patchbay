@@ -146,6 +146,35 @@ export interface ServerOptions {
   builds?: Builds;
 }
 
+function send(res: http.ServerResponse, status: number, body: string | Buffer, type: string) {
+  res.writeHead(status, { "content-type": type, "cache-control": "no-store" });
+  res.end(body);
+}
+
+const json = (res: http.ServerResponse, status: number, value: unknown) =>
+  send(res, status, JSON.stringify(value), MIME[".json"]);
+
+/**
+ * Every write endpoint is JSON-only and same-origin: a page on another site cannot send
+ * this request without a CORS preflight, which this server never answers.
+ */
+const postJson = (req: http.IncomingMessage, res: http.ServerResponse, handle: (body: unknown) => void) => {
+  if (req.method !== "POST" || !req.headers["content-type"]?.startsWith("application/json")) {
+    return json(res, 405, { error: "POST application/json only" });
+  }
+  const origin = req.headers.origin;
+  if (origin && origin !== `http://${req.headers.host}`) { return json(res, 403, { error: "cross-origin request" }); }
+  let body = "";
+  req.on("data", (chunk) => (body += chunk));
+  req.on("end", () => {
+    try {
+      handle(JSON.parse(body));
+    } catch (error) {
+      json(res, 500, { error: error instanceof Error ? error.message : String(error) });
+    }
+  });
+};
+
 /**
  * HTTP server for one target directory.
  * `/api/raw` serves only files named by a Contract Node (its contract file or its source),
@@ -160,33 +189,6 @@ export interface ServerOptions {
 export function createServer(opts: ServerOptions): http.Server {
   const root = path.resolve(opts.root);
   const uiDir = path.resolve(opts.uiDir);
-
-  const send = (res: http.ServerResponse, status: number, body: string | Buffer, type: string) => {
-    res.writeHead(status, { "content-type": type, "cache-control": "no-store" });
-    res.end(body);
-  };
-  const json = (res: http.ServerResponse, status: number, value: unknown) =>
-    send(res, status, JSON.stringify(value), MIME[".json"]);
-  /**
-   * Every write endpoint is JSON-only and same-origin: a page on another site cannot send
-   * this request without a CORS preflight, which this server never answers.
-   */
-  const postJson = (req: http.IncomingMessage, res: http.ServerResponse, handle: (body: unknown) => void) => {
-    if (req.method !== "POST" || !req.headers["content-type"]?.startsWith("application/json")) {
-      return json(res, 405, { error: "POST application/json only" });
-    }
-    const origin = req.headers.origin;
-    if (origin && origin !== `http://${req.headers.host}`) { return json(res, 403, { error: "cross-origin request" }); }
-    let body = "";
-    req.on("data", (chunk) => (body += chunk));
-    req.on("end", () => {
-      try {
-        handle(JSON.parse(body));
-      } catch (error) {
-        json(res, 500, { error: error instanceof Error ? error.message : String(error) });
-      }
-    });
-  };
 
   return http.createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");

@@ -114,6 +114,14 @@ function rootIdentifier(expr: ts.Expression): ts.Identifier | undefined {
   }
 }
 
+function calleeText(expr: ts.Expression): string | undefined {
+  if (ts.isIdentifier(expr)) { return expr.text; }
+  if (ts.isPropertyAccessExpression(expr) && ts.isIdentifier(expr.expression)) {
+    return `${expr.expression.text}.${expr.name.text}`;
+  }
+  return undefined;
+}
+
 export function analyzeEffects(project: Project, table: EffectTable): EffectAnalysis {
   const { program, checker } = project;
   const unitOf = new Map<ts.Node, Unit>();
@@ -208,14 +216,6 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
       visit(decl.initializer);
     }
     return out;
-  };
-
-  const calleeText = (expr: ts.Expression): string | undefined => {
-    if (ts.isIdentifier(expr)) { return expr.text; }
-    if (ts.isPropertyAccessExpression(expr) && ts.isIdentifier(expr.expression)) {
-      return `${expr.expression.text}.${expr.name.text}`;
-    }
-    return undefined;
   };
 
   /** External effects of one call or `new` expression. */

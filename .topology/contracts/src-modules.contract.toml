@@ -13,12 +13,17 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Builds the module model from Contract Nodes: a merged directory Tree, which folders get summaries, per-folder DirStats, each module's ModuleContract (interface, entry exports, internal functions), function statuses, and file-level \"calls\" GraphEdges."
-basis = "sha256:e888da02fcb1fc96"
+basis = "sha256:12969a882296de2c"
+status = "unreviewed"
+
+[summaries.baseName]
+text = "Returns the last segment of the slash-separated path `p` (everything after the final \"/\"), or `p` unchanged if it contains no slash."
+basis = "sha256:e0df4128e0ae9f8d"
 status = "unreviewed"
 
 [summaries.buildTree]
 text = "Groups contracts into a directory Tree by their source paths, merging pass-through directories (no files, one child) into a single labelled Dir. Returns dirs keyed by path, fileDir mapping each contract id to its Dir, and contracts keyed by id."
-basis = "sha256:16daf5697828e9b3"
+basis = "sha256:c452ad71709085e4"
 status = "unreviewed"
 
 [summaries.callEdges]
@@ -72,20 +77,38 @@ imports = [ "src/server/api.ts", "src/types.ts" ]
 external_imports = []
 side_effects = []
 tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the new calls on the aggregated edge (SPEC §4.4)", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
-source_hash = "sha256:9337d0ebe2fe314b4baf86dd7c43c507b88b18cb7b63d43ff71d0fc74d77691a"
+source_hash = "sha256:66eec8b2b0defa971cc664c4b322cd90507a21de511b0240c7751104c3709ba6"
+
+[[derived.functions]]
+name = "baseName"
+exported = false
+line = 33
+end_line = 33
+signature = "(p: string): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/modules.ts#buildTree" ]
+source_hash = "sha256:1a97fdaf697334c2"
+
+[[derived.functions.params]]
+name = "p"
+type = "string"
+optional = false
 
 [[derived.functions]]
 name = "buildTree"
 exported = true
-line = 33
-end_line = 81
+line = 35
+end_line = 82
 signature = "(contracts: Array<ContractDoc>): Tree"
 returns = "Tree"
 side_effects = []
 effect_paths = []
-calls = []
+calls = [ "src/modules.ts#baseName" ]
 called_by = [ "src/summaries.ts#summaryTargets", "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:3349459cbc525ec6"
+source_hash = "sha256:26f2715ea47d3620"
 
 [[derived.functions.params]]
 name = "contracts"
@@ -110,8 +133,8 @@ optional = false
 [[derived.functions]]
 name = "filesUnder"
 exported = true
-line = 92
-end_line = 95
+line = 93
+end_line = 96
 signature = "(tree: Tree, path: string): Array<string>"
 returns = "string[]"
 side_effects = []
@@ -148,8 +171,8 @@ optional = false
 [[derived.functions]]
 name = "summarizedModules"
 exported = true
-line = 101
-end_line = 103
+line = 102
+end_line = 104
 signature = "(tree: Tree): Array<string>"
 returns = "string[]"
 side_effects = []
@@ -181,8 +204,8 @@ optional = false
 [[derived.functions]]
 name = "dirStats"
 exported = true
-line = 105
-end_line = 125
+line = 106
+end_line = 126
 signature = "(tree: Tree, path: string): DirStats"
 returns = "DirStats"
 side_effects = []
@@ -244,8 +267,8 @@ optional = false
 [[derived.functions]]
 name = "splitId"
 exported = true
-line = 131
-end_line = 134
+line = 132
+end_line = 135
 signature = "(id: string): [file: string, name: string]"
 returns = "[file: string, name: string]"
 side_effects = []
@@ -337,8 +360,8 @@ optional = false
 [[derived.functions]]
 name = "isUnder"
 exported = false
-line = 136
-end_line = 138
+line = 137
+end_line = 139
 signature = "(file: string, dir: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -360,8 +383,8 @@ optional = false
 [[derived.functions]]
 name = "functionIndex"
 exported = true
-line = 148
-end_line = 157
+line = 149
+end_line = 158
 signature = "(tree: Tree): Map<string, FunctionRef>"
 returns = "Map<string, FunctionRef>"
 side_effects = []
@@ -393,8 +416,8 @@ optional = false
 [[derived.functions]]
 name = "moduleContract"
 exported = true
-line = 188
-end_line = 221
+line = 189
+end_line = 222
 signature = "(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract"
 returns = "ModuleContract"
 side_effects = []
@@ -461,8 +484,8 @@ optional = false
 [[derived.functions]]
 name = "functionStatus"
 exported = true
-line = 226
-end_line = 229
+line = 227
+end_line = 230
 signature = "(contract: ModuleContract, ref: FunctionRef): FunctionStatus"
 returns = "FunctionStatus"
 side_effects = []
@@ -529,8 +552,8 @@ optional = false
 [[derived.functions]]
 name = "callEdges"
 exported = true
-line = 236
-end_line = 251
+line = 237
+end_line = 252
 signature = "(tree: Tree, newCalls?: Map<string, NewCall>): Array<GraphEdge>"
 returns = "GraphEdge[]"
 side_effects = []

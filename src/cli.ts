@@ -80,6 +80,8 @@ function init(dir: string) {
   }
 }
 
+const failed = (err: unknown) => console.error(`  summary worker failed: ${err}`);
+
 async function serve(dir: string, port: number, open: boolean, summaries: boolean, model: string) {
   if (!fs.existsSync(path.join(UI_DIR, "index.html"))) {
     console.error(`UI is not built (${UI_DIR} is missing). Run: npm run build:ui`);
@@ -124,7 +126,6 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
           },
         })
       : null;
-  const failed = (err: unknown) => console.error(`  summary worker failed: ${err}`);
   const kick = () => void worker?.kick().catch(failed);
   // Off is saved per repo in the user's settings file, so it holds across restarts.
   if (worker && !summariesEnabled(dir)) { void worker.setEnabled(false); }

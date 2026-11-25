@@ -15,7 +15,7 @@ patchbayTools = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 
 [summaries."(file)"]
 text = "Defines the Patchbay MCP tools via `patchbayTools(root, opts)`: read-only graph, search, source, `run_tests` and `typecheck` tools, plus write tools that stage diffs and Intent Nodes (linked to `opts.request` or the active request) and start or finish requests."
-basis = "sha256:12912b9715d6ec8b"
+basis = "sha256:356bf42f2a487c86"
 status = "unreviewed"
 
 [summaries.clip]
@@ -28,6 +28,11 @@ text = "Builds the MCP contract-layer view of a ContractDoc: with fn, that funct
 basis = "sha256:0c9eaa61d881f6e5"
 status = "unreviewed"
 
+[summaries.diff]
+text = "Given a drift state (\"staged\" or \"reverted\"), returns a mapper that turns a drift entry into a plain object tagged with that state, keeping unit and rationale only when present and flattening cause into a \"from -> to (site)\" or site string."
+basis = "sha256:e842e69efed56da0"
+status = "unreviewed"
+
 [summaries.findContract]
 text = "Looks up the contract in `graph.contracts` whose `id` or `source` matches the file part of an `id` like `file#fn`, returning it with the optional function name `fn`, or `undefined` if no contract matches."
 basis = "sha256:f5185a2372acfa96"
@@ -35,7 +40,7 @@ status = "unreviewed"
 
 [summaries.intentView]
 text = "Returns intent node `n` as an MCP view tagged `layer: \"intent\"`, with `clip`ped `body`, its child nodes in `nested`, and `diffs` listing staged and reverted drift belonging to requests under `n`."
-basis = "sha256:cb2477be43255184"
+basis = "sha256:dbb97b56ba2588cd"
 status = "unreviewed"
 
 [summaries.json]
@@ -50,12 +55,12 @@ status = "unreviewed"
 
 [summaries.patchbayTools]
 text = "Builds the Patchbay agent tools for the repo at `root`: node reading, search and neighbors, source reading, `run_tests`, `typecheck`, staging diffs and Intent Nodes, and starting and finishing requests. Staged changes link to `opts.request` or the active request."
-basis = "sha256:333d940b052ce48a"
+basis = "sha256:8f8997cc9faecc6e"
 status = "unreviewed"
 
 [summaries.repoFile]
 text = "Resolves `rel` against the repo `root` and returns the absolute path of an existing file; throws if the path escapes the repo, touches `.git`, `node_modules` or `.env` files, or is not a file."
-basis = "sha256:1b37ce593d337621"
+basis = "sha256:f034ecf1fdc5d192"
 status = "unreviewed"
 
 [summaries.requestsUnder]
@@ -65,7 +70,7 @@ status = "unreviewed"
 
 [summaries.run]
 text = "Spawns `cmd` with `args` in `cwd` and resolves with its exit `code` (1 if none) and combined stdout and stderr as `out`; rejects if the process fails to start."
-basis = "sha256:c5174b1f99eb9ee7"
+basis = "sha256:89d348ab3976df35"
 status = "unreviewed"
 
 [summaries.str]
@@ -80,7 +85,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path", "zod" ]
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 state_types = []
 tests = [ "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it", "test/mcp.test.ts > read_node of an Intent Node > lists the staged diffs of the requests under it (SPEC §7.2)" ]
-source_hash = "sha256:d5e4ba477fc4cdfb9f0e4f453d96cd1e52663824ec8934bc8a6e649e8496a9a9"
+source_hash = "sha256:792d987de5e7862df828fd1294a4612e32a4091e17d8580a1812f3b1f77047ac"
 
 [[derived.functions]]
 name = "clip"
@@ -323,17 +328,35 @@ type = "string"
 optional = false
 
 [[derived.functions]]
-name = "intentView"
+name = "diff"
 exported = false
 line = 80
-end_line = 103
+end_line = 91
+signature = "(state: \"staged\" | \"reverted\"): (d: GraphPayload[\"drift\"][\"staged\"][number]) => { cause?: string | undefined; rationale…"
+returns = "(d: GraphPayload[\"drift\"][\"staged\"][number]) => { cause?: string | undefined; rationale?: string | undefined; source: \"…"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/mcp/tools.ts#intentView" ]
+source_hash = "sha256:9fdc0bb12e809afd"
+
+[[derived.functions.params]]
+name = "state"
+type = "\"staged\" | \"reverted\""
+optional = false
+
+[[derived.functions]]
+name = "intentView"
+exported = false
+line = 93
+end_line = 104
 signature = "(n: IntentNode, graph: GraphPayload): { diffs?: { cause?: string | undefined; rationale?: string | undefined; source: \"…"
 returns = "{ diffs?: { cause?: string | undefined; rationale?: string | undefined; source: \"agent\" | \"extractor\"; request: string …"
 side_effects = []
 effect_paths = []
-calls = [ "src/mcp/tools.ts#clip", "src/mcp/tools.ts#requestsUnder" ]
+calls = [ "src/mcp/tools.ts#clip", "src/mcp/tools.ts#diff", "src/mcp/tools.ts#requestsUnder" ]
 called_by = [ "src/mcp/tools.ts#patchbayTools" ]
-source_hash = "sha256:28e6b4dd242dbd08"
+source_hash = "sha256:d77dcdb2e13e9adf"
 
 [[derived.functions.params]]
 name = "n"
@@ -568,8 +591,8 @@ optional = true
 [[derived.functions]]
 name = "lineRange"
 exported = false
-line = 106
-end_line = 117
+line = 107
+end_line = 118
 signature = "(text: string, range?: string): string"
 returns = "string"
 side_effects = []
@@ -591,8 +614,8 @@ optional = true
 [[derived.functions]]
 name = "repoFile"
 exported = false
-line = 120
-end_line = 130
+line = 121
+end_line = 131
 signature = "(root: string, rel: string): string"
 returns = "string"
 side_effects = [ "fs_read" ]
@@ -612,13 +635,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/tools.ts#repoFile", "fs.existsSync() at src/mcp/tools.ts:128" ]
+path = [ "src/mcp/tools.ts#repoFile", "fs.existsSync() at src/mcp/tools.ts:129" ]
 
 [[derived.functions]]
 name = "run"
 exported = false
-line = 132
-end_line = 141
+line = 133
+end_line = 142
 signature = "(cmd: string, args: Array<string>, cwd: string): Promise<{ code: number; out: string; }>"
 returns = "Promise<{ code: number; out: string; }>"
 side_effects = [ "process_spawn" ]
@@ -643,7 +666,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/mcp/tools.ts#run", "child.stdout.on() at src/mcp/tools.ts:136" ]
+path = [ "src/mcp/tools.ts#run", "child.stdout.on() at src/mcp/tools.ts:137" ]
 
 [[derived.functions.return_fields]]
 name = "code"
@@ -658,8 +681,8 @@ optional = false
 [[derived.functions]]
 name = "str"
 exported = false
-line = 143
-end_line = 143
+line = 144
+end_line = 144
 signature = "(v: unknown): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -676,8 +699,8 @@ optional = false
 [[derived.functions]]
 name = "patchbayTools"
 exported = true
-line = 156
-end_line = 365
+line = 157
+end_line = 366
 signature = "(root: string, opts?: ToolOptions): Array<PatchbayTool>"
 returns = "PatchbayTool[]"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -707,11 +730,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:410" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:414" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:391" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:395" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -719,7 +742,7 @@ path = [ "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "sr
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:347" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:348" ]
 
 [[derived.exports]]
 name = "patchbayTools"

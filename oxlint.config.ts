@@ -27,13 +27,17 @@ export default defineConfig({
     'react/set-state-in-effect': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
-    'unicorn/consistent-function-scoping': 'off',
   },
   overrides: [
     {
       // Tests build fakes by casting through `unknown` into SDK internals.
       files: ['test/**'],
       rules: { 'quality/no-chained-type-assertions': 'off' },
+    },
+    {
+      // Test helpers stay next to the tests that use them.
+      files: ['test/**'],
+      rules: { 'unicorn/consistent-function-scoping': 'off' },
     },
     {
       // The CLI prints its output and the server's log to the terminal.

@@ -106,15 +106,16 @@ function workspaceGlobs(root: string): Array<string> {
   return [];
 }
 
+const listDirs = (dir: string) =>
+  fs.existsSync(dir)
+    ? fs
+        .readdirSync(dir, { withFileTypes: true })
+        .filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules")
+        .map((e) => path.join(dir, e.name))
+    : [];
+
 function expandGlob(root: string, glob: string): Array<string> {
   const clean = glob.replace(/\/+$/, "");
-  const listDirs = (dir: string) =>
-    fs.existsSync(dir)
-      ? fs
-          .readdirSync(dir, { withFileTypes: true })
-          .filter((e) => e.isDirectory() && !e.name.startsWith(".") && e.name !== "node_modules")
-          .map((e) => path.join(dir, e.name))
-      : [];
   if (clean.endsWith("/**")) {
     const out: Array<string> = [];
     const visit = (dir: string) => {

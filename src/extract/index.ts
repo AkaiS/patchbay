@@ -105,6 +105,12 @@ function runtimeImports(sf: ts.SourceFile, project: Project): RuntimeImports {
   return out;
 }
 
+function addIds<K>(map: Map<K, Set<string>>, key: K, ids: Array<string>) {
+  let set = map.get(key);
+  if (!set) { map.set(key, (set = new Set())); }
+  ids.forEach((id) => set.add(id));
+}
+
 export function extract(rootDir: string): Extraction {
   const project = loadProject(rootDir);
   const table = loadEffectTable(project.root);
@@ -156,11 +162,6 @@ export function extract(rootDir: string): Extraction {
     if (!set) { tests.set(abs, (set = new Set())); }
     for (const id of ids) { set.add(id); }
   };
-  const add = <K>(map: Map<K, Set<string>>, key: K, ids: Array<string>) => {
-    let set = map.get(key);
-    if (!set) { map.set(key, (set = new Set())); }
-    ids.forEach((id) => set.add(id));
-  };
   const bySymbol = new Map<ts.Symbol, Set<string>>();
   const byNamespace = new Map<string, Set<string>>();
   const testIds: Array<string> = [];
@@ -176,11 +177,11 @@ export function extract(rootDir: string): Extraction {
     for (const abs of runtime.files) { credit(abs, ids); }
     for (const sym of runtime.symbols) {
       for (const decl of sym.declarations ?? []) { credit(decl.getSourceFile().fileName, ids); }
-      add(bySymbol, sym, ids);
+      addIds(bySymbol, sym, ids);
     }
     for (const abs of runtime.namespaces) {
       credit(abs, ids);
-      add(byNamespace, abs, ids);
+      addIds(byNamespace, abs, ids);
     }
   }
 
