@@ -15,7 +15,7 @@ IntentLayer = [ "clock" ]
 
 [summaries."(file)"]
 text = "Provides `IntentLayer`, the Intent tab component that renders the graph's Intent Nodes as a nested list by kind or as an `IntentCanvas`, with an `IntentDiffs` panel and the list/canvas choice stored in localStorage; also exports `sectionMatches`."
-basis = "sha256:bc91f3b297371831"
+basis = "sha256:4dad03ed617ebd95"
 status = "unreviewed"
 
 [summaries.Branch]
@@ -25,7 +25,7 @@ status = "unreviewed"
 
 [summaries.DocCard]
 text = "Renders a doc `IntentNode` as a card with its source, section count and built/partly/not-built tally, plus a collapsible outline of `sections`; opening a section shows its text and child intents as `Branch`es, auto-opening the one containing `ctx.target`."
-basis = "sha256:d6be8730b734ba2e"
+basis = "sha256:c068c8e99931af0f"
 status = "unreviewed"
 
 [summaries.FileLink]
@@ -95,7 +95,7 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:0e693e3271454cedea1f257338eeb86d34109bda9289942b956d4b1c91daaa38"
+source_hash = "sha256:265232cf4cc771b26915ea93b2d10da05e78613135596558a1a8849b9af472a2"
 
 [[derived.functions]]
 name = "countLine"
@@ -664,7 +664,7 @@ returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections", "ui/src/intent-tree.ts#sectionStatus" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:63dcef355e7ca6bf"
+source_hash = "sha256:9c0829d6c41c49e4"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"

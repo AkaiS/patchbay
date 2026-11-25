@@ -582,7 +582,7 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
               >
                 <Markdown allowedElements={["code", "strong", "em"]} unwrapDisallowed>
                   {/* "11. Deviations" would parse as a numbered list and lose its number. */}
-                  {p.heading.replace(/^(\d+)\.(\s)/, "$1\\.$2")}
+                  {p.heading.replace(/^(\d+)\.(\s)/, String.raw`$1\.$2`)}
                 </Markdown>
                 {statuses[i] && (
                   <span className={`section-status is-${statuses[i]!.status}`} title={statuses[i]!.note || undefined}>

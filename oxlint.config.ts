@@ -45,7 +45,6 @@ export default defineConfig({
     'unicorn/consistent-function-scoping': 'off',
     'unicorn/no-useless-promise-resolve-reject': 'off',
     'unicorn/prefer-at': 'off',
-    'unicorn/prefer-string-raw': 'off',
     'unicorn/prefer-structured-clone': 'off',
   },
   overrides: [
