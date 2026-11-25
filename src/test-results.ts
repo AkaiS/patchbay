@@ -51,7 +51,7 @@ export function parseRunnerJson(root: string, json: RunnerJson, runner: Runner, 
       const id = [rel, ...(a.ancestorTitles ?? []), a.title].join(" > ");
       const status = STATUS[a.status] ?? "skipped";
       const message = a.failureMessages?.join("\n").slice(0, 2000);
-      results[id] = { status, ...(a.duration != null ? { ms: Math.round(a.duration) } : {}), ...(status === "failed" && message ? { message } : {}) };
+      results[id] = { status, ...(a.duration !== null && a.duration !== undefined ? { ms: Math.round(a.duration) } : {}), ...(status === "failed" && message ? { message } : {}) };
     }
   }
   return { ranAt, runner, results, failedFiles };
