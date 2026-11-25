@@ -15,7 +15,7 @@ IntentLayer = [ "clock" ]
 
 [summaries."(file)"]
 text = "Provides `IntentLayer`, the Intent tab component that renders the graph's Intent Nodes as a nested list by kind or as an `IntentCanvas`, with an `IntentDiffs` panel and the list/canvas choice stored in localStorage; also exports `sectionMatches`."
-basis = "sha256:ff4f3e7176ac019a"
+basis = "sha256:1c5a7924b801d911"
 status = "unreviewed"
 
 [summaries.Branch]
@@ -25,7 +25,7 @@ status = "unreviewed"
 
 [summaries.DocCard]
 text = "Renders a doc `IntentNode` as a card with its source, section count and built/partly/not-built tally, plus a collapsible outline of `sections`; opening a section shows its text and child intents as `Branch`es, auto-opening the one containing `ctx.target`."
-basis = "sha256:bf47eb001e5756f0"
+basis = "sha256:b72f8701cb1e6c63"
 status = "unreviewed"
 
 [summaries.FileLink]
@@ -95,7 +95,7 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:6e304fec7d9f3ddaab8ed1828da10e70c77605a0f121871d0a8e62e29374836c"
+source_hash = "sha256:f9d5bbcd45cddfa3e69af13a0c06538c6cefa39bb48579d916c142fe6eefe984"
 
 [[derived.functions]]
 name = "countLine"
@@ -658,13 +658,13 @@ optional = false
 name = "DocCard"
 exported = false
 line = 511
-end_line = 625
+end_line = 624
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections", "ui/src/intent-tree.ts#sectionStatus" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:3503c683de7a49b1"
+source_hash = "sha256:1a5bada3885fcdc5"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -703,8 +703,8 @@ optional = false
 [[derived.functions]]
 name = "NewIssue"
 exported = false
-line = 628
-end_line = 664
+line = 627
+end_line = 663
 signature = "({ write, close }: { write: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -746,8 +746,8 @@ optional = false
 [[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 666
-end_line = 800
+line = 665
+end_line = 799
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]

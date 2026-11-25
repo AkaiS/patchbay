@@ -7,7 +7,7 @@ import type { Builds, Checker } from "./builds.ts";
 import { MCP_NAME, sdkMcpServer, sdkToolName } from "./mcp/server.ts";
 import { patchbayTools } from "./mcp/tools.ts";
 import type { PatchbayTool } from "./mcp/tools.ts";
-import type { Discussion, DiscussionMessage } from "./server/api.ts";
+import type { Discussion } from "./server/api.ts";
 import { activeRequest, appendRequestBody, readIntent, setActiveRequest, setRequestMeta, setRequestStatus, writeRequest } from "./intent.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";
 import { buildGoal } from "./commit.ts";

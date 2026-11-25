@@ -509,7 +509,6 @@ const STATUS_LABEL: Record<SectionStatus, string> = { built: "built", partly: "p
  * place, with each section's status line (SPEC §3.2) as a badge beside its heading.
  */
 function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
-  const { graph } = ctx;
   const [open, setOpen] = useState<Set<number>>(new Set());
   const parts = sections(node.body, node.title);
   const statuses = parts.map((p) => sectionStatus(p.text));
