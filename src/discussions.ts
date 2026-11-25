@@ -178,7 +178,7 @@ export class Discussions {
    */
   start(nodes: Array<string>, text: string): { id: string; done: Promise<void> } {
     if (!text.trim()) { throw new Error("empty message"); }
-    const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
+    const stamp = now().replaceAll(/[-:T.Z]/g, "").slice(0, 14);
     const d: Discussion = {
       id: `disc-${stamp}-${Math.random().toString(36).slice(2, 6)}`,
       title: titleOf(text),

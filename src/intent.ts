@@ -170,8 +170,8 @@ function readSource(root: string, source: string): string {
 const slug = (s: string) =>
   s
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replaceAll(/[^a-z0-9]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "")
     .slice(0, 40)
     .replace(/-+$/, "");
 
@@ -187,7 +187,7 @@ export function startRequest(root: string, title: string, text = "", now = new D
 
 /** Write an open request without making it active, e.g. for a Discussion's Resolve. Returns its id. */
 export function writeRequest(root: string, title: string, text = "", now = new Date(), parent?: string): string {
-  const base = `req-${now.toISOString().slice(0, 10).replace(/-/g, "")}-${slug(title) || "request"}`;
+  const base = `req-${now.toISOString().slice(0, 10).replaceAll('-', "")}-${slug(title) || "request"}`;
   return writeNode(root, base, "request", { title, status: "open", created: now.toISOString(), ...(parent ? { parent } : {}) }, text);
 }
 

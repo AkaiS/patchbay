@@ -35,22 +35,22 @@ status = "unreviewed"
 
 [summaries."SummaryWorker.kick"]
 text = "Starts a summary pass via `run`, which reads and writes summary files. Resolves immediately without work when disabled; if a pass is already running, it sets `again` so another pass follows, and resolves immediately."
-basis = "sha256:f634535a064e6b1f"
+basis = "sha256:e835f780121fa58b"
 status = "unreviewed"
 
 [summaries."SummaryWorker.run"]
 text = "Summarizes pending targets level by level in concurrent batches, writing each with `writeSummary`, recording usage with `appendUsage`, and reporting progress and errors through `events`; restarts on `again`, pauses when disabled, stops if a whole batch fails."
-basis = "sha256:f37d2b150e0a7039"
+basis = "sha256:701f59c518dd4201"
 status = "unreviewed"
 
 [summaries."SummaryWorker.setEnabled"]
 text = "Turns summary generation on or off; enabling starts a run via `kick` (which writes summary files), while disabling resolves immediately and, if no run is active, reports the pending target count with status \"paused\" through `onProgress`."
-basis = "sha256:7e3e9a7843cc1e9e"
+basis = "sha256:b33fcb1fb20c1fb7"
 status = "unreviewed"
 
 [summaries.applySummaryAction]
 text = "Applies a confirm, override or regenerate `SummaryAction` to the summary target with id `action.target`, rewriting or deleting its stored summary via `writeSummary`. Returns false if the target, current summary or override text is missing."
-basis = "sha256:c46f88fe3a4ab46b"
+basis = "sha256:e11f8f95549dd3d4"
 status = "unreviewed"
 
 [summaries.describeFunction]
@@ -70,12 +70,12 @@ status = "unreviewed"
 
 [summaries.intentText]
 text = "Reads the intent Markdown files for the given `ids` from the `intent` folder under `root`'s `TOPOLOGY_DIR` and joins them under `--- id ---` headers, marking unfound ids `(missing)`. Returns \"\" if `ids` is empty or the folder is absent."
-basis = "sha256:6fe6f46e569fb079"
+basis = "sha256:b449cbd5455cdf3e"
 status = "unreviewed"
 
 [summaries.modulePath]
 text = "Returns the path of the `.module.toml` file for `modPath` under `root`'s `TOPOLOGY_DIR/modules`, using a lowercase id made from `modPath` with non-alphanumeric runs replaced by hyphens and leading or trailing hyphens trimmed."
-basis = "sha256:d5dfa0dd20b07b2a"
+basis = "sha256:fa3fe59a1e0b78b8"
 status = "unreviewed"
 
 [summaries.nextSummary]
@@ -90,7 +90,7 @@ status = "unreviewed"
 
 [summaries.readModuleSummaries]
 text = "Reads every `*.module.toml` file under `<root>/TOPOLOGY_DIR/modules` and returns their summaries keyed by each file's `path`; returns an empty record if the directory is missing and skips files lacking a `path` or `summary`."
-basis = "sha256:ca5e174081afbb85"
+basis = "sha256:051f868b5ad5f61f"
 status = "unreviewed"
 
 [summaries.section]
@@ -105,7 +105,7 @@ status = "unreviewed"
 
 [summaries.summaryTargets]
 text = "Builds the list of SummaryTarget entries (one per function, file, and summarized module) from the given contracts, each with its id, inputs, basis hash, and prompt input. Reads each contract's source file under root."
-basis = "sha256:4e9a61ef023a5f10"
+basis = "sha256:a7dea848cabf2fa8"
 status = "unreviewed"
 
 [summaries.withCurrent]
@@ -115,7 +115,7 @@ status = "unreviewed"
 
 [summaries.writeSummary]
 text = "Persists or clears a Summary for target: for a module, writes or deletes its module-purpose TOML file; otherwise sets or removes the target.key entry in the owner's contract file's [summaries] table. Does nothing if no contract file exists."
-basis = "sha256:f03d041e7d76c7e3"
+basis = "sha256:d8b9017aa727ccf9"
 status = "unreviewed"
 
 [derived]
@@ -124,7 +124,7 @@ imports = [ "src/modules.ts", "src/server/api.ts", "src/telemetry.ts", "src/topo
 external_imports = [ "node:crypto", "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:fe08ce0b1469e0624770823098db227f3f205508a6d3ef5d799ea79b3e7f0f89"
+source_hash = "sha256:000c20d3f10210aa9e173f495db6925be842b1a156d297cbf27421bd266b6456"
 
 [[derived.functions]]
 name = "hash"
@@ -408,7 +408,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/summaries.ts#writeSummary" ]
-source_hash = "sha256:9d373612132a1485"
+source_hash = "sha256:6c6f25f39ddb167c"
 
 [[derived.functions.params]]
 name = "root"

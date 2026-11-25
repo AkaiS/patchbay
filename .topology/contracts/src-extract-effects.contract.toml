@@ -18,7 +18,7 @@ status = "unreviewed"
 
 [summaries.analyzeEffects]
 text = "Classifies the external effects of every function, initializer and file top level in the project's source files using `table`, propagates them along call edges, and returns an `EffectAnalysis` for querying effects per unit, file or declaration and tracing an effect's path."
-basis = "sha256:93a1cddc465527ee"
+basis = "sha256:82222f61c0c25a8f"
 status = "unreviewed"
 
 [summaries.importSpecifierOf]
@@ -53,7 +53,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:3d4ba64fa7cd75c0914b8377a5b0749c378304be375195cce84cb7beb0309eb0"
+source_hash = "sha256:adcc7da50d9da9aa4e3e9d3fe09af3ac79b25fcce38c17d05a4e739d60266a4e"
 
 [[derived.functions]]
 name = "isFunctionWithBody"
@@ -518,7 +518,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/effects/table.ts#effectsFor", "src/extract/effects.ts#importSpecifierOf", "src/extract/effects.ts#isDeclarationNameOf", "src/extract/effects.ts#isFunctionWithBody", "src/extract/effects.ts#originModule", "src/extract/effects.ts#rootIdentifier" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:3b045d64144de620"
+source_hash = "sha256:f426896c54d61eec"
 
 [[derived.functions.params]]
 name = "project"

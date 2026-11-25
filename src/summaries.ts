@@ -92,7 +92,7 @@ function withCurrent(parts: Array<string>, current?: Summary): string {
 }
 
 function modulePath(root: string, modPath: string): string {
-  const id = modPath.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "").toLowerCase();
+  const id = modPath.replaceAll(/[^A-Za-z0-9]+/g, "-").replaceAll(/^-+|-+$/g, "").toLowerCase();
   return path.join(root, TOPOLOGY_DIR, "modules", `${id}.module.toml`);
 }
 

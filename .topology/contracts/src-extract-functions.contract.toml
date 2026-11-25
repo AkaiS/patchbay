@@ -33,7 +33,7 @@ status = "unreviewed"
 
 [summaries.truncate]
 text = "Collapses all whitespace runs in `text` to single spaces and returns it, cut to `MAX_TYPE_TEXT` characters with a trailing \"…\" when longer."
-basis = "sha256:a692f1ef60c2f530"
+basis = "sha256:885d32b5ae7badcf"
 status = "unreviewed"
 
 [summaries.unwrapExpression]
@@ -53,7 +53,7 @@ external_imports = [ "node:crypto", "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:e6df7f38249e16f56b6c1ac93b41d60ca6d2176128b8e1e63b68517c81db9535"
+source_hash = "sha256:07e5901dac34472f6cc46035332eb4b50526bc96eb57b0be5f9f66c28ff5e601"
 
 [[derived.functions]]
 name = "truncate"
@@ -66,7 +66,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/functions.ts#extractFunctions" ]
-source_hash = "sha256:6d3e160fd8d33413"
+source_hash = "sha256:ed4fe6f266710713"
 
 [[derived.functions.params]]
 name = "text"

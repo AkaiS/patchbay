@@ -7,7 +7,7 @@ import type { EffectAnalysis } from "./effects.ts";
 const MAX_TYPE_TEXT = 200;
 
 function truncate(text: string): string {
-  const oneLine = text.replace(/\s+/g, " ");
+  const oneLine = text.replaceAll(/\s+/g, " ");
   return oneLine.length > MAX_TYPE_TEXT ? oneLine.slice(0, MAX_TYPE_TEXT - 1) + "…" : oneLine;
 }
 

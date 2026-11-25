@@ -136,7 +136,7 @@ status = "unreviewed"
 
 [summaries."Discussions.start"]
 text = "Creates and saves a new running Discussion bound to `nodes` from the user's `text` (throws on empty text), then runs its first turn in the background. Returns the new `id` and a `done` promise that resolves when that turn finishes."
-basis = "sha256:5e48dd7203ee4ff5"
+basis = "sha256:474b75d76adae720"
 status = "unreviewed"
 
 [summaries."Discussions.stop"]
@@ -206,7 +206,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > discusses the whole project when no nodes are bound", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > POST /api/discussions/stop and /revert", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Revert puts back the edited files as they were before the Discussion's first edit", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop during Resolve keeps the Discussion", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop ends the running turn, keeps the transcript, and the next message resumes the session", "test/touched.test.ts > Touched nodes (SPEC §7.3) > Narrow to these binds the Discussion and the next prompt carries their read_node, once", "test/touched.test.ts > Touched nodes (SPEC §7.3) > POST /api/discussions/narrow", "test/touched.test.ts > Touched nodes (SPEC §7.3) > a Discussion records the Contract Nodes it read, once each", "test/touched.test.ts > Touched nodes (SPEC §7.3) > readTarget maps read_node, read_source and Read to a Contract Node" ]
-source_hash = "sha256:9fcbe9ddba483dcdae5c78f88f4ebf1c5d5899ce047500d609b4ce852aa8ee7c"
+source_hash = "sha256:46cd3d7711772cdbba71c8a425180ff33aae5ae3fe08849280477f5154914cdb"
 
 [[derived.functions]]
 name = "discussionsDir"
@@ -736,7 +736,7 @@ returns = "{ id: string; done: Promise<void>; }"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 calls = [ "src/discussions.ts#Discussions.boundText", "src/discussions.ts#Discussions.save", "src/discussions.ts#Discussions.turn", "src/discussions.ts#now", "src/discussions.ts#titleOf" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:3947aa2197c1e209"
+source_hash = "sha256:cf19837cf831f2ee"
 
 [[derived.functions.params]]
 name = "nodes"

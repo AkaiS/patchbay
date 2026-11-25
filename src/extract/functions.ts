@@ -10,7 +10,7 @@ const MAX_FIELDS = 15;
 export const TOP_LEVEL = "(top level)";
 
 function truncate(text: string): string {
-  const oneLine = text.replace(/\s+/g, " ");
+  const oneLine = text.replaceAll(/\s+/g, " ");
   return oneLine.length > MAX_TYPE_TEXT ? oneLine.slice(0, MAX_TYPE_TEXT - 1) + "…" : oneLine;
 }
 

@@ -26,8 +26,8 @@ const AUTHORED_DEFAULTS = {
 export function contractId(source: string): string {
   return source
     .replace(/\.(c|m)?tsx?$/, "")
-    .replace(/[^A-Za-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "")
+    .replaceAll(/[^A-Za-z0-9]+/g, "-")
+    .replaceAll(/^-+|-+$/g, "")
     .toLowerCase();
 }
 

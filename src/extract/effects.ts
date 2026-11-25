@@ -303,7 +303,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
       if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
         const effects = externalEffects(node);
         if (effects.length > 0) {
-          const text = calleeText(node.expression) ?? node.expression.getText(sf).replace(/\s+/g, " ").slice(0, 40);
+          const text = calleeText(node.expression) ?? node.expression.getText(sf).replaceAll(/\s+/g, " ").slice(0, 40);
           const what = ts.isNewExpression(node) ? `new ${text}()` : `${text}()`;
           for (const e of effects) { record(e, what); }
         }

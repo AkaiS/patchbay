@@ -5,7 +5,7 @@ import { aggregateEdges, defaultExpanded, dirKey, fileKey, representative, subgr
 import type { AggregatedEdge } from "../ui/src/graph.ts";
 
 function contract(source: string, extra: Partial<ContractDoc["derived"]> = {}): ContractDoc {
-  const id = source.replace(/\.ts$/, "").replace(/\//g, "-");
+  const id = source.replace(/\.ts$/, "").replaceAll('/', "-");
   return {
     id,
     source,

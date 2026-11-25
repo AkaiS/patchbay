@@ -50,7 +50,6 @@ export default defineConfig({
     'unicorn/numeric-separators-style': 'off',
     'unicorn/prefer-at': 'off',
     'unicorn/prefer-string-raw': 'off',
-    'unicorn/prefer-string-replace-all': 'off',
     'unicorn/prefer-structured-clone': 'off',
   },
   overrides: [

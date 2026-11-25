@@ -231,7 +231,7 @@ export class Builds {
     const goal = buildGoal(nodes, request);
     const tickets = buildTickets(nodes, request);
     if (goal.length + tickets.length === 0) { throw new Error("nothing to build: no committed agent diffs or tickets that need code"); }
-    const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
+    const stamp = now().replaceAll(/[-:T.Z]/g, "").slice(0, 14);
     const b: Build = {
       id: `build-${stamp}-${Math.random().toString(36).slice(2, 6)}`,
       request,
@@ -283,7 +283,7 @@ export class Builds {
 
   /** Record work done without a Build as a `done` Build, so its request shows Commit code: a free-mode Discussion's (SPEC §7.3), or outside edits (§3.2.1). */
   record(b: Pick<Build, "request" | "edited" | "checks" | "attempts" | "messages"> & { source?: Build["source"] }): Build {
-    const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
+    const stamp = now().replaceAll(/[-:T.Z]/g, "").slice(0, 14);
     const build: Build = { id: `build-${stamp}-${Math.random().toString(36).slice(2, 6)}`, source: "discussion", state: "done", goal: [], sessionId: null, created: now(), ...b };
     this.save(build);
     return build;
