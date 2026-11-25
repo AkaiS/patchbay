@@ -4,6 +4,6 @@ path = "ui/src"
 
 [summary]
 text = "The Patchbay web UI: `main.tsx` mounts `App`, which loads `/api/graph`, discussions and builds, live-reloads on `/api/events`, and renders the Intent, Contract and Data tabs and the Discussions panel, POSTing diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:faff30b76aec4a75"
+basis = "sha256:8ba0b61479fc8cf6"
 status = "unreviewed"
 

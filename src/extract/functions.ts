@@ -31,7 +31,7 @@ function isFunctionValue(n: ts.Node | undefined): n is ts.ArrowFunction | ts.Fun
 
 /** `x satisfies T`, `x as T`, `(x)` -> `x`. */
 function unwrapExpression(e: ts.Expression): ts.Expression {
-  while (ts.isSatisfiesExpression(e) || ts.isAsExpression(e) || ts.isParenthesizedExpression(e)) e = e.expression;
+  while (ts.isSatisfiesExpression(e) || ts.isAsExpression(e) || ts.isParenthesizedExpression(e)) { e = e.expression; }
   return e;
 }
 
@@ -40,7 +40,7 @@ function namedFunctions(sf: ts.SourceFile, effects: EffectAnalysis): NamedFuncti
   const out: NamedFunction[] = [];
   const add = (name: string, node: FunctionNode, exportDecl: ts.Node, canExport = true) => {
     const unit = effects.unitOf(node);
-    if (unit) out.push({ name, node, exportDecl, canExport, unit });
+    if (unit) { out.push({ name, node, exportDecl, canExport, unit }); }
   };
   for (const stmt of sf.statements) {
     if (ts.isFunctionDeclaration(stmt) && stmt.body) {
@@ -55,7 +55,7 @@ function namedFunctions(sf: ts.SourceFile, effects: EffectAnalysis): NamedFuncti
         if (ts.isIdentifier(decl.name) && init && ts.isObjectLiteralExpression(init)) {
           for (const prop of init.properties) {
             const propName = prop.name && (ts.isIdentifier(prop.name) || ts.isStringLiteral(prop.name)) ? prop.name.text : undefined;
-            if (!propName) continue;
+            if (!propName) { continue; }
             if (ts.isPropertyAssignment(prop) && isFunctionValue(prop.initializer)) {
               add(`${decl.name.text}.${propName}`, prop.initializer, decl);
             } else if (ts.isMethodDeclaration(prop) && prop.body) {
@@ -71,7 +71,7 @@ function namedFunctions(sf: ts.SourceFile, effects: EffectAnalysis): NamedFuncti
           (ts.getCombinedModifierFlags(m) & ts.ModifierFlags.Private) !== 0 ||
           (!!m.name && ts.isPrivateIdentifier(m.name));
         const memberName = m.name && (ts.isIdentifier(m.name) || ts.isPrivateIdentifier(m.name)) ? m.name.text : undefined;
-        if (ts.isConstructorDeclaration(m) && m.body) add(`${cls}.constructor`, m, stmt, !isPrivate);
+        if (ts.isConstructorDeclaration(m) && m.body) { add(`${cls}.constructor`, m, stmt, !isPrivate); }
         else if (
           (ts.isMethodDeclaration(m) || ts.isGetAccessorDeclaration(m) || ts.isSetAccessorDeclaration(m)) &&
           m.body &&
@@ -90,7 +90,7 @@ function namedFunctions(sf: ts.SourceFile, effects: EffectAnalysis): NamedFuncti
 /** Name for a value unit (`const loader = new DataLoader(...)`), used in effect paths. */
 function valueName(unit: Unit): string | undefined {
   const parent = unit.node.parent;
-  if (!parent) return undefined;
+  if (!parent) { return undefined; }
   // Only module-level values are named; locals inside a function are part of that function.
   if (
     ts.isVariableDeclaration(parent) &&
@@ -123,12 +123,12 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
     let t = type;
     if (t.isUnion()) {
       const nonNullish = t.types.filter((x) => !(x.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null | ts.TypeFlags.Void)));
-      if (nonNullish.length !== 1) return undefined;
+      if (nonNullish.length !== 1) { return undefined; }
       t = nonNullish[0];
     }
-    if (!(t.flags & ts.TypeFlags.Object) || t.getCallSignatures().length > 0 || isLibType(t)) return undefined;
+    if (!(t.flags & ts.TypeFlags.Object) || t.getCallSignatures().length > 0 || isLibType(t)) { return undefined; }
     const props = checker.getPropertiesOfType(t);
-    if (props.length === 0) return undefined;
+    if (props.length === 0) { return undefined; }
     return props.slice(0, MAX_FIELDS).map((p) => ({
       name: p.name,
       type: truncate(checker.typeToString(checker.getTypeOfSymbolAtLocation(p, at), at)),
@@ -140,10 +140,10 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
   const perFile = new Map<string, NamedFunction[]>();
   const idOf = new Map<Unit, string>();
   for (const sf of program.getSourceFiles()) {
-    if (!project.sources.has(sf.fileName)) continue;
+    if (!project.sources.has(sf.fileName)) { continue; }
     const fns = namedFunctions(sf, effects);
     perFile.set(sf.fileName, fns);
-    for (const f of fns) idOf.set(f.unit, `${project.rel(sf.fileName)}#${f.name}`);
+    for (const f of fns) { idOf.set(f.unit, `${project.rel(sf.fileName)}#${f.name}`); }
   }
 
   /** Named functions reached from `unit`, looking through anonymous functions and values. */
@@ -153,11 +153,11 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
     const stack = [...unit.calls];
     while (stack.length > 0) {
       const u = stack.pop()!;
-      if (seen.has(u)) continue;
+      if (seen.has(u)) { continue; }
       seen.add(u);
       const id = idOf.get(u);
-      if (id) out.add(id);
-      else stack.push(...u.calls);
+      if (id) { out.add(id); }
+      else { stack.push(...u.calls); }
     }
     return out;
   };
@@ -165,22 +165,22 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
   const calls = new Map<Unit, string[]>();
   const calledBy = new Map<string, Set<string>>();
   const addCaller = (callee: string, caller: string) => {
-    if (!calledBy.has(callee)) calledBy.set(callee, new Set());
+    if (!calledBy.has(callee)) { calledBy.set(callee, new Set()); }
     calledBy.get(callee)!.add(caller);
   };
   for (const [file, fns] of perFile) {
     for (const f of fns) {
       const targets = [...reached(f.unit)].sort();
       calls.set(f.unit, targets);
-      for (const t of targets) addCaller(t, idOf.get(f.unit)!);
+      for (const t of targets) { addCaller(t, idOf.get(f.unit)!); }
     }
     const top = effects.unitsOf(file)[0];
-    if (top) for (const t of reached(top)) addCaller(t, `${project.rel(file)}#${TOP_LEVEL}`);
+    if (top) { for (const t of reached(top)) { addCaller(t, `${project.rel(file)}#${TOP_LEVEL}`); } }
   }
 
   const labelOf = (u: Unit): string | undefined => {
     const id = idOf.get(u);
-    if (id) return id;
+    if (id) { return id; }
     const name = valueName(u);
     return name ? `${project.rel(u.file)}#${name}` : undefined;
   };
@@ -193,7 +193,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
     if (moduleSymbol) {
       for (const sym of checker.getExportsOfModule(moduleSymbol)) {
         const target = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
-        for (const d of target.declarations ?? []) exportedDecls.add(d);
+        for (const d of target.declarations ?? []) { exportedDecls.add(d); }
       }
     }
 
@@ -211,7 +211,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
             optional: !!p.questionToken || !!p.initializer,
           };
           const fields = expandFields(type, p);
-          if (fields) info.fields = fields;
+          if (fields) { info.fields = fields; }
           return info;
         });
         const fx = sortEffects(effects.effectsOf(f.unit));
@@ -226,11 +226,11 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
           side_effects: fx,
           effect_paths: fx.flatMap((effect) => {
             const p = effects.effectPath(f.unit, effect);
-            if (!p) return [];
+            if (!p) { return []; }
             const path: string[] = [];
             for (const u of p.units) {
               const label = labelOf(u);
-              if (label && path[path.length - 1] !== label) path.push(label);
+              if (label && path[path.length - 1] !== label) { path.push(label); }
             }
             path.push(p.site);
             return [{ effect, path }];
@@ -241,7 +241,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
         };
         const returnFields =
           awaited && !ts.isConstructorDeclaration(f.node) ? expandFields(awaited, f.node) : undefined;
-        if (returnFields) contract.return_fields = returnFields;
+        if (returnFields) { contract.return_fields = returnFields; }
         return contract;
       }),
     );

@@ -41,7 +41,7 @@ function agent(root: string) {
         for (let i = 0; i < 2; i++) {
           for (const f of ["src/store.ts", "src/new.ts"]) {
             const decision = await params.options.canUseTool!("Write", { file_path: path.join(root, f) }, signal);
-            if (decision?.behavior === "allow") fs.appendFileSync(path.join(root, f), `// edit ${i}\n`);
+            if (decision?.behavior === "allow") { fs.appendFileSync(path.join(root, f), `// edit ${i}\n`); }
           }
         }
       }

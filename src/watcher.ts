@@ -13,13 +13,13 @@ const CONFIG_FILES = new Set(["tsconfig.json", "package.json", "pnpm-workspace.y
  * from the command line.
  */
 export function isRelevant(rel: string): boolean {
-  if (rel === `${TOPOLOGY_DIR}/effects.toml`) return true;
-  if (rel.startsWith(`${TOPOLOGY_DIR}/intent/`) && rel.endsWith(".md")) return true;
-  if (rel === `${TOPOLOGY_DIR}/.streams/active-request.json`) return true;
-  if (rel === `${TOPOLOGY_DIR}/.streams/test-results.json`) return true;
-  if (rel === `${TOPOLOGY_DIR}/.streams/agent-diffs.json`) return true;
+  if (rel === `${TOPOLOGY_DIR}/effects.toml`) { return true; }
+  if (rel.startsWith(`${TOPOLOGY_DIR}/intent/`) && rel.endsWith(".md")) { return true; }
+  if (rel === `${TOPOLOGY_DIR}/.streams/active-request.json`) { return true; }
+  if (rel === `${TOPOLOGY_DIR}/.streams/test-results.json`) { return true; }
+  if (rel === `${TOPOLOGY_DIR}/.streams/agent-diffs.json`) { return true; }
   const parts = rel.split("/");
-  if (parts.some((p) => SKIP_SEGMENTS.has(p) || p === TOPOLOGY_DIR)) return false;
+  if (parts.some((p) => SKIP_SEGMENTS.has(p) || p === TOPOLOGY_DIR)) { return false; }
   const base = parts[parts.length - 1];
   // Markdown: an Intent Node's `source` doc (SPEC.md, say) is shown in the Intent tab.
   return /\.(c|m)?tsx?$/.test(base) || /\.md$/.test(base) || CONFIG_FILES.has(base);
@@ -84,10 +84,10 @@ export function watchRepo(root: string, handlers: WatchHandlers, debounceMs = 20
   };
 
   const watcher = fs.watch(root, { recursive: true }, (_event, filename) => {
-    if (!filename) return;
+    if (!filename) { return; }
     const rel = filename.toString().split(/[\\/]/).join("/");
     handlers.onFile?.(rel);
-    if (isRelevant(rel)) schedule();
+    if (isRelevant(rel)) { schedule(); }
   });
   return {
     close() {

@@ -43,10 +43,10 @@ export interface StagedPanelProps {
  */
 export function CommitButton({ request, intent, staged, builds, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Build[]; commit(id: string): void }) {
   // A finished Build's Commit code commits these files too (SPEC §7.5, step 3).
-  if (builds.some((b) => b.request === request && b.state === "done")) return null;
+  if (builds.some((b) => b.request === request && b.state === "done")) { return null; }
   const u = uncommitted(intent, request);
   const n = u.diffs.length + u.nodes.length;
-  if (n === 0) return null;
+  if (n === 0) { return null; }
   const ready = commitReady(intent, staged, request);
   const what = [u.diffs.length > 0 && `${u.diffs.length} accepted diffs`, u.nodes.length > 0 && `${u.nodes.length} Intent Nodes`].filter(Boolean).join(" and ");
   return (
@@ -63,7 +63,7 @@ export function CommitButton({ request, intent, staged, builds, commit }: { requ
 
 /** "New calls" (SPEC §4.4): one row per file pair, its new function pairs under it, and Show. */
 function NewCalls({ calls, props }: { calls: NewCall[]; props: StagedPanelProps }) {
-  if (calls.length === 0) return null;
+  if (calls.length === 0) { return null; }
   const fileOf = (id: string) => id.slice(0, id.lastIndexOf("#"));
   const nameOf = (id: string) => id.slice(id.lastIndexOf("#") + 1);
   const idBySource = new Map([...props.contracts.values()].map((c) => [c.source, c.id]));
@@ -116,7 +116,7 @@ function NewCalls({ calls, props }: { calls: NewCall[]; props: StagedPanelProps 
 
 /** Proposed Intent Nodes from one request: accept keeps the file, revert deletes it. */
 function IntentLines({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps }) {
-  if (nodes.length === 0) return null;
+  if (nodes.length === 0) { return null; }
   const titles = new Map(props.intent.map((n) => [n.id, n.title]));
   return (
     <section className="staged-group">
@@ -206,11 +206,11 @@ type Group = { key: string; op: StagedDiff["op"]; effect: string; cause?: Staged
 function causeGroups(staged: StagedDiff[]): Group[] {
   const groups = new Map<string, Group>();
   for (const d of staged) {
-    if (d.field !== "effects_declared") continue;
-    if (d.op === "add" && !d.cause) continue;
+    if (d.field !== "effects_declared") { continue; }
+    if (d.op === "add" && !d.cause) { continue; }
     const edge = d.cause?.edge;
     const key = d.op === "add" ? `+|${d.value}|${edge ? `${edge.from}>${edge.to}` : d.cause!.site}` : `-|${d.value}`;
-    if (!groups.has(key)) groups.set(key, { key, op: d.op, effect: d.value, cause: d.cause, diffs: [] });
+    if (!groups.has(key)) { groups.set(key, { key, op: d.op, effect: d.value, cause: d.cause, diffs: [] }); }
     groups.get(key)!.diffs.push(d);
   }
   return [...groups.values()].filter((g) => g.diffs.length > 1).sort((a, b) => b.diffs.length - a.diffs.length);
@@ -345,11 +345,11 @@ export function StagedPanel(props: StagedPanelProps) {
   // And requests with something to build, or a build to follow or commit.
   const toBuild = props.git ? [...props.requests.keys()].filter((id) => needsBuild(props.intent, id) || props.builds.some((b) => b.request === id)) : [];
   const keys = [...new Set([...all.map(keyOf), ...proposed.map((n) => n.request ?? ""), ...toCommit, ...toBuild])].sort((a, b) => {
-    if (a === b) return 0;
-    if (a === "") return 1;
-    if (b === "") return -1;
-    if (a === props.activeRequest) return -1;
-    if (b === props.activeRequest) return 1;
+    if (a === b) { return 0; }
+    if (a === "") { return 1; }
+    if (b === "") { return -1; }
+    if (a === props.activeRequest) { return -1; }
+    if (b === props.activeRequest) { return 1; }
     return (props.requests.get(b)?.created ?? "").localeCompare(props.requests.get(a)?.created ?? "");
   });
   return (
@@ -419,8 +419,8 @@ export function StagedPanel(props: StagedPanelProps) {
                       variant="outline"
                       size="sm"
                       onClick={() => {
-                        if (staged.length) props.accept(staged.map((d) => d.id));
-                        if (nodes.length) props.actIntent("accept", nodes.map((n) => n.id));
+                        if (staged.length) { props.accept(staged.map((d) => d.id)); }
+                        if (nodes.length) { props.actIntent("accept", nodes.map((n) => n.id)); }
                       }}
                       title="Accept every staged diff and Intent Node from this request"
                     >

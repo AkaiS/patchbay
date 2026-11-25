@@ -17,7 +17,7 @@ export function nestingParents(nodes: IntentNode[]): Map<string, string | undefi
     const seen = new Set([n.id]);
     let ok = !!n.parent && byId.has(n.parent);
     for (let p = n.parent; ok && p; p = byId.get(p)?.parent) {
-      if (seen.has(p)) ok = false;
+      if (seen.has(p)) { ok = false; }
       seen.add(p);
     }
     out.set(n.id, ok ? n.parent : undefined);
@@ -31,7 +31,7 @@ export function childrenOf(nodes: IntentNode[]): Map<string, IntentNode[]> {
   const children = new Map<string, IntentNode[]>();
   for (const n of nodes) {
     const p = parents.get(n.id);
-    if (p) children.set(p, [...(children.get(p) ?? []), n]);
+    if (p) { children.set(p, [...(children.get(p) ?? []), n]); }
   }
   return children;
 }
@@ -88,21 +88,21 @@ export function crossLinks(
 ): { toIntent: Map<string, CrossLink[]>; toContract: Map<string, Set<string>> } {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const holder = new Map<string, IntentNode>();
-  for (const n of nodes) for (const inv of n.invariants) holder.set(inv.id, n);
+  for (const n of nodes) { for (const inv of n.invariants) { holder.set(inv.id, n); } }
   const toIntent = new Map<string, CrossLink[]>();
   const toContract = new Map<string, Set<string>>();
   const add = (contract: string, node: IntentNode | undefined, via: LinkVia) => {
-    if (!node) return;
+    if (!node) { return; }
     const list = toIntent.get(contract) ?? [];
-    if (list.some((l) => l.node.id === node.id && l.via === via)) return;
+    if (list.some((l) => l.node.id === node.id && l.via === via)) { return; }
     toIntent.set(contract, [...list, { node, via }]);
     toContract.set(node.id, (toContract.get(node.id) ?? new Set()).add(contract));
   };
   for (const c of contracts) {
-    for (const id of c.intent ?? []) add(c.id, byId.get(id), "intent");
-    for (const id of c.invariants ?? []) add(c.id, holder.get(id), "invariant");
+    for (const id of c.intent ?? []) { add(c.id, byId.get(id), "intent"); }
+    for (const id of c.invariants ?? []) { add(c.id, holder.get(id), "invariant"); }
   }
-  for (const d of diffs) if (d.request) add(d.node, byId.get(d.request), "request");
+  for (const d of diffs) { if (d.request) { add(d.node, byId.get(d.request), "request"); } }
   return { toIntent, toContract };
 }
 
@@ -116,7 +116,7 @@ export type SectionStatus = "built" | "partly" | "not-built";
  */
 export function sectionStatus(text: string): { status: SectionStatus; note: string } | null {
   const m = text.trimStart().match(/^\*\*Status:\*\*\s*(Built|Partly built|Not built)\.?[ \t]*([^\n]*)/i);
-  if (!m) return null;
+  if (!m) { return null; }
   const word = m[1].toLowerCase();
   return { status: word === "built" ? "built" : word === "partly built" ? "partly" : "not-built", note: m[2].trim() };
 }

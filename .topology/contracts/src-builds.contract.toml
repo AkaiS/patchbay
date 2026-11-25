@@ -24,12 +24,12 @@ runChecks = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 
 [summaries."(file)"]
 text = "The `Builds` class runs agent Builds for a request's committed contract diffs and tickets, gates edits with `pathPermission`, and retries `runChecks` up to `MAX_ATTEMPTS`. Builds persist as JSON under `buildsDir` and spawn Claude Code sessions and check processes."
-basis = "sha256:c14edb9e3b11bd2b"
+basis = "sha256:e150f7d8f1d868cd"
 status = "unreviewed"
 
 [summaries."Builds.canUseTool"]
 text = "Returns a CanUseTool callback for build `id` that denies tool calls `pathPermission` rejects against the build's goal nodes, and otherwise allows them, recording newly edited paths in the build's `edited` list via `save`."
-basis = "sha256:ce789fee2ed2d4bd"
+basis = "sha256:c35ef401a0f0ee95"
 status = "unreviewed"
 
 [summaries."Builds.checks"]
@@ -44,7 +44,7 @@ status = "unreviewed"
 
 [summaries."Builds.file"]
 text = "Returns the path of the JSON file for build `id` inside `buildsDir(this.root)`. Throws `bad build id` if `id` does not match `build-` followed by lowercase letters, digits or hyphens."
-basis = "sha256:b8dd8658c76eb2be"
+basis = "sha256:672caa53e5acdd22"
 status = "unreviewed"
 
 [summaries."Builds.firstPrompt"]
@@ -54,12 +54,12 @@ status = "unreviewed"
 
 [summaries."Builds.get"]
 text = "Reads the build with `id` from disk, returning null if missing or unreadable; a build saved as running or checking that is not in `this.running` comes back as `error` with an \"interrupted\" message."
-basis = "sha256:b61eb25c1ce4faa6"
+basis = "sha256:03ab5b1347073d54"
 status = "unreviewed"
 
 [summaries."Builds.hold"]
 text = "Tries to take an exclusive hold for `key`: returns true if `key` already holds it or if no builds are running and no other holds exist (recording the hold), otherwise false."
-basis = "sha256:472ee215475079a5"
+basis = "sha256:07a201ed3cf1f0ec"
 status = "unreviewed"
 
 [summaries."Builds.isRunning"]
@@ -74,7 +74,7 @@ status = "unreviewed"
 
 [summaries."Builds.loop"]
 text = "Runs agent turns for build `id` starting from `prompt`, checking changed nodes and retrying until checks pass, fail MAX_ATTEMPTS times, the agent proposes contract changes, or `abort` fires; saves build state and records success on the request."
-basis = "sha256:6c39e3e5543bf223"
+basis = "sha256:4e5f27cbef607bd1"
 status = "unreviewed"
 
 [summaries."Builds.options"]
@@ -94,7 +94,7 @@ status = "unreviewed"
 
 [summaries."Builds.remove"]
 text = "Deletes the stored build file for `id` and its linked session (errors ignored), then calls `onChange`. Does nothing if the build does not exist or is still running."
-basis = "sha256:a2f56db540f48f3b"
+basis = "sha256:329a117892844e14"
 status = "unreviewed"
 
 [summaries."Builds.save"]
@@ -104,17 +104,17 @@ status = "unreviewed"
 
 [summaries."Builds.start"]
 text = "Starts a saved build for the given request's goal and tickets, making it the active request until done; returns the build id and a `done` promise. Throws if another build or Discussion is running, the request is unknown, or nothing needs building."
-basis = "sha256:41d1d9df45c7fb66"
+basis = "sha256:e52a01aca255328d"
 status = "unreviewed"
 
 [summaries."Builds.stop"]
 text = "Aborts the running build with the given `id` and saves it with state `\"error\"` and error `\"stopped\"`; does nothing if that build is not running."
-basis = "sha256:69a006460f0b7add"
+basis = "sha256:3da53722ac60caa9"
 status = "unreviewed"
 
 [summaries."Builds.turn"]
 text = "Runs one traced Claude Code turn for build `id` with `prompt`, appending assistant text and tool notes to the build's messages and recording its `sessionId`. Returns true on success; false if aborted or on failure, which sets the build's `state` to \"error\"."
-basis = "sha256:05ef3c53051b0a1f"
+basis = "sha256:b6512caad5d3dff0"
 status = "unreviewed"
 
 [summaries.buildTools]
@@ -154,7 +154,7 @@ status = "unreviewed"
 
 [summaries.pathPermission]
 text = "Decides whether tool `name` may run with `input` under `root`: Read/Glob/Grep only inside the repository; Edit/Write only on unprotected files not locked (per `lockedSources`) unless allowed by `mayEditLocked`, returning the edited path. Other tools are denied."
-basis = "sha256:34d7d8f9a2ec9b81"
+basis = "sha256:91b4949a851f563e"
 status = "unreviewed"
 
 [summaries.runChecks]
@@ -174,7 +174,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > POST /api/discussions/stop and /revert", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Revert puts back the edited files as they were before the Discussion's first edit", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop during Resolve keeps the Discussion", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop ends the running turn, keeps the transcript, and the next message resumes the session" ]
-source_hash = "sha256:20450a8553358c6931fd576142d29cbe26645439d606409f37b4d8a2c7ad63f6"
+source_hash = "sha256:17b68a21c266e77459e4e98498d5e2942044a0a48d135f41ba367d6462098a14"
 
 [[derived.functions]]
 name = "buildsDir"
@@ -310,7 +310,7 @@ returns = "Permission"
 side_effects = [ "fs_read" ]
 calls = [ "src/builds.ts#inside", "src/builds.ts#lockedMessage", "src/topology/write.ts#lockedSources" ]
 called_by = [ "src/builds.ts#Builds.canUseTool", "src/discussions.ts#Discussions.canUseTool" ]
-source_hash = "sha256:ea8b134163c14a6a"
+source_hash = "sha256:638e4fc109a275af"
 
 [[derived.functions.params]]
 name = "root"
@@ -522,7 +522,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/builds.ts#buildsDir" ]
 called_by = [ "src/builds.ts#Builds.get", "src/builds.ts#Builds.remove", "src/builds.ts#Builds.save" ]
-source_hash = "sha256:87e1aa55f9f35418"
+source_hash = "sha256:65d019beddeb6496"
 
 [[derived.functions.params]]
 name = "id"
@@ -539,7 +539,7 @@ returns = "Build | null"
 side_effects = [ "fs_read" ]
 calls = [ "src/builds.ts#Builds.file" ]
 called_by = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#Builds.list", "src/builds.ts#Builds.loop", "src/builds.ts#Builds.remove", "src/builds.ts#Builds.stop", "src/builds.ts#Builds.turn", "src/server/server.ts#createServer" ]
-source_hash = "sha256:b1cce78d7950da67"
+source_hash = "sha256:df8e982c45912940"
 
 [[derived.functions.params]]
 name = "id"
@@ -728,7 +728,7 @@ returns = "{ id: string; done: Promise<void>; }"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 calls = [ "src/builds.ts#Builds.firstPrompt", "src/builds.ts#Builds.loop", "src/builds.ts#Builds.save", "src/builds.ts#now", "src/commit.ts#buildGoal", "src/commit.ts#buildTickets", "src/intent.ts#activeRequest", "src/intent.ts#readIntent", "src/intent.ts#setActiveRequest" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:92d775a66b6bd282"
+source_hash = "sha256:1309d9a46a0515b7"
 
 [[derived.functions.params]]
 name = "request"
@@ -794,7 +794,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/discussions.ts#Discussions.canUseTool" ]
-source_hash = "sha256:53547118b54ac502"
+source_hash = "sha256:4bb59de85bc7aaa5"
 
 [[derived.functions.params]]
 name = "key"
@@ -941,7 +941,7 @@ returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/builds.ts#Builds.get", "src/builds.ts#Builds.save" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:88739150dccd3d18"
+source_hash = "sha256:c77c7daa301ce6a1"
 
 [[derived.functions.params]]
 name = "id"
@@ -966,7 +966,7 @@ returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/builds.ts#Builds.file", "src/builds.ts#Builds.get" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:7bd5f6809a80982a"
+source_hash = "sha256:1da54b651c1af77a"
 
 [[derived.functions.params]]
 name = "id"
@@ -1039,7 +1039,7 @@ returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
 calls = [ "src/agent-diffs.ts#readAgentDiffs", "src/builds.ts#Builds.get", "src/builds.ts#Builds.save", "src/builds.ts#Builds.turn", "src/builds.ts#changedNodes", "src/builds.ts#checksFailedPrompt", "src/builds.ts#now", "src/intent.ts#appendRequestBody", "src/intent.ts#setRequestMeta", "src/telemetry.ts#traceSpan" ]
 called_by = [ "src/builds.ts#Builds.start" ]
-source_hash = "sha256:22edc713e39bd988"
+source_hash = "sha256:2f93e797b7f7fca0"
 
 [[derived.functions.params]]
 name = "id"
@@ -1273,7 +1273,7 @@ returns = "CanUseTool"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/builds.ts#Builds.get", "src/builds.ts#Builds.save", "src/builds.ts#pathPermission" ]
 called_by = [ "src/builds.ts#Builds.options" ]
-source_hash = "sha256:d81ebf07f9668b37"
+source_hash = "sha256:cf26aa3217b4de50"
 
 [[derived.functions.params]]
 name = "id"
@@ -1298,7 +1298,7 @@ returns = "Promise<boolean>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
 calls = [ "src/builds.ts#Builds.get", "src/builds.ts#Builds.options", "src/builds.ts#Builds.save", "src/builds.ts#now", "src/builds.ts#toolNote", "src/telemetry.ts#traceTurn" ]
 called_by = [ "src/builds.ts#Builds.loop" ]
-source_hash = "sha256:9b98fc80d2e13b61"
+source_hash = "sha256:dfd461dc47ed4b1f"
 
 [[derived.functions.params]]
 name = "id"

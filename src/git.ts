@@ -39,7 +39,7 @@ export function isGitRepo(root: string): boolean {
  * not committed (SPEC §7.5). In a repo with no commit yet, every file is uncommitted.
  */
 export function withGitState(root: string, nodes: IntentNode[]): IntentNode[] {
-  if (!isGitRepo(root)) return nodes;
+  if (!isGitRepo(root)) { return nodes; }
   const dir = `${TOPOLOGY_DIR}/intent`;
   let changed: Set<string>;
   try {
@@ -55,7 +55,7 @@ export function withGitState(root: string, nodes: IntentNode[]): IntentNode[] {
 /** The repo-relative contract file of a Contract Node, or an Intent Node's file, for `node`. */
 function nodeFile(root: string, nodes: IntentNode[], node: string): string | undefined {
   const contract = contractFile(root, node);
-  if (contract) return path.relative(root, contract);
+  if (contract) { return path.relative(root, contract); }
   return nodes.find((n) => n.id === node)?.file;
 }
 
@@ -88,8 +88,8 @@ function commitFiles(root: string, req: IntentNode, files: string[], message: st
 function needRequest(root: string, id: string): { nodes: IntentNode[]; req: IntentNode } {
   const nodes = withGitState(root, readIntent(root).nodes);
   const req = nodes.find((n) => n.id === id && n.kind === "request");
-  if (!req) throw new CommitRefused(`unknown request "${id}"`, 404);
-  if (!isGitRepo(root)) throw new CommitRefused("not a git repository", 409);
+  if (!req) { throw new CommitRefused(`unknown request "${id}"`, 404); }
+  if (!isGitRepo(root)) { throw new CommitRefused("not a git repository", 409); }
   return { nodes, req };
 }
 
@@ -101,7 +101,7 @@ function needRequest(root: string, id: string): { nodes: IntentNode[]; req: Inte
 export function commitContract(root: string, id: string, now = new Date()): { hash: string; files: string[] } {
   const { nodes, req } = needRequest(root, id);
   const u = uncommitted(nodes, id);
-  if (u.diffs.length + u.nodes.length === 0) throw new CommitRefused("nothing accepted since the last commit", 409);
+  if (u.diffs.length + u.nodes.length === 0) { throw new CommitRefused("nothing accepted since the last commit", 409); }
   const files = [req.file, ...u.nodes.map((n) => n.file), ...u.diffs.flatMap((d) => nodeFile(root, nodes, d.node) ?? [])];
   return commitFiles(root, req, files, `Contract: ${req.title}`, { committed_at: now.toISOString() });
 }
@@ -115,7 +115,7 @@ export function commitCode(root: string, id: string, edited: string[], now = new
   const { nodes, req } = needRequest(root, id);
   const tracked = (f: string) => fs.existsSync(path.join(root, f)) || git(root, ["ls-files", "--", f]) !== "";
   const code = edited.filter(tracked);
-  if (code.length === 0) throw new CommitRefused("the build changed no files", 409);
+  if (code.length === 0) { throw new CommitRefused("the build changed no files", 409); }
   const contracts = code.flatMap((f) => {
     const file = contractFile(root, contractId(f));
     return file ? [path.relative(root, file)] : [];

@@ -13,7 +13,7 @@ export interface FileImports {
 
 function packageName(specifier: string): string {
   const bare = specifier.replace(/^node:/, "");
-  if (BUILTINS.has(bare) || BUILTINS.has(bare.split("/")[0])) return `node:${bare.split("/")[0]}`;
+  if (BUILTINS.has(bare) || BUILTINS.has(bare.split("/")[0])) { return `node:${bare.split("/")[0]}`; }
   const parts = specifier.split("/");
   return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
 }

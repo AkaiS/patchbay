@@ -68,7 +68,7 @@ const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "
 /** "3 tickets, 1 request", for a collapsed node. */
 function countLine(nodes: IntentNode[]): string {
   const by = new Map<IntentKind, number>();
-  for (const n of nodes) by.set(n.kind, (by.get(n.kind) ?? 0) + 1);
+  for (const n of nodes) { by.set(n.kind, (by.get(n.kind) ?? 0) + 1); }
   return ORDER.filter((k) => by.has(k))
     .map((k) => `${by.get(k)} ${by.get(k) === 1 ? PLURAL[k].replace(/s$/, "") : PLURAL[k]}`)
     .join(", ");
@@ -108,27 +108,27 @@ export function IntentLayer(props: IntentLayerProps) {
   const children = new Map<string, IntentNode[]>();
   for (const n of graph.intent) {
     const p = parents.get(n.id);
-    if (p) children.set(p, [...(children.get(p) ?? []), n]);
+    if (p) { children.set(p, [...(children.get(p) ?? []), n]); }
   }
-  for (const list of children.values()) list.sort(byOrder(graph.activeRequest));
+  for (const list of children.values()) { list.sort(byOrder(graph.activeRequest)); }
   // Nested nodes are hidden until their parent is opened, except staged ones, which open their parents.
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const openByDefault = (id: string) => descendants(children, id).some((n) => n.staged);
   const targetPath: string[] = [];
-  for (let id = props.target?.id; id; id = parents.get(id)) targetPath.unshift(id);
+  for (let id = props.target?.id; id; id = parents.get(id)) { targetPath.unshift(id); }
   // Open every node above the target, then center it and flash it.
   useEffect(() => {
-    if (!props.target) return;
+    if (!props.target) { return; }
     setFlipped((f) => {
       const n = new Set(f);
-      for (const id of targetPath.slice(0, -1)) if (openByDefault(id) === n.has(id)) n.has(id) ? n.delete(id) : n.add(id);
+      for (const id of targetPath.slice(0, -1)) { if (openByDefault(id) === n.has(id)) { n.has(id) ? n.delete(id) : n.add(id); } }
       return n;
     });
     const id = props.target.id;
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         const el = document.querySelector(`[data-intent="${CSS.escape(id)}"]`);
-        if (!el) return;
+        if (!el) { return; }
         el.scrollIntoView({ block: "center", behavior: "smooth" });
         el.classList.remove("is-target");
         void (el as HTMLElement).offsetWidth;
@@ -172,7 +172,7 @@ export function IntentLayer(props: IntentLayerProps) {
     </div>
   );
   useEffect(() => {
-    if (!selected) return;
+    if (!selected) { return; }
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setSelected(null);
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -191,16 +191,16 @@ export function IntentLayer(props: IntentLayerProps) {
     toggle: (id) =>
       setFlipped((f) => {
         const n = new Set(f);
-        if (n.has(id)) n.delete(id);
-        else n.add(id);
+        if (n.has(id)) { n.delete(id); }
+        else { n.add(id); }
         return n;
       }),
   };
 
   const top = graph.intent.filter((n) => !parents.get(n.id));
   const byKind = new Map<IntentKind, IntentNode[]>();
-  for (const n of top) byKind.set(n.kind, [...(byKind.get(n.kind) ?? []), n]);
-  for (const list of byKind.values()) list.sort(byOrder(graph.activeRequest));
+  for (const n of top) { byKind.set(n.kind, [...(byKind.get(n.kind) ?? []), n]); }
+  for (const list of byKind.values()) { list.sort(byOrder(graph.activeRequest)); }
   const unlinked = diffs.filter((d) => !d.request).length;
 
   const panel = selectedNode && (
@@ -251,7 +251,7 @@ export function IntentLayer(props: IntentLayerProps) {
       )}
       {ORDER.map((kind) => {
         const nodes = byKind.get(kind) ?? [];
-        if (nodes.length === 0) return null;
+        if (nodes.length === 0) { return null; }
         return (
           <section key={kind} className="intent-section">
             <h2>
@@ -276,10 +276,10 @@ export function IntentLayer(props: IntentLayerProps) {
 
 /** Active request first, then staged, then open before done, then newest. */
 const byOrder = (active: string | null) => (a: IntentNode, b: IntentNode) => {
-  if (a.id === active) return -1;
-  if (b.id === active) return 1;
-  if (!!a.staged !== !!b.staged) return a.staged ? -1 : 1;
-  if (a.status !== b.status) return a.status === "open" ? -1 : 1;
+  if (a.id === active) { return -1; }
+  if (b.id === active) { return 1; }
+  if (!!a.staged !== !!b.staged) { return a.staged ? -1 : 1; }
+  if (a.status !== b.status) { return a.status === "open" ? -1 : 1; }
   return (b.created ?? "").localeCompare(a.created ?? "") || a.title.localeCompare(b.title);
 };
 
@@ -297,7 +297,7 @@ function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
         className={`intent-select${ctx.selected === node.id ? " is-selected" : ""}`}
         onClick={(e) => {
           // Buttons and links keep their own clicks; the rest of the card selects it. A nested card stops the click, so its parent is not selected too.
-          if ((e.target as HTMLElement).closest("button, a, input, textarea, summary")) return;
+          if ((e.target as HTMLElement).closest("button, a, input, textarea, summary")) { return; }
           e.stopPropagation();
           ctx.select(ctx.selected === node.id ? null : node.id);
         }}
@@ -344,7 +344,7 @@ function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
 
 /** The heading of `doc` that `child.section` names, if any. */
 function sectionOf(doc: IntentNode, child: IntentNode): string | undefined {
-  if (!child.section) return undefined;
+  if (!child.section) { return undefined; }
   return sections(doc.body, doc.title).find((p) => sectionMatches(p.heading, child.section!))?.heading;
 }
 
@@ -358,7 +358,7 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
       <IntentCard node={node} ctx={ctx} />
     );
   if (!node.staged) {
-    if (node.kind === "request" || (!node.request && !node.accepted)) return card;
+    if (node.kind === "request" || (!node.request && !node.accepted)) { return card; }
     const built = (ctx.children.get(node.id) ?? []).filter((c) => !c.staged);
     const linked = ctx.graph.contracts.filter((c) => c.intent?.includes(node.id)).length;
     const blocker = built.length
@@ -408,7 +408,7 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
 
 /** A Contract Node's source path; clicking it reveals the card on the Contract tab (SPEC §4.1). */
 function FileLink({ id, source, show }: { id: string; source?: string; show(id: string): void }) {
-  if (!source) return <code>{id}</code>;
+  if (!source) { return <code>{id}</code>; }
   return (
     <button className="file-link" onClick={() => show(id)} title="Show this file on the Contract tab">
       <code>{source}</code>
@@ -488,10 +488,10 @@ function sections(md: string, title: string): Section[] {
   const out: Section[] = [{ depth: 1, heading: title, text: "" }];
   let fence = false;
   for (const line of md.split("\n")) {
-    if (/^\s*(```|~~~)/.test(line)) fence = !fence;
+    if (/^\s*(```|~~~)/.test(line)) { fence = !fence; }
     const h = !fence && line.match(/^(#{1,4})\s+(.*)$/);
-    if (h) out.push({ depth: h[1].length, heading: h[2].trim(), text: "" });
-    else out[out.length - 1].text += line + "\n";
+    if (h) { out.push({ depth: h[1].length, heading: h[2].trim(), text: "" }); }
+    else { out[out.length - 1].text += line + "\n"; }
   }
   return out.filter((s, i) => i > 0 || s.text.trim()).map((s) => ({ ...s, text: s.text.trim() }));
 }
@@ -515,16 +515,16 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const toggle = (i: number) =>
     setOpen((o) => {
       const n = new Set(o);
-      if (n.has(i)) n.delete(i);
-      else n.add(i);
+      if (n.has(i)) { n.delete(i); }
+      else { n.add(i); }
       return n;
     });
   const linked = ctx.linkedContracts.get(node.id)?.size ?? 0;
   const targetKid = kids.find((c) => ctx.targetPath.includes(c.id));
   useEffect(() => {
-    if (!targetKid) return;
+    if (!targetKid) { return; }
     const i = parts.findIndex((p) => sectionMatches(p.heading, targetKid.section!));
-    if (i >= 0) setOpen((o) => new Set(o).add(i));
+    if (i >= 0) { setOpen((o) => new Set(o).add(i)); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx.target?.n]);
   return (
@@ -559,7 +559,7 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
       {node.purpose && <p className="intent-body">{node.purpose}</p>}
       <ol className="doc-outline">
         {parts.map((p, i) => {
-          if (p.depth === 1 && i === 0 && !p.text) return null;
+          if (p.depth === 1 && i === 0 && !p.text) { return null; }
           const here = under(p.heading);
           const staged = here.filter((c) => c.staged).length;
           return (
@@ -625,7 +625,7 @@ function NewIssue({ write, close }: { write: (title: string, text: string) => Pr
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = () => {
-    if (!title.trim() || busy) return;
+    if (!title.trim() || busy) { return; }
     setBusy(true);
     setError(null);
     write(title.trim(), text)

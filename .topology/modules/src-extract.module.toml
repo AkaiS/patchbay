@@ -4,6 +4,6 @@ path = "src/extract"
 
 [summary]
 text = "Analyzes a TypeScript project via `extract(rootDir)`, returning an Extraction of per-file uses, functions, exports, imports, side effects, state types, linked tests and source hash, plus sorted local import edges, testFiles, testIds and testCount. Reads the effect table from disk."
-basis = "sha256:a74b551d7c4bef00"
+basis = "sha256:89a9c8796a54d31d"
 status = "unreviewed"
 

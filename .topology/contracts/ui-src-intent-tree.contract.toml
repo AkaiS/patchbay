@@ -13,17 +13,17 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Intent Node tree helpers shared by the Intent tab, Staged list and Contract canvas: nesting by `parent`, descendants, requests and staged diffs under a node, per-request colors, Contract–Intent `crossLinks`, and parsing a section's `**Status:**` line."
-basis = "sha256:0011829149953829"
+basis = "sha256:6467d0dc776a2b67"
 status = "unreviewed"
 
 [summaries.childrenOf]
 text = "Groups `nodes` by their nesting parent from `nestingParents`, returning a `Map` from each parent id to its child `IntentNode`s in input order; nodes without a parent are omitted."
-basis = "sha256:72791aec211976d2"
+basis = "sha256:32c7c24430f51535"
 status = "unreviewed"
 
 [summaries.crossLinks]
 text = "Links contracts to intent nodes via their `intent` ids, `invariants` (resolved to the holding node) and staged diffs' `request`, returning `toIntent` (contract id → deduplicated `CrossLink`s) and `toContract` (node id → contract ids)."
-basis = "sha256:357cc16d6376baf4"
+basis = "sha256:3a71f79d86dfc171"
 status = "unreviewed"
 
 [summaries.descendants]
@@ -38,7 +38,7 @@ status = "unreviewed"
 
 [summaries.nestingParents]
 text = "Maps each intent node's id to its parent id for nesting, or to undefined when the node has no parent, its parent is not among `nodes`, or its parent chain loops back into a cycle."
-basis = "sha256:92af7ac971c220b4"
+basis = "sha256:12ae2177df0f57e6"
 status = "unreviewed"
 
 [summaries.requestColors]
@@ -53,7 +53,7 @@ status = "unreviewed"
 
 [summaries.sectionStatus]
 text = "Parses a leading `**Status:**` line (Built, Partly built or Not built, case-insensitive) from a section's text and returns its `status` (`built`, `partly`, `not-built`) plus the trailing `note`, or null if absent."
-basis = "sha256:f338fef9f870d36b"
+basis = "sha256:76816c455e929d52"
 status = "unreviewed"
 
 [derived]
@@ -62,7 +62,7 @@ imports = [ "src/drift.ts", "src/server/api.ts" ]
 external_imports = []
 side_effects = []
 tests = [ "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > finds a status on every section SPEC.md marks", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > ignores a status line that is not first, and sections without one", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > reads the status line that starts a section" ]
-source_hash = "sha256:1af4b06bcd17a9c174cc423ef1a329fd2f3e0f0658bd886d62a70f202b0227e5"
+source_hash = "sha256:1e8c7367e2d8db66520840b7fcd0688f905482fa5ea5e0a7d373f090dc67383e"
 
 [[derived.functions]]
 name = "nestingParents"
@@ -75,7 +75,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentCanvas.tsx#IntentFlow", "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/intent-tree.ts#childrenOf" ]
-source_hash = "sha256:3cd4604e57d78282"
+source_hash = "sha256:9eb2546047006787"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -93,7 +93,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/intent-tree.ts#nestingParents" ]
 called_by = [ "ui/src/IntentCanvas.tsx#IntentFlow", "ui/src/intent-tree.ts#requestsUnder" ]
-source_hash = "sha256:a8ac20f2dc68739e"
+source_hash = "sha256:a90f22452dd35d1d"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -203,7 +203,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:ca9517850958cda3"
+source_hash = "sha256:c0e57e67d0129490"
 
 [[derived.functions.params]]
 name = "contracts"
@@ -241,7 +241,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#DocCard" ]
-source_hash = "sha256:6c76e927c97c8486"
+source_hash = "sha256:3549a98aa3021ae8"
 
 [[derived.functions.params]]
 name = "text"

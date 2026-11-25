@@ -15,22 +15,22 @@ IntentLayer = [ "clock" ]
 
 [summaries."(file)"]
 text = "Provides `IntentLayer`, the Intent tab component that renders the graph's Intent Nodes as a nested list by kind or as an `IntentCanvas`, with an `IntentDiffs` panel and the list/canvas choice stored in localStorage; also exports `sectionMatches`."
-basis = "sha256:55b5061124b701c8"
+basis = "sha256:24fcebbd35acf944"
 status = "unreviewed"
 
 [summaries.Branch]
 text = "Renders an intent `node` as a selectable `NodeCard` with toggle and \"Show staged diffs on Contract\" buttons, recursively nesting its loose children when open; clicks call `ctx.select`, `ctx.toggle` or `ctx.showOnCanvas`."
-basis = "sha256:f50bd2eefab4af67"
+basis = "sha256:1788e2d7f0f28558"
 status = "unreviewed"
 
 [summaries.DocCard]
 text = "Renders a doc `IntentNode` as a card with its source, section count and built/partly/not-built tally, plus a collapsible outline of `sections`; opening a section shows its text and child intents as `Branch`es, auto-opening the one containing `ctx.target`."
-basis = "sha256:0c799398a2703acd"
+basis = "sha256:d6be8730b734ba2e"
 status = "unreviewed"
 
 [summaries.FileLink]
 text = "Renders a file reference: when `source` is given, a button showing `source` that calls `show(id)` to show the file on the Contract tab; otherwise plain `<code>` text of `id`."
-basis = "sha256:72a8b0341b91acfc"
+basis = "sha256:7e30c9cac34b9f6e"
 status = "unreviewed"
 
 [summaries.IntentCard]
@@ -40,17 +40,17 @@ status = "unreviewed"
 
 [summaries.IntentLayer]
 text = "Renders the graph's Intent Nodes as a nested list grouped by kind, or as an IntentCanvas, with an IntentDiffs panel for the selected node. It opens and scrolls to `target`, and remembers the list/canvas view in localStorage."
-basis = "sha256:82c82384469e92f9"
+basis = "sha256:8f5163a6095fbe84"
 status = "unreviewed"
 
 [summaries.NewIssue]
 text = "Renders a form for recording a new issue: calls `write` with the trimmed title and optional Markdown text, then `close` on success, showing the error message on failure. Cancel or Escape calls `close`."
-basis = "sha256:f40671189caf76d8"
+basis = "sha256:217031899fad83ba"
 status = "unreviewed"
 
 [summaries.NodeCard]
 text = "Renders an IntentNode as a RequestCard, DocCard or IntentCard; staged nodes get Accept/Revert buttons calling ctx.actIntent, and accepted ones get an Undo accept button calling ctx.unacceptIntent, disabled once children or Contract Nodes build on it."
-basis = "sha256:c53f5157d7e7be9d"
+basis = "sha256:7752ca760f7e9fcd"
 status = "unreviewed"
 
 [summaries.RequestCard]
@@ -60,12 +60,12 @@ status = "unreviewed"
 
 [summaries.byOrder]
 text = "Returns a comparator for sorting `IntentNode`s: the node whose id equals `active` first, then staged nodes, then `open` status, then newest `created`, then by `title` alphabetically."
-basis = "sha256:c0ddfc8b3c62d990"
+basis = "sha256:5d49d84d046c82d8"
 status = "unreviewed"
 
 [summaries.countLine]
 text = "Summarizes `nodes` as a comma-separated count per `IntentKind`, in `ORDER`, using singular or `PLURAL` labels (e.g. \"2 decisions, 1 PRD\"); kinds with no nodes are omitted."
-basis = "sha256:7a45a2f8d14bd0d7"
+basis = "sha256:f05614f78cf7a668"
 status = "unreviewed"
 
 [summaries.headingNumber]
@@ -80,12 +80,12 @@ status = "unreviewed"
 
 [summaries.sectionOf]
 text = "Returns the heading of the section in `doc`'s body that matches `child.section`, or undefined when the child names no section or no heading in `doc` matches it."
-basis = "sha256:5701a2ac541718ba"
+basis = "sha256:dfad3d1b8e91288b"
 status = "unreviewed"
 
 [summaries.sections]
 text = "Splits the markdown `md` into `Section`s at headings `#` to `####` outside code fences, each with `depth`, `heading` and trimmed `text`; text before the first heading goes in a leading `title` section, which is dropped if empty."
-basis = "sha256:8e9e12391f69925f"
+basis = "sha256:1a74583538dc6e74"
 status = "unreviewed"
 
 [derived]
@@ -95,7 +95,7 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:deeab2d199c3c23d0cc9598d4d0f5c1fb6a805190d94c335048b942cc25a6382"
+source_hash = "sha256:2b3fbff896b466104d47adac243f2c2ab8fbdaba828ba956c1eee682e2b34519"
 
 [[derived.functions]]
 name = "countLine"
@@ -108,7 +108,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#DocCard" ]
-source_hash = "sha256:4ec7fd3df522770f"
+source_hash = "sha256:ab1a567a331c0fb5"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -166,7 +166,7 @@ returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentCanvas.tsx#IntentCanvas", "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NewIssue", "ui/src/IntentLayer.tsx#byOrder", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:cc8e324d30154b64"
+source_hash = "sha256:242690b3f7ce9ef0"
 
 [[derived.functions.params]]
 name = "props"
@@ -278,7 +278,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:634253bb49f47c6c"
+source_hash = "sha256:6ca3e2ddc8ce315a"
 
 [[derived.functions.params]]
 name = "active"
@@ -295,7 +295,7 @@ returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionOf", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#diffsUnder" ]
 called_by = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:4b3b2e1d424cf77a"
+source_hash = "sha256:9401263d1555d5bf"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -342,7 +342,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections" ]
 called_by = [ "ui/src/IntentLayer.tsx#Branch" ]
-source_hash = "sha256:a51d676b49884d07"
+source_hash = "sha256:56fe6763ee6c10e0"
 
 [[derived.functions.params]]
 name = "doc"
@@ -514,7 +514,7 @@ returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/IntentLayer.tsx#RequestCard" ]
 called_by = [ "ui/src/IntentLayer.tsx#Branch" ]
-source_hash = "sha256:6ecbfbf869cece07"
+source_hash = "sha256:eb3bcee71035a7db"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -561,7 +561,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/IntentLayer.tsx#RequestCard" ]
-source_hash = "sha256:772b3df521e5210f"
+source_hash = "sha256:d9739c6c48f104d0"
 
 [[derived.functions.params]]
 name = "{ id, source, show }"
@@ -642,7 +642,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#sectionOf" ]
-source_hash = "sha256:9fa2515093ff9cf6"
+source_hash = "sha256:1fdf0c4e3f9639e3"
 
 [[derived.functions.params]]
 name = "md"
@@ -664,7 +664,7 @@ returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections", "ui/src/intent-tree.ts#sectionStatus" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:36720b8738d18f59"
+source_hash = "sha256:63dcef355e7ca6bf"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -711,7 +711,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:f8b81208d0367626"
+source_hash = "sha256:53ea53f871a16066"
 
 [[derived.functions.params]]
 name = "{ write, close }"

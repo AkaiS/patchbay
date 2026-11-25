@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `extractImports`, which scans a TypeScript source file's imports, re-exports, `import()` and `require()` calls, returning `FileImports`: resolved project files mapped to type-only status, and sorted external package names with builtins as `node:<name>`."
-basis = "sha256:6ccceb7caa05d0a0"
+basis = "sha256:e3efb6ed6285a535"
 status = "unreviewed"
 
 [summaries.extractImports]
@@ -23,7 +23,7 @@ status = "unreviewed"
 
 [summaries.packageName]
 text = "Reduces an import specifier to its package name: Node builtins (with or without `node:`) become `node:<module>`, scoped specifiers keep `@scope/name`, and others keep their first path segment."
-basis = "sha256:02d9727840ea707c"
+basis = "sha256:e891994ae3e6441c"
 status = "unreviewed"
 
 [derived]
@@ -33,7 +33,7 @@ external_imports = [ "node:module", "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:a2698a0b2bdc26ab4291b50ed126d3539d28cee3868a55dd7fcba6e4724aa78d"
+source_hash = "sha256:e93138f9fb7e414368964bd90cdffd934b71c5152f397b244494f0084b4407c1"
 
 [[derived.functions]]
 name = "packageName"
@@ -46,7 +46,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/imports.ts#extractImports" ]
-source_hash = "sha256:6abb0819dcc10a08"
+source_hash = "sha256:c5354431ea084b82"
 
 [[derived.functions.params]]
 name = "specifier"

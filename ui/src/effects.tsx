@@ -37,12 +37,13 @@ const TONE: Record<string, string> = {
 };
 
 export function EffectChips({ effects, empty = "no side effects" }: { effects: string[]; empty?: string }) {
-  if (effects.length === 0)
+  if (effects.length === 0) {
     return (
       <Badge variant="outline" className="rounded-[5px] text-[11px] font-normal text-(color:--faint)">
         {empty}
       </Badge>
     );
+  }
   return (
     <>
       {effects.map((e) => {

@@ -15,12 +15,12 @@ const turnMessages = [
 ] as unknown as SDKMessage[];
 
 async function* stream(ms: SDKMessage[]) {
-  for (const m of ms) yield m;
+  for (const m of ms) { yield m; }
 }
 
 const drain = async (it: AsyncIterable<SDKMessage>) => {
   const out: SDKMessage[] = [];
-  for await (const m of it) out.push(m);
+  for await (const m of it) { out.push(m); }
   return out;
 };
 

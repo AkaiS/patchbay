@@ -57,11 +57,11 @@ function isFunctionWithBody(node: ts.Node): node is FunctionLikeWithBody {
 /** Name of the ambient `declare module "x"` enclosing a declaration, or the npm package it is in. */
 function originModule(decl: ts.Node): string | undefined {
   for (let p: ts.Node | undefined = decl; p; p = p.parent) {
-    if (ts.isModuleDeclaration(p) && ts.isStringLiteral(p.name)) return p.name.text;
+    if (ts.isModuleDeclaration(p) && ts.isStringLiteral(p.name)) { return p.name.text; }
   }
   const fileName = decl.getSourceFile().fileName;
   const idx = fileName.lastIndexOf("/node_modules/");
-  if (idx === -1) return undefined;
+  if (idx === -1) { return undefined; }
   const parts = fileName.slice(idx + "/node_modules/".length).split("/");
   return parts[0].startsWith("@") ? `${parts[0]}/${parts[1]}` : parts[0];
 }
@@ -69,7 +69,7 @@ function originModule(decl: ts.Node): string | undefined {
 /** Module specifier of the import that declares an alias symbol. */
 function importSpecifierOf(sym: ts.Symbol): { module: string; member: string } | undefined {
   const decl = sym.declarations?.[0];
-  if (!decl) return undefined;
+  if (!decl) { return undefined; }
   let importDecl: ts.Node | undefined = decl;
   while (importDecl && !ts.isImportDeclaration(importDecl) && !ts.isImportEqualsDeclaration(importDecl)) {
     importDecl = importDecl.parent;
@@ -85,10 +85,10 @@ function importSpecifierOf(sym: ts.Symbol): { module: string; member: string } |
   ) {
     module = importDecl.moduleReference.expression.text;
   }
-  if (!module) return undefined;
+  if (!module) { return undefined; }
   let member = "default";
-  if (ts.isImportSpecifier(decl)) member = (decl.propertyName ?? decl.name).text;
-  else if (ts.isNamespaceImport(decl)) member = "*";
+  if (ts.isImportSpecifier(decl)) { member = (decl.propertyName ?? decl.name).text; }
+  else if (ts.isNamespaceImport(decl)) { member = "*"; }
   return { module, member };
 }
 
@@ -96,7 +96,7 @@ function importSpecifierOf(sym: ts.Symbol): { module: string; member: string } |
 function rootIdentifier(expr: ts.Expression): ts.Identifier | undefined {
   let e: ts.Expression = expr;
   while (true) {
-    if (ts.isIdentifier(e)) return e;
+    if (ts.isIdentifier(e)) { return e; }
     if (
       ts.isPropertyAccessExpression(e) ||
       ts.isElementAccessExpression(e) ||
@@ -136,7 +136,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
     };
     make(sf);
     const visit = (node: ts.Node) => {
-      if (isFunctionWithBody(node)) make(node);
+      if (isFunctionWithBody(node)) { make(node); }
       // A non-function initializer is a value unit: code that references the variable
       // inherits whatever the initializer references (e.g. `new DataLoader(batchLoad)`).
       if (
@@ -158,7 +158,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
   /** Units defined by a declaration: the function itself, or a class's constructor. */
   const unitsForDeclaration = (decl: ts.Declaration): Unit[] => {
     const direct = unitOf.get(decl);
-    if (direct) return [direct];
+    if (direct) { return [direct]; }
     if (
       (ts.isVariableDeclaration(decl) || ts.isPropertyAssignment(decl) || ts.isPropertyDeclaration(decl)) &&
       decl.initializer
@@ -176,7 +176,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
 
   const isGlobal = (root: ts.Identifier): boolean => {
     const sym = checker.getSymbolAtLocation(root);
-    if (!sym) return true;
+    if (!sym) { return true; }
     return (sym.declarations ?? []).every((d) => {
       const sf = d.getSourceFile();
       return program.isSourceFileDefaultLibrary(sf) || sf.fileName.includes("/node_modules/");
@@ -185,19 +185,19 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
 
   /** Modules imported by the `new X()` / `x()` expressions in a variable's initializer. */
   const constructedFrom = (sym: ts.Symbol, depth: number): string[] => {
-    if (depth > 3) return [];
+    if (depth > 3) { return []; }
     const out: string[] = [];
     for (const decl of sym.declarations ?? []) {
-      if (!(ts.isVariableDeclaration(decl) || ts.isPropertyDeclaration(decl)) || !decl.initializer) continue;
+      if (!(ts.isVariableDeclaration(decl) || ts.isPropertyDeclaration(decl)) || !decl.initializer) { continue; }
       const visit = (n: ts.Node) => {
-        if (isFunctionWithBody(n)) return;
+        if (isFunctionWithBody(n)) { return; }
         if (ts.isNewExpression(n) || ts.isCallExpression(n)) {
           const r = rootIdentifier(n.expression);
           const s = r && checker.getSymbolAtLocation(r);
           if (s && s.flags & ts.SymbolFlags.Alias) {
             const imp = importSpecifierOf(s);
-            if (imp && !imp.module.startsWith(".")) out.push(imp.module);
-            else out.push(...constructedFrom(resolveAlias(s), depth + 1));
+            if (imp && !imp.module.startsWith(".")) { out.push(imp.module); }
+            else { out.push(...constructedFrom(resolveAlias(s), depth + 1)); }
           } else if (s && s !== sym) {
             out.push(...constructedFrom(s, depth + 1));
           }
@@ -210,7 +210,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
   };
 
   const calleeText = (expr: ts.Expression): string | undefined => {
-    if (ts.isIdentifier(expr)) return expr.text;
+    if (ts.isIdentifier(expr)) { return expr.text; }
     if (ts.isPropertyAccessExpression(expr) && ts.isIdentifier(expr.expression)) {
       return `${expr.expression.text}.${expr.name.text}`;
     }
@@ -224,8 +224,8 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
 
     if (root && isGlobal(root)) {
       const text = calleeText(callee);
-      if (ts.isNewExpression(call) && text === "Date" && (call.arguments?.length ?? 0) === 0) return ["clock"];
-      if (text && GLOBAL_CALLS[text]) return GLOBAL_CALLS[text];
+      if (ts.isNewExpression(call) && text === "Date" && (call.arguments?.length ?? 0) === 0) { return ["clock"]; }
+      if (text && GLOBAL_CALLS[text]) { return GLOBAL_CALLS[text]; }
     }
 
     const nameNode = ts.isPropertyAccessExpression(callee)
@@ -244,12 +244,12 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
           const imp = importSpecifierOf(sym);
           if (imp) {
             origins.push(imp.module);
-            if (nameNode === callee) member = imp.member;
+            if (nameNode === callee) { member = imp.member; }
           }
         }
         for (const d of resolveAlias(sym).declarations ?? []) {
           const m = originModule(d);
-          if (m) origins.push(m);
+          if (m) { origins.push(m); }
         }
       }
     }
@@ -258,14 +258,14 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
       const rootSym = checker.getSymbolAtLocation(root);
       if (rootSym && rootSym.flags & ts.SymbolFlags.Alias) {
         const imp = importSpecifierOf(rootSym);
-        if (imp) origins.push(imp.module);
+        if (imp) { origins.push(imp.module); }
       }
       // 3. Where the root value's type is declared (e.g. `const db = new PrismaClient()`).
       if (rootSym) {
         const typeSym = checker.getTypeAtLocation(root).getSymbol();
         for (const d of typeSym?.declarations ?? []) {
           const m = originModule(d);
-          if (m) origins.push(m);
+          if (m) { origins.push(m); }
         }
         // 4. The module whose constructor or factory built the root value, traced
         //    through local variables and re-exports (works without installed types).
@@ -274,9 +274,9 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
     }
 
     for (const origin of origins) {
-      if (origin.startsWith(".")) continue;
+      if (origin.startsWith(".")) { continue; }
       const category = table.lookup(origin);
-      if (category) return effectsFor(category, origin, member);
+      if (category) { return effectsFor(category, origin, member); }
     }
     return [];
   };
@@ -289,7 +289,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
       if (own && own !== unit) {
         // A nested function is assumed to run when its enclosing function runs
         // (inline callbacks such as `items.map(x => fs.readFileSync(x))`).
-        if (!ts.isSourceFile(unit.node)) unit.calls.add(own);
+        if (!ts.isSourceFile(unit.node)) { unit.calls.add(own); }
         current = own;
       }
 
@@ -297,21 +297,21 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
         `${what} at ${project.rel(sf.fileName)}:${sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1}`;
       const record = (e: Effect, what: string) => {
         current.direct.add(e);
-        if (!current.sites.has(e)) current.sites.set(e, site(what));
+        if (!current.sites.has(e)) { current.sites.set(e, site(what)); }
       };
       if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
         const effects = externalEffects(node);
         if (effects.length > 0) {
           const text = calleeText(node.expression) ?? node.expression.getText(sf).replace(/\s+/g, " ").slice(0, 40);
           const what = ts.isNewExpression(node) ? `new ${text}()` : `${text}()`;
-          for (const e of effects) record(e, what);
+          for (const e of effects) { record(e, what); }
         }
       } else if (ts.isPropertyAccessExpression(node) && node.name.text === "env") {
         const obj = node.expression;
         const isProcessEnv = ts.isIdentifier(obj) && obj.text === "process" && isGlobal(obj);
         const isImportMetaEnv = ts.isMetaProperty(obj) && obj.keywordToken === ts.SyntaxKind.ImportKeyword;
-        if (isProcessEnv) record("env_read", "process.env");
-        if (isImportMetaEnv) record("env_read", "import.meta.env");
+        if (isProcessEnv) { record("env_read", "process.env"); }
+        if (isImportMetaEnv) { record("env_read", "import.meta.env"); }
       }
 
       // Imports run nothing; re-exports expose a function without calling it.
@@ -335,9 +335,9 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
         if (sym) {
           for (const decl of resolveAlias(sym).declarations ?? []) {
             for (const target of unitsForDeclaration(decl)) {
-              if (target === current || isDeclarationNameOf(node, decl)) continue;
-              if (inReexport) current.reexports.add(target);
-              else current.calls.add(target);
+              if (target === current || isDeclarationNameOf(node, decl)) { continue; }
+              if (inReexport) { current.reexports.add(target); }
+              else { current.calls.add(target); }
             }
           }
         }
@@ -381,14 +381,14 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
       seen.add(u);
       units.push(u);
       const site = u.sites.get(effect);
-      if (site) return { units, site };
+      if (site) { return { units, site }; }
     }
     return undefined;
   };
 
   const union = (units: Iterable<Unit>) => {
     const out = new Set<Effect>();
-    for (const u of units) for (const e of total.get(u)!) out.add(e);
+    for (const u of units) { for (const e of total.get(u)!) { out.add(e); } }
     return out;
   };
 
@@ -406,7 +406,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
         const members: Unit[] = [];
         const visit = (n: ts.Node) => {
           const u = unitOf.get(n);
-          if (u) members.push(u);
+          if (u) { members.push(u); }
           ts.forEachChild(n, visit);
         };
         ts.forEachChild(decl, visit);

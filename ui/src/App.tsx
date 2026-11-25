@@ -112,7 +112,7 @@ function collapseSet(tree: Tree, expanded: Set<string>, path: string): Set<strin
     next.delete(p);
     tree.dirs.get(p)!.childDirs.forEach(drop);
   };
-  if (path !== ROOT) drop(path);
+  if (path !== ROOT) { drop(path); }
   return next;
 }
 
@@ -181,7 +181,7 @@ export function App() {
     fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text, free, nodes }) })
       .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
       .then(() => {
-        if (action === "clear") setDisc((p) => ({ ...p, open: null, draft: null }));
+        if (action === "clear") { setDisc((p) => ({ ...p, open: null, draft: null })); }
         return loadDiscussions();
       });
   const openDiscussion = disc.open ? discussions.find((d) => d.id === disc.open) : undefined;
@@ -195,7 +195,7 @@ export function App() {
       .then((r) => (r.ok ? r.text() : r.json().then((b) => Promise.reject(new Error(b.error)))))
       .then((text: string) => {
         // Unchanged data keeps the same graph object, so nothing re-renders.
-        if (text === lastText.current) return;
+        if (text === lastText.current) { return; }
         lastText.current = text;
         setGraph(JSON.parse(text) as GraphPayload);
         setError(null);
@@ -205,7 +205,7 @@ export function App() {
   useEffect(() => void load(), [load]);
   /** The summary worker announces every batch; reload at most once a second while it runs. */
   const loadSoon = useCallback(() => {
-    if (trailing.current) return;
+    if (trailing.current) { return; }
     const wait = Math.max(0, 1000 - (Date.now() - lastLoad.current));
     trailing.current = setTimeout(() => {
       trailing.current = null;
@@ -219,14 +219,14 @@ export function App() {
     es.onopen = () => setStatus((s) => (s.state === "connecting" || s.state === "offline" ? { state: "idle" } : s));
     es.onmessage = (m) => {
       const ev = JSON.parse(m.data) as ServerEvent;
-      if (ev.type === "extracting") setStatus({ state: "extracting" });
-      else if (ev.type === "error") setStatus({ state: "error", message: ev.message });
+      if (ev.type === "extracting") { setStatus({ state: "extracting" }); }
+      else if (ev.type === "error") { setStatus({ state: "error", message: ev.message }); }
       else if (ev.type === "updated") {
         setStatus({ state: "idle", at: ev.at, ms: ev.ms || undefined });
         load();
-      } else if (ev.type === "summaries") loadSoon();
-      else if (ev.type === "discussions") void loadDiscussions();
-      else if (ev.type === "builds") void loadBuilds();
+      } else if (ev.type === "summaries") { loadSoon(); }
+      else if (ev.type === "discussions") { void loadDiscussions(); }
+      else if (ev.type === "builds") { void loadBuilds(); }
     };
     es.onerror = () => setStatus({ state: "offline" });
     return () => es.close();
@@ -297,8 +297,8 @@ export function App() {
   );
 
 
-  if (error) return <div className="empty">Could not load /api/graph: {error}</div>;
-  if (!graph) return <div className="empty">Loading…</div>;
+  if (error) { return <div className="empty">Could not load /api/graph: {error}</div>; }
+  if (!graph) { return <div className="empty">Loading…</div>; }
 
   return (
     <div className={disc.window ? "app" : "app has-composer"}>
@@ -447,7 +447,7 @@ interface View {
  */
 function newEdgeLabel(e: AggregatedEdge): ReactNode {
   const text = [e.count > 1 && String(e.count), e.fresh > 0 && `+${e.fresh} new`].filter(Boolean).join(" · ");
-  if (e.newCalls.length === 0) return text || undefined;
+  if (e.newCalls.length === 0) { return text || undefined; }
   return (
     <>
       <title>{e.newCalls.map(newCallLine).join("\n")}</title>
@@ -529,7 +529,7 @@ function NewRequest({ start, close }: { start: (title: string, text: string) => 
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const submit = () => {
-    if (!title.trim()) return;
+    if (!title.trim()) { return; }
     setBusy(true);
     start(title.trim(), text)
       .then(() => {
@@ -567,12 +567,12 @@ const tokens = (n: number) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e3 
 
 /** Token use of every recorded purpose call, for the Purposes switch tooltip. */
 function usageLine(u: SummaryState["usage"] | undefined): string {
-  if (!u || u.calls === 0) return "No purpose calls recorded yet.";
+  if (!u || u.calls === 0) { return "No purpose calls recorded yet."; }
   const allInput = (c: { input_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number }) =>
     c.input_tokens + c.cache_read_input_tokens + c.cache_creation_input_tokens;
   const kinds = (["function", "file", "module"] as const).flatMap((k) => {
     const c = u.by_kind[k];
-    if (!c) return [];
+    if (!c) { return []; }
     return [`${k}: ${c.calls} calls, ${tokens(Math.round(allInput(c) / c.calls))} in / ${tokens(Math.round(c.output_tokens / c.calls))} out each`];
   });
   return [
@@ -611,12 +611,12 @@ function PurposeBadge({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled
       Purposes {on ? "on" : "off"}
     </Button>
   );
-  if (p.pending === 0) return (
+  if (p.pending === 0) { return (
     <>
       {toggle}
       {stale}
     </>
-  );
+  ); }
   const [text, title, cls] =
     p.worker === "paused"
       ? [`${p.pending} purposes queued · paused`, "Purpose generation is off for this repo.", "muted"]
@@ -699,7 +699,7 @@ function ContractCanvas({
   const driftByNode = useMemo(() => {
     const m = new Map<string, CardDrift>();
     const add = (d: Drift["staged"][number], kind: keyof CardDrift) => {
-      if (!m.has(d.node)) m.set(d.node, { staged: [], broken: [] });
+      if (!m.has(d.node)) { m.set(d.node, { staged: [], broken: [] }); }
       m.get(d.node)![kind].push(d);
     };
     graph.drift.staged.forEach((d) => add(d, "staged"));
@@ -715,7 +715,7 @@ function ContractCanvas({
   const calls = useMemo(() => callEdges(tree, newCallKeys), [tree, newCallKeys]);
   const modules = useMemo(() => {
     const m = new Map<string, ModuleContract>();
-    for (const path of tree.dirs.keys()) m.set(path, moduleContract(tree, fns, path));
+    for (const path of tree.dirs.keys()) { m.set(path, moduleContract(tree, fns, path)); }
     return m;
   }, [tree, fns]);
   const fileModels = useMemo(() => {
@@ -741,11 +741,11 @@ function ContractCanvas({
   const dirModels = useMemo(() => {
     const m = new Map<string, DirCardModel>();
     for (const dir of tree.dirs.values()) {
-      if (dir.path === ROOT) continue;
+      if (dir.path === ROOT) { continue; }
       const count = { staged: 0, broken: 0, files: 0 };
       for (const id of filesUnder(tree, dir.path)) {
         const d = driftByNode.get(id);
-        if (!d) continue;
+        if (!d) { continue; }
         count.staged += d.staged.length;
         count.broken += d.broken.length;
         count.files++;
@@ -791,10 +791,10 @@ function ContractCanvas({
         const dir = tree.dirs.get(path)!;
         const itemOf = (contractId: string): string | undefined => {
           let p = tree.fileDir.get(contractId)!;
-          if (p === path) return fileKey(contractId);
+          if (p === path) { return fileKey(contractId); }
           while (p !== ROOT) {
             const d = tree.dirs.get(p)!;
-            if (d.parent === path) return dirKey(p);
+            if (d.parent === path) { return dirKey(p); }
             p = d.parent!;
           }
           return undefined;
@@ -803,7 +803,7 @@ function ContractCanvas({
         for (const e of calls) {
           const from = itemOf(e.from);
           const to = itemOf(e.to);
-          if (from && to && from !== to) edges.set(`${from}->${to}`, { from, to });
+          if (from && to && from !== to) { edges.set(`${from}->${to}`, { from, to }); }
         }
         return {
           cards: [
@@ -824,10 +824,10 @@ function ContractCanvas({
   // positions. Cards whose height changed push the cards below them; a card that did
   // not exist before (new file or folder) triggers a full layout of the open folders.
   const view = useMemo((): View => {
-    if (rawView.tree === tree) return rawView;
+    if (rawView.tree === tree) { return rawView; }
     const expanded = new Set([...rawView.expanded].filter((p) => p === ROOT || tree.dirs.has(p)));
     const keys = visibleNodes(tree, expanded).map((n) => n.key);
-    if (!keys.every((k) => rawView.positions.has(k))) return fullLayout(expanded);
+    if (!keys.every((k) => rawView.positions.has(k))) { return fullLayout(expanded); }
     const positions = new Map(keys.map((k) => [k, rawView.positions.get(k)!]));
     const oldSize = (k: string): Size => ({ width: CARD_WIDTH, height: rawView.heights.get(k) ?? sizeOf(k).height });
     const oldFrames = framesOf(rawView.tree, rawView.expanded, rawView.positions, oldSize);
@@ -838,7 +838,7 @@ function ContractCanvas({
     return makeView(expanded, resizeInPlace(positions, (k) => oldSize(k).height, sizeOf, columnOf));
   }, [rawView, tree, fullLayout, makeView, sizeOf]);
   useLayoutEffect(() => {
-    if (view !== rawView) setView(view);
+    if (view !== rawView) { setView(view); }
   }, [view, rawView]);
   const [hovered, setHovered] = useState<string | null>(null);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -857,7 +857,7 @@ function ContractCanvas({
   const [sub, setSub] = useState<{ title: string; core: string[]; extra?: string[]; neighbors: boolean } | null>(null);
   const fileEdges = useMemo(() => aggregateEdges(tree, new Set(tree.dirs.keys()), calls), [tree, calls]);
   const subView = useMemo(() => {
-    if (!sub) return null;
+    if (!sub) { return null; }
     const core = sub.core.filter((k) => tree.contracts.has(k.slice(2)));
     const s = subgraph(fileEdges, core, sub.neighbors, (sub.extra ?? []).filter((k) => tree.contracts.has(k.slice(2))));
     const members = [...s.members].sort();
@@ -879,10 +879,10 @@ function ContractCanvas({
    * Subgraph on the selection bar opens the same subgraph again.
    */
   const leaveSub = () => {
-    if (!sub) return;
+    if (!sub) { return; }
     const keys = sub.core.filter((k) => tree.contracts.has(k.slice(2)));
     let v = view;
-    for (const key of keys) for (const p of ancestorsOf(tree, key)) if (!v.expanded.has(p)) v = expandStep(v, p).view;
+    for (const key of keys) { for (const p of ancestorsOf(tree, key)) { if (!v.expanded.has(p)) { v = expandStep(v, p).view; } } }
     setSub(null);
     setHovered(null);
     setView(v);
@@ -904,7 +904,7 @@ function ContractCanvas({
       const addedSet = new Set(added);
       const internal = aggregateEdges(tree, expanded, calls).filter((e) => addedSet.has(e.from) && addedSet.has(e.to));
       const positions = expandInPlace(v.positions, sizeOf, dirKey(path), added, internal, kept);
-      if (after.every((k) => positions.has(k))) return { view: makeView(expanded, positions), added };
+      if (after.every((k) => positions.has(k))) { return { view: makeView(expanded, positions), added }; }
     }
     // Fall back to a full layout if any visible card ended up without a position.
     return { view: fullLayout(expanded), added };
@@ -930,7 +930,7 @@ function ContractCanvas({
     }
     setHovered(null);
     setView(next);
-    if (focusKeys) setFocus(focusKeys);
+    if (focusKeys) { setFocus(focusKeys); }
   };
 
   /** Open every folder down to a contract's card, then select and frame it. */
@@ -943,7 +943,7 @@ function ContractCanvas({
     }
     setSub(null);
     let v = view;
-    for (const p of ancestorsOf(tree, key)) if (!v.expanded.has(p)) v = expandStep(v, p).view;
+    for (const p of ancestorsOf(tree, key)) { if (!v.expanded.has(p)) { v = expandStep(v, p).view; } }
     setHovered(null);
     setView(v);
     setSelected(new Set([key]));
@@ -953,23 +953,23 @@ function ContractCanvas({
   const colors = useMemo(() => requestColors(graph.intent), [graph.intent]);
   const focusInfo = useMemo(() => {
     const node = intentFocus ? graph.intent.find((n) => n.id === intentFocus) : undefined;
-    if (!node) return null;
+    if (!node) { return null; }
     const ds = diffsUnder(graph.intent, [...graph.drift.staged, ...graph.drift.broken], node.id);
     const nodes = new Set<string>();
     for (const d of ds) {
       const k = fileKey(d.node);
       nodes.add(k);
-      for (const p of ancestorsOf(tree, k)) nodes.add(dirKey(p));
+      for (const p of ancestorsOf(tree, k)) { nodes.add(dirKey(p)); }
     }
     return { id: node.id, title: node.title, kind: node.kind, diffs: new Set(ds.map((d) => d.id)), nodes, files: [...new Set(ds.map((d) => d.node))] };
   }, [intentFocus, graph, tree]);
 
   /** Open every folder down to the cards holding the focused diffs, then frame them. */
   const revealFocus = () => {
-    if (!focusInfo || focusInfo.files.length === 0) return;
+    if (!focusInfo || focusInfo.files.length === 0) { return; }
     const keys = focusInfo.files.map(fileKey);
     let v = view;
-    for (const key of keys) for (const p of ancestorsOf(tree, key)) if (!v.expanded.has(p)) v = expandStep(v, p).view;
+    for (const key of keys) { for (const p of ancestorsOf(tree, key)) { if (!v.expanded.has(p)) { v = expandStep(v, p).view; } } }
     setHovered(null);
     setView(v);
     setFocus(keys);
@@ -977,13 +977,13 @@ function ContractCanvas({
   // Reveal when the focus is set or changed, and when the tab is shown with a new focus.
   const revealed = useRef<string | null>(null);
   useEffect(() => {
-    if (!active || !focusInfo || revealed.current === focusInfo.id) return;
+    if (!active || !focusInfo || revealed.current === focusInfo.id) { return; }
     revealed.current = focusInfo.id;
     revealFocus();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, focusInfo?.id]);
   useEffect(() => {
-    if (!intentFocus) revealed.current = null;
+    if (!intentFocus) { revealed.current = null; }
   }, [intentFocus]);
 
   const links = useMemo(
@@ -992,7 +992,7 @@ function ContractCanvas({
   );
   const openedSub = useRef(0);
   useEffect(() => {
-    if (!active || !subTarget || openedSub.current === subTarget.n) return;
+    if (!active || !subTarget || openedSub.current === subTarget.n) { return; }
     openedSub.current = subTarget.n;
     openSubgraph(subTarget.title, subTarget.core.map(fileKey), subTarget.extra.map(fileKey));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1000,9 +1000,9 @@ function ContractCanvas({
 
   const revealedTarget = useRef(0);
   useEffect(() => {
-    if (!active || !target || revealedTarget.current === target.n) return;
+    if (!active || !target || revealedTarget.current === target.n) { return; }
     revealedTarget.current = target.n;
-    if (tree.contracts.has(target.id)) reveal(target.id);
+    if (tree.contracts.has(target.id)) { reveal(target.id); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, target?.n]);
 
@@ -1025,10 +1025,10 @@ function ContractCanvas({
     subgraphCore: subView?.core ?? null,
     selected,
     expand: (path) => {
-      if (!view.expanded.has(path)) changeExpanded(new Set(view.expanded).add(path), "expand", path);
+      if (!view.expanded.has(path)) { changeExpanded(new Set(view.expanded).add(path), "expand", path); }
     },
     collapse: (path) => {
-      if (path !== ROOT) changeExpanded(collapseSet(tree, view.expanded, path), "collapse", path);
+      if (path !== ROOT) { changeExpanded(collapseSet(tree, view.expanded, path), "collapse", path); }
     },
     neighbors: (key) => setSelected((prev) => new Set([...prev, ...oneHop(shownEdges, key).nodes])),
     raw: (id, source) => setDrawer({ kind: "file", id, source }),
@@ -1073,7 +1073,7 @@ function ContractCanvas({
     });
     const cardNodes = visible.flatMap((n): (FileNode | DirNode)[] => {
       const position = view.positions.get(n.key);
-      if (!position) return [];
+      if (!position) { return []; }
       if (n.kind === "file") {
         return [{ id: n.key, type: "file", position, zIndex: CARD_Z, data: fileModels.get(n.id)! }];
       }
@@ -1103,9 +1103,9 @@ function ContractCanvas({
   const selectedEdges = useMemo(() => {
     const onScreen = (k: string) => (subView ? subView.members.has(k) : visible.some((n) => n.key === k));
     const keys = [...selected].filter(onScreen);
-    if (keys.length === 0) return null;
+    if (keys.length === 0) { return null; }
     const lit = new Set<string>();
-    for (const k of keys) for (const e of oneHop(shownEdges, k).edges) lit.add(e);
+    for (const k of keys) { for (const e of oneHop(shownEdges, k).edges) { lit.add(e); } }
     return lit;
   }, [selected, shownEdges, visible, subView]);
 
@@ -1137,17 +1137,17 @@ function ContractCanvas({
 
   // Frame focused nodes using layout positions (React Flow may not have measured them yet).
   useEffect(() => {
-    if (!focus) return;
+    if (!focus) { return; }
     const positions = subView?.positions ?? view.positions;
     const keys = focus === "all" ? [...positions.keys()] : focus;
     const boxes = keys.flatMap((key) => {
       const p = positions.get(key);
-      if (!p) return [];
+      if (!p) { return []; }
       const s = sizeOf(key);
       return [{ x0: p.x, y0: p.y, x1: p.x + s.width, y1: p.y + s.height }];
     });
     setFocus(null);
-    if (boxes.length === 0) return;
+    if (boxes.length === 0) { return; }
     const x = Math.min(...boxes.map((b) => b.x0));
     const y = Math.min(...boxes.map((b) => b.y0));
     const rect = {
@@ -1161,11 +1161,11 @@ function ContractCanvas({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      if (drawer) setDrawer(null);
-      else if (selected.size > 0) setSelected(new Set());
-      else if (sub) leaveSub();
-      else if (intentFocus) setIntentFocus(null);
+      if (e.key !== "Escape") { return; }
+      if (drawer) { setDrawer(null); }
+      else if (selected.size > 0) { setSelected(new Set()); }
+      else if (sub) { leaveSub(); }
+      else if (intentFocus) { setIntentFocus(null); }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -1202,11 +1202,11 @@ function ContractCanvas({
           onNodeMouseEnter={(_, n) => n.type !== "frame" && setHovered(n.id)}
           onNodeMouseLeave={(_, n) => n.type !== "frame" && setHovered(null)}
           onNodeClick={(e, n) => {
-            if (n.type === "frame") return;
+            if (n.type === "frame") { return; }
             // A plain click on the card that is already the only selection opens its drawer:
             // the module contract for a folder, the contract file and source for a file.
             if (!e.shiftKey && !e.metaKey && selected.size === 1 && selected.has(n.id)) {
-              if (n.type === "dir") setDrawer({ kind: "module", path: (n as DirNode).data.path });
+              if (n.type === "dir") { setDrawer({ kind: "module", path: (n as DirNode).data.path }); }
               else if (n.type === "file") {
                 const { contract } = (n as FileNode).data;
                 setDrawer({ kind: "file", id: contract.id, source: contract.source });
@@ -1216,15 +1216,15 @@ function ContractCanvas({
             setSelected((prev) => {
               if (e.shiftKey || e.metaKey) {
                 const next = new Set(prev);
-                if (next.has(n.id)) next.delete(n.id);
-                else next.add(n.id);
+                if (next.has(n.id)) { next.delete(n.id); }
+                else { next.add(n.id); }
                 return next;
               }
               return new Set([n.id]);
             });
           }}
           onNodeDoubleClick={(_, n) => {
-            if (n.type === "dir") ctx.expand((n as DirNode).data.path);
+            if (n.type === "dir") { ctx.expand((n as DirNode).data.path); }
           }}
           onPaneClick={() => setSelected(new Set())}
         >

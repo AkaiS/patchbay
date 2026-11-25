@@ -60,7 +60,7 @@ describe("Outside edits (SPEC §3.2.1)", () => {
     fs.appendFileSync(store, "\n// changed\n");
     fs.writeFileSync(path.join(root, "notes.md"), "new\n");
     fs.appendFileSync(path.join(root, "src/pure.ts"), "\n// not recorded\n");
-    for (const f of ["src/store.ts", "notes.md", "src/util.ts"]) recordEdit(root, f);
+    for (const f of ["src/store.ts", "notes.md", "src/util.ts"]) { recordEdit(root, f); }
     expect(outsideEdited(root, id)).toEqual(["notes.md", "src/store.ts"]);
     fs.writeFileSync(store, before);
     expect(outsideEdited(root, id)).toEqual(["notes.md"]);

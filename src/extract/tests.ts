@@ -7,7 +7,7 @@ const CASE = new Set(["it", "test"]);
 function testFunctionName(expr: ts.Expression): string | undefined {
   let e = expr;
   while (true) {
-    if (ts.isIdentifier(e)) return e.text;
+    if (ts.isIdentifier(e)) { return e.text; }
     if (ts.isPropertyAccessExpression(e) || ts.isCallExpression(e) || ts.isTaggedTemplateExpression(e)) {
       e = ts.isTaggedTemplateExpression(e) ? e.tag : e.expression;
       continue;
@@ -17,9 +17,9 @@ function testFunctionName(expr: ts.Expression): string | undefined {
 }
 
 function titleOf(arg: ts.Expression | undefined, sf: ts.SourceFile): string | undefined {
-  if (!arg) return undefined;
-  if (ts.isStringLiteralLike(arg)) return arg.text;
-  if (ts.isTemplateExpression(arg)) return arg.getText(sf).slice(1, -1);
+  if (!arg) { return undefined; }
+  if (ts.isStringLiteralLike(arg)) { return arg.text; }
+  if (ts.isTemplateExpression(arg)) { return arg.getText(sf).slice(1, -1); }
   return undefined;
 }
 

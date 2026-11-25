@@ -59,7 +59,7 @@ function init(dir: string) {
 
   const counts = new Map<string, number>();
   for (const f of extraction.files) {
-    for (const e of f.derived.side_effects) counts.set(e, (counts.get(e) ?? 0) + 1);
+    for (const e of f.derived.side_effects) { counts.set(e, (counts.get(e) ?? 0) + 1); }
   }
   const pure = extraction.files.filter((f) => f.derived.side_effects.length === 0).length;
   const untested = extraction.files.filter((f) => f.derived.tests.length === 0).length;
@@ -69,7 +69,7 @@ function init(dir: string) {
   console.log(`  import edges:   ${extraction.edges.length}`);
   console.log(`  tests:          ${extraction.testCount} in ${extraction.testFiles.length} files; ${untested} nodes have no linked tests`);
   console.log(`  side effects (files with each, transitive):`);
-  for (const e of EFFECTS) if (counts.get(e)) console.log(`    ${e.padEnd(14)} ${counts.get(e)}`);
+  for (const e of EFFECTS) { if (counts.get(e)) { console.log(`    ${e.padEnd(14)} ${counts.get(e)}`); } }
   console.log(`    ${"none".padEnd(14)} ${pure}`);
   if (summary.stale.length > 0) {
     console.log(`  stale contracts (source deleted, left in place): ${summary.stale.join(", ")}`);
@@ -84,9 +84,9 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
   }
   if (startTelemetry(PACKAGE_VERSION)) {
     console.log("Tracing agent turns to Logfire (SPEC §7.6)");
-    for (const sig of ["SIGINT", "SIGTERM"] as const) process.once(sig, () => void flushTelemetry().finally(() => process.exit(0)));
+    for (const sig of ["SIGINT", "SIGTERM"] as const) { process.once(sig, () => void flushTelemetry().finally(() => process.exit(0))); }
   }
-  if (!fs.existsSync(path.join(dir, TOPOLOGY_DIR, "graph.json"))) init(dir);
+  if (!fs.existsSync(path.join(dir, TOPOLOGY_DIR, "graph.json"))) { init(dir); }
   else {
     // Code may have changed while nothing was watching.
     const { ms, changed } = refresh(dir);
@@ -106,13 +106,13 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
             // Stopping with targets left means every call in a batch failed.
             status.worker =
               state === "idle" && count > 0 ? (status.error && isLoginError(status.error) ? "no-login" : "error") : state;
-            if (state === "running") delete status.error;
+            if (state === "running") { delete status.error; }
             announce(count, status.worker);
-            if (state === "idle" && count === 0 && lastLogged !== 0) console.log("  purposes up to date");
-            else if (state === "paused" && lastLogged !== -2) console.log(`  purposes paused · ${count} queued`);
+            if (state === "idle" && count === 0 && lastLogged !== 0) { console.log("  purposes up to date"); }
+            else if (state === "paused" && lastLogged !== -2) { console.log(`  purposes paused · ${count} queued`); }
             else if (status.worker === "no-login") {
               console.error(`  ${count} purposes queued; Claude Code is not logged in. Run \`claude\`, then /login, then restart patchbay.`);
-            } else if (status.worker === "error") console.error(`  purposes stopped with ${count} left: ${status.error}`);
+            } else if (status.worker === "error") { console.error(`  purposes stopped with ${count} left: ${status.error}`); }
             lastLogged = state === "paused" ? -2 : count;
           },
           onError: (message) => {
@@ -123,7 +123,7 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
   const failed = (err: unknown) => console.error(`  summary worker failed: ${err}`);
   const kick = () => void worker?.kick().catch(failed);
   // Off is saved per repo in the user's settings file, so it holds across restarts.
-  if (worker && !summariesEnabled(dir)) void worker.setEnabled(false);
+  if (worker && !summariesEnabled(dir)) { void worker.setEnabled(false); }
 
   const builds = new Builds(dir, { onChange: () => events.send({ type: "builds" }) });
   const server = createServer({
@@ -137,7 +137,7 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
     workerStatus: () => ({ ...status }),
     onSummaryChange: kick,
     setSummariesEnabled: (enabled) => {
-      if (!worker) return false;
+      if (!worker) { return false; }
       setSummariesEnabled(dir, enabled);
       // Calls already sent still finish and are stored; the badge shows the new state now.
       status.worker = enabled ? "idle" : "paused";
@@ -273,8 +273,8 @@ async function requestDone(dir: string, id: string): Promise<number> {
     return 1;
   }
   if (done.state === "failed") {
-    for (const c of done.checks) console.error(`${c.ok ? "✓" : "✗"} ${c.name}${c.ok ? "" : `\n${c.output}`}`);
-    if (done.checks.some((c) => c.name === "drift" && !c.ok)) console.error("The drift is staged in the app: the user accepts or reverts it, then run request done again.");
+    for (const c of done.checks) { console.error(`${c.ok ? "✓" : "✗"} ${c.name}${c.ok ? "" : `\n${c.output}`}`); }
+    if (done.checks.some((c) => c.name === "drift" && !c.ok)) { console.error("The drift is staged in the app: the user accepts or reverts it, then run request done again."); }
     console.error(`checks failed: ${id} stays active`);
     return 1;
   }
@@ -313,13 +313,13 @@ async function test(root: string, extra: string[]): Promise<number> {
 const args = process.argv.slice(2);
 const flag = (name: string) => {
   const i = args.indexOf(name);
-  if (i === -1) return undefined;
+  if (i === -1) { return undefined; }
   args.splice(i, 1);
   return true;
 };
 const option = (name: string) => {
   const i = args.indexOf(name);
-  if (i === -1) return undefined;
+  if (i === -1) { return undefined; }
   const [, value] = args.splice(i, 2);
   return value;
 };

@@ -21,8 +21,8 @@ export const telemetryEnabled = () => enabled;
  * `LOGFIRE_TOKEN` or a credential file. Tests pass `local` span processors instead: nothing is sent.
  */
 export function startTelemetry(version: string, local?: SpanProcessor[]): boolean {
-  if (enabled) return true;
-  if (!process.env.LOGFIRE_TOKEN && !hasCredentialFile() && !local) return false;
+  if (enabled) { return true; }
+  if (!process.env.LOGFIRE_TOKEN && !hasCredentialFile() && !local) { return false; }
   logfire.configure({
     ...(local ? { additionalSpanProcessors: local, sendToLogfire: false, console: false } : {}),
     serviceName: process.env.LOGFIRE_SERVICE_NAME ?? "patchbay",
@@ -55,7 +55,7 @@ const writeToken = () => {
 
 /** Send what is queued, e.g. before the process exits. */
 export async function flushTelemetry(): Promise<void> {
-  if (enabled) await logfire.forceFlush().catch(() => {});
+  if (enabled) { await logfire.forceFlush().catch(() => {}); }
 }
 
 /** Text cut to `max` characters, for span attributes. */
@@ -99,7 +99,7 @@ export function claudeCodeEnv(turn: Span, info: TurnInfo): Record<string, string
     OTEL_TRACES_EXPORT_INTERVAL: "2000",
     OTEL_METRICS_INCLUDE_ENTRYPOINT: "1",
   };
-  for (const k of Object.keys(env)) if (process.env[k] !== undefined) env[k] = process.env[k]!;
+  for (const k of Object.keys(env)) { if (process.env[k] !== undefined) { env[k] = process.env[k]!; } }
   env.OTEL_RESOURCE_ATTRIBUTES = [process.env.OTEL_RESOURCE_ATTRIBUTES, `patchbay.kind=${info.kind}`, `patchbay.id=${info.id}`].filter(Boolean).join(",");
   env.TRACEPARENT = `00-${traceId}-${spanId}-01`;
   return env;
@@ -173,9 +173,9 @@ export async function* traceTurn(info: TurnInfo, start: (env: Record<string, str
         waiting = new Date();
       } else if (m.type === "user" && Array.isArray(m.message.content)) {
         for (const block of m.message.content) {
-          if (typeof block !== "object" || block.type !== "tool_result") continue;
+          if (typeof block !== "object" || block.type !== "tool_result") { continue; }
           const span = tools.get(block.tool_use_id);
-          if (!span) continue;
+          if (!span) { continue; }
           const out = typeof block.content === "string" ? block.content : JSON.stringify(block.content ?? "");
           span.setAttributes({ output_chars: out.length, is_error: block.is_error === true, ...(block.is_error ? { error: cut(out, 500) } : {}) });
           span.end();
@@ -217,6 +217,6 @@ export async function* traceTurn(info: TurnInfo, start: (env: Record<string, str
  * while it runs. Without telemetry, just `fn`, with no span.
  */
 export function traceSpan<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: (span?: Span) => Promise<R>): Promise<R> {
-  if (!enabled) return fn();
+  if (!enabled) { return fn(); }
   return logfire.span(msg, { attributes: attrs, callback: fn });
 }

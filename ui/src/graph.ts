@@ -16,10 +16,10 @@ export function visibleNodes(tree: Tree, expanded: Set<string>): VisibleNode[] {
   const out: VisibleNode[] = [];
   const walk = (path: string) => {
     const dir = tree.dirs.get(path)!;
-    for (const id of dir.files) out.push({ kind: "file", key: fileKey(id), id });
+    for (const id of dir.files) { out.push({ kind: "file", key: fileKey(id), id }); }
     for (const child of dir.childDirs) {
-      if (expanded.has(child)) walk(child);
-      else out.push({ kind: "dir", key: dirKey(child), path: child });
+      if (expanded.has(child)) { walk(child); }
+      else { out.push({ kind: "dir", key: dirKey(child), path: child }); }
     }
   };
   walk(ROOT);
@@ -32,7 +32,7 @@ export function representative(tree: Tree, expanded: Set<string>, id: string): s
   for (let p: string | null = tree.fileDir.get(id)!; p !== null && p !== ROOT; p = tree.dirs.get(p)!.parent) {
     chain.unshift(p);
   }
-  for (const p of chain) if (!expanded.has(p)) return dirKey(p);
+  for (const p of chain) { if (!expanded.has(p)) { return dirKey(p); } }
   return fileKey(id);
 }
 
@@ -52,7 +52,7 @@ export function defaultExpanded(tree: Tree, budget = 30): Set<string> {
       .sort((a, b) => a.depth - b.depth || a.path.localeCompare(b.path));
     for (const dir of candidates) {
       // Opening a folder with a single item adds a frame around one card and shows nothing new.
-      if (dir.files.length + dir.childDirs.length <= 1) continue;
+      if (dir.files.length + dir.childDirs.length <= 1) { continue; }
       const next = count - 1 + dir.files.length + dir.childDirs.length;
       if (next <= budget) {
         expanded.add(dir.path);
@@ -89,7 +89,7 @@ export function aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEd
   for (const e of edges) {
     const from = representative(tree, expanded, e.from);
     const to = representative(tree, expanded, e.to);
-    if (from === to) continue;
+    if (from === to) { continue; }
     const key = `${from}->${to}`;
     const agg = out.get(key);
     if (agg) {
@@ -136,8 +136,8 @@ export function subgraph(
   const members = new Set([...core, ...extra]);
   if (neighbors) {
     for (const e of edges) {
-      if (coreSet.has(e.from)) members.add(e.to);
-      if (coreSet.has(e.to)) members.add(e.from);
+      if (coreSet.has(e.from)) { members.add(e.to); }
+      if (coreSet.has(e.to)) { members.add(e.from); }
     }
   }
   return { members, edges: edges.filter((e) => members.has(e.from) && members.has(e.to)) };

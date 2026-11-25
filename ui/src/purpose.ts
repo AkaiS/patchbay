@@ -46,7 +46,7 @@ export function purposeIndex(tree: Tree, state: SummaryState): PurposeIndex {
     },
     file: (source) => make(`file:${source}`, bySource.get(source)?.summaries?.[FILE_KEY]),
     module(path) {
-      if (modules.has(path)) return make(`mod:${path}`, state.modules[path]);
+      if (modules.has(path)) { return make(`mod:${path}`, state.modules[path]); }
       const [only] = filesUnder(tree, path);
       return this.file(tree.contracts.get(only)!.source);
     },

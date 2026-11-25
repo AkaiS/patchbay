@@ -17,23 +17,23 @@ function importedSymbols(sf: ts.SourceFile, project: Project): { file: string; n
   const { checker } = project;
   const out = new Map<string, { file: string; name: string }>();
   const add = (file: string, name: string) => {
-    if (project.sources.has(file)) out.set(`${file}#${name}`, { file, name });
+    if (project.sources.has(file)) { out.set(`${file}#${name}`, { file, name }); }
   };
   const resolve = (id: ts.Identifier): void => {
     const sym = checker.getSymbolAtLocation(id);
-    if (!sym || !(sym.flags & ts.SymbolFlags.Alias)) return;
+    if (!sym || !(sym.flags & ts.SymbolFlags.Alias)) { return; }
     const target = checker.getAliasedSymbol(sym);
     for (const decl of target.declarations ?? []) {
-      if (ts.isSourceFile(decl)) add(decl.fileName, "*");
-      else add(decl.getSourceFile().fileName, target.name);
+      if (ts.isSourceFile(decl)) { add(decl.fileName, "*"); }
+      else { add(decl.getSourceFile().fileName, target.name); }
     }
   };
   for (const stmt of sf.statements) {
     if (ts.isImportDeclaration(stmt) && stmt.importClause) {
-      if (stmt.importClause.name) resolve(stmt.importClause.name);
+      if (stmt.importClause.name) { resolve(stmt.importClause.name); }
       const bindings = stmt.importClause.namedBindings;
-      if (bindings && ts.isNamedImports(bindings)) bindings.elements.forEach((e) => resolve(e.name));
-      if (bindings && ts.isNamespaceImport(bindings)) resolve(bindings.name);
+      if (bindings && ts.isNamedImports(bindings)) { bindings.elements.forEach((e) => resolve(e.name)); }
+      if (bindings && ts.isNamespaceImport(bindings)) { resolve(bindings.name); }
     } else if (ts.isExportDeclaration(stmt) && stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
       stmt.exportClause.elements.forEach((e) => ts.isIdentifier(e.name) && resolve(e.name));
     }
@@ -63,12 +63,12 @@ function runtimeImports(sf: ts.SourceFile, project: Project): RuntimeImports {
   /** Records the value an import binding resolves to; returns false when it is a type. */
   const value = (id: ts.Identifier): boolean => {
     const sym = checker.getSymbolAtLocation(id);
-    if (!sym) return false;
+    if (!sym) { return false; }
     const target = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
-    if (!(target.flags & ts.SymbolFlags.Value)) return false;
+    if (!(target.flags & ts.SymbolFlags.Value)) { return false; }
     const decl = target.declarations?.[0];
-    if (decl && ts.isSourceFile(decl)) out.namespaces.add(decl.fileName);
-    else out.symbols.add(target);
+    if (decl && ts.isSourceFile(decl)) { out.namespaces.add(decl.fileName); }
+    else { out.symbols.add(target); }
     return true;
   };
   const visit = (node: ts.Node) => {
@@ -77,17 +77,17 @@ function runtimeImports(sf: ts.SourceFile, project: Project): RuntimeImports {
       const clause = node.importClause;
       let runtime = !clause;
       if (clause && !clause.isTypeOnly) {
-        if (clause.name && value(clause.name)) runtime = true;
+        if (clause.name && value(clause.name)) { runtime = true; }
         const bindings = clause.namedBindings;
-        if (bindings && ts.isNamespaceImport(bindings) && value(bindings.name)) runtime = true;
+        if (bindings && ts.isNamespaceImport(bindings) && value(bindings.name)) { runtime = true; }
         if (bindings && ts.isNamedImports(bindings)) {
-          for (const e of bindings.elements) if (!e.isTypeOnly && value(e.name)) runtime = true;
+          for (const e of bindings.elements) { if (!e.isTypeOnly && value(e.name)) { runtime = true; } }
         }
       }
-      if (file && runtime) out.files.add(file);
+      if (file && runtime) { out.files.add(file); }
     } else if (ts.isExportDeclaration(node) && node.moduleSpecifier && !node.isTypeOnly) {
       const file = fileOf(node.moduleSpecifier);
-      if (file) out.files.add(file);
+      if (file) { out.files.add(file); }
     } else if (
       ts.isCallExpression(node) &&
       node.arguments.length === 1 &&
@@ -95,7 +95,7 @@ function runtimeImports(sf: ts.SourceFile, project: Project): RuntimeImports {
         (ts.isIdentifier(node.expression) && node.expression.text === "require"))
     ) {
       const file = fileOf(node.arguments[0]);
-      if (file) out.files.add(file);
+      if (file) { out.files.add(file); }
     }
     ts.forEachChild(node, visit);
   };
@@ -115,7 +115,7 @@ export function extract(rootDir: string): Extraction {
   const edges: ImportEdge[] = [];
 
   for (const sf of program.getSourceFiles()) {
-    if (!project.sources.has(sf.fileName)) continue;
+    if (!project.sources.has(sf.fileName)) { continue; }
     const imports = extractImports(sf, project);
     const { exports, stateTypes } = extractExports(sf, project, effects);
     const source = project.rel(sf.fileName);
@@ -149,14 +149,14 @@ export function extract(rootDir: string): Extraction {
   // barrel also credits the file the function is defined in. Type-only imports credit nothing.
   const tests = new Map<string, Set<string>>();
   const credit = (abs: string, ids: Iterable<string>) => {
-    if (!byPath.has(abs)) return;
+    if (!byPath.has(abs)) { return; }
     let set = tests.get(abs);
-    if (!set) tests.set(abs, (set = new Set()));
-    for (const id of ids) set.add(id);
+    if (!set) { tests.set(abs, (set = new Set())); }
+    for (const id of ids) { set.add(id); }
   };
   const add = <K>(map: Map<K, Set<string>>, key: K, ids: string[]) => {
     let set = map.get(key);
-    if (!set) map.set(key, (set = new Set()));
+    if (!set) { map.set(key, (set = new Set())); }
     ids.forEach((id) => set.add(id));
   };
   const bySymbol = new Map<ts.Symbol, Set<string>>();
@@ -164,16 +164,16 @@ export function extract(rootDir: string): Extraction {
   const testIds: string[] = [];
   const testFiles: string[] = [];
   for (const sf of program.getSourceFiles()) {
-    if (!project.tests.has(sf.fileName)) continue;
+    if (!project.tests.has(sf.fileName)) { continue; }
     const rel = project.rel(sf.fileName);
     const ids = extractTestIds(sf, rel);
-    if (ids.length === 0) continue;
+    if (ids.length === 0) { continue; }
     testFiles.push(rel);
     testIds.push(...ids);
     const runtime = runtimeImports(sf, project);
-    for (const abs of runtime.files) credit(abs, ids);
+    for (const abs of runtime.files) { credit(abs, ids); }
     for (const sym of runtime.symbols) {
-      for (const decl of sym.declarations ?? []) credit(decl.getSourceFile().fileName, ids);
+      for (const decl of sym.declarations ?? []) { credit(decl.getSourceFile().fileName, ids); }
       add(bySymbol, sym, ids);
     }
     for (const abs of runtime.namespaces) {
@@ -187,19 +187,19 @@ export function extract(rootDir: string): Extraction {
   for (const abs of byPath.keys()) {
     const sf = program.getSourceFile(abs);
     const moduleSymbol = sf && checker.getSymbolAtLocation(sf);
-    if (!moduleSymbol) continue;
+    if (!moduleSymbol) { continue; }
     for (const sym of checker.getExportsOfModule(moduleSymbol)) {
-      if (!(sym.flags & ts.SymbolFlags.Alias)) continue;
+      if (!(sym.flags & ts.SymbolFlags.Alias)) { continue; }
       const target = checker.getAliasedSymbol(sym);
-      if (!(target.flags & ts.SymbolFlags.Value)) continue;
+      if (!(target.flags & ts.SymbolFlags.Value)) { continue; }
       const declFile = target.declarations?.[0]?.getSourceFile().fileName;
-      if (!declFile || declFile === abs) continue;
+      if (!declFile || declFile === abs) { continue; }
       credit(abs, bySymbol.get(target) ?? []);
       credit(abs, byNamespace.get(declFile) ?? []);
     }
   }
 
-  for (const [abs, file] of byPath) file.derived.tests = [...(tests.get(abs) ?? [])].sort();
+  for (const [abs, file] of byPath) { file.derived.tests = [...(tests.get(abs) ?? [])].sort(); }
 
   files.sort((a, b) => a.source.localeCompare(b.source));
   edges.sort((a, b) => a.from.localeCompare(b.from) || a.to.localeCompare(b.to));

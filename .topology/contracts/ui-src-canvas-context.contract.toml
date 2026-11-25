@@ -12,13 +12,13 @@ invariants = []
 
 [effects_declared]
 [summaries."(file)"]
-text = "Provides CanvasContext and the useCanvas hook, giving cards the hover spotlight, selection and canvas actions (expand, collapse, open contracts, accept or revert staged diffs, showStaged) without putting them in node data; useCanvas throws outside a provider."
-basis = "sha256:1086413c16a07d1e"
+text = "Provides CanvasContext and the useCanvas hook, giving cards hover spotlight, selection, intent focus, test results and canvas actions (expand, collapse, open contracts, accept or revert staged diffs, focusIntent, showIntent) without putting them in node data; useCanvas throws outside a provider."
+basis = "sha256:69fe4b85cda8778d"
 status = "unreviewed"
 
 [summaries.useCanvas]
-text = "Returns the CanvasCtx from CanvasContext: spotlight and selection state plus canvas actions (expand, collapse, open, accept, revert, showStaged). Throws if called outside a CanvasContext provider."
-basis = "sha256:cd0c661a9d29fdec"
+text = "Returns the CanvasCtx from CanvasContext: spotlight, selection and intent-focus state plus canvas actions (expand, collapse, neighbors, open, accept, revert, showStaged, focusIntent, requestOf). Throws if called outside a CanvasContext provider."
+basis = "sha256:c3338388880c7717"
 status = "unreviewed"
 
 [derived]
@@ -28,7 +28,7 @@ external_imports = [ "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:22f94b7258684e8e62b02619b7cd16312d0509df6fdc290ee66b8f058137b685"
+source_hash = "sha256:b9125c7a3cf0b6c39e25e3b82b91fa5cfd71c578e91d6d0fb2cc42b4fb4874aa"
 
 [[derived.functions]]
 name = "useCanvas"
@@ -42,7 +42,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#DirTestsFoot", "ui/src/cards.tsx#LinkBadges", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#TestsFoot", "ui/src/cards.tsx#useCardClass" ]
-source_hash = "sha256:cc016aea18f9f075"
+source_hash = "sha256:67e90aa674476dbf"
 
 [[derived.functions.return_fields]]
 name = "spot"

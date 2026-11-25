@@ -125,7 +125,7 @@ describe("read_node of an Intent Node", () => {
       expect.objectContaining({ state: "staged", node: c.id, field: "effects_declared", op: "add", value: "net_out", unit: "save", source: "agent", request: req, rationale: "save posts" }),
     ]);
     const parent = readIntent(root).nodes.find((n) => n.id === req)!.parent;
-    if (parent) expect((await read(parent)).diffs).toHaveLength(1);
+    if (parent) { expect((await read(parent)).diffs).toHaveLength(1); }
   });
 });
 

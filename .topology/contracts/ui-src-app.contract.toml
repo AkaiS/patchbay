@@ -15,27 +15,27 @@ App = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "Exports `App`, the root Patchbay page: loads `/api/graph`, discussions and builds, reloads on `/api/events`, and renders the Intent/Contract/Data tabs and Discussions panel, POSTing diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:56f6ee109ddc800a"
+basis = "sha256:dd7e80495baa9b46"
 status = "unreviewed"
 
 [summaries.App]
 text = "Root Patchbay page: loads /api/graph, discussions and builds, refreshes on /api/events, and renders the Intent/Contract/Data tabs with the Discussions panel. It POSTs diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:ffb87e86d84296cc"
+basis = "sha256:a486a181fdd0b4ec"
 status = "unreviewed"
 
 [summaries.ContractCanvas]
-text = "Renders the React Flow canvas of folder and file cards with call-edge arrows from `graph`, with expand/collapse, selection, subgraphs, intent focus and drawers. Reveals `target`, opens `subTarget`, calls `act`, `discuss`, `link`, `commit` and `summarize`. The Drawer makes network requests."
-basis = "sha256:6ba254afc7c55097"
+text = "Renders the React Flow canvas of folder and file cards with call-edge arrows from `graph`, supporting expand/collapse, selection, subgraphs, intent focus and drawers. Reveals `target` and opens `subTarget` when `active`; its Drawer makes network requests."
+basis = "sha256:a937958efc4bb53a"
 status = "unreviewed"
 
 [summaries.NewRequest]
 text = "Form for starting a new request: takes a required title and optional text, calls `start` with the trimmed title and text, then clears the fields and calls `close` on success. Escape also calls `close`."
-basis = "sha256:c4e878c6299b0749"
+basis = "sha256:0ccf5ff86028f2c3"
 status = "unreviewed"
 
 [summaries.PurposeBadge]
 text = "Renders a Purposes on/off switch that calls `setEnabled` (hidden when worker is off), a pending-purpose count labelled by `SummaryState` worker state (paused, running, no-login, off, error), and a warning counting stale user-written purposes."
-basis = "sha256:8b39b97c92e98e8b"
+basis = "sha256:5958813a12cd6f12"
 status = "unreviewed"
 
 [summaries.RequestChip]
@@ -55,7 +55,7 @@ status = "unreviewed"
 
 [summaries.collapseSet]
 text = "Returns a copy of `expanded` with `path` and all its descendant directories in `tree` removed, collapsing that subtree; the input set is not mutated, and collapsing `ROOT` returns an unchanged copy."
-basis = "sha256:7e77b211ee9b996d"
+basis = "sha256:505703af3b1cd7f2"
 status = "unreviewed"
 
 [summaries.framesOf]
@@ -65,7 +65,7 @@ status = "unreviewed"
 
 [summaries.newEdgeLabel]
 text = "Builds the label for an `AggregatedEdge`: the call count when above 1 and \"+N new\" when `fresh` is positive, joined by \" · \". When `newCalls` exist, adds a `<title>` tooltip listing each via `newCallLine`; returns undefined if there's nothing to show."
-basis = "sha256:9683537573e637d5"
+basis = "sha256:c2afeac8f86ae324"
 status = "unreviewed"
 
 [summaries.tokens]
@@ -75,7 +75,7 @@ status = "unreviewed"
 
 [summaries.usageLine]
 text = "Formats purpose-call usage totals `u` into a multi-line string: calls since date, input/cache/output tokens, API-price cost estimate, and per-kind average tokens per call. Returns \"No purpose calls recorded yet.\" when `u` is missing or has zero calls."
-basis = "sha256:b2efd6924bd1d42c"
+basis = "sha256:a9e4d174a4d2e3aa"
 status = "unreviewed"
 
 [derived]
@@ -85,7 +85,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:f4048fd4bc171b5048be3a84a40a9d49a897d5aefb23126015a7b85c886e16d8"
+source_hash = "sha256:97310fa871c42e37cc56405ec24dc6216cc64bd6911d9697afb704b4c6cf3125"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -136,7 +136,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:4464c8b9b21de662"
+source_hash = "sha256:d230213ad931eb10"
 
 [[derived.functions.params]]
 name = "tree"
@@ -179,7 +179,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:6308be311a201a08"
+source_hash = "sha256:98dc2bbe202ddee5"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
@@ -215,7 +215,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#newCallLine" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:4b9b10a2d46b02b3"
+source_hash = "sha256:be6ecbf5200305bd"
 
 [[derived.functions.params]]
 name = "e"
@@ -407,7 +407,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#RequestChip" ]
-source_hash = "sha256:c1dd16db3b3ddf24"
+source_hash = "sha256:85eefdf9d95ea476"
 
 [[derived.functions.params]]
 name = "{ start, close }"
@@ -468,7 +468,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/App.tsx#tokens" ]
 called_by = [ "ui/src/App.tsx#PurposeBadge" ]
-source_hash = "sha256:bd4a4f9f2a2c74ee"
+source_hash = "sha256:260b566a1f892196"
 
 [[derived.functions.params]]
 name = "u"
@@ -531,7 +531,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/App.tsx#usageLine" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:3f5c4947cffb3183"
+source_hash = "sha256:db1d8b806e769841"
 
 [[derived.functions.params]]
 name = "{ s, setEnabled }"
@@ -573,7 +573,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "ui/src/App.tsx#ancestorsOf", "ui/src/App.tsx#collapseSet", "ui/src/App.tsx#framesOf", "ui/src/App.tsx#newEdgeLabel", "ui/src/Drawer.tsx#Drawer", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#DirTestsFoot", "ui/src/cards.tsx#LinkBadges", "ui/src/cards.tsx#PurposeLine", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#TestsFoot", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/cards.tsx#stop", "ui/src/cards.tsx#useCardClass", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#subgraph", "ui/src/graph.ts#visibleNodes", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#requestColors", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutLR", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace", "ui/src/purpose.ts#purposeIndex" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:7f0727cccef4a164"
+source_hash = "sha256:8b622fba38c708d9"
 
 [[derived.functions.params]]
 name = "{\n  graph,\n  act,\n  actIntent,\n  summarize,\n  intentFocus,\n  setIntentFocus,\n  active,\n  showIntent,\n  target,\n  subTarget,\n  discuss,\n  link,\n  commit,\n  builds,\n  buildActions,\n}"

@@ -76,7 +76,7 @@ export function IntentDiffs(props: IntentDiffsProps) {
           ...(r.acceptedDiffs ?? []).map((d, i) => ({ key: `a${i}`, node: d.node, d })),
         ];
         const byFile = new Map<string, Line[]>();
-        for (const l of lines) byFile.set(l.node, [...(byFile.get(l.node) ?? []), l]);
+        for (const l of lines) { byFile.set(l.node, [...(byFile.get(l.node) ?? []), l]); }
         const files = [...byFile.keys()].sort((a, b) => fileName(a).localeCompare(fileName(b)));
         return (
           <section key={r.id} className="intent-diffs-request">

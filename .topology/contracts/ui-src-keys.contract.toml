@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides the Enter-to-send key rule for Discussion text boxes: `sendsOnEnter` reports whether a key event should send (Enter without Shift, not IME composing), and `onEnterSend` wraps a `send` callback as an `onKeyDown` handler that prevents default."
-basis = "sha256:123225edaf341ba3"
+basis = "sha256:a8c8e32dacc66479"
 status = "unreviewed"
 
 [summaries.onEnterSend]
 text = "Returns a keyboard event handler that calls `send` and prevents the default action when `sendsOnEnter` reports that the key press should send, such as Enter without Shift while not composing. Otherwise it does nothing."
-basis = "sha256:2af3ef95dc088a70"
+basis = "sha256:b6405d497ac73216"
 status = "unreviewed"
 
 [summaries.sendsOnEnter]
@@ -33,7 +33,7 @@ external_imports = [ "react" ]
 side_effects = []
 state_types = []
 tests = [ "test/keys.test.ts > Discussion text boxes > send on Enter, add a line on Shift+Enter, and let an input method confirm its text" ]
-source_hash = "sha256:b6fad61854b9c6ea36fcf72f5a1a319cdf9571d8575bac1edaa9d54893935d71"
+source_hash = "sha256:86f98b3d701aad411ccf2244b538417cb934a1327896face2155305dd64068ad"
 
 [[derived.functions]]
 name = "sendsOnEnter"
@@ -79,7 +79,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/keys.ts#sendsOnEnter" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript" ]
-source_hash = "sha256:3db058c8bb5fb081"
+source_hash = "sha256:9176efda61fc78b2"
 
 [[derived.functions.params]]
 name = "send"

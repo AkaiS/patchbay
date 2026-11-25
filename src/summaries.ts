@@ -50,7 +50,7 @@ const hash = (...parts: string[]) =>
 /** Text of the Intent Nodes a contract links to, from `.topology/intent/<id>.*.md`. */
 function intentText(root: string, ids: string[]): string {
   const dir = path.join(root, TOPOLOGY_DIR, "intent");
-  if (ids.length === 0 || !fs.existsSync(dir)) return "";
+  if (ids.length === 0 || !fs.existsSync(dir)) { return ""; }
   const names = fs.readdirSync(dir);
   return ids
     .map((id) => {
@@ -68,16 +68,16 @@ function describeFunction(fn: FunctionContract): string {
   const lines = [`signature: ${fnSignature(fn)}`];
   for (const p of fn.params) {
     lines.push(`param ${p.name}${p.optional ? "?" : ""}: ${p.type}`);
-    for (const f of p.fields ?? []) lines.push(`  .${f.name}${f.optional ? "?" : ""}: ${f.type}`);
+    for (const f of p.fields ?? []) { lines.push(`  .${f.name}${f.optional ? "?" : ""}: ${f.type}`); }
   }
   lines.push(`returns: ${fn.returns}`);
-  for (const f of fn.return_fields ?? []) lines.push(`  .${f.name}${f.optional ? "?" : ""}: ${f.type}`);
+  for (const f of fn.return_fields ?? []) { lines.push(`  .${f.name}${f.optional ? "?" : ""}: ${f.type}`); }
   if (fn.side_effects.length) {
     lines.push(`side effects: ${fn.side_effects.join(", ")}`);
-    for (const p of fn.effect_paths) lines.push(`  ${p.effect}: ${p.path.join(" -> ")}`);
+    for (const p of fn.effect_paths) { lines.push(`  ${p.effect}: ${p.path.join(" -> ")}`); }
   }
-  if (fn.calls.length) lines.push(`calls: ${fn.calls.join(", ")}`);
-  if (fn.called_by.length) lines.push(`called by: ${fn.called_by.join(", ")}`);
+  if (fn.calls.length) { lines.push(`calls: ${fn.calls.join(", ")}`); }
+  if (fn.called_by.length) { lines.push(`called by: ${fn.called_by.join(", ")}`); }
   return lines.join("\n");
 }
 
@@ -98,11 +98,11 @@ function modulePath(root: string, modPath: string): string {
 export function readModuleSummaries(root: string): Record<string, Summary> {
   const dir = path.join(root, TOPOLOGY_DIR, "modules");
   const out: Record<string, Summary> = {};
-  if (!fs.existsSync(dir)) return out;
+  if (!fs.existsSync(dir)) { return out; }
   for (const name of fs.readdirSync(dir).sort()) {
-    if (!name.endsWith(".module.toml")) continue;
+    if (!name.endsWith(".module.toml")) { continue; }
     const doc = parseToml(fs.readFileSync(path.join(dir, name), "utf8")) as { path?: string; summary?: Summary };
-    if (typeof doc.path === "string" && doc.summary) out[doc.path] = doc.summary;
+    if (typeof doc.path === "string" && doc.summary) { out[doc.path] = doc.summary; }
   }
   return out;
 }
@@ -262,11 +262,11 @@ export function writeSummary(root: string, target: Pick<SummaryTarget, "kind" | 
     return;
   }
   const file = contractFile(root, target.owner);
-  if (!file) return;
+  if (!file) { return; }
   const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
   const summaries = { ...((doc.summaries as Record<string, Summary>) ?? {}) };
-  if (summary) summaries[target.key] = summary;
-  else delete summaries[target.key];
+  if (summary) { summaries[target.key] = summary; }
+  else { delete summaries[target.key]; }
   // Keep [summaries] directly above [derived].
   const { derived, summaries: _old, ...rest } = doc;
   const next: Record<string, unknown> = { ...rest };
@@ -295,9 +295,9 @@ export function nextSummary(target: SummaryTarget, text: string): Summary {
  */
 export function applySummaryAction(root: string, contracts: ContractDoc[], action: SummaryAction): boolean {
   const target = summaryTargets(root, contracts).find((t) => t.id === action.target);
-  if (!target) return false;
+  if (!target) { return false; }
   if (action.action === "confirm") {
-    if (!target.current) return false;
+    if (!target.current) { return false; }
     const current = target.current;
     writeSummary(
       root,
@@ -306,7 +306,7 @@ export function applySummaryAction(root: string, contracts: ContractDoc[], actio
     );
   } else if (action.action === "override") {
     const text = action.text?.trim();
-    if (!text) return false;
+    if (!text) { return false; }
     writeSummary(root, target, { text, basis: target.basis, status: "overridden" });
   } else {
     writeSummary(root, target, null);
@@ -354,14 +354,14 @@ export class SummaryWorker {
   setEnabled(on: boolean): Promise<void> {
     this.enabled = on;
     if (!on) {
-      if (!this.running) this.events.onProgress(pendingTargets(summaryTargets(this.root, this.readContracts())).length, "paused");
+      if (!this.running) { this.events.onProgress(pendingTargets(summaryTargets(this.root, this.readContracts())).length, "paused"); }
       return Promise.resolve();
     }
     return this.kick();
   }
 
   kick(): Promise<void> {
-    if (!this.enabled) return Promise.resolve();
+    if (!this.enabled) { return Promise.resolve(); }
     if (this.running) {
       this.again = true;
       return Promise.resolve();
@@ -399,7 +399,7 @@ export class SummaryWorker {
               if (r.status === "fulfilled") {
                 const { text, usage } = typeof r.value === "string" ? { text: r.value, usage: undefined } : r.value;
                 writeSummary(this.root, batch[j], nextSummary(batch[j], text));
-                if (usage) appendUsage(this.root, { at: new Date().toISOString(), target: batch[j].id, kind: batch[j].kind, ...usage });
+                if (usage) { appendUsage(this.root, { at: new Date().toISOString(), target: batch[j].id, kind: batch[j].kind, ...usage }); }
               } else {
                 failed.add(batch[j].id);
                 this.events.onError(`${batch[j].id}: ${r.reason instanceof Error ? r.reason.message : String(r.reason)}`);
@@ -411,7 +411,7 @@ export class SummaryWorker {
               return;
             }
             this.events.onProgress(queue.length - i - batch.length, "running");
-            if (this.again || !this.enabled) break;
+            if (this.again || !this.enabled) { break; }
           }
           queue = pending();
         }

@@ -100,7 +100,7 @@ export function loadEffectTable(root: string): EffectTable {
   }
   return {
     lookup: (moduleName) => {
-      for (const c of candidates(moduleName)) if (modules[c]) return modules[c];
+      for (const c of candidates(moduleName)) { if (modules[c]) { return modules[c]; } }
       return undefined;
     },
   };
@@ -125,23 +125,23 @@ export function effectsFor(category: EffectCategory, moduleName: string, member:
   const mod = candidates(moduleName)[0];
   switch (category) {
     case "fs":
-      if (FS_WRITE.test(member)) return ["fs_write"];
-      if (FS_READ.test(member)) return ["fs_read"];
+      if (FS_WRITE.test(member)) { return ["fs_write"]; }
+      if (FS_READ.test(member)) { return ["fs_read"]; }
       return [];
     case "db":
-      if (DB_WRITE.test(member)) return ["db_write"];
-      if (DB_READ.test(member)) return ["db_read"];
-      if (DB_BOTH.test(member)) return ["db_read", "db_write"];
+      if (DB_WRITE.test(member)) { return ["db_write"]; }
+      if (DB_READ.test(member)) { return ["db_read"]; }
+      if (DB_BOTH.test(member)) { return ["db_read", "db_write"]; }
       return [];
     case "net_out":
       // http/https/net also export servers and helpers; only outbound calls count.
-      if (["http", "https", "http2", "net"].includes(mod) && !NET_CALLS.test(member)) return [];
+      if (["http", "https", "http2", "net"].includes(mod) && !NET_CALLS.test(member)) { return []; }
       return ["net_out"];
     case "process_spawn":
-      if (mod === "worker_threads" && member !== "Worker") return [];
+      if (mod === "worker_threads" && member !== "Worker") { return []; }
       return ["process_spawn"];
     case "random":
-      if (mod === "crypto" && !RANDOM_CALLS.test(member)) return [];
+      if (mod === "crypto" && !RANDOM_CALLS.test(member)) { return []; }
       return ["random"];
     case "env_read":
       return ["env_read"];

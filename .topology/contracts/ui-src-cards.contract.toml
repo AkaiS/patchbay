@@ -15,7 +15,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "Provides the React Flow cards FileCard, DirCard and FrameCard; fileCardModel and dirCardModel, which build card data (rows, purpose, drift, height) from contracts; and diffLabel, diffTitle and RequestDot for showing staged diffs. Card buttons call canvas context handlers."
-basis = "sha256:1c2bd76e38ca40bb"
+basis = "sha256:091283ae08cbb973"
 status = "unreviewed"
 
 [summaries.Actions]
@@ -25,7 +25,7 @@ status = "unreviewed"
 
 [summaries.DiffBlock]
 text = "Renders a card's staged and contract-breaking diffs from `drift`, focused-intent diffs first, up to `MAX_DIFF_LINES`, with per-line accept (revert only for staged), \"Accept all\", and an overflow link to Staged; returns null when there are none."
-basis = "sha256:c0b451cb3d9aaa59"
+basis = "sha256:d6f155ae635869df"
 status = "unreviewed"
 
 [summaries.DirTestsFoot]
@@ -35,7 +35,7 @@ status = "unreviewed"
 
 [summaries.LinkBadges]
 text = "Renders badges counting the Intent Nodes linked to the given `contractIds`, grouped by link reason and node kind; clicking a badge calls `showIntent` for a single node or opens a menu listing them. Returns null when there are no links."
-basis = "sha256:7b376506c5be4181"
+basis = "sha256:7c8fb5243856d560"
 status = "unreviewed"
 
 [summaries.PurposeLine]
@@ -55,12 +55,12 @@ status = "unreviewed"
 
 [summaries.TestsFoot]
 text = "Renders a card footer summarising the given `tests` against the canvas's `testResults`: test count plus failed, all-passed or not-run counts, with a tooltip listing the last-run time and failed test names; shows \"no tests\" when empty."
-basis = "sha256:36535b143a240f5d"
+basis = "sha256:8390a845daff6808"
 status = "unreviewed"
 
 [summaries.diffLabel]
 text = "Returns a short display label for a StagedDiff from its source, field and unit, such as \"agent · effect · <unit>\", \"export\", \"test · <unit>\" or \"effect · file\"."
-basis = "sha256:490768222233d84c"
+basis = "sha256:9db50fdf7777d4c2"
 status = "unreviewed"
 
 [summaries.diffTitle]
@@ -75,7 +75,7 @@ status = "unreviewed"
 
 [summaries.driftHeight]
 text = "Returns the pixel height of a card's drift section for a CardDrift: zero when there are no staged or broken diffs, otherwise a header plus one row per diff (capped at MAX_DIFF_LINES), plus an overflow row when capped."
-basis = "sha256:d34d782f5ad6ac3b"
+basis = "sha256:6d124a31344c14b0"
 status = "unreviewed"
 
 [summaries.fileCardModel]
@@ -105,7 +105,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:11a3e15a5a7ec61da21da2e1d18fe141fa187e3ed6272da3ad1f9e232e400d4b"
+source_hash = "sha256:84eb9d109cf08eec2f4617fd52dd61fbdc8ae9e2602be2ab83993c88c301b536"
 
 [[derived.functions]]
 name = "driftHeight"
@@ -118,7 +118,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/cards.tsx#fileCardModel" ]
-source_hash = "sha256:0c45d2a83aae9ea2"
+source_hash = "sha256:6609eb1de3bb61e1"
 
 [[derived.functions.params]]
 name = "d"
@@ -920,7 +920,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/StagedPanel.tsx#Line", "ui/src/cards.tsx#DiffBlock" ]
-source_hash = "sha256:b5d3a8d98ca66a17"
+source_hash = "sha256:95609f72b1f9e0e5"
 
 [[derived.functions.params]]
 name = "d"
@@ -1119,7 +1119,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:b70ca221fe440690"
+source_hash = "sha256:94babd4ec4500480"
 
 [[derived.functions.params]]
 name = "{ drift }"
@@ -1157,7 +1157,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:2ad32ca15dd435a2"
+source_hash = "sha256:6d4274829d9e301e"
 
 [[derived.functions.params]]
 name = "{ contractIds }"
@@ -1235,7 +1235,7 @@ returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/cards.tsx#DirTestsFoot" ]
-source_hash = "sha256:c884061b1a83c540"
+source_hash = "sha256:7a8d25ae7dc7d838"
 
 [[derived.functions.params]]
 name = "{ tests }"

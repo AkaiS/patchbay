@@ -19,8 +19,8 @@ export function detectRunner(root: string): Runner | null {
     return null;
   }
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-  if ("vitest" in deps) return "vitest";
-  if ("jest" in deps) return "jest";
+  if ("vitest" in deps) { return "vitest"; }
+  if ("jest" in deps) { return "jest"; }
   return null;
 }
 
@@ -46,7 +46,7 @@ export function parseRunnerJson(root: string, json: RunnerJson, runner: Runner, 
   for (const file of json.testResults ?? []) {
     const rel = path.relative(root, file.name).split(path.sep).join("/");
     const assertions = file.assertionResults ?? [];
-    if (assertions.length === 0 && file.message) failedFiles[rel] = file.message.slice(0, 2000);
+    if (assertions.length === 0 && file.message) { failedFiles[rel] = file.message.slice(0, 2000); }
     for (const a of assertions) {
       const id = [rel, ...(a.ancestorTitles ?? []), a.title].join(" > ");
       const status = STATUS[a.status] ?? "skipped";
@@ -84,7 +84,7 @@ export async function runTests(root: string, runner: Runner, extraArgs: string[]
     child.on("close", (code) => resolve(code ?? 1));
   });
   try {
-    if (!fs.existsSync(out)) throw new Error(`${runner} exited with ${exitCode} and wrote no JSON results`);
+    if (!fs.existsSync(out)) { throw new Error(`${runner} exited with ${exitCode} and wrote no JSON results`); }
     const results = parseRunnerJson(root, JSON.parse(fs.readFileSync(out, "utf8")) as RunnerJson, runner, ranAt);
     fs.mkdirSync(path.dirname(testResultsFile(root)), { recursive: true });
     fs.writeFileSync(testResultsFile(root), JSON.stringify(results, null, 2) + "\n");

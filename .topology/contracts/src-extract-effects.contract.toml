@@ -13,17 +13,17 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `analyzeEffects`, which classifies the external effects of every function, initializer and file top level in a `Project` using an `EffectTable`. It propagates them along call edges and returns an `EffectAnalysis` for per-unit, per-file and per-declaration effects and effect paths."
-basis = "sha256:a18eb6f01b1fbaf3"
+basis = "sha256:d3978d0b83367d29"
 status = "unreviewed"
 
 [summaries.analyzeEffects]
 text = "Classifies the external effects of every function, initializer and file top level in the project's source files using `table`, propagates them along call edges, and returns an `EffectAnalysis` for querying effects per unit, file or declaration and tracing an effect's path."
-basis = "sha256:e20d7be47bcc0b1e"
+basis = "sha256:600f82af69774a9f"
 status = "unreviewed"
 
 [summaries.importSpecifierOf]
 text = "Given a symbol bound by an `import` or `import = require()` declaration, returns its source module specifier and the imported member name: the original export name, `\"default\"`, or `\"*\"` for namespace imports. Returns undefined for non-imported symbols."
-basis = "sha256:fe06f0f675a7464d"
+basis = "sha256:dbe0931b7f2dae84"
 status = "unreviewed"
 
 [summaries.isDeclarationNameOf]
@@ -38,12 +38,12 @@ status = "unreviewed"
 
 [summaries.originModule]
 text = "Returns the module a declaration comes from: the name of an enclosing `declare module \"…\"` block if there is one, otherwise the npm package name (including `@scope/name`) parsed from a `/node_modules/` source path, or `undefined` for local code."
-basis = "sha256:8f7256ced46a8e0e"
+basis = "sha256:49762149f4334034"
 status = "unreviewed"
 
 [summaries.rootIdentifier]
 text = "Returns the base identifier of `expr` by stripping property and element access, calls, non-null assertions, parentheses, `await` and `as` casts. Returns `undefined` if the chain ends in any other expression."
-basis = "sha256:c1929656c2452f4b"
+basis = "sha256:760c269bc8e8d4b4"
 status = "unreviewed"
 
 [derived]
@@ -53,7 +53,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:270a2bd8949287f8f561e26196e508377328a1a237ec0db4c88962d777a3cf42"
+source_hash = "sha256:b9fe3509ba1f7ca882e9ca7df37186a5c4e10cfc882f3d8fe35c7f81bd3cfbdd"
 
 [[derived.functions]]
 name = "isFunctionWithBody"
@@ -159,7 +159,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
-source_hash = "sha256:1accf1e07079e032"
+source_hash = "sha256:2c9e6d77f57440a7"
 
 [[derived.functions.params]]
 name = "decl"
@@ -252,7 +252,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
-source_hash = "sha256:480299f1d7c4b7b7"
+source_hash = "sha256:d1d9ec184948cc66"
 
 [[derived.functions.params]]
 name = "sym"
@@ -350,7 +350,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
-source_hash = "sha256:049111c1e9ad7111"
+source_hash = "sha256:389de68061f3eaf9"
 
 [[derived.functions.params]]
 name = "expr"
@@ -518,7 +518,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/effects/table.ts#effectsFor", "src/extract/effects.ts#importSpecifierOf", "src/extract/effects.ts#isDeclarationNameOf", "src/extract/effects.ts#isFunctionWithBody", "src/extract/effects.ts#originModule", "src/extract/effects.ts#rootIdentifier" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:6b778f328db5555e"
+source_hash = "sha256:22417507546a2c20"
 
 [[derived.functions.params]]
 name = "project"

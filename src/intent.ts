@@ -25,13 +25,13 @@ const str = (v: unknown): string | undefined => (typeof v === "string" ? v : v i
 /** Parse one Intent Node file. `name` is its file name, which gives the id and kind when the frontmatter does not. */
 export function parseIntent(name: string, text: string): IntentNode {
   const m = text.match(FRONTMATTER);
-  if (!m) throw new Error("no YAML frontmatter (--- ... ---)");
+  if (!m) { throw new Error("no YAML frontmatter (--- ... ---)"); }
   const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
   const fromName = name.match(/^(.+)\.([a-z]+)\.md$/);
   const kind = (str(meta.kind) ?? fromName?.[2]) as IntentKind;
-  if (!INTENT_KINDS.includes(kind)) throw new Error(`unknown kind "${kind}" (expected ${INTENT_KINDS.join(", ")})`);
+  if (!INTENT_KINDS.includes(kind)) { throw new Error(`unknown kind "${kind}" (expected ${INTENT_KINDS.join(", ")})`); }
   const id = str(meta.id) ?? fromName?.[1];
-  if (!id) throw new Error("no id");
+  if (!id) { throw new Error("no id"); }
   const invariants = Array.isArray(meta.invariants)
     ? (meta.invariants as Record<string, unknown>[]).flatMap((inv) =>
         inv && typeof inv.id === "string" ? [{ id: inv.id, rule: str(inv.rule) ?? "", enforced_by: strings(inv.enforced_by) }] : [],
@@ -67,8 +67,8 @@ export function parseIntent(name: string, text: string): IntentNode {
 }
 
 function acceptedDiff(v: Record<string, unknown>): AcceptedDiff[] {
-  if (!v || typeof v.node !== "string" || typeof v.field !== "string" || typeof v.value !== "string") return [];
-  if (v.op !== "add" && v.op !== "remove") return [];
+  if (!v || typeof v.node !== "string" || typeof v.field !== "string" || typeof v.value !== "string") { return []; }
+  if (v.op !== "add" && v.op !== "remove") { return []; }
   return [
     {
       node: v.node,
@@ -93,7 +93,7 @@ export function recordAccepted(root: string, diffs: StagedDiff[], now = new Date
   const at = now.toISOString();
   for (const req of new Set(diffs.flatMap((d) => (d.request ? [d.request] : [])))) {
     const node = nodes.find((n) => n.id === req && n.kind === "request");
-    if (!node) continue;
+    if (!node) { continue; }
     const file = path.join(root, node.file);
     const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
     const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
@@ -120,12 +120,12 @@ export function readIntent(root: string): { nodes: IntentNode[]; errors: { file:
   const dir = intentDir(root);
   const nodes: IntentNode[] = [];
   const errors: { file: string; message: string }[] = [];
-  if (!fs.existsSync(dir)) return { nodes, errors };
+  if (!fs.existsSync(dir)) { return { nodes, errors }; }
   for (const name of fs.readdirSync(dir).sort()) {
-    if (!name.endsWith(".md")) continue;
+    if (!name.endsWith(".md")) { continue; }
     try {
       const node = parseIntent(name, fs.readFileSync(path.join(dir, name), "utf8"));
-      if (node.source) node.body = readSource(root, node.source);
+      if (node.source) { node.body = readSource(root, node.source); }
       nodes.push(node);
     } catch (err) {
       errors.push({ file: `${TOPOLOGY_DIR}/intent/${name}`, message: err instanceof Error ? err.message : String(err) });
@@ -133,8 +133,8 @@ export function readIntent(root: string): { nodes: IntentNode[]; errors: { file:
   }
   const ids = new Set(nodes.map((n) => n.id));
   for (const n of nodes) {
-    if (n.parent && !ids.has(n.parent)) errors.push({ file: n.file, message: `parent "${n.parent}" does not exist; shown at the top level` });
-    else if (n.parent && cyclic(nodes, n)) errors.push({ file: n.file, message: `parent "${n.parent}" leads back to ${n.id}; shown at the top level` });
+    if (n.parent && !ids.has(n.parent)) { errors.push({ file: n.file, message: `parent "${n.parent}" does not exist; shown at the top level` }); }
+    else if (n.parent && cyclic(nodes, n)) { errors.push({ file: n.file, message: `parent "${n.parent}" leads back to ${n.id}; shown at the top level` }); }
   }
   return { nodes, errors };
 }
@@ -144,7 +144,7 @@ function cyclic(nodes: IntentNode[], node: IntentNode): boolean {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const seen = new Set<string>([node.id]);
   for (let p = node.parent; p; p = byId.get(p)?.parent) {
-    if (seen.has(p)) return true;
+    if (seen.has(p)) { return true; }
     seen.add(p);
   }
   return false;
@@ -155,15 +155,15 @@ function cyclic(nodes: IntentNode[], node: IntentNode): boolean {
  * node. A missing or cyclic parent puts the node at the top level.
  */
 export function nestingParent(nodes: IntentNode[], node: IntentNode): string | undefined {
-  if (!node.parent || !nodes.some((n) => n.id === node.parent) || cyclic(nodes, node)) return undefined;
+  if (!node.parent || !nodes.some((n) => n.id === node.parent) || cyclic(nodes, node)) { return undefined; }
   return node.parent;
 }
 
 /** The text of a node's `source` doc. It must be a file inside the repo. */
 function readSource(root: string, source: string): string {
   const file = path.resolve(root, source);
-  if (path.relative(root, file).startsWith("..")) throw new Error(`source "${source}" is outside the repo`);
-  if (!fs.existsSync(file)) throw new Error(`source "${source}" does not exist`);
+  if (path.relative(root, file).startsWith("..")) { throw new Error(`source "${source}" is outside the repo`); }
+  if (!fs.existsSync(file)) { throw new Error(`source "${source}" does not exist`); }
   return fs.readFileSync(file, "utf8").trim();
 }
 
@@ -196,16 +196,16 @@ export function writeRequest(root: string, title: string, text = "", now = new D
  * chosen. Not staged, since the words are the user's. Returns its id.
  */
 export function writeIssue(root: string, title: string, text = "", now = new Date(), parent?: string): string {
-  if (parent && !readIntent(root).nodes.some((x) => x.id === parent)) throw new Error(`unknown parent "${parent}"`);
+  if (parent && !readIntent(root).nodes.some((x) => x.id === parent)) { throw new Error(`unknown parent "${parent}"`); }
   return writeNode(root, `issue-${slug(title) || "issue"}`, "issue", { title, status: "open", created: now.toISOString(), ...(parent ? { parent } : {}) }, text);
 }
 
 /** Mark an issue open or done. False for an unknown issue. */
 export function setIssueStatus(root: string, id: string, status: "open" | "done"): boolean {
   const file = path.join(intentDir(root), `${id}.issue.md`);
-  if (!fs.existsSync(file)) return false;
+  if (!fs.existsSync(file)) { return false; }
   const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
-  if (!m) return false;
+  if (!m) { return false; }
   const meta = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), status };
   fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
   return true;
@@ -214,9 +214,9 @@ export function setIssueStatus(root: string, id: string, status: "open" | "done"
 /** Append a paragraph to a request's body. Returns false for an unknown request. */
 export function appendRequestBody(root: string, id: string, text: string): boolean {
   const file = requestFile(root, id);
-  if (!file) return false;
+  if (!file) { return false; }
   const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
-  if (!m) return false;
+  if (!m) { return false; }
   const body = m[2].trim();
   fs.writeFileSync(file, `---\n${m[1]}\n---\n${body ? `${body}\n\n` : ""}${text.trim()}\n`);
   return true;
@@ -227,7 +227,7 @@ function writeNode(root: string, base: string, kind: IntentKind, fields: Record<
   const dir = intentDir(root);
   fs.mkdirSync(dir, { recursive: true });
   let id = base;
-  for (let n = 2; fs.existsSync(path.join(dir, `${id}.${kind}.md`)); n++) id = `${base}-${n}`;
+  for (let n = 2; fs.existsSync(path.join(dir, `${id}.${kind}.md`)); n++) { id = `${base}-${n}`; }
   const meta = { id, kind, ...fields };
   fs.writeFileSync(path.join(dir, `${id}.${kind}.md`), `---\n${stringifyYaml(meta)}---\n${body.trim() ? body.trim() + "\n" : ""}`);
   return id;
@@ -249,7 +249,7 @@ export interface NewIntent {
  */
 export function addIntent(root: string, n: NewIntent, request: string | null = activeRequest(root)): string {
   const { nodes } = readIntent(root);
-  if (n.parent && !nodes.some((x) => x.id === n.parent)) throw new Error(`unknown parent "${n.parent}"`);
+  if (n.parent && !nodes.some((x) => x.id === n.parent)) { throw new Error(`unknown parent "${n.parent}"`); }
   const fields = {
     title: n.title,
     ...(n.parent ? { parent: n.parent } : {}),
@@ -271,12 +271,12 @@ export function addIntent(root: string, n: NewIntent, request: string | null = a
  */
 export function unacceptBlocker(nodes: IntentNode[], id: string, linked: Set<string>): string | undefined {
   const node = nodes.find((n) => n.id === id);
-  if (!node) return "unknown Intent Node";
-  if (node.staged) return "already staged";
-  if (!node.accepted && !node.request) return "never staged: written by hand, not accepted in Patchbay";
+  if (!node) { return "unknown Intent Node"; }
+  if (node.staged) { return "already staged"; }
+  if (!node.accepted && !node.request) { return "never staged: written by hand, not accepted in Patchbay"; }
   const built = nodes.filter((n) => n.parent === id && !n.staged);
-  if (built.length > 0) return `built on by ${built.map((n) => n.id).join(", ")}`;
-  if (linked.has(id)) return "listed in a Contract Node's intent";
+  if (built.length > 0) { return `built on by ${built.map((n) => n.id).join(", ")}`; }
+  if (linked.has(id)) { return "listed in a Contract Node's intent"; }
   return undefined;
 }
 
@@ -314,16 +314,16 @@ export function acceptEnforcedBy(root: string, diffs: StagedDiff[]): string[] {
   const written: string[] = [];
   for (const id of new Set(diffs.map((d) => d.node))) {
     const node = nodes.find((n) => n.id === id);
-    if (!node) continue;
+    if (!node) { continue; }
     const drop = (inv: string, tests: unknown) =>
       strings(tests).filter((t) => !diffs.some((d) => d.node === id && d.unit === inv && d.value === t));
     const file = path.join(root, node.file);
     const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
     const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
     if (Array.isArray(meta.invariants)) {
-      for (const inv of meta.invariants as Record<string, unknown>[]) if (inv && typeof inv.id === "string") inv.enforced_by = drop(inv.id, inv.enforced_by);
+      for (const inv of meta.invariants as Record<string, unknown>[]) { if (inv && typeof inv.id === "string") { inv.enforced_by = drop(inv.id, inv.enforced_by); } }
     }
-    if (node.kind === "invariant" && meta.enforced_by !== undefined) meta.enforced_by = drop(node.id, meta.enforced_by);
+    if (node.kind === "invariant" && meta.enforced_by !== undefined) { meta.enforced_by = drop(node.id, meta.enforced_by); }
     fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
     written.push(id);
   }
@@ -348,12 +348,12 @@ export function actOnIntent(root: string, action: "accept" | "revert", ids: stri
   if (action === "accept") {
     // Accepting a node accepts its staged parents too, so no accepted node hangs off a staged one.
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    for (const id of [...targets]) for (let p = byId.get(id)?.parent; p && byId.get(p)?.staged && !targets.has(p); p = byId.get(p)?.parent) targets.add(p);
+    for (const id of [...targets]) { for (let p = byId.get(id)?.parent; p && byId.get(p)?.staged && !targets.has(p); p = byId.get(p)?.parent) { targets.add(p); } }
   }
   if (action === "revert") {
     for (let grew = true; grew; ) {
       grew = false;
-      for (const n of nodes) if (n.staged && n.parent && targets.has(n.parent) && !targets.has(n.id)) targets.add(n.id), (grew = true);
+      for (const n of nodes) { if (n.staged && n.parent && targets.has(n.parent) && !targets.has(n.id)) { targets.add(n.id), (grew = true); } }
     }
   }
   for (const id of targets) {
@@ -382,21 +382,21 @@ function requestFile(root: string, id: string): string | undefined {
 /** Mark a request open or done. Marking the active request done also stops it. Returns false for an unknown id. */
 export function setRequestStatus(root: string, id: string, status: "open" | "done"): boolean {
   const file = requestFile(root, id);
-  if (!file) return false;
+  if (!file) { return false; }
   const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
-  if (!m) return false;
+  if (!m) { return false; }
   const meta = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), status };
   fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
-  if (status === "done" && activeRequest(root) === id) setActiveRequest(root, null);
+  if (status === "done" && activeRequest(root) === id) { setActiveRequest(root, null); }
   return true;
 }
 
 /** Merge fields into a request's frontmatter, e.g. `committed_at` (SPEC §7.5). False for an unknown request. */
 export function setRequestMeta(root: string, id: string, fields: Record<string, unknown>): boolean {
   const file = requestFile(root, id);
-  if (!file) return false;
+  if (!file) { return false; }
   const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
-  if (!m) return false;
+  if (!m) { return false; }
   const meta = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), ...fields };
   fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
   return true;
@@ -414,7 +414,7 @@ export function activeRequest(root: string): string | null {
 
 /** Set (or with null, clear) the active request. Returns false for an unknown id. */
 export function setActiveRequest(root: string, id: string | null): boolean {
-  if (id !== null && !requestFile(root, id)) return false;
+  if (id !== null && !requestFile(root, id)) { return false; }
   const file = streamsFile(root, "active-request.json");
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify({ id }, null, 2) + "\n");
@@ -436,7 +436,7 @@ export function relinkOrigins(root: string, ids: Set<string>, request: string | 
   }
   const changed = Object.keys(origins).filter((id) => ids.has(id) && origins[id] !== request);
   if (changed.length > 0) {
-    for (const id of changed) origins[id] = request;
+    for (const id of changed) { origins[id] = request; }
     fs.writeFileSync(file, JSON.stringify({ origins }, null, 2) + "\n");
   }
   return changed;
@@ -459,7 +459,7 @@ export function recordOrigins(root: string, ids: string[]): Map<string, string |
   }
   const active = activeRequest(root);
   const next = new Map<string, string | null>();
-  for (const id of ids) next.set(id, id in stored ? stored[id] : active);
+  for (const id of ids) { next.set(id, id in stored ? stored[id] : active); }
   const changed = next.size !== Object.keys(stored).length || [...next].some(([id, r]) => stored[id] !== r);
   if (changed) {
     fs.mkdirSync(path.dirname(file), { recursive: true });

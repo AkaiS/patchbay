@@ -34,7 +34,7 @@ export function buildTree(contracts: ContractDoc[]): Tree {
   const rawChildren = new Map<string, Set<string>>([[ROOT, new Set()]]);
   const rawFiles = new Map<string, string[]>([[ROOT, []]]);
   const ensure = (dir: string) => {
-    if (rawChildren.has(dir)) return;
+    if (rawChildren.has(dir)) { return; }
     rawChildren.set(dir, new Set());
     rawFiles.set(dir, []);
     const parent = dir.includes("/") ? dir.slice(0, dir.lastIndexOf("/")) : ROOT;
@@ -68,7 +68,7 @@ export function buildTree(contracts: ContractDoc[]): Tree {
       depth,
     };
     dirs.set(path, dir);
-    for (const id of dir.files) fileDir.set(id, path);
+    for (const id of dir.files) { fileDir.set(id, path); }
     for (const child of [...rawChildren.get(path)!].sort()) {
       dir.childDirs.push(add(child, path, "", depth + 1));
     }
@@ -112,7 +112,7 @@ export function dirStats(tree: Tree, path: string): DirStats {
     d.side_effects.forEach((e) => effects.add(e));
     d.tests.forEach((t) => tests.add(t));
     exports += d.exports.length;
-    if (d.tests.length === 0) untested++;
+    if (d.tests.length === 0) { untested++; }
   }
   return {
     files: ids.length,
@@ -188,11 +188,11 @@ export function moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: 
   const users = new Map<string, Set<string>>();
   for (const c of tree.contracts.values()) {
     // The root has no outside, so its interface is empty.
-    if (isUnder(c.source, path)) continue;
+    if (isUnder(c.source, path)) { continue; }
     for (const use of c.derived.uses) {
       const [file] = splitId(use);
-      if (!isUnder(file, path)) continue;
-      if (!users.has(use)) users.set(use, new Set());
+      if (!isUnder(file, path)) { continue; }
+      if (!users.has(use)) { users.set(use, new Set()); }
       users.get(use)!.add(c.source);
     }
   }
@@ -207,7 +207,7 @@ export function moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: 
   // Methods of a class in the interface are part of the interface too.
   const ids = new Set(entries.map((e) => e.id));
   const inInterface = (ref: FunctionRef) => {
-    if (ids.has(ref.id)) return true;
+    if (ids.has(ref.id)) { return true; }
     const dot = ref.fn.name.indexOf(".");
     return dot > 0 && ref.fn.exported && ids.has(`${ref.source}#${ref.fn.name.slice(0, dot)}`);
   };
@@ -223,7 +223,7 @@ export type FunctionStatus = "interface" | "exported" | "private";
 
 /** Whether a function is in its folder's interface, exported but only used inside the folder, or not exported. */
 export function functionStatus(contract: ModuleContract, ref: FunctionRef): FunctionStatus {
-  if (!ref.fn.exported) return "private";
+  if (!ref.fn.exported) { return "private"; }
   return contract.internal.some((r) => r.id === ref.id) ? "exported" : "interface";
 }
 
@@ -240,7 +240,7 @@ export function callEdges(tree: Tree, newCalls: Map<string, NewCall> = new Map()
       for (const callee of fn.calls) {
         const [file] = splitId(callee);
         const to = idBySource.get(file);
-        if (!to || file === c.source) continue;
+        if (!to || file === c.source) { continue; }
         const fresh = newCalls.get(`${c.source}#${fn.name}->${callee}`);
         out.push({ kind: "calls", from: c.id, to, type_only: false, ...(fresh ? { new: fresh } : {}) });
       }

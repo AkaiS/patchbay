@@ -20,7 +20,7 @@ writeSummary = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Computes summary targets for functions, files and modules with basis hashes and model prompts, reports pending and stale-override targets, stores summaries in contract and module TOML files, applies user summary actions, and provides SummaryWorker to write pending summaries concurrently."
-basis = "sha256:2d5ea4877cd4ee27"
+basis = "sha256:83e65ea0e9980212"
 status = "unreviewed"
 
 [summaries."SummaryWorker.busy"]
@@ -35,27 +35,27 @@ status = "unreviewed"
 
 [summaries."SummaryWorker.kick"]
 text = "Starts a summary pass via `run`, which reads and writes summary files. Resolves immediately without work when disabled; if a pass is already running, it sets `again` so another pass follows, and resolves immediately."
-basis = "sha256:db0f2f99d7160b79"
+basis = "sha256:f634535a064e6b1f"
 status = "unreviewed"
 
 [summaries."SummaryWorker.run"]
 text = "Summarizes pending targets level by level in concurrent batches, writing each with `writeSummary`, recording usage with `appendUsage`, and reporting progress and errors through `events`; restarts on `again`, pauses when disabled, stops if a whole batch fails."
-basis = "sha256:c029ce6359f3a508"
+basis = "sha256:f37d2b150e0a7039"
 status = "unreviewed"
 
 [summaries."SummaryWorker.setEnabled"]
 text = "Turns summary generation on or off; enabling starts a run via `kick` (which writes summary files), while disabling resolves immediately and, if no run is active, reports the pending target count with status \"paused\" through `onProgress`."
-basis = "sha256:3ae1dead008c1132"
+basis = "sha256:7e3e9a7843cc1e9e"
 status = "unreviewed"
 
 [summaries.applySummaryAction]
 text = "Applies a confirm, override or regenerate `SummaryAction` to the summary target with id `action.target`, rewriting or deleting its stored summary via `writeSummary`. Returns false if the target, current summary or override text is missing."
-basis = "sha256:e029093424d0b187"
+basis = "sha256:b5450e4e5dffd0cd"
 status = "unreviewed"
 
 [summaries.describeFunction]
 text = "Renders a FunctionContract as newline-joined text listing its signature, params and their fields, return type and fields, side effects with effect paths, calls, and called_by, omitting empty side-effect, calls and called_by lines."
-basis = "sha256:a498ccc1b6921225"
+basis = "sha256:07e88698114a942e"
 status = "unreviewed"
 
 [summaries.fnSignature]
@@ -70,7 +70,7 @@ status = "unreviewed"
 
 [summaries.intentText]
 text = "Reads the intent Markdown files for the given `ids` from the `intent` folder under `root`'s `TOPOLOGY_DIR` and joins them under `--- id ---` headers, marking unfound ids `(missing)`. Returns \"\" if `ids` is empty or the folder is absent."
-basis = "sha256:7b3bcfae5afc0e74"
+basis = "sha256:9ae7bd438cf5ee7f"
 status = "unreviewed"
 
 [summaries.modulePath]
@@ -90,7 +90,7 @@ status = "unreviewed"
 
 [summaries.readModuleSummaries]
 text = "Reads every `*.module.toml` file under `<root>/TOPOLOGY_DIR/modules` and returns their summaries keyed by each file's `path`; returns an empty record if the directory is missing and skips files lacking a `path` or `summary`."
-basis = "sha256:f4aa6fc06598f12d"
+basis = "sha256:ca5e174081afbb85"
 status = "unreviewed"
 
 [summaries.section]
@@ -115,7 +115,7 @@ status = "unreviewed"
 
 [summaries.writeSummary]
 text = "Persists or clears a Summary for target: for a module, writes or deletes its module-purpose TOML file; otherwise sets or removes the target.key entry in the owner's contract file's [summaries] table. Does nothing if no contract file exists."
-basis = "sha256:5c04f5ce06bee8e7"
+basis = "sha256:f03d041e7d76c7e3"
 status = "unreviewed"
 
 [derived]
@@ -124,7 +124,7 @@ imports = [ "src/modules.ts", "src/server/api.ts", "src/telemetry.ts", "src/topo
 external_imports = [ "node:crypto", "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:7f6fc8b4da6956187e4bc66c72519e0535210c3aaac2b60f89b952655fa660f0"
+source_hash = "sha256:b84cdea7abf8630b2d6a26b374f197f736eca0267b04842303e551638942bb94"
 
 [[derived.functions]]
 name = "hash"
@@ -154,7 +154,7 @@ returns = "string"
 side_effects = [ "fs_read" ]
 calls = []
 called_by = [ "src/summaries.ts#summaryTargets" ]
-source_hash = "sha256:245b48c2b03ef22e"
+source_hash = "sha256:0925c7ac4ce75ca3"
 
 [[derived.functions.params]]
 name = "root"
@@ -264,7 +264,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/summaries.ts#fnSignature" ]
 called_by = [ "src/summaries.ts#summaryTargets" ]
-source_hash = "sha256:0a456aaefc6c86fc"
+source_hash = "sha256:870704b98cbddf53"
 
 [[derived.functions.params]]
 name = "fn"
@@ -430,7 +430,7 @@ returns = "Record<string, Summary>"
 side_effects = [ "fs_read" ]
 calls = []
 called_by = [ "src/server/server.ts#readSummaries", "src/summaries.ts#summaryTargets" ]
-source_hash = "sha256:a5606560b9e9ff19"
+source_hash = "sha256:0b10bb9ab03b9dd0"
 
 [[derived.functions.params]]
 name = "root"
@@ -513,7 +513,7 @@ returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/summaries.ts#modulePath", "src/topology/write.ts#contractFile", "src/topology/write.ts#renderContract" ]
 called_by = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#applySummaryAction" ]
-source_hash = "sha256:d085372b8dac4969"
+source_hash = "sha256:47e3ab7043d44023"
 
 [[derived.functions.params]]
 name = "root"
@@ -646,7 +646,7 @@ returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/summaries.ts#summaryTargets", "src/summaries.ts#writeSummary" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:14d7cfc9f24bedff"
+source_hash = "sha256:1ed17b6eba622f73"
 
 [[derived.functions.params]]
 name = "root"
@@ -758,7 +758,7 @@ returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#pendingTargets", "src/summaries.ts#summaryTargets" ]
 called_by = [ "src/cli.ts#serve" ]
-source_hash = "sha256:df8aadb8a40f1ed3"
+source_hash = "sha256:f70ccdb1282155c3"
 
 [[derived.functions.params]]
 name = "on"
@@ -788,7 +788,7 @@ returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/summaries.ts#SummaryWorker.run" ]
 called_by = [ "src/cli.ts#serve", "src/summaries.ts#SummaryWorker.setEnabled" ]
-source_hash = "sha256:214f44fb3cd1ed0f"
+source_hash = "sha256:9b10faed63d8a924"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
@@ -813,7 +813,7 @@ returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/summaries.ts#nextSummary", "src/summaries.ts#pendingTargets", "src/summaries.ts#summaryTargets", "src/summaries.ts#writeSummary", "src/telemetry.ts#traceSpan", "src/usage.ts#appendUsage" ]
 called_by = [ "src/summaries.ts#SummaryWorker.kick" ]
-source_hash = "sha256:8f0fdc96cadf2bbf"
+source_hash = "sha256:6041215daa5eb884"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"

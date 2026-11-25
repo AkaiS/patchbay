@@ -15,17 +15,17 @@ invariants = []
 
 [summaries."(file)"]
 text = "The `patchbay` command-line entry point: `init` writes the contract topology, the default command serves and watches the canvas, and `request`, `intent`, `test` and `mcp` manage requests, stage intents, run tests and serve MCP tools."
-basis = "sha256:e5707c559ddedd6c"
+basis = "sha256:6cf41939b137066b"
 status = "unreviewed"
 
 [summaries.flag]
 text = "Checks whether the boolean flag `name` appears in `args`; if so, removes its first occurrence from `args` and returns `true`, otherwise returns `undefined` and leaves `args` unchanged."
-basis = "sha256:fa0539da4026428f"
+basis = "sha256:7b6406db678710e5"
 status = "unreviewed"
 
 [summaries.init]
 text = "Extracts the codebase at `dir` and writes its contract topology with `writeTopology` (seeding new nodes), then logs a summary to the console: timing, node and edge counts, test coverage, side-effect tallies, and stale contracts left in place."
-basis = "sha256:56e87703e5702476"
+basis = "sha256:828ebefab793a2ef"
 status = "unreviewed"
 
 [summaries.intent]
@@ -35,7 +35,7 @@ status = "unreviewed"
 
 [summaries.option]
 text = "Looks up the command-line flag `name` in `args` and returns the value that follows it, or `undefined` if the flag is absent; removes both the flag and its value from `args`."
-basis = "sha256:62017daee64f1645"
+basis = "sha256:7e814f65298dccb8"
 status = "unreviewed"
 
 [summaries.request]
@@ -45,12 +45,12 @@ status = "unreviewed"
 
 [summaries.requestDone]
 text = "Finishes request `id` in project `dir`, via the running server's `/api/requests/done` if one is up, otherwise through `finishRequest` locally; prints check results and returns exit code 0 when done or built, 1 on error or failed checks."
-basis = "sha256:9f163e2514842809"
+basis = "sha256:75e97a1b738504f6"
 status = "unreviewed"
 
 [summaries.serve]
 text = "Starts the Patchbay server for `dir` on `port`, initializing or refreshing the topology first, then watches the repo and pushes events. Optionally runs a `SummaryWorker` with `model` and opens the browser; sets exit code 1 if the UI isn't built."
-basis = "sha256:c666a4ad0103285f"
+basis = "sha256:058db89b7d998f60"
 status = "unreviewed"
 
 [summaries.test]
@@ -66,7 +66,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "net_out", "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = []
-source_hash = "sha256:66e07dbf96f1d0b25c191a4b18ac32679826bc016e479a9d38bfd0bbb1176d73"
+source_hash = "sha256:85c4dd1e54dfd1e923e51e79c69185d991ea03543eb34c0546d4e05c1a99107b"
 
 [[derived.functions]]
 name = "init"
@@ -78,7 +78,7 @@ returns = "void"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/extract/index.ts#extract", "src/topology/write.ts#writeTopology" ]
 called_by = [ "src/cli.ts#(top level)", "src/cli.ts#serve" ]
-source_hash = "sha256:1b3b5164dfd41027"
+source_hash = "sha256:758d786d0a1405c5"
 
 [[derived.functions.params]]
 name = "dir"
@@ -107,7 +107,7 @@ returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 calls = [ "src/builds.ts#Builds.constructor", "src/cli.ts#init", "src/discussions.ts#Discussions.constructor", "src/outside.ts#recordEdit", "src/outside.ts#writeServerFile", "src/server/events.ts#EventHub.send", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker.constructor", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.setEnabled", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/telemetry.ts#flushTelemetry", "src/telemetry.ts#startTelemetry", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:9fa9ca7bd33f2406"
+source_hash = "sha256:0a950f986be0dd5d"
 
 [[derived.functions.params]]
 name = "dir"
@@ -283,7 +283,7 @@ returns = "Promise<number>"
 side_effects = [ "net_out", "fs_read", "fs_write", "process_spawn", "clock", "random" ]
 calls = [ "src/builds.ts#Builds.constructor", "src/outside.ts#finishRequest", "src/outside.ts#runningServerPort" ]
 called_by = [ "src/cli.ts#request" ]
-source_hash = "sha256:9108ffe7996f5f0d"
+source_hash = "sha256:6bbcf2228ae04be3"
 
 [[derived.functions.params]]
 name = "dir"
@@ -368,7 +368,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:ec0786487bbbee0d"
+source_hash = "sha256:fed3b233dd4b0d05"
 
 [[derived.functions.params]]
 name = "name"
@@ -386,7 +386,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:ec240ec6c13d3e55"
+source_hash = "sha256:bd1cafae693b7053"
 
 [[derived.functions.params]]
 name = "name"

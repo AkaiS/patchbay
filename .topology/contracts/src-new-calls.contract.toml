@@ -16,17 +16,17 @@ readNewCalls = [ "process_spawn" ]
 
 [summaries."(file)"]
 text = "Finds new calls: cross-file call pairs in the current contracts that the HEAD copies of changed contract files lack, each carrying the callee's `side_effects`. `readNewCalls` and `committedContracts` spawn `git` in `root`."
-basis = "sha256:4e0380a234f069fe"
+basis = "sha256:a9c37a25555f91c8"
 status = "unreviewed"
 
 [summaries.callPairs]
 text = "Lists every call from a function in `c.source` to a function in another file, as `CallPair`s with `from` set to `source#name` and `to` the callee id; calls within the same file are skipped."
-basis = "sha256:fb830449e5529112"
+basis = "sha256:2d84fcdddff01bee"
 status = "unreviewed"
 
 [summaries.committedContracts]
 text = "Runs git in `root` to find contract files under `TOPOLOGY_DIR/contracts` that are changed or untracked since HEAD. Maps each file to its committed `CallSource` at HEAD, or `null` when there is no commit yet; returns an empty map outside a git work tree or on git failure."
-basis = "sha256:1dd529f8e92435c1"
+basis = "sha256:78157635e7544d5b"
 status = "unreviewed"
 
 [summaries.git]
@@ -36,7 +36,7 @@ status = "unreviewed"
 
 [summaries.newCalls]
 text = "Returns the call pairs in `current` that are absent from the `committed` version of the same `contract_file`, deduplicated, each with the callee's `side_effects` as `effects`; contracts with no `committed` entry are skipped."
-basis = "sha256:a0ce4d965ffd38f0"
+basis = "sha256:05cc3057b6c59b8c"
 status = "unreviewed"
 
 [summaries.pairKey]
@@ -46,7 +46,7 @@ status = "unreviewed"
 
 [summaries.readAt]
 text = "Reads the contract TOML at git revision path `spec` in `root` via `git show` (spawns a process) and returns its `source` and `derived.functions`, or null if the file is missing or lacks `source`/`derived`."
-basis = "sha256:6c4d7be4967cd839"
+basis = "sha256:762a03783b68f891"
 status = "unreviewed"
 
 [summaries.readNewCalls]
@@ -61,7 +61,7 @@ external_imports = [ "node:child_process", "smol-toml" ]
 side_effects = [ "process_spawn" ]
 state_types = []
 tests = [ "test/new-calls.test.ts > effects on new calls > carries the callee's side effects, even when the caller already declares them", "test/new-calls.test.ts > new calls from git > finds none outside a git repo", "test/new-calls.test.ts > new calls from git > marks a call added after the last commit, until the contract files are committed", "test/new-calls.test.ts > newCalls > counts a renamed caller's pairs as new", "test/new-calls.test.ts > newCalls > lists cross-file call pairs the committed copy does not have", "test/new-calls.test.ts > newCalls > treats every pair of a contract file missing from HEAD as new, and an unchanged file as having none" ]
-source_hash = "sha256:9cf7953b3c1da5bfc694fa445ce57ee05633437908c4350f98b32cf51f9db90d"
+source_hash = "sha256:dffe9ef5ea9aee39710ead6cd3238e2c0b04d8ad9c19ccb767efb872ca048e14"
 
 [[derived.functions]]
 name = "pairKey"
@@ -102,7 +102,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/new-calls.ts#newCalls" ]
-source_hash = "sha256:176ce1b46d04ba09"
+source_hash = "sha256:782c7dbbb1d4bdf6"
 
 [[derived.functions.params]]
 name = "c"
@@ -130,7 +130,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/new-calls.ts#callPairs", "src/new-calls.ts#pairKey" ]
 called_by = [ "src/new-calls.ts#readNewCalls" ]
-source_hash = "sha256:8bd4635604282567"
+source_hash = "sha256:0fc97fa44f0d90a0"
 
 [[derived.functions.params]]
 name = "current"
@@ -178,7 +178,7 @@ returns = "Map<string, CallSource | null>"
 side_effects = [ "process_spawn" ]
 calls = [ "src/new-calls.ts#git", "src/new-calls.ts#readAt" ]
 called_by = [ "src/new-calls.ts#readNewCalls" ]
-source_hash = "sha256:9241a2404c0d3373"
+source_hash = "sha256:4ca11a155e325059"
 
 [[derived.functions.params]]
 name = "root"
@@ -199,7 +199,7 @@ returns = "CallSource | null"
 side_effects = [ "process_spawn" ]
 calls = [ "src/new-calls.ts#git" ]
 called_by = [ "src/new-calls.ts#committedContracts" ]
-source_hash = "sha256:481f4aef202fb17a"
+source_hash = "sha256:046f531b7f44a1c0"
 
 [[derived.functions.params]]
 name = "root"

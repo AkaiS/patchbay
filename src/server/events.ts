@@ -13,7 +13,7 @@ export class EventHub {
       connection: "keep-alive",
     });
     res.write(": connected\n\n");
-    if (this.last) res.write(`data: ${JSON.stringify(this.last)}\n\n`);
+    if (this.last) { res.write(`data: ${JSON.stringify(this.last)}\n\n`); }
     this.clients.add(res);
     res.on("close", () => this.clients.delete(res));
   }
@@ -21,11 +21,11 @@ export class EventHub {
   send(event: ServerEvent): void {
     this.last = event;
     const line = `data: ${JSON.stringify(event)}\n\n`;
-    for (const res of this.clients) res.write(line);
+    for (const res of this.clients) { res.write(line); }
   }
 
   close(): void {
-    for (const res of this.clients) res.end();
+    for (const res of this.clients) { res.end(); }
     this.clients.clear();
   }
 }

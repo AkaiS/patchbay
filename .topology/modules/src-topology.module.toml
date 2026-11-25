@@ -4,6 +4,6 @@ path = "src/topology"
 
 [summary]
 text = "Owns the `.topology` directory: writes contract TOML files and `graph.json` from an extraction, preserving authored fields, ids and layout; renders and locates contracts by id; sets and lists `locked` contracts; applies accepted staged diffs; persists reverted diff IDs."
-basis = "sha256:d97c32f057fcfc1b"
+basis = "sha256:afb4d2ef5075cbba"
 status = "unreviewed"
 

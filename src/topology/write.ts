@@ -56,7 +56,7 @@ export interface WriteOptions {
 
 /** Write `text` to `file` unless the file already holds exactly that. Returns true when written. */
 function writeIfChanged(file: string, text: string): boolean {
-  if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === text) return false;
+  if (fs.existsSync(file) && fs.readFileSync(file, "utf8") === text) { return false; }
   fs.writeFileSync(file, text);
   return true;
 }
@@ -76,10 +76,10 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
   // Existing contracts, keyed by source path, so authored fields survive re-runs.
   const existing = new Map<string, { file: string; doc: Record<string, unknown> }>();
   for (const name of fs.readdirSync(contractsDir)) {
-    if (!name.endsWith(CONTRACT_SUFFIX)) continue;
+    if (!name.endsWith(CONTRACT_SUFFIX)) { continue; }
     const file = path.join(contractsDir, name);
     const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
-    if (typeof doc.source === "string") existing.set(doc.source, { file, doc });
+    if (typeof doc.source === "string") { existing.set(doc.source, { file, doc }); }
   }
 
   const usedIds = new Set<string>();
@@ -92,10 +92,10 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
     }
   }
   for (const f of extraction.files) {
-    if (idFor.has(f.source)) continue;
+    if (idFor.has(f.source)) { continue; }
     const base = contractId(f.source);
     let id = base;
-    for (let n = 2; usedIds.has(id); n++) id = `${base}-${n}`;
+    for (let n = 2; usedIds.has(id); n++) { id = `${base}-${n}`; }
     usedIds.add(id);
     idFor.set(f.source, id);
   }
@@ -111,9 +111,9 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
     const authored: Record<string, unknown> = { ...AUTHORED_DEFAULTS };
     if (prior) {
       for (const [key, value] of Object.entries(prior.doc)) {
-        if (key === "id" || key === "source" || key === "derived") continue;
+        if (key === "id" || key === "source" || key === "derived") { continue; }
         // `purpose` moved to [summaries] (SPEC §3.1.2); drop the old empty field.
-        if (key === "purpose" && value === "") continue;
+        if (key === "purpose" && value === "") { continue; }
         authored[key] = value;
       }
     } else {
@@ -136,7 +136,7 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
       authored.effects_declared = units;
     }
     if (opts.seed) {
-      if (!prior || !("exports_declared" in prior.doc)) authored.exports_declared = declaredExports(f.derived.exports);
+      if (!prior || !("exports_declared" in prior.doc)) { authored.exports_declared = declaredExports(f.derived.exports); }
     }
     const target = prior?.file ?? path.join(contractsDir, id + CONTRACT_SUFFIX);
     if (writeIfChanged(target, renderContract({ id, source: f.source, ...authored, derived: f.derived }))) {
@@ -175,10 +175,10 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
  */
 export function setLocked(root: string, id: string, locked: boolean): boolean {
   const file = contractFile(root, id);
-  if (!file) return false;
+  if (!file) { return false; }
   const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
-  if (locked) doc.locked = true;
-  else delete doc.locked;
+  if (locked) { doc.locked = true; }
+  else { delete doc.locked; }
   writeIfChanged(file, renderContract(doc));
   return true;
 }
@@ -187,11 +187,11 @@ export function setLocked(root: string, id: string, locked: boolean): boolean {
 export function lockedSources(root: string): Map<string, string> {
   const dir = path.join(root, TOPOLOGY_DIR, "contracts");
   const out = new Map<string, string>();
-  if (!fs.existsSync(dir)) return out;
+  if (!fs.existsSync(dir)) { return out; }
   for (const name of fs.readdirSync(dir)) {
-    if (!name.endsWith(CONTRACT_SUFFIX)) continue;
+    if (!name.endsWith(CONTRACT_SUFFIX)) { continue; }
     const doc = parseToml(fs.readFileSync(path.join(dir, name), "utf8")) as Record<string, unknown>;
-    if (doc.locked === true && typeof doc.source === "string" && typeof doc.id === "string") out.set(doc.source, doc.id);
+    if (doc.locked === true && typeof doc.source === "string" && typeof doc.id === "string") { out.set(doc.source, doc.id); }
   }
   return out;
 }
@@ -200,10 +200,10 @@ export function lockedSources(root: string): Map<string, string> {
 export function contractFile(root: string, id: string): string | undefined {
   const contractsDir = path.join(root, TOPOLOGY_DIR, "contracts");
   for (const name of fs.readdirSync(contractsDir)) {
-    if (!name.endsWith(CONTRACT_SUFFIX)) continue;
+    if (!name.endsWith(CONTRACT_SUFFIX)) { continue; }
     const file = path.join(contractsDir, name);
     const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
-    if (doc.id === id) return file;
+    if (doc.id === id) { return file; }
   }
   return undefined;
 }
@@ -214,14 +214,14 @@ export function contractFile(root: string, id: string): string | undefined {
  */
 export function acceptDiffs(root: string, diffs: StagedDiff[]): string[] {
   const byNode = new Map<string, StagedDiff[]>();
-  for (const d of diffs) byNode.set(d.node, [...(byNode.get(d.node) ?? []), d]);
+  for (const d of diffs) { byNode.set(d.node, [...(byNode.get(d.node) ?? []), d]); }
   const written: string[] = [];
   for (const [node, list] of byNode) {
     const file = contractFile(root, node);
-    if (!file) continue;
+    if (!file) { continue; }
     const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
     const effects = list.filter((d) => d.field === "effects_declared");
-    if (effects.length > 0) doc.effects_declared = applyEffectDiffs((doc.effects_declared as Record<string, string[]>) ?? {}, effects);
+    if (effects.length > 0) { doc.effects_declared = applyEffectDiffs((doc.effects_declared as Record<string, string[]>) ?? {}, effects); }
     const exports = list.filter((d) => d.field === "exports_declared");
     if (exports.length > 0) {
       const current = Array.isArray(doc.exports_declared) ? (doc.exports_declared as string[]) : [];
@@ -230,15 +230,15 @@ export function acceptDiffs(root: string, diffs: StagedDiff[]): string[] {
     // `locked` (SPEC §3.1): `+ locked` sets it, `− locked` removes it (omitted when false).
     const lock = list.filter((d) => d.field === "locked").at(-1);
     if (lock) {
-      if (lock.op === "add") doc.locked = true;
-      else delete doc.locked;
+      if (lock.op === "add") { doc.locked = true; }
+      else { delete doc.locked; }
     }
     // Lists an agent proposes changes to (SPEC §7.2): `intent` and `invariants`.
     for (const field of ["intent", "invariants"] as const) {
       const ds = list.filter((d) => d.field === field);
-      if (ds.length > 0) doc[field] = applyDiffs(Array.isArray(doc[field]) ? (doc[field] as string[]) : [], field, ds);
+      if (ds.length > 0) { doc[field] = applyDiffs(Array.isArray(doc[field]) ? (doc[field] as string[]) : [], field, ds); }
     }
-    if (writeIfChanged(file, renderContract(doc))) written.push(node);
+    if (writeIfChanged(file, renderContract(doc))) { written.push(node); }
   }
   return written.sort();
 }

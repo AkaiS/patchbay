@@ -13,17 +13,17 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Canvas layout for cards and open-folder frames: dagre left-to-right and nested layouts (`layoutLR`, `layoutNested`), frame rectangles (`computeFrames`), and incremental position updates (`expandInPlace`, `collapseInPlace`, `resizeInPlace`) that return new position maps without mutating input."
-basis = "sha256:af566b351b6c2f96"
+basis = "sha256:f66c44989d7762c8"
 status = "unreviewed"
 
 [summaries.collapseInPlace]
 text = "Returns new positions after collapsing the expanded `frame` into the `replacement` card at the frame's origin, shifting `kept` cards left if right of the frame or up if below it in the same column; keys missing from `prev` are dropped."
-basis = "sha256:fd11cced38ce53db"
+basis = "sha256:17543604fb8a5b2d"
 status = "unreviewed"
 
 [summaries.computeFrames]
-text = "Computes a frame rectangle for each open folder that bounds its positioned cards and nested folder frames, padded by FRAME_INSET. Returns a Map from folder to Rect; folders with nothing positioned are omitted."
-basis = "sha256:3ea624247ad9e280"
+text = "Computes a frame Rect for each open folder and its nested subfolders, bounding positioned cards and nested folder frames, padded by FRAME_INSET. Returns a Map from folder to Rect; folders with nothing positioned are omitted."
+basis = "sha256:add7c0c41609f76c"
 status = "unreviewed"
 
 [summaries.expandInPlace]
@@ -33,27 +33,27 @@ status = "unreviewed"
 
 [summaries.layoutLR]
 text = "Lays out `boxes` left-to-right with dagre, using `edges` between known, distinct keys as ranking links, and returns each box's top-left `Pos` keyed by its `key`."
-basis = "sha256:b27823945e50f8b7"
+basis = "sha256:0784b985df42400c"
 status = "unreviewed"
 
 [summaries.layoutNested]
 text = "Lays out a nested `LayoutLevel` tree, sizing each block as a frame around its laid-out contents plus `FRAME_INSET`, and returns absolute positions for every card at all depths, keyed by card key."
-basis = "sha256:82501b48e1732ec6"
+basis = "sha256:67d6e052cf0436a8"
 status = "unreviewed"
 
 [summaries.normalised]
 text = "Lays out `boxes` left-to-right with `layoutLR` using `edges`, then shifts the positions so the top-left box corner sits at (0, 0). Returns the positions by box key and the bounding `size`; empty input gives an empty map and zero size."
-basis = "sha256:05b38c8069130b29"
+basis = "sha256:0f02835f8fa51887"
 status = "unreviewed"
 
 [summaries.resizeInPlace]
 text = "Returns a copy of `prev` where, for each item whose height changed (from `oldHeight` to `sizeOf`), every other item in its column (`columnOf`) at or below its old bottom is shifted vertically by the height difference."
-basis = "sha256:956f5b2016542947"
+basis = "sha256:620a4162777ce940"
 status = "unreviewed"
 
 [summaries.shiftAround]
 text = "Returns new positions for the `kept` keys found in `prev`: items right of `from` shift by `dx`, items overlapping its column and below it shift by `dy`, others keep their position."
-basis = "sha256:8120f9233659aa91"
+basis = "sha256:fa4f215f5579fd76"
 status = "unreviewed"
 
 [derived]
@@ -63,7 +63,7 @@ external_imports = [ "@dagrejs/dagre" ]
 side_effects = []
 state_types = []
 tests = [ "test/layout.test.ts > collapseInPlace > restores every card's position after expanding and collapsing the same folder", "test/layout.test.ts > expandInPlace > does not move cards above the folder in its column", "test/layout.test.ts > expandInPlace > pushes cards below and to the right past the frame", "test/layout.test.ts > expandInPlace > puts the folder's frame where the folder card was", "test/layout.test.ts > layoutNested > keeps a folder's cards inside its frame and no other card inside it", "test/layout.test.ts > resizeInPlace > clears the whole x-range it is given, e.g. an enclosing frame", "test/layout.test.ts > resizeInPlace > moves cards below a taller card in its column down by the extra height" ]
-source_hash = "sha256:15ec73ef321ed463651baed3f9c1c09ea29be75377b19cabe924745c41a46af5"
+source_hash = "sha256:1d5226f6331f3b4d8dfae42a50de6ff83fa448a6fea819d4511a5194047e1624"
 
 [[derived.functions]]
 name = "layoutLR"
@@ -76,7 +76,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/IntentCanvas.tsx#IntentFlow", "ui/src/layout.ts#normalised" ]
-source_hash = "sha256:7625066feacc7cef"
+source_hash = "sha256:61fa8e4f0ab2bf1a"
 
 [[derived.functions.params]]
 name = "boxes"
@@ -99,7 +99,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/layout.ts#layoutLR" ]
 called_by = [ "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested" ]
-source_hash = "sha256:4fca15f1346e02fe"
+source_hash = "sha256:6cb9d6bc3d86a071"
 
 [[derived.functions.params]]
 name = "boxes"
@@ -132,7 +132,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/layout.ts#normalised" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:53de71be36647809"
+source_hash = "sha256:3e26c4f1decf26ff"
 
 [[derived.functions.params]]
 name = "level"
@@ -165,7 +165,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#framesOf" ]
-source_hash = "sha256:dba3c3264a9dc663"
+source_hash = "sha256:6e21e69c01cccc5c"
 
 [[derived.functions.params]]
 name = "openFolders"
@@ -198,7 +198,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/layout.ts#expandInPlace" ]
-source_hash = "sha256:a9902e61861f6ae4"
+source_hash = "sha256:15aa884cbcf705c8"
 
 [[derived.functions.params]]
 name = "prev"
@@ -284,7 +284,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:8b4afcda0b603429"
+source_hash = "sha256:095f923a4485f67a"
 
 [[derived.functions.params]]
 name = "prev"
@@ -322,7 +322,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:9d8917a2269635be"
+source_hash = "sha256:0631018b965ff32f"
 
 [[derived.functions.params]]
 name = "prev"

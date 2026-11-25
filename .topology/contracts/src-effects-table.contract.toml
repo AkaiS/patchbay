@@ -15,7 +15,7 @@ loadEffectTable = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Maps imported modules and global calls to side effects: `loadEffectTable` builds a module-to-EffectCategory lookup from DEFAULT_MODULES plus `.topology/effects.toml`, `effectsFor` turns a category and called member into concrete effects, and GLOBAL_CALLS covers globals like `fetch`."
-basis = "sha256:59983332bac86d6a"
+basis = "sha256:dd5596bad385ba59"
 status = "unreviewed"
 
 [summaries.candidates]
@@ -25,12 +25,12 @@ status = "unreviewed"
 
 [summaries.effectsFor]
 text = "Maps an effect category plus a called module and member name to the concrete effects it causes, such as `fs_read` vs `fs_write` or `db_read`/`db_write`. Returns an empty array when the member does not count, like non-outbound `http` exports."
-basis = "sha256:5cc336b13045d16c"
+basis = "sha256:50f22477b8c5822b"
 status = "unreviewed"
 
 [summaries.loadEffectTable]
 text = "Builds an EffectTable from DEFAULT_MODULES merged with module overrides read from `root/.topology/effects.toml`, if present; `lookup` returns the EffectCategory for a module name or undefined. Throws on an unknown category in the file."
-basis = "sha256:1257fc2b1c123194"
+basis = "sha256:587cf864ded0f9bb"
 status = "unreviewed"
 
 [derived]
@@ -39,7 +39,7 @@ imports = [ "src/types.ts" ]
 external_imports = [ "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read" ]
 tests = []
-source_hash = "sha256:fbe2257d7adbf3e90953d58f8cfecdbb53603f2b5935529692ed2407d859bd9c"
+source_hash = "sha256:bb0b84dc65f2298b4da1e24016863f9ca52cb671827410c6f5ed50082dcc45a3"
 
 [[derived.functions]]
 name = "candidates"
@@ -69,7 +69,7 @@ returns = "EffectTable"
 side_effects = [ "fs_read" ]
 calls = [ "src/effects/table.ts#candidates" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:060bf48a6a287986"
+source_hash = "sha256:83f735af48838399"
 
 [[derived.functions.params]]
 name = "root"
@@ -96,7 +96,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/effects/table.ts#candidates" ]
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
-source_hash = "sha256:a0c391e1f14bbd03"
+source_hash = "sha256:4be165b84b433ddc"
 
 [[derived.functions.params]]
 name = "category"

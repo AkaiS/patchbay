@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `extractExports`, which lists a source file's exports as `ExportInfo` (kind, truncated signature, `reexported_from`, `side_effects`) and collects its string-literal union and enum `stateTypes`, returned together as `FileExports`."
-basis = "sha256:05a22c78fa57e509"
+basis = "sha256:5ab40a6158ccee6f"
 status = "unreviewed"
 
 [summaries.extractExports]
 text = "Lists every export of the source file `sf` as `ExportInfo` (kind, signature, `reexported_from`, `side_effects` from `effects`), and collects string-literal union and enum types declared in that file as `stateTypes`. Returns empty lists if the module has no symbol."
-basis = "sha256:19509edfeff32027"
+basis = "sha256:6517a1a7335dd29a"
 status = "unreviewed"
 
 [summaries.isFunctionValue]
@@ -28,7 +28,7 @@ status = "unreviewed"
 
 [summaries.kindOf]
 text = "Maps an export's TypeScript declaration to its `ExportKind`, such as \"function\", \"const\", \"class\", \"interface\", \"type\", \"enum\" or \"namespace\". Variables initialized with a function value count as \"function\"; missing or unrecognized declarations return \"unknown\"."
-basis = "sha256:bd28038496e1e3c0"
+basis = "sha256:48c33075e1f30d04"
 status = "unreviewed"
 
 [summaries.truncate]
@@ -43,7 +43,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:2c63f4e928f21e335ee630b10fc186aea4ffd3460d0f3c99fde252c3ba455a07"
+source_hash = "sha256:887e1dc1bbbe6f7f52f9af489b51e3707a327a3d13649449766d6a241070a402"
 
 [[derived.functions]]
 name = "truncate"
@@ -167,7 +167,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/extract/exports.ts#isFunctionValue" ]
 called_by = [ "src/extract/exports.ts#extractExports" ]
-source_hash = "sha256:28f83842fb76b9b8"
+source_hash = "sha256:f5359809e813ef53"
 
 [[derived.functions.params]]
 name = "decl"
@@ -260,7 +260,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/extract/exports.ts#kindOf", "src/extract/exports.ts#truncate", "src/types.ts#sortEffects" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:bad1975d47fbcd67"
+source_hash = "sha256:1e524da6e8410eb8"
 
 [[derived.functions.params]]
 name = "sf"

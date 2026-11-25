@@ -20,12 +20,12 @@ writeServerFile = [ "fs_write" ]
 
 [summaries."(file)"]
 text = "Tracks outside edits per request in `.topology/.streams/request-edits.json` (`recordEdit`, `readEdits`, `outsideEdited`) and closes requests with `finishRequest`, checking edits into an \"outside\" build. Also records and reads the running server's port in `server.json`."
-basis = "sha256:088c8c67afe287d9"
+basis = "sha256:6c6e2692f74079f4"
 status = "unreviewed"
 
 [summaries.clearEdits]
 text = "Removes the recorded edits for request `id` from the edits store under `root`, rewriting the store via `writeEdits`; does nothing if `id` has no entry."
-basis = "sha256:fed0635f442c5422"
+basis = "sha256:a3334062eb9c258e"
 status = "unreviewed"
 
 [summaries.editsFile]
@@ -34,8 +34,8 @@ basis = "sha256:8b3cf9ee7045cb16"
 status = "unreviewed"
 
 [summaries.finishRequest]
-text = "Closes request `id`: marks it done if already built or nothing was edited outside; otherwise checks the edited files, returning \"failed\" on any failure, or records an \"outside\" build and clears edits. Throws for unknown requests."
-basis = "sha256:da9e739b42f8e535"
+text = "Closes request `id`: marks it \"done\" if already built or not edited outside; otherwise checks the outside edits, returning \"failed\" on failure, or records an \"outside\" build, sets `built_at`, clears the active request and edits. Throws if unknown."
+basis = "sha256:e9f94d009fdae10c"
 status = "unreviewed"
 
 [summaries.git]
@@ -45,7 +45,7 @@ status = "unreviewed"
 
 [summaries.outsideEdited]
 text = "Returns the paths recorded for edit request `id` under `root` that `git status` reports as changed, relative to `root`. Returns an empty list when nothing was recorded or git fails."
-basis = "sha256:433ca23f173e3a06"
+basis = "sha256:284b93c0142e4351"
 status = "unreviewed"
 
 [summaries.readEdits]
@@ -55,12 +55,12 @@ status = "unreviewed"
 
 [summaries.recordEdit]
 text = "Adds the file path `rel` to the edit list of the active request under `root` and saves it, returning true only when newly added. Skipped paths, directories and duplicates return false; untracked deleted files are removed from the list instead."
-basis = "sha256:fdb6a0862c8df532"
+basis = "sha256:29919bde567dee1e"
 status = "unreviewed"
 
 [summaries.runningServerPort]
 text = "Reads the server file for `root` and returns its `port` if the recorded `pid` is still a live process; returns undefined when the file is missing, malformed or the process is gone."
-basis = "sha256:6ee9b4f0b1b35aff"
+basis = "sha256:d432a0dde095a1ce"
 status = "unreviewed"
 
 [summaries.serverFile]
@@ -90,7 +90,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done" ]
-source_hash = "sha256:f6ef60e86deb14cbd7d3349572ddc329c33603096ee362e09cdf31bd5870c2b8"
+source_hash = "sha256:bb4004caed011aef12154e9a14bec7bb3434bab83f55c5846ac03adead43daca"
 
 [[derived.functions]]
 name = "editsFile"
@@ -237,7 +237,7 @@ returns = "boolean"
 side_effects = [ "fs_read", "fs_write", "process_spawn" ]
 calls = [ "src/intent.ts#activeRequest", "src/outside.ts#readEdits", "src/outside.ts#tracked", "src/outside.ts#writeEdits" ]
 called_by = [ "src/cli.ts#serve" ]
-source_hash = "sha256:a17f19b585ebca70"
+source_hash = "sha256:5ac24efd7db1d409"
 
 [[derived.functions.params]]
 name = "root"
@@ -271,7 +271,7 @@ returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/outside.ts#readEdits", "src/outside.ts#writeEdits" ]
 called_by = [ "src/outside.ts#finishRequest" ]
-source_hash = "sha256:7986b93a8b67df72"
+source_hash = "sha256:4668d6a766a1f5b4"
 
 [[derived.functions.params]]
 name = "root"
@@ -301,7 +301,7 @@ returns = "string[]"
 side_effects = [ "fs_read", "process_spawn" ]
 calls = [ "src/outside.ts#git", "src/outside.ts#readEdits" ]
 called_by = [ "src/outside.ts#finishRequest" ]
-source_hash = "sha256:5c054a18dda2d602"
+source_hash = "sha256:47ec951ee059b20d"
 
 [[derived.functions.params]]
 name = "root"
@@ -331,7 +331,7 @@ returns = "Promise<DoneResult>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock", "random" ]
 calls = [ "src/builds.ts#Builds.checks", "src/builds.ts#Builds.constructor", "src/builds.ts#Builds.list", "src/builds.ts#Builds.record", "src/builds.ts#changedNodes", "src/intent.ts#activeRequest", "src/intent.ts#requestExists", "src/intent.ts#setActiveRequest", "src/intent.ts#setRequestMeta", "src/intent.ts#setRequestStatus", "src/outside.ts#clearEdits", "src/outside.ts#outsideEdited" ]
 called_by = [ "src/cli.ts#requestDone", "src/server/server.ts#createServer" ]
-source_hash = "sha256:56fdd55779672b80"
+source_hash = "sha256:c36cfbc86b592345"
 
 [[derived.functions.params]]
 name = "root"
@@ -453,7 +453,7 @@ returns = "number | undefined"
 side_effects = [ "fs_read" ]
 calls = [ "src/outside.ts#serverFile" ]
 called_by = [ "src/cli.ts#requestDone" ]
-source_hash = "sha256:f59e6e646937f68d"
+source_hash = "sha256:45bf0877764fab05"
 
 [[derived.functions.params]]
 name = "root"

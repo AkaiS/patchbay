@@ -15,15 +15,15 @@ function isFunctionValue(node: ts.Node | undefined): boolean {
 }
 
 function kindOf(decl: ts.Declaration | undefined): ExportKind {
-  if (!decl) return "unknown";
-  if (ts.isFunctionDeclaration(decl)) return "function";
-  if (ts.isVariableDeclaration(decl)) return isFunctionValue(decl.initializer) ? "function" : "const";
-  if (ts.isClassDeclaration(decl)) return "class";
-  if (ts.isInterfaceDeclaration(decl)) return "interface";
-  if (ts.isTypeAliasDeclaration(decl)) return "type";
-  if (ts.isEnumDeclaration(decl)) return "enum";
-  if (ts.isModuleDeclaration(decl)) return "namespace";
-  if (ts.isExportAssignment(decl)) return "const";
+  if (!decl) { return "unknown"; }
+  if (ts.isFunctionDeclaration(decl)) { return "function"; }
+  if (ts.isVariableDeclaration(decl)) { return isFunctionValue(decl.initializer) ? "function" : "const"; }
+  if (ts.isClassDeclaration(decl)) { return "class"; }
+  if (ts.isInterfaceDeclaration(decl)) { return "interface"; }
+  if (ts.isTypeAliasDeclaration(decl)) { return "type"; }
+  if (ts.isEnumDeclaration(decl)) { return "enum"; }
+  if (ts.isModuleDeclaration(decl)) { return "namespace"; }
+  if (ts.isExportAssignment(decl)) { return "const"; }
   return "unknown";
 }
 
@@ -35,7 +35,7 @@ export interface FileExports {
 export function extractExports(sf: ts.SourceFile, project: Project, effects: EffectAnalysis): FileExports {
   const { checker } = project;
   const moduleSymbol = checker.getSymbolAtLocation(sf);
-  if (!moduleSymbol) return { exports: [], stateTypes: [] };
+  if (!moduleSymbol) { return { exports: [], stateTypes: [] }; }
 
   const exports: ExportInfo[] = [];
   const stateTypes: StateType[] = [];
@@ -57,7 +57,7 @@ export function extractExports(sf: ts.SourceFile, project: Project, effects: Eff
         const sigs = type.getCallSignatures();
         if (sigs.length > 0) {
           info.signature = truncate(checker.signatureToString(sigs[0]));
-          if (sigs.length > 1) info.signature += ` (+${sigs.length - 1} overloads)`;
+          if (sigs.length > 1) { info.signature += ` (+${sigs.length - 1} overloads)`; }
         }
       } else if (kind === "const") {
         info.signature = truncate(checker.typeToString(checker.getTypeOfSymbolAtLocation(target, decl)));
@@ -65,7 +65,7 @@ export function extractExports(sf: ts.SourceFile, project: Project, effects: Eff
 
       if (kind === "function" || kind === "class" || kind === "const") {
         const fx = sortEffects(effects.declarationEffects(decl));
-        if (fx.length > 0) info.side_effects = fx;
+        if (fx.length > 0) { info.side_effects = fx; }
       }
 
       // State types: string-literal unions and enums declared in this file.

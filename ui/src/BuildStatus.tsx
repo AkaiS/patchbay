@@ -49,7 +49,7 @@ export function BuildStatus({
   const anyBusy = builds.some((x) => x.state === "running" || x.state === "checking");
   // Outside work (SPEC §3.2.1): files the user unchecked stay out of Commit code.
   const [left, setLeft] = useState<ReadonlySet<string>>(new Set());
-  if (!b && todo === 0) return null;
+  if (!b && todo === 0) { return null; }
   const waiting = staged.filter((d) => d.request === request).length;
   const choose = b?.source === "outside" && b.state === "done";
   const chosen = b ? b.edited.filter((f) => !left.has(f)) : [];
@@ -111,8 +111,8 @@ export function BuildStatus({
                 onChange={(e) =>
                   setLeft((prev) => {
                     const next = new Set(prev);
-                    if (e.target.checked) next.delete(f);
-                    else next.add(f);
+                    if (e.target.checked) { next.delete(f); }
+                    else { next.add(f); }
                     return next;
                   })
                 }

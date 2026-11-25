@@ -18,12 +18,12 @@ stageAgentDiff = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Stores agent-proposed StagedDiffs in `.topology/.streams/agent-diffs.json` until Accept or Revert: `stageAgentDiff` validates and saves one linked to a request, `readAgentDiffs` lists them, `dropAgentDiffs` removes and `relinkAgentDiffs` relinks them by id."
-basis = "sha256:ac15c6b58a904354"
+basis = "sha256:2cc70887c55f2631"
 status = "unreviewed"
 
 [summaries.dropAgentDiffs]
 text = "Removes the agent diffs whose `id` is in `ids` from the agent diff store under `root`, rewriting the store only if at least one diff was removed."
-basis = "sha256:a293148e53681255"
+basis = "sha256:54c58d509692f76a"
 status = "unreviewed"
 
 [summaries.readAgentDiffs]
@@ -33,17 +33,17 @@ status = "unreviewed"
 
 [summaries.relinkAgentDiffs]
 text = "Sets the `request` link of the agent diffs whose ids are in `ids` under `root`, rewriting the stored diffs only if any changed. Returns the ids whose `request` actually changed."
-basis = "sha256:f3bf7f9a1c0a86d4"
+basis = "sha256:c15ba9306026b57b"
 status = "unreviewed"
 
 [summaries.stageAgentDiff]
 text = "Validates an agent's proposed add/remove change to a Contract Node's field (intent, invariants, effects_declared or locked) and stores it as a StagedDiff with source \"agent\", writing it to disk and returning it; throws on invalid input."
-basis = "sha256:8ee24532e9a21d50"
+basis = "sha256:43144078b75a898b"
 status = "unreviewed"
 
 [summaries.stageLock]
 text = "Stages an agent diff that locks or unlocks contract `c` from `input.value` (\"true\"/\"false\"), saving it to the agent-diffs store under `root` and returning the `StagedDiff`; throws if the value is invalid or already matches `c.locked`."
-basis = "sha256:5a6ce7b558f6f1b0"
+basis = "sha256:1265c5fe5b0f238e"
 status = "unreviewed"
 
 [summaries.store]
@@ -68,7 +68,7 @@ external_imports = [ "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it", "test/mcp.test.ts > read_node of an Intent Node > lists the staged diffs of the requests under it (SPEC §7.2)" ]
-source_hash = "sha256:8c01f5377d8902a07ef288728fa754b5a7fefdee44e8999622bc60fd8783001c"
+source_hash = "sha256:2a3228860c175b47de28bc917b56e94b8db36122fa1fc807edf8c6a9d63825c6"
 
 [[derived.functions]]
 name = "storeFile"
@@ -145,7 +145,7 @@ returns = "StagedDiff"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/agent-diffs.ts#stageLock", "src/agent-diffs.ts#store", "src/drift.ts#diffId", "src/intent.ts#activeRequest" ]
 called_by = [ "src/mcp/tools.ts#patchbayTools" ]
-source_hash = "sha256:50b9f57039cfada1"
+source_hash = "sha256:5ef4d1b3059d22a4"
 
 [[derived.functions.params]]
 name = "root"
@@ -430,7 +430,7 @@ returns = "StagedDiff"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/agent-diffs.ts#store", "src/drift.ts#diffId" ]
 called_by = [ "src/agent-diffs.ts#stageAgentDiff" ]
-source_hash = "sha256:c093cdbb60bb00f4"
+source_hash = "sha256:f19aaea1482474d7"
 
 [[derived.functions.params]]
 name = "root"
@@ -615,7 +615,7 @@ returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/agent-diffs.ts#readAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs" ]
 called_by = [ "src/server/server.ts#actOnDiffs" ]
-source_hash = "sha256:1cf0a59a9f03434c"
+source_hash = "sha256:4a852a10f6f5ddb0"
 
 [[derived.functions.params]]
 name = "root"
@@ -645,7 +645,7 @@ returns = "string[]"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/agent-diffs.ts#readAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:e55221f0b2dc4b81"
+source_hash = "sha256:f141f1e847134aae"
 
 [[derived.functions.params]]
 name = "root"

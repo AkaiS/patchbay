@@ -23,8 +23,8 @@ export function layoutLR(boxes: Box[], edges: { from: string; to: string }[]): M
   g.setGraph({ rankdir: "LR", nodesep: 28, ranksep: 110, marginx: 0, marginy: 0 });
   g.setDefaultEdgeLabel(() => ({}));
   const keys = new Set(boxes.map((b) => b.key));
-  for (const b of boxes) g.setNode(b.key, { width: b.width, height: b.height });
-  for (const e of edges) if (keys.has(e.from) && keys.has(e.to) && e.from !== e.to) g.setEdge(e.from, e.to);
+  for (const b of boxes) { g.setNode(b.key, { width: b.width, height: b.height }); }
+  for (const e of edges) { if (keys.has(e.from) && keys.has(e.to) && e.from !== e.to) { g.setEdge(e.from, e.to); } }
   dagre.layout(g);
   const out = new Map<string, Pos>();
   for (const b of boxes) {
@@ -36,7 +36,7 @@ export function layoutLR(boxes: Box[], edges: { from: string; to: string }[]): M
 
 /** Layout normalised so the top-left of its bounding box is (0, 0). */
 function normalised(boxes: Box[], edges: { from: string; to: string }[]): { pos: Map<string, Pos>; size: Size } {
-  if (boxes.length === 0) return { pos: new Map(), size: { width: 0, height: 0 } };
+  if (boxes.length === 0) { return { pos: new Map(), size: { width: 0, height: 0 } }; }
   const pos = layoutLR(boxes, edges);
   let minX = Infinity;
   let minY = Infinity;
@@ -49,7 +49,7 @@ function normalised(boxes: Box[], edges: { from: string; to: string }[]): { pos:
     maxX = Math.max(maxX, p.x + b.width);
     maxY = Math.max(maxY, p.y + b.height);
   }
-  for (const [k, p] of pos) pos.set(k, { x: p.x - minX, y: p.y - minY });
+  for (const [k, p] of pos) { pos.set(k, { x: p.x - minX, y: p.y - minY }); }
   return { pos, size: { width: maxX - minX, height: maxY - minY } };
 }
 
@@ -71,7 +71,7 @@ export function layoutNested(level: LayoutLevel): Map<string, Pos> {
   const out = new Map<string, Pos>();
   const place = (lvl: LayoutLevel, ox: number, oy: number): Size => {
     const inner = new Map<string, { size: Size; lvl: LayoutLevel }>();
-    for (const b of lvl.blocks) inner.set(b.key, { size: measure(b.level), lvl: b.level });
+    for (const b of lvl.blocks) { inner.set(b.key, { size: measure(b.level), lvl: b.level }); }
     const boxes: Box[] = [
       ...lvl.cards,
       ...[...inner].map(([key, v]) => ({
@@ -94,7 +94,7 @@ export function layoutNested(level: LayoutLevel): Map<string, Pos> {
   const measureCache = new Map<LayoutLevel, Size>();
   const measure = (lvl: LayoutLevel): Size => {
     const cached = measureCache.get(lvl);
-    if (cached) return cached;
+    if (cached) { return cached; }
     const boxes: Box[] = [
       ...lvl.cards,
       ...lvl.blocks.map((b) => {
@@ -123,18 +123,18 @@ export function computeFrames(
 ): Map<string, Rect> {
   const out = new Map<string, Rect>();
   const frame = (folder: string): Rect | undefined => {
-    if (out.has(folder)) return out.get(folder);
+    if (out.has(folder)) { return out.get(folder); }
     const { cards, folders } = children(folder);
     const rects: Rect[] = [];
     for (const key of cards) {
       const p = positions.get(key);
-      if (p) rects.push({ ...p, ...sizeOf(key) });
+      if (p) { rects.push({ ...p, ...sizeOf(key) }); }
     }
     for (const f of folders) {
       const r = frame(f);
-      if (r) rects.push(r);
+      if (r) { rects.push(r); }
     }
-    if (rects.length === 0) return undefined;
+    if (rects.length === 0) { return undefined; }
     const x0 = Math.min(...rects.map((r) => r.x));
     const y0 = Math.min(...rects.map((r) => r.y));
     const x1 = Math.max(...rects.map((r) => r.x + r.width));
@@ -148,7 +148,7 @@ export function computeFrames(
     out.set(folder, rect);
     return rect;
   };
-  for (const f of openFolders) frame(f);
+  for (const f of openFolders) { frame(f); }
   return out;
 }
 
@@ -164,14 +164,14 @@ function shiftAround(
   const out = new Map<string, Pos>();
   for (const key of kept) {
     const p = prev.get(key);
-    if (!p) continue;
+    if (!p) { continue; }
     const s = sizeOf(key);
     const right = p.x >= from.x + from.width;
     const sameColumn = p.x < from.x + from.width && p.x + s.width > from.x;
     const below = p.y >= from.y + from.height;
-    if (right) out.set(key, { x: p.x + dx, y: p.y });
-    else if (sameColumn && below) out.set(key, { x: p.x, y: p.y + dy });
-    else out.set(key, p);
+    if (right) { out.set(key, { x: p.x + dx, y: p.y }); }
+    else if (sameColumn && below) { out.set(key, { x: p.x, y: p.y + dy }); }
+    else { out.set(key, p); }
   }
   return out;
 }
@@ -225,14 +225,14 @@ export function collapseInPlace(
   const out = new Map<string, Pos>();
   for (const key of kept) {
     const p = prev.get(key);
-    if (!p) continue;
+    if (!p) { continue; }
     const s = sizeOf(key);
     const right = p.x >= frame.x + frame.width;
     const sameColumn = p.x < card.x + card.width && p.x + s.width > card.x;
     const below = p.y >= frame.y + frame.height;
-    if (right) out.set(key, { x: p.x - dx, y: p.y });
-    else if (sameColumn && below) out.set(key, { x: p.x, y: p.y - dy });
-    else out.set(key, p);
+    if (right) { out.set(key, { x: p.x - dx, y: p.y }); }
+    else if (sameColumn && below) { out.set(key, { x: p.x, y: p.y - dy }); }
+    else { out.set(key, p); }
   }
   out.set(replacement, { x: frame.x, y: frame.y });
   return out;
@@ -261,10 +261,10 @@ export function resizeInPlace(
     const oldBottom = p.y + oldHeight(key);
     const col = columnOf(key);
     for (const [other, q] of out) {
-      if (other === key) continue;
+      if (other === key) { continue; }
       const w = sizeOf(other).width;
       const overlaps = q.x < col.x + col.width && q.x + w > col.x;
-      if (overlaps && q.y >= oldBottom - 0.5) out.set(other, { x: q.x, y: q.y + dy });
+      if (overlaps && q.y >= oldBottom - 0.5) { out.set(other, { x: q.x, y: q.y + dy }); }
     }
   }
   return out;

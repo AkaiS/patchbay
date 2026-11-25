@@ -15,22 +15,22 @@ loadProject = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Provides `loadProject`, which reads a repo under a root directory and builds a TypeScript program with workspace-aware module resolution. It returns a `Project` with the type checker, source and test file sets, workspace packages, and `rel` and `resolve` helpers."
-basis = "sha256:a9ab3373ecb603bf"
+basis = "sha256:b294cec12e04abb2"
 status = "unreviewed"
 
 [summaries.compilerOptionsFor]
 text = "Reads `root`/tsconfig.json if present and returns its compiler options, forced to no-emit, skipLibCheck, no JS, non-incremental and no declarations; defaults to ESNext modules with Bundler resolution when no moduleResolution is set."
-basis = "sha256:3aa8488dc12762fe"
+basis = "sha256:e7a7dc455cfcc3e4"
 status = "unreviewed"
 
 [summaries.extensionOf]
 text = "Maps a file path to its TypeScript `ts.Extension` by suffix: `.tsx`, `.mts` or `.cts` return the matching extension, and any other path defaults to `ts.Extension.Ts`."
-basis = "sha256:23ef55191d0adf7d"
+basis = "sha256:96e79a50ca705d1d"
 status = "unreviewed"
 
 [summaries.loadProject]
 text = "Scans the repo under rootDir (reading the filesystem) and builds a TypeScript program from its source, test and declaration files. Returns a Project with the type checker, source and test sets, workspace packages, and workspace-aware rel and resolve helpers."
-basis = "sha256:37b7dc02ace133d1"
+basis = "sha256:0b15f63093e608a0"
 status = "unreviewed"
 
 [derived]
@@ -40,7 +40,7 @@ external_imports = [ "node:fs", "node:path", "typescript" ]
 side_effects = [ "fs_read" ]
 state_types = []
 tests = []
-source_hash = "sha256:4c4cec484aaac1b0784c7ee333e28e3d13d6e13154eab379b3031164f4f6da4c"
+source_hash = "sha256:8cc9f386cb671dda21f513b8ba916ee51e5201741799ca17bbe336c14f16cde4"
 
 [[derived.functions]]
 name = "extensionOf"
@@ -53,7 +53,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/program.ts#loadProject" ]
-source_hash = "sha256:abfe77563a87ec20"
+source_hash = "sha256:f0a1b0f3ad2a967e"
 
 [[derived.functions.params]]
 name = "file"
@@ -70,7 +70,7 @@ returns = "ts.CompilerOptions"
 side_effects = [ "fs_read" ]
 calls = []
 called_by = [ "src/program.ts#loadProject" ]
-source_hash = "sha256:65c8b529fa7cfb9f"
+source_hash = "sha256:a1fefe9e2dead65d"
 
 [[derived.functions.params]]
 name = "root"
@@ -166,7 +166,7 @@ returns = "Project"
 side_effects = [ "fs_read" ]
 calls = [ "src/program.ts#compilerOptionsFor", "src/program.ts#extensionOf", "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#relPath", "src/workspace.ts#resolveWorkspaceImport", "src/workspace.ts#toPosix", "src/workspace.ts#walkRepo" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:4f59506fc2b1c8e2"
+source_hash = "sha256:fc486869f38ea6cb"
 
 [[derived.functions.params]]
 name = "rootDir"

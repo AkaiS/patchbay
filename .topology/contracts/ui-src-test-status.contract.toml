@@ -15,7 +15,7 @@ ranLabel = [ "clock" ]
 
 [summaries."(file)"]
 text = "Reads the last `patchbay test` results for the UI: each test id's `Outcome` (or \"not run\") with its `OUTCOME_MARK`, per-outcome counts and failure lines via `tally`, and a clock-relative last-run label via `ranLabel`."
-basis = "sha256:d5fb2baa1836e8ef"
+basis = "sha256:865a3ff87b8f52a6"
 status = "unreviewed"
 
 [summaries.outcome]
@@ -25,12 +25,12 @@ status = "unreviewed"
 
 [summaries.ranLabel]
 text = "Returns a label saying how long ago `results.ranAt` was relative to the current clock (just now, minutes, hours or days) and which runner ran, or \"patchbay test has not run\" when `results` is null."
-basis = "sha256:650c64ffd2fa4d90"
+basis = "sha256:f2882de3184a665d"
 status = "unreviewed"
 
 [summaries.tally]
-text = "Counts the `outcome` of each test id in `ids` against `results` (passed, failed, skipped, not run) and returns those `counts` plus a `failed` list of \"✗ id\" lines, each with the first line of its failure message."
-basis = "sha256:cd37c76957e4a1f2"
+text = "Counts the `outcome` of each test id in `ids` against `results` (passed, failed, skipped, not run) and returns those `counts` plus a `failed` list of \"✗ id\" lines, adding the first line of any failure message."
+basis = "sha256:059a24adcd5341c1"
 status = "unreviewed"
 
 [derived]
@@ -39,7 +39,7 @@ imports = [ "src/server/api.ts" ]
 external_imports = []
 side_effects = [ "clock" ]
 tests = []
-source_hash = "sha256:f3d82428c4a25171ed274b163de0dfa908e5582ecad77c355d009844f181f9a1"
+source_hash = "sha256:5d79650fb0aab1c06e91808295e125ad50d342b61e5b6949d6ee7a8688fd9260"
 
 [[derived.functions]]
 name = "outcome"
@@ -95,7 +95,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/test-status.ts#outcome" ]
 called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/cards.tsx#TestsFoot" ]
-source_hash = "sha256:016a095e993352e3"
+source_hash = "sha256:39fec79b9dd07ce8"
 
 [[derived.functions.params]]
 name = "results"
@@ -147,7 +147,7 @@ returns = "string"
 side_effects = [ "clock" ]
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/cards.tsx#TestsFoot" ]
-source_hash = "sha256:de256acf76abd2b3"
+source_hash = "sha256:cb9ed73cb1164c48"
 
 [[derived.functions.params]]
 name = "results"

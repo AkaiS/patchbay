@@ -20,7 +20,7 @@ export function callPairs(c: CallSource): CallPair[] {
   const out: CallPair[] = [];
   for (const fn of c.derived.functions) {
     for (const to of fn.calls) {
-      if (to.slice(0, to.lastIndexOf("#")) === c.source) continue;
+      if (to.slice(0, to.lastIndexOf("#")) === c.source) { continue; }
       out.push({ from: `${c.source}#${fn.name}`, to });
     }
   }
@@ -38,13 +38,13 @@ export function newCalls(current: (CallSource & { contract_file: string })[], co
   const effectsOf = new Map<string, string[]>(current.flatMap((c) => c.derived.functions.map((fn) => [`${c.source}#${fn.name}`, fn.side_effects ?? []] as const)));
   const out: NewCall[] = [];
   for (const c of current) {
-    if (!committed.has(c.contract_file)) continue;
+    if (!committed.has(c.contract_file)) { continue; }
     const base = committed.get(c.contract_file);
     const old = new Set(base ? callPairs(base).map(pairKey) : []);
     const seen = new Set<string>();
     for (const p of callPairs(c)) {
       const k = pairKey(p);
-      if (old.has(k) || seen.has(k)) continue;
+      if (old.has(k) || seen.has(k)) { continue; }
       seen.add(k);
       out.push({ ...p, effects: [...(effectsOf.get(p.to) ?? [])] });
     }
@@ -85,7 +85,7 @@ export function committedContracts(root: string): Map<string, CallSource | null>
         continue;
       }
       const key = `${head}:./${file}`;
-      if (!headCache.has(key)) headCache.set(key, readAt(root, key));
+      if (!headCache.has(key)) { headCache.set(key, readAt(root, key)); }
       out.set(file, headCache.get(key)!);
     }
   } catch {
@@ -102,7 +102,7 @@ function readAt(root: string, spec: string): CallSource | null {
     return null; // Not in HEAD.
   }
   const doc = parseToml(text) as unknown as Partial<ContractDoc>;
-  if (typeof doc.source !== "string" || !doc.derived) return null;
+  if (typeof doc.source !== "string" || !doc.derived) { return null; }
   return { source: doc.source, derived: { functions: doc.derived.functions ?? [] } };
 }
 

@@ -17,32 +17,32 @@ resolveWorkspaceImport = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Provides repo filesystem discovery: `walkRepo` collects sorted TypeScript `sources`, `tests` and `decls`, `isTestPath` and POSIX path helpers classify paths, and `findWorkspacePackages`/`resolveWorkspaceImport` map workspace package imports to source files. Reads from disk."
-basis = "sha256:462710ed2f1b3d31"
+basis = "sha256:d8188f0d9bc4974a"
 status = "unreviewed"
 
 [summaries.expandGlob]
 text = "Resolves a workspace `glob` relative to `root` into directory paths: `dir/*` lists immediate subdirectories, `dir/**` lists all nested subdirectories, otherwise returns the joined path. Reads the filesystem, skipping dot-directories and `node_modules`."
-basis = "sha256:c3c31e443cdf9019"
+basis = "sha256:58c8178711ea5ef7"
 status = "unreviewed"
 
 [summaries.findWorkspacePackages]
 text = "Reads the workspace globs declared under `root`, expands each non-negated glob to directories, and returns a `WorkspacePackage` (name, POSIX `dir`, manifest) for every directory whose `package.json` has a string `name`. Reads files from disk."
-basis = "sha256:bc9e2f7b9e040c33"
+basis = "sha256:44dfb9dd779c8e4f"
 status = "unreviewed"
 
 [summaries.firstExisting]
 text = "Returns the POSIX-style path of the first existing file in `dir` formed by trying each of `stems` with each extension in `SOURCE_EXTS`, in order, or `undefined` if none exists. Reads the filesystem."
-basis = "sha256:372f993189be2bd9"
+basis = "sha256:0c59ab71a6cb1c6b"
 status = "unreviewed"
 
 [summaries.isTestPath]
 text = "Returns true when the repo-relative path `rel` is a test file: it matches `TEST_FILE`, its file name matches `TEST_HELPER_FILE`, or any parent directory is in `TEST_DIRS`."
-basis = "sha256:140538e6cde21ec1"
+basis = "sha256:c7642723eddc264f"
 status = "unreviewed"
 
 [summaries.pickExportTarget]
 text = "Resolves a package.json `exports` entry to a single path string, recursing into condition objects and preferring the `source`, `import`, `default`, `require`, then `types` keys before any other key; returns undefined if no string is found."
-basis = "sha256:2729ab451a7ffea0"
+basis = "sha256:2e7816efceb2652b"
 status = "unreviewed"
 
 [summaries.readJson]
@@ -57,7 +57,7 @@ status = "unreviewed"
 
 [summaries.resolveWorkspaceImport]
 text = "Resolves an import specifier naming a workspace package (or its subpath) to an existing source file path in that package, using its `exports`, `source`/`module`/`main`/`types` fields and `src/` fallbacks. Checks the filesystem; returns undefined if unmatched."
-basis = "sha256:458074be81969eda"
+basis = "sha256:ca2a4d27aea325d0"
 status = "unreviewed"
 
 [summaries.toPosix]
@@ -67,12 +67,12 @@ status = "unreviewed"
 
 [summaries.walkRepo]
 text = "Recursively reads the directory tree under `root`, skipping dot-entries and `SKIP_DIRS`, and returns sorted absolute POSIX paths of TypeScript files split into `sources`, `tests` and `decls`; config files are excluded."
-basis = "sha256:52c5f6f1401cc2f2"
+basis = "sha256:05a2b754e1b5e2e2"
 status = "unreviewed"
 
 [summaries.workspaceGlobs]
 text = "Returns the workspace package globs for `root`, read from `pnpm-workspace.yaml` `packages` if that file exists, otherwise from `package.json` `workspaces` (array or `workspaces.packages`); returns an empty array when none are declared."
-basis = "sha256:b8ce04e7216f8255"
+basis = "sha256:83799a56443e9533"
 status = "unreviewed"
 
 [derived]
@@ -82,7 +82,7 @@ external_imports = [ "node:fs", "node:path", "yaml" ]
 side_effects = [ "fs_read" ]
 state_types = []
 tests = []
-source_hash = "sha256:68ad3152661bd220a6bb5c460c0b5ded84f1be2c9739413309f80f79100c7740"
+source_hash = "sha256:3a57e79fb87b274257a5c50c91dba669c89177da429e1f640a2cb54bed5f6abf"
 
 [[derived.functions]]
 name = "toPosix"
@@ -136,7 +136,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/workspace.ts#walkRepo" ]
-source_hash = "sha256:ea68191979b11200"
+source_hash = "sha256:70af773205fe22fd"
 
 [[derived.functions.params]]
 name = "rel"
@@ -153,7 +153,7 @@ returns = "RepoFiles"
 side_effects = [ "fs_read" ]
 calls = [ "src/workspace.ts#isTestPath", "src/workspace.ts#relPath", "src/workspace.ts#toPosix" ]
 called_by = [ "src/program.ts#loadProject" ]
-source_hash = "sha256:bf20a121c74c02fb"
+source_hash = "sha256:3f2271e1b5484e80"
 
 [[derived.functions.params]]
 name = "root"
@@ -210,7 +210,7 @@ returns = "string[]"
 side_effects = [ "fs_read" ]
 calls = [ "src/workspace.ts#readJson" ]
 called_by = [ "src/workspace.ts#findWorkspacePackages" ]
-source_hash = "sha256:c8b1b237488acfd2"
+source_hash = "sha256:3d1a37e830de22b8"
 
 [[derived.functions.params]]
 name = "root"
@@ -231,7 +231,7 @@ returns = "string[]"
 side_effects = [ "fs_read" ]
 calls = []
 called_by = [ "src/workspace.ts#findWorkspacePackages" ]
-source_hash = "sha256:0d1d2a222dbeaca8"
+source_hash = "sha256:0567a364ec314377"
 
 [[derived.functions.params]]
 name = "root"
@@ -257,7 +257,7 @@ returns = "WorkspacePackage[]"
 side_effects = [ "fs_read" ]
 calls = [ "src/workspace.ts#expandGlob", "src/workspace.ts#readJson", "src/workspace.ts#toPosix", "src/workspace.ts#workspaceGlobs" ]
 called_by = [ "src/program.ts#loadProject" ]
-source_hash = "sha256:a7fe07d880147fd7"
+source_hash = "sha256:6ef1da65130ef44a"
 
 [[derived.functions.params]]
 name = "root"
@@ -279,7 +279,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/workspace.ts#resolveWorkspaceImport" ]
-source_hash = "sha256:53cd288e880d84df"
+source_hash = "sha256:612c40dfd2a1d089"
 
 [[derived.functions.params]]
 name = "target"
@@ -296,7 +296,7 @@ returns = "string | undefined"
 side_effects = [ "fs_read" ]
 calls = [ "src/workspace.ts#toPosix" ]
 called_by = [ "src/workspace.ts#resolveWorkspaceImport" ]
-source_hash = "sha256:f7c5b1c670721c26"
+source_hash = "sha256:a25d00a98e226561"
 
 [[derived.functions.params]]
 name = "dir"
@@ -322,7 +322,7 @@ returns = "string | undefined"
 side_effects = [ "fs_read" ]
 calls = [ "src/workspace.ts#firstExisting", "src/workspace.ts#pickExportTarget" ]
 called_by = [ "src/program.ts#loadProject" ]
-source_hash = "sha256:b0aad3ebabb7720c"
+source_hash = "sha256:7975398bafc43608"
 
 [[derived.functions.params]]
 name = "specifier"

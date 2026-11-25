@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Detects drift between Contract Nodes' authored `effects_declared` (per unit) and `exports_declared` and their derived fields, and between invariants' `enforced_by` and extracted tests, producing `StagedDiff`s split into `staged` and `broken` by reverts; applies accepted diffs."
-basis = "sha256:70b4e25700f7d830"
+basis = "sha256:083b3e86219629ca"
 status = "unreviewed"
 
 [summaries.applyDiffs]
 text = "Applies staged add/remove `diffs` to the `current` declared list for `field` and returns a new deduplicated list, ordered by `byVocabulary` for `effects_declared` and alphabetically for `exports_declared`; `current` is not mutated."
-basis = "sha256:700a6788112773bf"
+basis = "sha256:14e3d32b9bce4100"
 status = "unreviewed"
 
 [summaries.applyEffectDiffs]
@@ -33,17 +33,17 @@ status = "unreviewed"
 
 [summaries.causeOf]
 text = "Finds the shortest non-empty effect path to `effect` in the contract's derived functions (only `unit` unless `FILE_UNIT`) and returns it as a `StagedDiff` cause with `site` as its last element and `edge` at the first intermediate function that `declares` the effect, or undefined."
-basis = "sha256:dcba0e6f878f516e"
+basis = "sha256:809737bbeabc6c7b"
 status = "unreviewed"
 
 [summaries.computeDrift]
 text = "Collects drift from every contract and from `intent` (checked against `tests`, or the contracts' tests if omitted), and returns diffs not in `reverted` as `staged` and reverted diffs that break something as `broken`."
-basis = "sha256:628a0963d88e6e37"
+basis = "sha256:d7f0a1424f023c93"
 status = "unreviewed"
 
 [summaries.contractDrift]
 text = "Compares a ContractDoc's per-unit `effects_declared` and `exports_declared` against its `derived` effects and exports, returning the StagedDiff[] needed to reconcile them; added effect diffs carry a `cause` when one is found."
-basis = "sha256:9770faf97a6f7ca0"
+basis = "sha256:1e2ccd310755b0e0"
 status = "unreviewed"
 
 [summaries.declaredExports]
@@ -53,7 +53,7 @@ status = "unreviewed"
 
 [summaries.declaresIn]
 text = "Builds a `Declares` predicate from `contracts` that, given a function id `source#name` and an effect, returns true only if that source's `ContractDoc` lists the effect in `effects_declared` for that function."
-basis = "sha256:8f3a700b9c471036"
+basis = "sha256:d23774de0d759427"
 status = "unreviewed"
 
 [summaries.diffId]
@@ -63,22 +63,22 @@ status = "unreviewed"
 
 [summaries.exportLine]
 text = "Formats an `ExportInfo` as a one-line string: `name` plus `signature` for functions that have one, `kind name: signature` for other kinds with a signature, and `kind name` when no signature is present."
-basis = "sha256:87b07fb95faeb298"
+basis = "sha256:91a0139e92ba969a"
 status = "unreviewed"
 
 [summaries.intentDrift]
 text = "Returns a breaking `enforced_by` remove StagedDiff for each invariant test ID in `nodes` missing from `testIds`, suggesting up to three unlisted tests from the same file as `candidates`."
-basis = "sha256:2633eb48c80cc0ac"
+basis = "sha256:7918aaab917499d6"
 status = "unreviewed"
 
 [summaries.setDiff]
 text = "Compares a node's `authored` and `derived` values for one `field` and returns extractor `StagedDiff`s: an \"add\" (always breaking) for each derived value missing from authored, and a \"remove\" (breaking per `removeBreaks`) for each authored value not derived."
-basis = "sha256:7484fe4dd5490eee"
+basis = "sha256:a715656dfe277d48"
 status = "unreviewed"
 
 [summaries.unitEffects]
 text = "Maps each exported function in `derived` to its side effects, ordered by `byVocabulary`, and puts any remaining file-level effects not covered by those functions or by `reexported` sources under `FILE_UNIT`."
-basis = "sha256:6c4ac79af8f20f0b"
+basis = "sha256:b0bcb82d1b1b8684"
 status = "unreviewed"
 
 [derived]
@@ -87,7 +87,7 @@ imports = [ "src/server/api.ts", "src/types.ts" ]
 external_imports = []
 side_effects = []
 tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes" ]
-source_hash = "sha256:0b77e46b9f27482642085542c732bfd69636c08690af8aa65e9d8e87da274d71"
+source_hash = "sha256:f72a9f3b1623faffdea51f019d8460cd3d14a59d272e834d61f52742982df2ea"
 
 [[derived.functions]]
 name = "byVocabulary"
@@ -118,7 +118,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#byVocabulary" ]
 called_by = [ "src/drift.ts#contractDrift", "src/topology/write.ts#writeTopology" ]
-source_hash = "sha256:2f98071863437293"
+source_hash = "sha256:60b6d736e664e44a"
 
 [[derived.functions.params]]
 name = "derived"
@@ -186,7 +186,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/drift.ts#declaredExports" ]
-source_hash = "sha256:3f63ee4b0bb91539"
+source_hash = "sha256:6644048f8c3c124b"
 
 [[derived.functions.params]]
 name = "e"
@@ -285,7 +285,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#diffId" ]
 called_by = [ "src/drift.ts#contractDrift" ]
-source_hash = "sha256:944ff54c2738d3ba"
+source_hash = "sha256:afd6070bc9a63b18"
 
 [[derived.functions.params]]
 name = "node"
@@ -328,7 +328,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/drift.ts#contractDrift" ]
-source_hash = "sha256:4e07713437938316"
+source_hash = "sha256:87cb456e975b6752"
 
 [[derived.functions.params]]
 name = "c"
@@ -431,7 +431,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/drift.ts#computeDrift", "src/drift.ts#contractDrift" ]
-source_hash = "sha256:26a60b0d17d1cf79"
+source_hash = "sha256:8e095e09193df9ff"
 
 [[derived.functions.params]]
 name = "contracts"
@@ -449,7 +449,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#causeOf", "src/drift.ts#declaredExports", "src/drift.ts#declaresIn", "src/drift.ts#setDiff", "src/drift.ts#unitEffects" ]
 called_by = [ "src/drift.ts#computeDrift" ]
-source_hash = "sha256:8b47768c75b3d7bd"
+source_hash = "sha256:3135390954ac73c6"
 
 [[derived.functions.params]]
 name = "c"
@@ -532,7 +532,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#diffId" ]
 called_by = [ "src/drift.ts#computeDrift" ]
-source_hash = "sha256:a8c86fd92d675a35"
+source_hash = "sha256:eec75db9e0e5978e"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -555,7 +555,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#contractDrift", "src/drift.ts#declaresIn", "src/drift.ts#intentDrift" ]
 called_by = [ "src/server/server.ts#readDrift" ]
-source_hash = "sha256:e8a167bdeac459e5"
+source_hash = "sha256:181e6272862458bb"
 
 [[derived.functions.params]]
 name = "contracts"
@@ -598,7 +598,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/drift.ts#byVocabulary" ]
 called_by = [ "src/drift.ts#applyEffectDiffs", "src/topology/write.ts#acceptDiffs" ]
-source_hash = "sha256:599eb147daddc103"
+source_hash = "sha256:5c5ef552d0ae0065"
 
 [[derived.functions.params]]
 name = "current"

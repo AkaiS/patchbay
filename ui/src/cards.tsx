@@ -38,7 +38,7 @@ export type CardDrift = {
 
 function driftHeight(d: CardDrift): number {
   const lines = d.staged.length + d.broken.length;
-  if (lines === 0) return 0;
+  if (lines === 0) { return 0; }
   return DIFF_HEAD_H + Math.min(lines, MAX_DIFF_LINES) * DIFF_LINE_H + (lines > MAX_DIFF_LINES ? EXTRA_LINE_H : 0);
 }
 
@@ -311,9 +311,9 @@ function Actions({ id, parent, expand, raw }: { id: string; parent: string | nul
  * diff an agent proposed through `stage_diff`, `agent · intent` and so on.
  */
 export function diffLabel(d: StagedDiff): string {
-  if (d.source === "agent") return d.field === "effects_declared" ? `agent · effect · ${d.unit ?? "(file)"}` : `agent · ${d.field}`;
-  if (d.field === "exports_declared") return "export";
-  if (d.field === "enforced_by") return `test · ${d.unit}`;
+  if (d.source === "agent") { return d.field === "effects_declared" ? `agent · effect · ${d.unit ?? "(file)"}` : `agent · ${d.field}`; }
+  if (d.field === "exports_declared") { return "export"; }
+  if (d.field === "enforced_by") { return `test · ${d.unit}`; }
   return d.unit === undefined || d.unit === "(file)" ? "effect · file" : `effect · ${d.unit}`;
 }
 
@@ -373,7 +373,7 @@ export function RequestDot({ request }: { request: string | null | undefined }) 
 function DiffBlock({ drift }: { drift: CardDrift }) {
   const ctx = useCanvas();
   const all = [...drift.staged.map((d) => ({ d, broken: false })), ...drift.broken.map((d) => ({ d, broken: true }))];
-  if (all.length === 0) return null;
+  if (all.length === 0) { return null; }
   // With an intent focus, its diffs come first so they are not hidden behind "+N more".
   const focus = ctx.intentFocus;
   const lines = focus ? [...all.filter((l) => focus.diffs.has(l.d.id)), ...all.filter((l) => !focus.diffs.has(l.d.id))] : all;
@@ -449,9 +449,9 @@ function LinkBadges({ contractIds }: { contractIds: string[] }) {
   for (const l of contractIds.flatMap(links)) {
     const k = `${l.via}:${l.node.kind}`;
     const list = groups.get(k) ?? [];
-    if (!list.some((x) => x.node.id === l.node.id)) groups.set(k, [...list, l]);
+    if (!list.some((x) => x.node.id === l.node.id)) { groups.set(k, [...list, l]); }
   }
-  if (groups.size === 0) return null;
+  if (groups.size === 0) { return null; }
   return (
     <span className="link-badges">
       {[...groups].map(([k, ls]) => {
@@ -502,7 +502,7 @@ function DirTestsFoot({ path }: { path: string }) {
 /** "12 tests · 1 failed", from the last `patchbay test` run (SPEC §6). */
 function TestsFoot({ tests }: { tests: string[] }) {
   const { testResults } = useCanvas();
-  if (tests.length === 0) return <span className="warn">no tests</span>;
+  if (tests.length === 0) { return <span className="warn">no tests</span>; }
   const { counts, failed } = tally(testResults, tests);
   const parts = [
     counts.failed && <span key="f" className="test-failed">{counts.failed} failed</span>,

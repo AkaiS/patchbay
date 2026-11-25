@@ -35,8 +35,8 @@ function editingAgent(root: string, edits: (call: Call) => string[]) {
       yield { type: "system", subtype: "init", session_id: "sess-free" };
       for (const file of edits(params)) {
         const decision = await params.options.canUseTool!("Edit", { file_path: path.join(root, file) }, signal);
-        if (decision?.behavior === "allow") fs.appendFileSync(path.join(root, file), "\n// edited\n");
-        else if (decision?.behavior === "deny") denied.push(`${file}: ${decision.message}`);
+        if (decision?.behavior === "allow") { fs.appendFileSync(path.join(root, file), "\n// edited\n"); }
+        else if (decision?.behavior === "deny") { denied.push(`${file}: ${decision.message}`); }
       }
       yield { type: "assistant", session_id: "sess-free", message: { content: [{ type: "text", text: `src/store.ts: turn ${calls.length}` }] } };
       yield { type: "result", subtype: "success", is_error: false, result: "ok", session_id: "sess-free" };

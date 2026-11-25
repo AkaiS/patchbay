@@ -12,7 +12,7 @@ function revertedPath(root: string): string {
 
 export function readReverted(root: string): Set<string> {
   const file = revertedPath(root);
-  if (!fs.existsSync(file)) return new Set();
+  if (!fs.existsSync(file)) { return new Set(); }
   try {
     const parsed = JSON.parse(fs.readFileSync(file, "utf8")) as { reverted?: unknown };
     return new Set(Array.isArray(parsed.reverted) ? parsed.reverted.filter((x) => typeof x === "string") : []);

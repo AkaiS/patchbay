@@ -15,7 +15,7 @@ Drawer = [ "net_out" ]
 
 [summaries."(file)"]
 text = "Provides the `Drawer` slide-over and its `DrawerTarget`/`DrawerProps` types, showing a module, function or file contract with editable purposes via `summarize`, raw TOML and source from `/api/raw`, and a file lock toggle that POSTs `/api/contracts/locked`."
-basis = "sha256:db66a3ca6e5c130c"
+basis = "sha256:822e92571996aa59"
 status = "unreviewed"
 
 [summaries.ClassOrValueView]
@@ -30,7 +30,7 @@ status = "unreviewed"
 
 [summaries.Fields]
 text = "Renders the given `fields` as a `<ul className=\"fields\">` list, one `name?: type` code entry per `TypeField` (with `?` when optional). Returns null when `fields` is missing or empty."
-basis = "sha256:82e8c1e3636dca4b"
+basis = "sha256:a55d810f078e2691"
 status = "unreviewed"
 
 [summaries.FnLink]
@@ -50,7 +50,7 @@ status = "unreviewed"
 
 [summaries.ModuleView]
 text = "Renders the drawer's module contract for the folder at `path`: its purpose, its interface (imports from outside, or index exports if none) with side-effect chips, and internal functions grouped by file, each linking to `props.open`."
-basis = "sha256:683b8fab64c99c8c"
+basis = "sha256:52020d19a4d4116d"
 status = "unreviewed"
 
 [summaries.Param]
@@ -65,12 +65,12 @@ status = "unreviewed"
 
 [summaries.RawView]
 text = "Fetches the raw contract or source text for `id` from `/api/raw` and renders it with its path and line numbers, highlighting and scrolling to `line` if given; shows loading or error states."
-basis = "sha256:1a3de76ec50fbecf"
+basis = "sha256:76d1c9dc6eb9836e"
 status = "unreviewed"
 
 [summaries.SourceLink]
 text = "Renders a \"View source and contract TOML\" button that opens the file drawer for the contract of `source` via `props.open`; returns null when `props.contractIdOf(source)` finds no contract."
-basis = "sha256:6c10d4dcb0ede9f0"
+basis = "sha256:657c6252da50ea4d"
 status = "unreviewed"
 
 [derived]
@@ -80,7 +80,7 @@ external_imports = [ "@/components", "@/lib", "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:f438e15fdd00d74334dee60e105451529b14f88deabad9ad315a676b0d8f32e3"
+source_hash = "sha256:b19cdc25fa48cf8d9ce962c500dd214d5c191aab0b1801588406f7736a5cb81d"
 
 [[derived.functions]]
 name = "PurposeSection"
@@ -184,7 +184,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#Param" ]
-source_hash = "sha256:8fb3dd7daa1e8a8f"
+source_hash = "sha256:905b500133e05c6b"
 
 [[derived.functions.params]]
 name = "{ fields }"
@@ -303,7 +303,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/Drawer.tsx#FunctionView" ]
-source_hash = "sha256:30d16f4e5b90d667"
+source_hash = "sha256:12463049e1ace9d3"
 
 [[derived.functions.params]]
 name = "{ source, props }"
@@ -346,7 +346,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/Drawer.tsx#PurposeSection", "ui/src/effects.tsx#EffectChips" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:63bd2735dcdf6963"
+source_hash = "sha256:9edac8451bd7bff7"
 
 [[derived.functions.params]]
 name = "{ path, props }"
@@ -388,7 +388,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = []
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:84e9426e39624f16"
+source_hash = "sha256:d02206597a89e733"
 
 [[derived.functions.params]]
 name = "{ id, kind, line }"

@@ -51,26 +51,26 @@ export function stageAgentDiff(
   request: string | null = activeRequest(root),
 ): StagedDiff {
   const c = contracts.find((x) => x.id === input.node || x.source === input.node);
-  if (!c) throw new Error(`no Contract Node "${input.node}" (pass a contract id or source path)`);
+  if (!c) { throw new Error(`no Contract Node "${input.node}" (pass a contract id or source path)`); }
   if (!(AGENT_FIELDS as readonly string[]).includes(input.field)) {
     throw new Error(`field must be one of ${AGENT_FIELDS.join(", ")}; exports follow the code`);
   }
   const field = input.field as AgentField;
-  if (!input.rationale.trim()) throw new Error("rationale is empty: say why the change is wanted");
-  if (field === "locked") return stageLock(root, c, input, request);
-  if (input.op !== "add" && input.op !== "remove") throw new Error('op must be "add" or "remove"');
+  if (!input.rationale.trim()) { throw new Error("rationale is empty: say why the change is wanted"); }
+  if (field === "locked") { return stageLock(root, c, input, request); }
+  if (input.op !== "add" && input.op !== "remove") { throw new Error('op must be "add" or "remove"'); }
   const value = input.value.trim();
-  if (!value) throw new Error("value is empty");
+  if (!value) { throw new Error("value is empty"); }
   let unit: string | undefined;
   let current: string[];
   if (field === "effects_declared") {
-    if (!(EFFECTS as readonly string[]).includes(value)) throw new Error(`effect must be one of ${EFFECTS.join(", ")}`);
+    if (!(EFFECTS as readonly string[]).includes(value)) { throw new Error(`effect must be one of ${EFFECTS.join(", ")}`); }
     unit = input.unit?.trim() || FILE_UNIT;
     const units = new Set([FILE_UNIT, ...c.derived.functions.filter((f) => f.exported).map((f) => f.name)]);
-    if (!units.has(unit)) throw new Error(`unit must be an exported function of ${c.source} or "${FILE_UNIT}"`);
+    if (!units.has(unit)) { throw new Error(`unit must be an exported function of ${c.source} or "${FILE_UNIT}"`); }
     current = c.effects_declared[unit] ?? [];
   } else {
-    if (field === "intent" && input.op === "add" && !intent.some((n) => n.id === value)) throw new Error(`no Intent Node "${value}"`);
+    if (field === "intent" && input.op === "add" && !intent.some((n) => n.id === value)) { throw new Error(`no Intent Node "${value}"`); }
     if (field === "invariants" && input.op === "add" && !intent.some((n) => n.invariants.some((i) => i.id === value))) {
       throw new Error(`no invariant "${value}" in any Intent Node`);
     }
@@ -105,9 +105,9 @@ function store(root: string, diff: StagedDiff): StagedDiff {
  */
 function stageLock(root: string, c: ContractDoc, input: StageDiffInput, request: string | null): StagedDiff {
   const want = input.value.trim().toLowerCase();
-  if (want !== "true" && want !== "false") throw new Error('for locked, value is "true" or "false"');
+  if (want !== "true" && want !== "false") { throw new Error('for locked, value is "true" or "false"'); }
   const lock = want === "true";
-  if (lock === (c.locked === true)) throw new Error(`${c.source} is already ${lock ? "locked" : "unlocked"}`);
+  if (lock === (c.locked === true)) { throw new Error(`${c.source} is already ${lock ? "locked" : "unlocked"}`); }
   const op = lock ? "add" : "remove";
   return store(root, {
     id: `agent:${diffId(c.id, "locked", op, "locked")}`,
@@ -126,13 +126,13 @@ function stageLock(root: string, c: ContractDoc, input: StageDiffInput, request:
 export function dropAgentDiffs(root: string, ids: Set<string>): void {
   const all = readAgentDiffs(root);
   const kept = all.filter((d) => !ids.has(d.id));
-  if (kept.length !== all.length) writeAgentDiffs(root, kept);
+  if (kept.length !== all.length) { writeAgentDiffs(root, kept); }
 }
 
 /** Link stored agent diffs to another request (or to none). Returns the ids changed. */
 export function relinkAgentDiffs(root: string, ids: Set<string>, request: string | null): string[] {
   const all = readAgentDiffs(root);
   const changed = all.filter((d) => ids.has(d.id) && d.request !== request).map((d) => d.id);
-  if (changed.length > 0) writeAgentDiffs(root, all.map((d) => (ids.has(d.id) ? { ...d, request } : d)));
+  if (changed.length > 0) { writeAgentDiffs(root, all.map((d) => (ids.has(d.id) ? { ...d, request } : d))); }
   return changed;
 }

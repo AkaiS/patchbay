@@ -170,7 +170,7 @@ describe("summary queue", () => {
     const root = freshRepo();
     const { summarize, inputs } = fakeSummarizer();
     const errors = await runWorker(root, async (input) => {
-      if (input.startsWith("Write the purpose of the file `src/pure.ts`")) throw new Error("overloaded");
+      if (input.startsWith("Write the purpose of the file `src/pure.ts`")) { throw new Error("overloaded"); }
       return summarize(input);
     });
     expect(errors).toHaveLength(1);
@@ -244,7 +244,7 @@ describe("turning purpose generation off", () => {
       root,
       () => readGraph(root).contracts,
       async (input) => {
-        if (++calls === 1) void worker.setEnabled(false);
+        if (++calls === 1) { void worker.setEnabled(false); }
         return fakeSummarizer().summarize(input);
       },
       { onProgress: (_n, state) => states.push(state), onError: () => {} },

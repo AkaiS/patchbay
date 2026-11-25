@@ -266,7 +266,7 @@ describe("Build endpoints", () => {
       const started = await post("/api/builds", { request });
       expect(started.status).toBe(200);
       const { id } = (await started.json()) as { id: string };
-      for (let i = 0; i < 50 && builds.get(id)?.state !== "done"; i++) await new Promise((r) => setTimeout(r, 20));
+      for (let i = 0; i < 50 && builds.get(id)?.state !== "done"; i++) { await new Promise((r) => setTimeout(r, 20)); }
       const list = (await (await fetch(`${url}/api/builds`)).json()) as { builds: { id: string; state: string }[] };
       expect(list.builds.map((b) => [b.id, b.state])).toEqual([[id, "done"]]);
       const committed = await post("/api/requests/commit-code", { id: request });

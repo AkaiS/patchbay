@@ -4,6 +4,6 @@ path = "src"
 
 [summary]
 text = "Exposes Patchbay's shared data model and HTTP API types, the module model built from ContractDocs (buildTree, moduleContract, dirStats, callEdges, functionStatus, summarizedModules), Drift and StagedDiff types, and pure commit and Build checks (uncommitted, commitReady, buildGoal, needsBuild)."
-basis = "sha256:84e9f03316cc6f85"
+basis = "sha256:69d410fce0520b37"
 status = "unreviewed"
 

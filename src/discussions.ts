@@ -100,7 +100,7 @@ export function readTarget(root: string, name: string, input: Record<string, unk
     return ids.has(id) ? id : bySource.get(id);
   }
   const raw = short === "read_source" ? input.path : short === "Read" ? input.file_path : undefined;
-  if (typeof raw !== "string") return undefined;
+  if (typeof raw !== "string") { return undefined; }
   const rel = inside(root, raw);
   return rel === undefined ? undefined : bySource.get(rel);
 }
@@ -127,7 +127,7 @@ export class Discussions {
   }
 
   private file(id: string) {
-    if (!/^disc-[0-9a-z-]+$/.test(id)) throw new Error(`bad discussion id ${id}`);
+    if (!/^disc-[0-9a-z-]+$/.test(id)) { throw new Error(`bad discussion id ${id}`); }
     return path.join(discussionsDir(this.root), `${id}.json`);
   }
 
@@ -139,7 +139,7 @@ export class Discussions {
       return null;
     }
     // A turn this process is not running was cut off by a restart.
-    if ((d.state === "running" || d.state === "checking") && !this.running.has(id)) return { ...d, state: "error", error: "interrupted: Patchbay stopped during this turn" };
+    if ((d.state === "running" || d.state === "checking") && !this.running.has(id)) { return { ...d, state: "error", error: "interrupted: Patchbay stopped during this turn" }; }
     // "Waiting for contract" ends for each locked node once the request commits a contract change on it.
     if (d.waitingContract?.length) {
       const committed = new Set(d.request ? buildGoal(readIntent(this.root).nodes, d.request).map((x) => x.node) : []);
@@ -174,7 +174,7 @@ export class Discussions {
    * project when `nodes` is empty. Its first turn runs in the background.
    */
   start(nodes: string[], text: string): { id: string; done: Promise<void> } {
-    if (!text.trim()) throw new Error("empty message");
+    if (!text.trim()) { throw new Error("empty message"); }
     const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
     const d: Discussion = {
       id: `disc-${stamp}-${Math.random().toString(36).slice(2, 6)}`,
@@ -205,7 +205,7 @@ export class Discussions {
    */
   say(id: string, text: string): Promise<void> {
     const d = this.need(id);
-    if (!text.trim()) throw new Error("empty message");
+    if (!text.trim()) { throw new Error("empty message"); }
     const narrowed = d.narrowed === true;
     // Revert put files back behind the agent's back: its next prompt says which.
     const reverted = d.reverted ? `The developer reverted your edits: these files are back as they were before you edited them: ${d.reverted.join(", ")}.\n\n` : "";
@@ -215,7 +215,7 @@ export class Discussions {
     delete d.narrowed;
     delete d.reverted;
     this.save(d);
-    if (!narrowed) return this.turn(id, `${reverted}${text}`).then(() => {});
+    if (!narrowed) { return this.turn(id, `${reverted}${text}`).then(() => {}); }
     // Marked running now, as in `start`: reading the new bound nodes comes before the turn.
     const abort = new AbortController();
     this.running.set(id, abort);
@@ -230,9 +230,9 @@ export class Discussions {
    */
   stop(id: string): void {
     const d = this.get(id);
-    if (!d) throw new Error(`no discussion ${id}`);
+    if (!d) { throw new Error(`no discussion ${id}`); }
     const abort = this.running.get(id);
-    if (!abort) throw new Error("no turn is running");
+    if (!abort) { throw new Error("no turn is running"); }
     abort.abort();
     this.running.delete(id);
     d.messages.push({ role: "tool", text: "Stopped.", at: now() });
@@ -246,25 +246,25 @@ export class Discussions {
    */
   revert(id: string): string[] {
     const d = this.need(id);
-    if (!d.edited?.length) throw new Error("this discussion has not changed code");
+    if (!d.edited?.length) { throw new Error("this discussion has not changed code"); }
     const before = this.readBefore(id);
     const done: string[] = [];
     for (const rel of d.edited) {
-      if (!(rel in before)) continue;
+      if (!(rel in before)) { continue; }
       const abs = path.join(this.root, rel);
       const was = before[rel];
-      if (was === null) fs.rmSync(abs, { force: true });
+      if (was === null) { fs.rmSync(abs, { force: true }); }
       else {
         fs.mkdirSync(path.dirname(abs), { recursive: true });
         fs.writeFileSync(abs, Buffer.from(was, "base64"));
       }
       done.push(rel);
     }
-    if (done.length === 0) throw new Error("no saved copies of these files: they were edited before Revert existed");
+    if (done.length === 0) { throw new Error("no saved copies of these files: they were edited before Revert existed"); }
     const left = d.edited.filter((f) => !done.includes(f));
     fs.rmSync(this.beforeFile(id), { force: true });
-    if (left.length > 0) this.writeBefore(id, Object.fromEntries(left.filter((f) => f in before).map((f) => [f, before[f]])));
-    else this.opts.builds?.release(id);
+    if (left.length > 0) { this.writeBefore(id, Object.fromEntries(left.filter((f) => f in before).map((f) => [f, before[f]]))); }
+    else { this.opts.builds?.release(id); }
     d.messages.push({ role: "tool", text: `Reverted: ${done.join(", ")}`, at: now() });
     this.save({ ...d, edited: left, reverted: [...new Set([...(d.reverted ?? []), ...done])].sort(), checks: undefined });
     return done;
@@ -302,10 +302,10 @@ export class Discussions {
     const d = this.need(id);
     const ids = new Set(readGraph(this.root).contracts.map((c) => c.id));
     const chosen = [...new Set(nodes)];
-    if (chosen.length === 0) throw new Error("choose at least one file");
-    if (chosen.length > MAX_BOUND) throw new Error(`at most ${MAX_BOUND} files`);
+    if (chosen.length === 0) { throw new Error("choose at least one file"); }
+    if (chosen.length > MAX_BOUND) { throw new Error(`at most ${MAX_BOUND} files`); }
     const unknown = chosen.filter((n) => !ids.has(n));
-    if (unknown.length > 0) throw new Error(`not Contract Nodes: ${unknown.join(", ")}`);
+    if (unknown.length > 0) { throw new Error(`not Contract Nodes: ${unknown.join(", ")}`); }
     this.save({ ...d, nodes: chosen, narrowed: true });
   }
 
@@ -315,9 +315,9 @@ export class Discussions {
    */
   setFree(id: string, free: boolean): void {
     const d = this.need(id);
-    if (free && d.nodes.length > 0) throw new Error("free mode is for discussions about the whole project");
-    if (free && !this.opts.builds) throw new Error("free mode is not available");
-    if (!free && d.edited?.length) throw new Error("this discussion has changed code: finish or clear it first");
+    if (free && d.nodes.length > 0) { throw new Error("free mode is for discussions about the whole project"); }
+    if (free && !this.opts.builds) { throw new Error("free mode is not available"); }
+    if (!free && d.edited?.length) { throw new Error("this discussion has changed code: finish or clear it first"); }
     this.save({ ...d, free });
   }
 
@@ -330,7 +330,7 @@ export class Discussions {
   finish(id: string): Promise<{ ok: boolean; error?: string }> {
     const d = this.need(id);
     const builds = this.opts.builds;
-    if (!builds || !d.free || !d.edited?.length || !d.request) throw new Error("only a free-mode discussion that changed code can finish");
+    if (!builds || !d.free || !d.edited?.length || !d.request) { throw new Error("only a free-mode discussion that changed code can finish"); }
     d.messages.push({ role: "user", text: "Finish", at: now() });
     delete d.error;
     this.save({ ...d, state: "checking" });
@@ -339,21 +339,21 @@ export class Discussions {
     return (async () => {
       for (let attempts = 1; ; attempts++) {
         // Stop or Clear: the controller is aborted and already out of `running`.
-        if (abort.signal.aborted) return { ok: false, error: "stopped" };
+        if (abort.signal.aborted) { return { ok: false, error: "stopped" }; }
         this.running.set(id, abort);
         let cur = this.get(id);
-        if (!cur) return { ok: false, error: "cleared" };
+        if (!cur) { return { ok: false, error: "cleared" }; }
         this.save({ ...cur, state: "checking" });
         const nodes = changedNodes([], cur.edited ?? []);
         const checks = await traceSpan("discussion checks {id}", { id, nodes: nodes.join(",") }, () => (this.opts.check ?? runChecks)(this.root, nodes));
         cur = this.get(id);
-        if (!cur || abort.signal.aborted) return { ok: false, error: "stopped" };
+        if (!cur || abort.signal.aborted) { return { ok: false, error: "stopped" }; }
         const failed = checks.filter((c) => !c.ok);
         if (failed.length === 0) {
           builds.record({ request: cur.request!, edited: cur.edited ?? [], checks, attempts, messages: cur.messages });
           setRequestMeta(this.root, cur.request!, { built_at: now() });
           const summary = [...cur.messages].reverse().find((m) => m.role === "assistant")?.text;
-          if (summary) appendRequestBody(this.root, cur.request!, `Built:\n\n${summary}`);
+          if (summary) { appendRequestBody(this.root, cur.request!, `Built:\n\n${summary}`); }
           this.running.delete(id);
           await this.remove(cur);
           return { ok: true };
@@ -366,7 +366,7 @@ export class Discussions {
         }
         cur.messages.push({ role: "user", text: `Checks failed: ${failed.map((c) => c.name).join(", ")}`, at: now() });
         this.save({ ...cur, checks, state: "running" });
-        if (!(await this.turn(id, checksFailedPrompt(failed), false, abort))) return { ok: false, error: this.get(id)?.error ?? "stopped" };
+        if (!(await this.turn(id, checksFailedPrompt(failed), false, abort))) { return { ok: false, error: this.get(id)?.error ?? "stopped" }; }
       }
     })();
   }
@@ -388,10 +388,10 @@ export class Discussions {
     return (async () => {
       const completed = await this.turn(id, issue ? ISSUE_PROMPT : RESOLVE_PROMPT, issue ? "issue" : true);
       const after = this.get(id);
-      if (!completed || !after) return { ok: false, error: after?.error ?? "stopped" };
+      if (!completed || !after) { return { ok: false, error: after?.error ?? "stopped" }; }
       // The transcript is deleted, so the request keeps the agent's summary of what it proposed.
       const summary = [...after.messages].reverse().find((m) => m.role === "assistant")?.text;
-      if (summary) appendRequestBody(this.root, after.request!, `Resolved:\n\n${summary}`);
+      if (summary) { appendRequestBody(this.root, after.request!, `Resolved:\n\n${summary}`); }
       setRequestStatus(this.root, after.request!, "done");
       await this.remove(after);
       return { ok: true };
@@ -401,7 +401,7 @@ export class Discussions {
   /** The Discussion's request, written on first use. */
   private ensureRequest(id: string): string {
     const d = this.get(id)!;
-    if (d.request) return d.request;
+    if (d.request) { return d.request; }
     const request = this.writeRequest(d);
     this.save({ ...d, request });
     return request;
@@ -424,12 +424,12 @@ export class Discussions {
       if (!p.allow) {
         if (p.locked) {
           const d = this.get(id);
-          if (d && !d.waitingContract?.includes(p.locked)) this.save({ ...d, waitingContract: [...(d.waitingContract ?? []), p.locked].sort() });
+          if (d && !d.waitingContract?.includes(p.locked)) { this.save({ ...d, waitingContract: [...(d.waitingContract ?? []), p.locked].sort() }); }
         }
         return { behavior: "deny", message: p.message };
       }
       if (p.edit) {
-        if (!this.opts.builds?.hold(id)) return { behavior: "deny", message: "A Build is changing code in this repo. Wait for it to finish, then try again." };
+        if (!this.opts.builds?.hold(id)) { return { behavior: "deny", message: "A Build is changing code in this repo. Wait for it to finish, then try again." }; }
         const request = this.ensureRequest(id);
         const d = this.get(id)!;
         if (d.previousActive === undefined) {
@@ -441,7 +441,7 @@ export class Discussions {
           const abs = path.join(this.root, p.edit);
           this.writeBefore(id, { ...before, [p.edit]: fs.existsSync(abs) ? fs.readFileSync(abs).toString("base64") : null });
         }
-        if (!d.edited?.includes(p.edit)) d.edited = [...(d.edited ?? []), p.edit].sort();
+        if (!d.edited?.includes(p.edit)) { d.edited = [...(d.edited ?? []), p.edit].sort(); }
         this.save(d);
       }
       return { behavior: "allow", updatedInput: input };
@@ -462,7 +462,7 @@ export class Discussions {
    */
   async clear(id: string): Promise<void> {
     const d = this.get(id);
-    if (!d) return;
+    if (!d) { return; }
     this.running.get(id)?.abort();
     this.running.delete(id);
     await this.remove(d);
@@ -470,8 +470,8 @@ export class Discussions {
 
   private need(id: string): Discussion {
     const d = this.get(id);
-    if (!d) throw new Error(`no discussion ${id}`);
-    if (this.running.has(id)) throw new Error("the agent is still answering");
+    if (!d) { throw new Error(`no discussion ${id}`); }
+    if (this.running.has(id)) { throw new Error("the agent is still answering"); }
     return d;
   }
 
@@ -480,7 +480,7 @@ export class Discussions {
     fs.rmSync(this.beforeFile(d.id), { force: true });
     // Free mode: give back the code-change task and the active request.
     this.opts.builds?.release(d.id);
-    if (d.previousActive !== undefined && d.request && activeRequest(this.root) === d.request) setActiveRequest(this.root, d.previousActive);
+    if (d.previousActive !== undefined && d.request && activeRequest(this.root) === d.request) { setActiveRequest(this.root, d.previousActive); }
     if (d.sessionId) {
       await (this.opts.deleteSession ?? deleteSession)(d.sessionId, { dir: this.root }).catch(() => {});
     }
@@ -529,12 +529,12 @@ export class Discussions {
    */
   private async turn(id: string, prompt: string, resolving: boolean | "issue" = false, given?: AbortController): Promise<boolean> {
     const abort = given ?? new AbortController();
-    if (abort.signal.aborted) return false;
+    if (abort.signal.aborted) { return false; }
     this.running.set(id, abort);
     // Re-read before each save: canUseTool records edits in the file while the turn runs.
     const update = (f: (d: Discussion) => void) => {
       const d = this.get(id);
-      if (!d) return;
+      if (!d) { return; }
       f(d);
       this.save(d);
     };
@@ -545,41 +545,41 @@ export class Discussions {
       let bySource: Map<string, string> | undefined;
       const info = { kind: "discussion" as const, id, model: this.model, free: this.get(id)!.free === true, resolving: resolving !== false };
       for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(this.get(id)!, resolving, abort, env) }))) {
-        if (abort.signal.aborted) return false;
+        if (abort.signal.aborted) { return false; }
         if (!sessionId && "session_id" in m && m.session_id) {
           sessionId = m.session_id;
           update((d) => (d.sessionId = m.session_id ?? null));
         }
         if (m.type === "assistant") {
           for (const block of m.message.content) {
-            if (block.type === "text" && block.text.trim()) update((d) => d.messages.push({ role: "assistant", text: block.text.trim(), at: now() }));
+            if (block.type === "text" && block.text.trim()) { update((d) => d.messages.push({ role: "assistant", text: block.text.trim(), at: now() })); }
             else if (block.type === "tool_use") {
               const input = block.input as Record<string, unknown>;
               bySource ??= new Map(readGraph(this.root).contracts.map((c) => [c.source, c.id]));
               const touched = readTarget(this.root, block.name, input, bySource);
               update((d) => {
                 d.messages.push({ role: "tool", text: toolNote(block.name, input), at: now() });
-                if (touched && !d.read?.includes(touched)) d.read = [...(d.read ?? []), touched].sort();
+                if (touched && !d.read?.includes(touched)) { d.read = [...(d.read ?? []), touched].sort(); }
               });
             }
           }
-        } else if (m.type === "result") result = m;
+        } else if (m.type === "result") { result = m; }
       }
-      if (abort.signal.aborted || !this.get(id)) return false;
-      if (!result) throw new Error("Claude Code exited without a result");
-      if (result.subtype !== "success") throw new Error(result.errors.join("; ") || result.subtype);
-      if (result.is_error) throw new Error(result.result || "Claude Code returned an error");
+      if (abort.signal.aborted || !this.get(id)) { return false; }
+      if (!result) { throw new Error("Claude Code exited without a result"); }
+      if (result.subtype !== "success") { throw new Error(result.errors.join("; ") || result.subtype); }
+      if (result.is_error) { throw new Error(result.result || "Claude Code returned an error"); }
       update((d) => (d.state = "awaiting_review"));
       return true;
     } catch (e) {
-      if (abort.signal.aborted || !this.get(id)) return false;
+      if (abort.signal.aborted || !this.get(id)) { return false; }
       update((d) => {
         d.state = "error";
         d.error = (e as Error).message;
       });
       return false;
     } finally {
-      if (this.running.get(id) === abort) this.running.delete(id);
+      if (this.running.get(id) === abort) { this.running.delete(id); }
     }
   }
 }

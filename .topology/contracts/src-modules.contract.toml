@@ -13,22 +13,22 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Builds the module model from Contract Nodes: a merged directory Tree, which folders get summaries, per-folder DirStats, each module's ModuleContract (interface, entry exports, internal functions), function statuses, and file-level \"calls\" GraphEdges."
-basis = "sha256:ef1a72ae3f209efd"
+basis = "sha256:3b34418712d136b3"
 status = "unreviewed"
 
 [summaries.buildTree]
 text = "Groups contracts into a directory Tree by their source paths, merging pass-through directories (no files, one child) into a single labelled Dir. Returns dirs keyed by path, fileDir mapping each contract id to its Dir, and contracts keyed by id."
-basis = "sha256:a8c9b2d8165ba973"
+basis = "sha256:683d0f4bd130d97f"
 status = "unreviewed"
 
 [summaries.callEdges]
 text = "Builds one \"calls\" GraphEdge (`type_only: false`) per cross-contract function call in `tree`, skipping self-calls and callees without a contract; duplicates aren't merged. Edges whose call key appears in `newCalls` carry that entry as `new`."
-basis = "sha256:220b0c9398d66f5f"
+basis = "sha256:c4213bc36de4f8dc"
 status = "unreviewed"
 
 [summaries.dirStats]
 text = "Summarizes the files under directory `path` in `tree`: counts files, total exports, distinct tests, and files with no tests, and lists the side effects any of them have, in `EFFECTS` order."
-basis = "sha256:ea809991245105ef"
+basis = "sha256:aac6e7ebb2a6e575"
 status = "unreviewed"
 
 [summaries.filesUnder]
@@ -43,7 +43,7 @@ status = "unreviewed"
 
 [summaries.functionStatus]
 text = "Classifies a function within its module contract: returns \"private\" if `ref.fn` is not exported, \"exported\" if it is exported but listed in `contract.internal`, and otherwise \"interface\"."
-basis = "sha256:93a88e340a60b423"
+basis = "sha256:3e2129776eae21b3"
 status = "unreviewed"
 
 [summaries.isUnder]
@@ -53,7 +53,7 @@ status = "unreviewed"
 
 [summaries.moduleContract]
 text = "Builds the ModuleContract for the module at `path`: its interface (exports used from outside, with kind and sorted users, ranked by usage), entryExports from index files when no interface exists, remaining internal functions, and file count."
-basis = "sha256:b4d6f218929ee0a6"
+basis = "sha256:e37be5990642d889"
 status = "unreviewed"
 
 [summaries.splitId]
@@ -72,7 +72,7 @@ imports = [ "src/server/api.ts", "src/types.ts" ]
 external_imports = []
 side_effects = []
 tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the new calls on the aggregated edge (SPEC §4.4)", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
-source_hash = "sha256:fc768497834cf04aa4dd61ac0ea468bd02a71b5d8121247773ca6a2d8cfebd96"
+source_hash = "sha256:0d4b64323272649702393e242748f455df4e83e1d8ced215b5c317a440e0b0c7"
 
 [[derived.functions]]
 name = "buildTree"
@@ -85,7 +85,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/summaries.ts#summaryTargets", "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:16c96f67a947d95b"
+source_hash = "sha256:b7d60657a69abc0a"
 
 [[derived.functions.params]]
 name = "contracts"
@@ -189,7 +189,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#filesUnder" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:591898da1134d830"
+source_hash = "sha256:6444fe4dcc9d4bab"
 
 [[derived.functions.params]]
 name = "tree"
@@ -401,7 +401,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#filesUnder", "src/modules.ts#isUnder", "src/modules.ts#splitId" ]
 called_by = [ "src/summaries.ts#summaryTargets", "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:6b9913b20cf0eea4"
+source_hash = "sha256:e669d9c312efc27f"
 
 [[derived.functions.params]]
 name = "tree"
@@ -469,7 +469,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/Drawer.tsx#FunctionView", "ui/src/cards.tsx#fileCardModel" ]
-source_hash = "sha256:47e9590f20452c2e"
+source_hash = "sha256:e12904639d66c53e"
 
 [[derived.functions.params]]
 name = "contract"
@@ -537,7 +537,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#splitId" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:d30ef47dc0175757"
+source_hash = "sha256:e462e0213d8b1c24"
 
 [[derived.functions.params]]
 name = "tree"

@@ -16,12 +16,12 @@ writeReverted = [ "fs_write" ]
 
 [summaries."(file)"]
 text = "Persists the set of reverted diff IDs for a project in uncommitted state at `.topology/.streams/reverted.json`: `readReverted` loads it (empty Set if missing or invalid) and `writeReverted` overwrites it, creating the directory."
-basis = "sha256:bb88899b969fb3c6"
+basis = "sha256:31f08ecc51326386"
 status = "unreviewed"
 
 [summaries.readReverted]
 text = "Reads the reverted-IDs file at `revertedPath(root)` and returns its `reverted` string entries as a Set; returns an empty Set if the file is missing, unparseable, or has no valid array."
-basis = "sha256:2c4e9d740e8aa47a"
+basis = "sha256:f272242dc55521a8"
 status = "unreviewed"
 
 [summaries.revertedPath]
@@ -41,7 +41,7 @@ external_imports = [ "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write" ]
 state_types = []
 tests = [ "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes" ]
-source_hash = "sha256:27bb9d9349907819046b5c1b491997d48b8317e88f1ae9263076d57d1c9d3a2a"
+source_hash = "sha256:27b56174f04675ba47161667ec5bf92dfd07ac5a14aa81cde9c12ac21f4601a9"
 
 [[derived.functions]]
 name = "revertedPath"
@@ -71,7 +71,7 @@ returns = "Set<string>"
 side_effects = [ "fs_read" ]
 calls = [ "src/topology/streams.ts#revertedPath" ]
 called_by = [ "src/server/server.ts#actOnDiffs", "src/server/server.ts#readDrift" ]
-source_hash = "sha256:0f133cc07e69274d"
+source_hash = "sha256:863d46611133836f"
 
 [[derived.functions.params]]
 name = "root"

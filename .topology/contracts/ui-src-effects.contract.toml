@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides React components that render effect names as colour-grouped chips: `EffectChips` with full labels (or an `empty` placeholder), `MiniEffects` with compact labels for function rows, plus `EFFECT_LEGEND` mapping each effect group to a legend label."
-basis = "sha256:02f829d54f7e163d"
+basis = "sha256:3ecf1240bbae73d1"
 status = "unreviewed"
 
 [summaries.EffectChips]
-text = "Renders each effect name in `effects` as a chip styled by its effect group and showing its short label, or a single \"none\" chip with the `empty` text (default \"no side effects\") when the list is empty."
-basis = "sha256:68186f63d34e7677"
+text = "Renders each effect name in `effects` as a chip styled by its effect group (unknown names fall back to \"env\") and showing its short label, or a single outline chip with the `empty` text (default \"no side effects\") when the list is empty."
+basis = "sha256:586930c02cd65665"
 status = "unreviewed"
 
 [summaries.MiniEffects]
@@ -33,20 +33,20 @@ external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:cbb42ba91ebd1d5d49c5945968771e79a60b5fe3231a74b65fe072be47159cfd"
+source_hash = "sha256:fc6131c922b8c90caef106be942772dadf5a4682fd44f0521f03f211baa60350"
 
 [[derived.functions]]
 name = "EffectChips"
 exported = true
 line = 39
-end_line = 58
+end_line = 59
 signature = "({ effects, empty }: { effects: string[]; empty?: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView" ]
-source_hash = "sha256:8e768fb692873bd2"
+source_hash = "sha256:717c08c3d8224cf0"
 
 [[derived.functions.params]]
 name = "{ effects, empty = \"no side effects\" }"
@@ -81,8 +81,8 @@ optional = false
 [[derived.functions]]
 name = "MiniEffects"
 exported = true
-line = 73
-end_line = 83
+line = 74
+end_line = 84
 signature = "({ effects }: { effects: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").J…"
 returns = "React.JSX.Element"
 side_effects = []

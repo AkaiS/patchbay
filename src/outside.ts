@@ -44,23 +44,23 @@ function writeEdits(root: string, all: Record<string, string[]>) {
  */
 export function recordEdit(root: string, rel: string): boolean {
   const parts = rel.split("/");
-  if (!rel || parts.some((p) => SKIP_SEGMENTS.has(p) || p === TOPOLOGY_DIR)) return false;
+  if (!rel || parts.some((p) => SKIP_SEGMENTS.has(p) || p === TOPOLOGY_DIR)) { return false; }
   const id = activeRequest(root);
-  if (!id) return false;
+  if (!id) { return false; }
   const all = readEdits(root);
   const list = all[id] ?? [];
   let exists = true;
   try {
-    if (fs.statSync(path.join(root, rel)).isDirectory()) return false;
+    if (fs.statSync(path.join(root, rel)).isDirectory()) { return false; }
   } catch {
     exists = false;
   }
   // Deleting a tracked file is an edit; a deleted file git never had (an editor's temp file) is dropped.
   if (!exists && !tracked(root, rel)) {
-    if (list.includes(rel)) writeEdits(root, { ...all, [id]: list.filter((p) => p !== rel) });
+    if (list.includes(rel)) { writeEdits(root, { ...all, [id]: list.filter((p) => p !== rel) }); }
     return false;
   }
-  if (list.includes(rel)) return false;
+  if (list.includes(rel)) { return false; }
   all[id] = [...list, rel].sort();
   writeEdits(root, all);
   return true;
@@ -68,7 +68,7 @@ export function recordEdit(root: string, rel: string): boolean {
 
 function clearEdits(root: string, id: string) {
   const all = readEdits(root);
-  if (!(id in all)) return;
+  if (!(id in all)) { return; }
   delete all[id];
   writeEdits(root, all);
 }
@@ -77,7 +77,7 @@ function clearEdits(root: string, id: string) {
 /** The recorded edits of a request that still differ from `HEAD`, ignored files left out. Sorted. */
 export function outsideEdited(root: string, id: string): string[] {
   const recorded = readEdits(root)[id] ?? [];
-  if (recorded.length === 0) return [];
+  if (recorded.length === 0) { return []; }
   let out: string;
   let prefix: string;
   try {
@@ -90,11 +90,11 @@ export function outsideEdited(root: string, id: string): string[] {
   const entries = out.split("\0");
   for (let i = 0; i < entries.length; i++) {
     const e = entries[i];
-    if (e.length < 4) continue;
+    if (e.length < 4) { continue; }
     // A rename or copy is followed by its old path.
-    if (e[0] === "R" || e[0] === "C") i++;
+    if (e[0] === "R" || e[0] === "C") { i++; }
     const p = e.slice(3);
-    if (p.startsWith(prefix)) changed.add(p.slice(prefix.length));
+    if (p.startsWith(prefix)) { changed.add(p.slice(prefix.length)); }
   }
   return recorded.filter((r) => changed.has(r));
 }
@@ -107,7 +107,7 @@ export type DoneResult = { state: "done" } | { state: "built"; build: Build } | 
  * `source: "outside"`, so Commit code works, and stays open. Otherwise it is marked done.
  */
 export async function finishRequest(root: string, id: string, builds: Builds): Promise<DoneResult> {
-  if (!requestExists(root, id)) throw new Error(`unknown request ${id}`);
+  if (!requestExists(root, id)) { throw new Error(`unknown request ${id}`); }
   const built = builds.list().some((b) => b.request === id && b.state === "done");
   const edited = built ? [] : outsideEdited(root, id);
   if (edited.length === 0) {
@@ -116,10 +116,10 @@ export async function finishRequest(root: string, id: string, builds: Builds): P
     return { state: "done" };
   }
   const checks = await builds.checks(changedNodes([], edited));
-  if (checks.some((c) => !c.ok)) return { state: "failed", checks };
+  if (checks.some((c) => !c.ok)) { return { state: "failed", checks }; }
   const build = builds.record({ request: id, source: "outside", edited, checks, attempts: 1, messages: [] });
   setRequestMeta(root, id, { built_at: new Date().toISOString() });
-  if (activeRequest(root) === id) setActiveRequest(root, null);
+  if (activeRequest(root) === id) { setActiveRequest(root, null); }
   clearEdits(root, id);
   return { state: "built", build };
 }
@@ -128,7 +128,7 @@ export async function finishRequest(root: string, id: string, builds: Builds): P
 export function runningServerPort(root: string): number | undefined {
   try {
     const { port, pid } = JSON.parse(fs.readFileSync(serverFile(root), "utf8")) as { port?: unknown; pid?: unknown };
-    if (typeof port !== "number" || typeof pid !== "number") return undefined;
+    if (typeof port !== "number" || typeof pid !== "number") { return undefined; }
     process.kill(pid, 0);
     return port;
   } catch {

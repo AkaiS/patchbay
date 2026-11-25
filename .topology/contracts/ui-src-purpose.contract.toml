@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `purposeIndex`, which turns a `Tree` and `SummaryState` into `Purpose` lookups by function id, file source or module path, plus worker status and pending/stale counts; and `workerCanWrite`, which tells whether the worker can write purposes."
-basis = "sha256:3c4cc2efef16e685"
+basis = "sha256:6afe48b2ee713629"
 status = "unreviewed"
 
 [summaries.purposeIndex]
 text = "Builds lookups from `tree` and `state` that return the `Purpose` (text, status, queued, stale) for a function id, file source or module path, falling back to the sole file's purpose for unsummarized modules; also exposes worker status, error, and pending/stale counts."
-basis = "sha256:b06968bd4fcf632b"
+basis = "sha256:a07be921a0333382"
 status = "unreviewed"
 
 [summaries.workerCanWrite]
@@ -33,7 +33,7 @@ external_imports = []
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:61531c711e83dde61e2e51dec674f3eb90ea863b483cffd404287a27cf212d9a"
+source_hash = "sha256:828da9e606b597c9b7327d414b33401ae24cf86245e3c1256807b5d9ca50870b"
 
 [[derived.functions]]
 name = "purposeIndex"
@@ -46,7 +46,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#filesUnder", "src/modules.ts#summarizedModules" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:4967a84b47889c2e"
+source_hash = "sha256:8ef647d6e29ae78d"
 
 [[derived.functions.params]]
 name = "tree"

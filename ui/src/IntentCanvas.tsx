@@ -100,7 +100,7 @@ function IntentFlow({ graph, diffs, colors, selected, select }: IntentCanvasProp
   }));
   const edges: Edge[] = graph.intent.flatMap((n) => {
     const p = parents.get(n.id);
-    if (!p) return [];
+    if (!p) { return []; }
     return [
       {
         id: `${p}->${n.id}`,

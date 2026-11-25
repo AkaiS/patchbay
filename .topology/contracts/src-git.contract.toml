@@ -18,7 +18,7 @@ withGitState = [ "process_spawn" ]
 
 [summaries."(file)"]
 text = "Git integration for intent requests: `isGitRepo` and `withGitState` mark which Intent Nodes are committed, and `commitContract` and `commitCode` run git to commit a request's files and stamp `committed_at`. Both throw `CommitRefused` with a 404 or 409 status."
-basis = "sha256:ee50c4b25d13ecdd"
+basis = "sha256:2270b269526fc5c9"
 status = "unreviewed"
 
 [summaries."CommitRefused.constructor"]
@@ -27,13 +27,13 @@ basis = "sha256:049cdb3e68723069"
 status = "unreviewed"
 
 [summaries.commitCode]
-text = "Commits the request `id`'s edited files that still exist or are tracked, plus their contract files, uncommitted nodes, and `graph.json`, marking the request done with `committed_at`; returns the commit `hash` and `files`. Throws `CommitRefused` (409) when no edited files qualify."
-basis = "sha256:c1c8e5ed96cc187f"
+text = "Commits request `id`'s file, its edited files that exist or are tracked, their contract files, uncommitted node files and `graph.json`, marking the request done with `committed_at`; returns `hash` and `files`. Throws `CommitRefused` (409) if no edited files qualify."
+basis = "sha256:23e92f94b34906cf"
 status = "unreviewed"
 
 [summaries.commitContract]
 text = "Commits request `id`'s file plus all nodes and diff-touched node files accepted since its last commit as `Contract: <title>`, recording `committed_at` from `now`; returns the commit hash and files. Throws `CommitRefused` (409) when nothing is uncommitted."
-basis = "sha256:6619fadeca6e0316"
+basis = "sha256:9c9994101f857101"
 status = "unreviewed"
 
 [summaries.commitFiles]
@@ -53,17 +53,17 @@ status = "unreviewed"
 
 [summaries.needRequest]
 text = "Loads the intent nodes for `root` with git state applied and returns them with the request node matching `id`. Throws `CommitRefused` (404) if no such request exists, or (409) if `root` is not a git repository."
-basis = "sha256:a35d2f1f06ee1822"
+basis = "sha256:7d8c2bfbd4982d41"
 status = "unreviewed"
 
 [summaries.nodeFile]
 text = "Returns the root-relative path of the contract file for `node` if one exists on disk; otherwise returns the `file` of the matching entry in `nodes`, or undefined. Reads the filesystem via `contractFile`."
-basis = "sha256:da6f54e6ad7f407b"
+basis = "sha256:0e1ef6184f6597e3"
 status = "unreviewed"
 
 [summaries.withGitState]
 text = "Returns copies of `nodes` with `inGit` set to true only when the node's file under `${TOPOLOGY_DIR}/intent` is committed and unchanged from HEAD. Runs `git`; returns `nodes` untouched outside a git repo and marks all false if git fails."
-basis = "sha256:eff3be1392aee67b"
+basis = "sha256:28959ddb07c33a24"
 status = "unreviewed"
 
 [derived]
@@ -73,7 +73,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged" ]
-source_hash = "sha256:19f67ce8d3aa40f6de258e5ac1911e7feb9b0bfc540e35c3e9a33fc73a673d32"
+source_hash = "sha256:9c02fdf6b44c9c6414232de116f4075e815327c37523c602c500ace4484bdc24"
 
 [[derived.functions]]
 name = "CommitRefused.constructor"
@@ -155,7 +155,7 @@ returns = "IntentNode[]"
 side_effects = [ "process_spawn" ]
 calls = [ "src/git.ts#git", "src/git.ts#isGitRepo" ]
 called_by = [ "src/git.ts#needRequest", "src/server/server.ts#readGraph" ]
-source_hash = "sha256:6857e02199fe689f"
+source_hash = "sha256:b5c0481dbd2ca12b"
 
 [[derived.functions.params]]
 name = "root"
@@ -181,7 +181,7 @@ returns = "string | undefined"
 side_effects = [ "fs_read" ]
 calls = [ "src/topology/write.ts#contractFile" ]
 called_by = [ "src/git.ts#commitCode", "src/git.ts#commitContract" ]
-source_hash = "sha256:04370b74628802b2"
+source_hash = "sha256:3bda18462ba65691"
 
 [[derived.functions.params]]
 name = "root"
@@ -346,7 +346,7 @@ returns = "{ nodes: IntentNode[]; req: IntentNode; }"
 side_effects = [ "fs_read", "process_spawn" ]
 calls = [ "src/git.ts#CommitRefused.constructor", "src/git.ts#isGitRepo", "src/git.ts#withGitState", "src/intent.ts#readIntent" ]
 called_by = [ "src/git.ts#commitCode", "src/git.ts#commitContract" ]
-source_hash = "sha256:a80bd695cd3e160a"
+source_hash = "sha256:8aa4ef21608d886f"
 
 [[derived.functions.params]]
 name = "root"
@@ -386,7 +386,7 @@ returns = "{ hash: string; files: string[]; }"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/commit.ts#uncommitted", "src/git.ts#CommitRefused.constructor", "src/git.ts#commitFiles", "src/git.ts#needRequest", "src/git.ts#nodeFile" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:eb340bb7b330d542"
+source_hash = "sha256:85cd9d58ce4fd5b9"
 
 [[derived.functions.params]]
 name = "root"
@@ -439,7 +439,7 @@ returns = "{ hash: string; files: string[]; }"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/commit.ts#uncommitted", "src/git.ts#CommitRefused.constructor", "src/git.ts#commitFiles", "src/git.ts#git", "src/git.ts#needRequest", "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "src/topology/write.ts#contractId" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:e40fa4075f24c953"
+source_hash = "sha256:dac2d457854c282f"
 
 [[derived.functions.params]]
 name = "root"

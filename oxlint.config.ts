@@ -14,7 +14,6 @@ export default defineConfig({
     // Migration baseline: rules that failed when the preset was adopted.
     // Each one is re-enabled with its fixes, or kept off with a reason.
     '@nkzw/no-instanceof': 'off',
-    'curly': 'off',
     'eqeqeq': 'off',
     'import/consistent-type-specifier-style': 'off',
     'import/no-namespace': 'off',

@@ -408,6 +408,6 @@ describe("sectionStatus (SPEC §3.2 Status lines)", () => {
     const spec = fs.readFileSync(path.join(import.meta.dirname, "../SPEC.md"), "utf8");
     const lines = spec.split("\n").filter((l) => l.startsWith("**Status:**"));
     expect(lines.length).toBeGreaterThan(0);
-    for (const l of lines) expect(sectionStatus(l), l).not.toBeNull();
+    for (const l of lines) { expect(sectionStatus(l), l).not.toBeNull(); }
   });
 });

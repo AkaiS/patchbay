@@ -35,7 +35,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
   const contracts: ContractDoc[] = [];
   const stale: string[] = [];
   for (const name of fs.readdirSync(contractsDir).sort()) {
-    if (!name.endsWith(".contract.toml")) continue;
+    if (!name.endsWith(".contract.toml")) { continue; }
     const doc = parseToml(fs.readFileSync(path.join(contractsDir, name), "utf8")) as unknown as ContractDoc;
     if (!fs.existsSync(path.join(root, doc.source))) {
       stale.push(doc.source);
@@ -90,10 +90,10 @@ function readDrift(root: string, contracts: ContractDoc[], intent: IntentNode[],
   const reverted = readReverted(root);
   const current = computeDrift(contracts, new Set(), intent, tests).staged.map((d) => d.id);
   const kept = new Set(current.filter((id) => reverted.has(id)));
-  if (kept.size !== reverted.size) writeReverted(root, kept);
+  if (kept.size !== reverted.size) { writeReverted(root, kept); }
   const origins = recordOrigins(root, current);
   const drift = computeDrift(contracts, kept, intent, tests);
-  for (const d of [...drift.staged, ...drift.broken]) d.request = origins.get(d.id) ?? null;
+  for (const d of [...drift.staged, ...drift.broken]) { d.request = origins.get(d.id) ?? null; }
   // Agent diffs carry the request active when they were staged.
   drift.staged.push(...readAgentDiffs(root));
   return drift;
@@ -175,7 +175,7 @@ export function createServer(opts: ServerOptions): http.Server {
       return json(res, 405, { error: "POST application/json only" });
     }
     const origin = req.headers.origin;
-    if (origin && origin !== `http://${req.headers.host}`) return json(res, 403, { error: "cross-origin request" });
+    if (origin && origin !== `http://${req.headers.host}`) { return json(res, 403, { error: "cross-origin request" }); }
     let body = "";
     req.on("data", (chunk) => (body += chunk));
     req.on("end", () => {
@@ -190,7 +190,7 @@ export function createServer(opts: ServerOptions): http.Server {
   return http.createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://localhost");
     try {
-      if (url.pathname === "/api/graph") return json(res, 200, readGraph(root, opts.workerStatus?.()));
+      if (url.pathname === "/api/graph") { return json(res, 200, readGraph(root, opts.workerStatus?.())); }
 
       if (url.pathname === "/api/events" && opts.events) {
         opts.events.attach(res);
@@ -229,11 +229,12 @@ export function createServer(opts: ServerOptions): http.Server {
       if (discussionAction && discussions) {
         return postJson(req, res, (body) => {
           const { id, text, free, nodes } = body as { id?: unknown; text?: unknown; free?: unknown; nodes?: unknown };
-          if (typeof id !== "string" || !discussions.get(id)) return json(res, 404, { error: "unknown discussion" });
-          if (discussionAction === "say" && (typeof text !== "string" || !text.trim())) return json(res, 400, { error: "expected { id, text: string }" });
-          if (discussionAction === "free" && typeof free !== "boolean") return json(res, 400, { error: "expected { id, free: boolean }" });
-          if (discussionAction === "narrow" && !(Array.isArray(nodes) && nodes.every((n) => typeof n === "string")))
+          if (typeof id !== "string" || !discussions.get(id)) { return json(res, 404, { error: "unknown discussion" }); }
+          if (discussionAction === "say" && (typeof text !== "string" || !text.trim())) { return json(res, 400, { error: "expected { id, text: string }" }); }
+          if (discussionAction === "free" && typeof free !== "boolean") { return json(res, 400, { error: "expected { id, free: boolean }" }); }
+          if (discussionAction === "narrow" && !(Array.isArray(nodes) && nodes.every((n) => typeof n === "string"))) {
             return json(res, 400, { error: "expected { id, nodes: string[] }" });
+          }
           try {
             // Turns run in the background; the UI follows them through `discussions` events.
             const work =
@@ -265,8 +266,8 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/contracts/locked") {
         return postJson(req, res, (body) => {
           const { id, locked } = body as { id?: unknown; locked?: unknown };
-          if (typeof id !== "string" || typeof locked !== "boolean") return json(res, 400, { error: "expected { id: string, locked: boolean }" });
-          if (!setLocked(root, id, locked)) return json(res, 404, { error: "unknown contract" });
+          if (typeof id !== "string" || typeof locked !== "boolean") { return json(res, 400, { error: "expected { id: string, locked: boolean }" }); }
+          if (!setLocked(root, id, locked)) { return json(res, 404, { error: "unknown contract" }); }
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [id] });
           json(res, 200, { ok: true });
         });
@@ -278,7 +279,7 @@ export function createServer(opts: ServerOptions): http.Server {
           if (!Array.isArray(ids) || !ids.every((i) => typeof i === "string") || (request !== null && typeof request !== "string")) {
             return json(res, 400, { error: "expected { ids: string[], request: string | null }" });
           }
-          if (request !== null && !requestExists(root, request)) return json(res, 404, { error: "unknown request" });
+          if (request !== null && !requestExists(root, request)) { return json(res, 404, { error: "unknown request" }); }
           const set = new Set(ids);
           const linked = [...relinkOrigins(root, set, request), ...relinkAgentDiffs(root, set, request)];
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
@@ -304,8 +305,8 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/summaries/enabled") {
         return postJson(req, res, (body) => {
           const { enabled } = body as { enabled?: unknown };
-          if (typeof enabled !== "boolean") return json(res, 400, { error: "expected { enabled: boolean }" });
-          if (!opts.setSummariesEnabled?.(enabled)) return json(res, 409, { error: "patchbay was started with --no-summaries" });
+          if (typeof enabled !== "boolean") { return json(res, 400, { error: "expected { enabled: boolean }" }); }
+          if (!opts.setSummariesEnabled?.(enabled)) { return json(res, 409, { error: "patchbay was started with --no-summaries" }); }
           json(res, 200, { ok: true });
         });
       }
@@ -341,8 +342,8 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/issues/status") {
         return postJson(req, res, (body) => {
           const { id, status } = body as { id?: unknown; status?: unknown };
-          if (typeof id !== "string" || (status !== "open" && status !== "done")) return json(res, 400, { error: 'expected { id: string, status: "open" | "done" }' });
-          if (!setIssueStatus(root, id, status)) return json(res, 404, { error: "unknown issue" });
+          if (typeof id !== "string" || (status !== "open" && status !== "done")) { return json(res, 400, { error: 'expected { id: string, status: "open" | "done" }' }); }
+          if (!setIssueStatus(root, id, status)) { return json(res, 404, { error: "unknown issue" }); }
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
           json(res, 200, { ok: true });
         });
@@ -352,7 +353,7 @@ export function createServer(opts: ServerOptions): http.Server {
       if (intentAction) {
         return postJson(req, res, (body) => {
           const { ids } = body as { ids?: unknown };
-          if (!Array.isArray(ids) || !ids.every((x) => typeof x === "string")) return json(res, 400, { error: "expected { ids: string[] }" });
+          if (!Array.isArray(ids) || !ids.every((x) => typeof x === "string")) { return json(res, 400, { error: "expected { ids: string[] }" }); }
           const done = actOnIntent(root, intentAction, ids);
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
           json(res, 200, { [intentAction === "accept" ? "accepted" : "reverted"]: done });
@@ -362,7 +363,7 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/intent/unaccept") {
         return postJson(req, res, (body) => {
           const { ids } = body as { ids?: unknown };
-          if (!Array.isArray(ids) || !ids.every((x) => typeof x === "string")) return json(res, 400, { error: "expected { ids: string[] }" });
+          if (!Array.isArray(ids) || !ids.every((x) => typeof x === "string")) { return json(res, 400, { error: "expected { ids: string[] }" }); }
           const linked = new Set(readGraph(root).contracts.flatMap((c) => c.intent ?? []));
           const result = unacceptIntent(root, ids, linked);
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
@@ -376,8 +377,8 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/requests/active") {
         return postJson(req, res, (body) => {
           const { id } = body as { id?: unknown };
-          if (id !== null && typeof id !== "string") return json(res, 400, { error: "expected { id: string | null }" });
-          if (!setActiveRequest(root, id)) return json(res, 404, { error: "unknown request" });
+          if (id !== null && typeof id !== "string") { return json(res, 400, { error: "expected { id: string | null }" }); }
+          if (!setActiveRequest(root, id)) { return json(res, 404, { error: "unknown request" }); }
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
           json(res, 200, { ok: true });
         });
@@ -390,7 +391,7 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/builds" && builds) {
         return postJson(req, res, (body) => {
           const { request } = (body ?? {}) as { request?: unknown };
-          if (typeof request !== "string") return json(res, 400, { error: "expected { request: string }" });
+          if (typeof request !== "string") { return json(res, 400, { error: "expected { request: string }" }); }
           try {
             // The build runs in the background; the UI follows it through `builds` events.
             const { id, done } = builds.start(request);
@@ -404,7 +405,7 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/builds/stop" && builds) {
         return postJson(req, res, (body) => {
           const { id } = (body ?? {}) as { id?: unknown };
-          if (typeof id !== "string" || !builds.get(id)) return json(res, 404, { error: "unknown build" });
+          if (typeof id !== "string" || !builds.get(id)) { return json(res, 404, { error: "unknown build" }); }
           builds.stop(id);
           json(res, 200, { ok: true });
         });
@@ -412,22 +413,22 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/requests/commit-code" && builds) {
         return postJson(req, res, (body) => {
           const { id, files } = (body ?? {}) as { id?: unknown; files?: unknown };
-          if (typeof id !== "string") return json(res, 400, { error: "expected { id: string, files?: string[] }" });
-          if (files !== undefined && (!Array.isArray(files) || !files.every((f) => typeof f === "string"))) return json(res, 400, { error: "expected { id: string, files?: string[] }" });
+          if (typeof id !== "string") { return json(res, 400, { error: "expected { id: string, files?: string[] }" }); }
+          if (files !== undefined && (!Array.isArray(files) || !files.every((f) => typeof f === "string"))) { return json(res, 400, { error: "expected { id: string, files?: string[] }" }); }
           const build = builds.list().find((b) => b.request === id && b.state === "done");
-          if (!build) return json(res, 409, { error: "no finished build for this request" });
-          if (readGraph(root).drift.staged.some((d) => d.request === id)) return json(res, 409, { error: "accept or revert this request's staged diffs first" });
+          if (!build) { return json(res, 409, { error: "no finished build for this request" }); }
+          if (readGraph(root).drift.staged.some((d) => d.request === id)) { return json(res, 409, { error: "accept or revert this request's staged diffs first" }); }
           const chosen = (files as string[] | undefined) ?? build.edited;
           const unknown = chosen.filter((f) => !build.edited.includes(f));
-          if (unknown.length > 0) return json(res, 400, { error: `not edited by the build: ${unknown.join(", ")}` });
-          if (chosen.length === 0) return json(res, 400, { error: "choose at least one file" });
+          if (unknown.length > 0) { return json(res, 400, { error: `not edited by the build: ${unknown.join(", ")}` }); }
+          if (chosen.length === 0) { return json(res, 400, { error: "choose at least one file" }); }
           try {
             const done = commitCode(root, id, chosen);
             void builds.remove(build.id);
             opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
             json(res, 200, done);
           } catch (err) {
-            if (err instanceof CommitRefused) return json(res, err.status, { error: err.message });
+            if (err instanceof CommitRefused) { return json(res, err.status, { error: err.message }); }
             throw err;
           }
         });
@@ -436,12 +437,12 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/requests/done" && builds) {
         return postJson(req, res, (body) => {
           const { id } = (body ?? {}) as { id?: unknown };
-          if (typeof id !== "string") return json(res, 400, { error: "expected { id: string }" });
-          if (!requestExists(root, id)) return json(res, 404, { error: "unknown request" });
+          if (typeof id !== "string") { return json(res, 400, { error: "expected { id: string }" }); }
+          if (!requestExists(root, id)) { return json(res, 404, { error: "unknown request" }); }
           finishRequest(root, id, builds).then(
             (done) => {
               opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
-              if (done.state === "failed") return json(res, 422, { error: "checks failed", checks: done.checks });
+              if (done.state === "failed") { return json(res, 422, { error: "checks failed", checks: done.checks }); }
               json(res, 200, done);
             },
             (err: Error) => json(res, 500, { error: err.message }),
@@ -452,13 +453,13 @@ export function createServer(opts: ServerOptions): http.Server {
       if (url.pathname === "/api/requests/commit") {
         return postJson(req, res, (body) => {
           const { id } = (body ?? {}) as { id?: unknown };
-          if (typeof id !== "string") return json(res, 400, { error: "expected { id: string }" });
+          if (typeof id !== "string") { return json(res, 400, { error: "expected { id: string }" }); }
           try {
             const done = commitContract(root, id);
             opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
             json(res, 200, done);
           } catch (err) {
-            if (err instanceof CommitRefused) return json(res, err.status, { error: err.message });
+            if (err instanceof CommitRefused) { return json(res, err.status, { error: err.message }); }
             throw err;
           }
         });
@@ -470,7 +471,7 @@ export function createServer(opts: ServerOptions): http.Server {
           if (typeof id !== "string" || (status !== "open" && status !== "done")) {
             return json(res, 400, { error: "expected { id: string, status: open|done }" });
           }
-          if (!setRequestStatus(root, id, status)) return json(res, 404, { error: "unknown request" });
+          if (!setRequestStatus(root, id, status)) { return json(res, 404, { error: "unknown request" }); }
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
           json(res, 200, { ok: true });
         });
@@ -485,12 +486,12 @@ export function createServer(opts: ServerOptions): http.Server {
         }
         const rel = kind === "contract" ? contract.contract_file : contract.source;
         const abs = path.resolve(root, rel);
-        if (!abs.startsWith(root + path.sep)) return json(res, 403, { error: "path outside root" });
+        if (!abs.startsWith(root + path.sep)) { return json(res, 403, { error: "path outside root" }); }
         const payload: RawPayload = { path: rel, text: fs.readFileSync(abs, "utf8") };
         return json(res, 200, payload);
       }
 
-      if (url.pathname.startsWith("/api/")) return json(res, 404, { error: "not found" });
+      if (url.pathname.startsWith("/api/")) { return json(res, 404, { error: "not found" }); }
 
       // Static UI. Unknown paths fall back to index.html.
       const requested = path.resolve(uiDir, "." + decodeURIComponent(url.pathname));
@@ -513,8 +514,8 @@ export function listen(server: http.Server, port: number, host = "127.0.0.1"): P
   return new Promise((resolve, reject) => {
     const attempt = (p: number) => {
       server.once("error", (err: NodeJS.ErrnoException) => {
-        if (err.code === "EADDRINUSE" && p < port + 20) attempt(p + 1);
-        else reject(err);
+        if (err.code === "EADDRINUSE" && p < port + 20) { attempt(p + 1); }
+        else { reject(err); }
       });
       server.listen(p, host, () => resolve(p));
     };

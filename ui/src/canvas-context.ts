@@ -54,6 +54,6 @@ export const CanvasContext = createContext<CanvasCtx | null>(null);
 
 export function useCanvas(): CanvasCtx {
   const ctx = useContext(CanvasContext);
-  if (!ctx) throw new Error("useCanvas outside CanvasContext");
+  if (!ctx) { throw new Error("useCanvas outside CanvasContext"); }
   return ctx;
 }

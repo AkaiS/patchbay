@@ -12,7 +12,7 @@ export function sendsOnEnter(e: { key: string; shiftKey: boolean; isComposing: b
 /** An `onKeyDown` handler that calls `send` by `sendsOnEnter`. */
 export function onEnterSend(send: () => void) {
   return (e: KeyboardEvent) => {
-    if (!sendsOnEnter({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing })) return;
+    if (!sendsOnEnter({ key: e.key, shiftKey: e.shiftKey, isComposing: e.nativeEvent.isComposing })) { return; }
     e.preventDefault();
     send();
   };

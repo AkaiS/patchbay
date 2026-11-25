@@ -10,7 +10,7 @@ import type { AcceptedDiff, IntentNode } from "./server/api.ts";
 /** Accepted diffs and Intent Nodes of a request that are newer than its last Commit contract. */
 export function uncommitted(nodes: IntentNode[], request: string): { diffs: AcceptedDiff[]; nodes: IntentNode[] } {
   const req = nodes.find((n) => n.id === request && n.kind === "request");
-  if (!req) return { diffs: [], nodes: [] };
+  if (!req) { return { diffs: [], nodes: [] }; }
   const since = req.committedAt ?? "";
   // A file git has committed as it is holds nothing uncommitted, e.g. a request committed by hand.
   return {
@@ -22,7 +22,7 @@ export function uncommitted(nodes: IntentNode[], request: string): { diffs: Acce
 /** True when a request has something uncommitted and nothing linked to it is still staged. */
 export function commitReady(nodes: IntentNode[], staged: { request?: string | null }[], request: string): boolean {
   const u = uncommitted(nodes, request);
-  if (u.diffs.length + u.nodes.length === 0) return false;
+  if (u.diffs.length + u.nodes.length === 0) { return false; }
   return !staged.some((d) => d.request === request) && !nodes.some((n) => n.staged && n.request === request);
 }
 
@@ -35,7 +35,7 @@ const CODE_FIELDS = new Set(["effects_declared", "invariants"]);
  */
 export function buildGoal(nodes: IntentNode[], request: string): AcceptedDiff[] {
   const req = nodes.find((n) => n.id === request && n.kind === "request");
-  if (!req?.committedAt) return [];
+  if (!req?.committedAt) { return []; }
   const built = req.builtAt ?? "";
   return (req.acceptedDiffs ?? []).filter((d) => d.source === "agent" && CODE_FIELDS.has(d.field) && d.at <= req.committedAt! && d.at > built);
 }
@@ -46,7 +46,7 @@ export function buildGoal(nodes: IntentNode[], request: string): AcceptedDiff[] 
  */
 export function buildTickets(nodes: IntentNode[], request: string): IntentNode[] {
   const req = nodes.find((n) => n.id === request && n.kind === "request");
-  if (!req?.committedAt) return [];
+  if (!req?.committedAt) { return []; }
   const built = req.builtAt ?? "";
   return nodes.filter((n) => n.kind === "ticket" && n.request === request && !n.staged && n.accepted !== undefined && n.accepted <= req.committedAt! && n.accepted > built);
 }

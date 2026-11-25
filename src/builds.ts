@@ -81,14 +81,14 @@ export function pathPermission(root: string, name: string, input: Record<string,
   const raw = input.file_path ?? input.path;
   const rel = typeof raw === "string" ? inside(root, raw) : undefined;
   if (name === "Read" || name === "Glob" || name === "Grep") {
-    if (raw === undefined || rel !== undefined || path.resolve(root, String(raw)) === root) return { allow: true };
+    if (raw === undefined || rel !== undefined || path.resolve(root, String(raw)) === root) { return { allow: true }; }
     return { allow: false, message: "Only files inside the repository can be read." };
   }
   if (name === "Edit" || name === "Write") {
-    if (!rel) return { allow: false, message: "Only files inside the repository can be changed." };
-    if (PROTECTED.test(rel)) return { allow: false, message: `${rel} cannot be changed by ${task}. To change a contract, call stage_diff.` };
+    if (!rel) { return { allow: false, message: "Only files inside the repository can be changed." }; }
+    if (PROTECTED.test(rel)) { return { allow: false, message: `${rel} cannot be changed by ${task}. To change a contract, call stage_diff.` }; }
     const locked = lockedSources(root).get(rel);
-    if (locked && !mayEditLocked.has(locked)) return { allow: false, locked, message: lockedMessage(rel, locked, task) };
+    if (locked && !mayEditLocked.has(locked)) { return { allow: false, locked, message: lockedMessage(rel, locked, task) }; }
     return { allow: true, edit: rel };
   }
   return { allow: false, message: `${name} is not available in ${task}.` };
@@ -181,7 +181,7 @@ export class Builds {
   }
 
   private file(id: string) {
-    if (!/^build-[0-9a-z-]+$/.test(id)) throw new Error(`bad build id ${id}`);
+    if (!/^build-[0-9a-z-]+$/.test(id)) { throw new Error(`bad build id ${id}`); }
     return path.join(buildsDir(this.root), `${id}.json`);
   }
 
@@ -192,7 +192,7 @@ export class Builds {
     } catch {
       return null;
     }
-    if ((b.state === "running" || b.state === "checking") && !this.running.has(id)) return { ...b, state: "error", error: "interrupted: Patchbay stopped during this build" };
+    if ((b.state === "running" || b.state === "checking") && !this.running.has(id)) { return { ...b, state: "error", error: "interrupted: Patchbay stopped during this build" }; }
     return b;
   }
 
@@ -221,14 +221,14 @@ export class Builds {
    * Build runs, or when the request has nothing to build. Runs in the background.
    */
   start(request: string): { id: string; done: Promise<void> } {
-    if (this.running.size > 0) throw new Error("another build is running");
-    if (this.holds.size > 0) throw new Error("a Discussion is changing code: finish or clear it first");
+    if (this.running.size > 0) { throw new Error("another build is running"); }
+    if (this.holds.size > 0) { throw new Error("a Discussion is changing code: finish or clear it first"); }
     const { nodes } = readIntent(this.root);
     const req = nodes.find((n) => n.id === request && n.kind === "request");
-    if (!req) throw new Error(`unknown request "${request}"`);
+    if (!req) { throw new Error(`unknown request "${request}"`); }
     const goal = buildGoal(nodes, request);
     const tickets = buildTickets(nodes, request);
-    if (goal.length + tickets.length === 0) throw new Error("nothing to build: no committed agent diffs or tickets that need code");
+    if (goal.length + tickets.length === 0) { throw new Error("nothing to build: no committed agent diffs or tickets that need code"); }
     const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
     const b: Build = {
       id: `build-${stamp}-${Math.random().toString(36).slice(2, 6)}`,
@@ -252,7 +252,7 @@ export class Builds {
         await this.loop(b.id, await this.firstPrompt(req.title, req.body, goal, tickets), abort);
       } finally {
         this.running.delete(b.id);
-        if (activeRequest(this.root) === request) setActiveRequest(this.root, previous);
+        if (activeRequest(this.root) === request) { setActiveRequest(this.root, previous); }
         this.opts.onChange?.();
       }
     })();
@@ -269,8 +269,8 @@ export class Builds {
    * another Discussion holds it. Held until `release`.
    */
   hold(key: string): boolean {
-    if (this.holds.has(key)) return true;
-    if (this.running.size > 0 || this.holds.size > 0) return false;
+    if (this.holds.has(key)) { return true; }
+    if (this.running.size > 0 || this.holds.size > 0) { return false; }
     this.holds.add(key);
     return true;
   }
@@ -295,18 +295,18 @@ export class Builds {
   /** Stop a running Build. Its edits stay in the working tree. */
   stop(id: string): void {
     const abort = this.running.get(id);
-    if (!abort) return;
+    if (!abort) { return; }
     abort.abort();
     const b = this.get(id);
-    if (b) this.save({ ...b, state: "error", error: "stopped" });
+    if (b) { this.save({ ...b, state: "error", error: "stopped" }); }
   }
 
   /** Delete a Build that is not running, and its SDK session. */
   async remove(id: string): Promise<void> {
     const b = this.get(id);
-    if (!b || this.running.has(id)) return;
+    if (!b || this.running.has(id)) { return; }
     fs.rmSync(this.file(id), { force: true });
-    if (b.sessionId) await (this.opts.deleteSession ?? deleteSession)(b.sessionId, { dir: this.root }).catch(() => {});
+    if (b.sessionId) { await (this.opts.deleteSession ?? deleteSession)(b.sessionId, { dir: this.root }).catch(() => {}); }
     this.opts.onChange?.();
   }
 
@@ -331,7 +331,7 @@ export class Builds {
   private async loop(id: string, prompt: string, abort: AbortController): Promise<void> {
     for (let next: string | null = prompt; next; ) {
       const stagedBefore = new Set(readAgentDiffs(this.root).map((d) => d.id));
-      if (!(await this.turn(id, next, abort))) return;
+      if (!(await this.turn(id, next, abort))) { return; }
       let b = this.get(id)!;
       // A contract change the agent proposed stops the build: the developer decides.
       const proposed = readAgentDiffs(this.root).filter((d) => d.request === b.request && !stagedBefore.has(d.id));
@@ -342,7 +342,7 @@ export class Builds {
       this.save({ ...b, state: "checking" });
       const nodes = changedNodes(b.goal, b.edited);
       const checks = await traceSpan("build checks {id}", { id, nodes: nodes.join(",") }, () => this.check(this.root, nodes));
-      if (abort.signal.aborted) return;
+      if (abort.signal.aborted) { return; }
       b = { ...this.get(id)!, checks, attempts: b.attempts + 1 };
       const failed = checks.filter((c) => !c.ok);
       if (failed.length === 0) {
@@ -350,7 +350,7 @@ export class Builds {
         this.save(b);
         setRequestMeta(this.root, b.request, { built_at: now() });
         const summary = [...b.messages].reverse().find((m) => m.role === "assistant")?.text;
-        if (summary) appendRequestBody(this.root, b.request, `Built:\n\n${summary}`);
+        if (summary) { appendRequestBody(this.root, b.request, `Built:\n\n${summary}`); }
         return;
       }
       if (b.attempts >= MAX_ATTEMPTS) {
@@ -390,9 +390,9 @@ export class Builds {
     return async (name, input) => {
       const goal = new Set((this.get(id)?.goal ?? []).map((d) => d.node));
       const p = pathPermission(this.root, name, input, "a build", goal);
-      if (!p.allow) return { behavior: "deny", message: p.message };
+      if (!p.allow) { return { behavior: "deny", message: p.message }; }
       const b = p.edit ? this.get(id) : null;
-      if (b && p.edit && !b.edited.includes(p.edit)) this.save({ ...b, edited: [...b.edited, p.edit].sort() });
+      if (b && p.edit && !b.edited.includes(p.edit)) { this.save({ ...b, edited: [...b.edited, p.edit].sort() }); }
       return { behavior: "allow", updatedInput: input };
     };
   }
@@ -408,25 +408,25 @@ export class Builds {
       let result: Extract<SDKMessage, { type: "result" }> | undefined;
       const info = { kind: "build" as const, id, model: this.model, attempt: this.get(id)!.attempts ?? 0 };
       for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(this.get(id)!, abort, env) }))) {
-        if (abort.signal.aborted) return false;
+        if (abort.signal.aborted) { return false; }
         const b = this.get(id)!;
-        if (!b.sessionId && "session_id" in m && m.session_id) this.save({ ...b, sessionId: m.session_id });
+        if (!b.sessionId && "session_id" in m && m.session_id) { this.save({ ...b, sessionId: m.session_id }); }
         if (m.type === "assistant") {
           for (const block of m.message.content) {
-            if (block.type === "text" && block.text.trim()) push({ role: "assistant", text: block.text.trim() });
-            else if (block.type === "tool_use") push({ role: "tool", text: toolNote(block.name, block.input as Record<string, unknown>) });
+            if (block.type === "text" && block.text.trim()) { push({ role: "assistant", text: block.text.trim() }); }
+            else if (block.type === "tool_use") { push({ role: "tool", text: toolNote(block.name, block.input as Record<string, unknown>) }); }
           }
-        } else if (m.type === "result") result = m;
+        } else if (m.type === "result") { result = m; }
       }
-      if (abort.signal.aborted) return false;
-      if (!result) throw new Error("Claude Code exited without a result");
-      if (result.subtype !== "success") throw new Error(result.errors.join("; ") || result.subtype);
-      if (result.is_error) throw new Error(result.result || "Claude Code returned an error");
+      if (abort.signal.aborted) { return false; }
+      if (!result) { throw new Error("Claude Code exited without a result"); }
+      if (result.subtype !== "success") { throw new Error(result.errors.join("; ") || result.subtype); }
+      if (result.is_error) { throw new Error(result.result || "Claude Code returned an error"); }
       return true;
     } catch (e) {
-      if (abort.signal.aborted) return false;
+      if (abort.signal.aborted) { return false; }
       const b = this.get(id);
-      if (b) this.save({ ...b, state: "error", error: (e as Error).message });
+      if (b) { this.save({ ...b, state: "error", error: (e as Error).message }); }
       return false;
     }
   }

@@ -16,14 +16,14 @@ export function tally(results: TestResults | null, ids: string[]) {
   for (const id of ids) {
     const o = outcome(results, id);
     counts[o]++;
-    if (o === "failed") failed.push(`✗ ${id}${results!.results[id].message ? `\n  ${results!.results[id].message!.split("\n")[0]}` : ""}`);
+    if (o === "failed") { failed.push(`✗ ${id}${results!.results[id].message ? `\n  ${results!.results[id].message!.split("\n")[0]}` : ""}`); }
   }
   return { counts, failed };
 }
 
 /** "Last run 3 min ago (vitest)", for tooltips. */
 export function ranLabel(results: TestResults | null): string {
-  if (!results) return "patchbay test has not run";
+  if (!results) { return "patchbay test has not run"; }
   const min = Math.round((Date.now() - Date.parse(results.ranAt)) / 60000);
   const ago = min < 1 ? "just now" : min < 60 ? `${min} min ago` : min < 1440 ? `${Math.round(min / 60)} h ago` : `${Math.round(min / 1440)} d ago`;
   return `Last patchbay test run: ${ago} (${results.runner})`;

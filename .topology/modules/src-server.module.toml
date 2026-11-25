@@ -4,6 +4,6 @@ path = "src/server"
 
 [summary]
 text = "Runs Patchbay's HTTP server for a target repo: createServer serves the graph, raw files, EventHub live events, UI and JSON endpoints; listen binds a free port; readGraph loads topology; api.ts exports the shared payload types."
-basis = "sha256:22668f4aba112a4b"
+basis = "sha256:93cd9ccb33415c05"
 status = "unreviewed"
 

@@ -22,7 +22,7 @@ delete process.env.LOGFIRE_TOKEN;
 let refused = false;
 const fakeQuery = (async function* ({ prompt, options }: { prompt: string; options: Options }) {
   const refuse = !refused && prompt.startsWith("Write the purpose of the function `ping`");
-  if (refuse) refused = true;
+  if (refuse) { refused = true; }
   yield {
     type: "result",
     subtype: "success",

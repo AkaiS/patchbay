@@ -50,7 +50,7 @@ function clamp(b: Box): Box {
 function initialBox(): Box {
   try {
     const saved = JSON.parse(localStorage.getItem(BOX_KEY) ?? "null") as Box | null;
-    if (saved && [saved.x, saved.y, saved.w, saved.h].every(Number.isFinite)) return clamp(saved);
+    if (saved && [saved.x, saved.y, saved.w, saved.h].every(Number.isFinite)) { return clamp(saved); }
   } catch {
     // No storage (private window): use the default place.
   }
@@ -78,11 +78,11 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
   // The browser resizes the window (CSS resize); keep its size in `box`.
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el) { return; }
     const ro = new ResizeObserver(() => {
       setBox((b) => {
         const next = { ...b, w: el.offsetWidth, h: el.offsetHeight };
-        if (next.w === b.w && next.h === b.h) return b;
+        if (next.w === b.w && next.h === b.h) { return b; }
         saveBox(next);
         return next;
       });
@@ -91,7 +91,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
     return () => ro.disconnect();
   }, []);
   const drag = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button")) return;
+    if ((e.target as HTMLElement).closest("button")) { return; }
     e.preventDefault();
     const start = { px: e.clientX, py: e.clientY, ...box };
     let last = box;
@@ -233,7 +233,7 @@ export function DiscussionComposer(props: {
   const [error, setError] = useState<string | null>(null);
   const running = target?.state === "running" || target?.state === "checking";
   const send = () => {
-    if (!text.trim() || busy || running) return;
+    if (!text.trim() || busy || running) { return; }
     setBusy(true);
     setError(null);
     (target ? props.say(target.id, text) : props.start([], text))
@@ -300,7 +300,7 @@ function NewDiscussion({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const submit = () => {
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy) { return; }
     setBusy(true);
     setError(null);
     start(nodes, text)
@@ -354,12 +354,12 @@ function Touched({ d, graph, running, NodeChip, narrow, showSubgraph }: {
   const all = [...edited, ...read];
   // Unchecked files; every touched file starts checked.
   const [unchecked, setUnchecked] = useState<Set<string>>(new Set());
-  if (all.length === 0) return null;
+  if (all.length === 0) { return null; }
   const chosen = all.filter((n) => !unchecked.has(n));
   const toggle = (n: string) =>
     setUnchecked((u) => {
       const next = new Set(u);
-      if (!next.delete(n)) next.add(n);
+      if (!next.delete(n)) { next.add(n); }
       return next;
     });
   const title = `Discussion: ${d.title}`;
@@ -427,7 +427,7 @@ function Transcript({ d, NodeChip, act, graph, showSubgraph }: {
     return act(action, d.id, t, free, nodes).catch((e: Error) => setError(e.message));
   };
   const send = () => {
-    if (!text.trim() || running) return;
+    if (!text.trim() || running) { return; }
     void run("say", text).then(() => setText(""));
   };
   return (
@@ -555,7 +555,7 @@ function Transcript({ d, NodeChip, act, graph, showSubgraph }: {
             size="sm"
             disabled={running}
             onClick={() => {
-              if (window.confirm(`Put back ${edited.join(", ")} as they were before this discussion edited them? The agent's changes to them are lost.`)) void run("revert");
+              if (window.confirm(`Put back ${edited.join(", ")} as they were before this discussion edited them? The agent's changes to them are lost.`)) { void run("revert"); }
             }}
             title={`Put back the ${edited.length === 1 ? "file" : `${edited.length} files`} this discussion edited as they were before its first edit, and delete the files it created`}
           >

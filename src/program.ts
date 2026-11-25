@@ -25,9 +25,9 @@ export interface Project {
 }
 
 function extensionOf(file: string): ts.Extension {
-  if (file.endsWith(".tsx")) return ts.Extension.Tsx;
-  if (file.endsWith(".mts")) return ts.Extension.Mts;
-  if (file.endsWith(".cts")) return ts.Extension.Cts;
+  if (file.endsWith(".tsx")) { return ts.Extension.Tsx; }
+  if (file.endsWith(".mts")) { return ts.Extension.Mts; }
+  if (file.endsWith(".cts")) { return ts.Extension.Cts; }
   return ts.Extension.Ts;
 }
 
@@ -39,7 +39,7 @@ function compilerOptionsFor(root: string): ts.CompilerOptions {
       ...ts.sys,
       onUnRecoverableConfigFileDiagnostic: () => {},
     });
-    if (parsed) options = parsed.options;
+    if (parsed) { options = parsed.options; }
   }
   options = {
     ...options,
@@ -67,7 +67,7 @@ export function loadProject(rootDir: string): Project {
 
   const resolve = (specifier: string, containingFile: string): string | undefined => {
     const ws = resolveWorkspaceImport(specifier, workspace);
-    if (ws) return ws;
+    if (ws) { return ws; }
     return ts.resolveModuleName(specifier, containingFile, options, host).resolvedModule
       ?.resolvedFileName;
   };

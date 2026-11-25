@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `extractFunctions`, which builds a FunctionContract for every named function, method and function-valued member in the project's source files, keyed by file path. Also exports `TOP_LEVEL`, the caller name used for module top-level code in `called_by`."
-basis = "sha256:984eecf72de6fd4d"
+basis = "sha256:780ee60095b97560"
 status = "unreviewed"
 
 [summaries.extractFunctions]
 text = "Builds a FunctionContract for every named function in the project's source files, keyed by file path. Each contract carries its signature, params and return fields, side effects with effect paths, calls and called-by ids, and a source hash."
-basis = "sha256:40864cd77f572387"
+basis = "sha256:9b0ba5a8e25a098e"
 status = "unreviewed"
 
 [summaries.isFunctionValue]
@@ -28,7 +28,7 @@ status = "unreviewed"
 
 [summaries.namedFunctions]
 text = "Lists the top-level named functions in `sf` (function declarations, function-valued variables, object-literal members as `obj.prop`, and class members as `Class.member`) that `effects.unitOf` maps to a unit, marking private class members as not exportable."
-basis = "sha256:44f85721833fe00c"
+basis = "sha256:0ade07fae9377770"
 status = "unreviewed"
 
 [summaries.truncate]
@@ -38,12 +38,12 @@ status = "unreviewed"
 
 [summaries.unwrapExpression]
 text = "Takes an expression and strips any wrapping `satisfies`, `as` and parenthesized expressions, returning the innermost underlying expression so `namedFunctions` can recognise the function it wraps."
-basis = "sha256:d58299f713b19961"
+basis = "sha256:e951dbd4cd634818"
 status = "unreviewed"
 
 [summaries.valueName]
 text = "Returns the name a function-valued unit is assigned to: the variable name for a module-level `const`/`let` initializer, or `Class.prop` (or `prop`) for a class property initializer; otherwise `undefined`."
-basis = "sha256:6ac22b6092cdb4a3"
+basis = "sha256:5c9ba30e09b1a0d3"
 status = "unreviewed"
 
 [derived]
@@ -53,7 +53,7 @@ external_imports = [ "node:crypto", "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:4cc25de74e7b5b6fe7aa0d95265567b801a2bdedaaf2a470f038f9fee1e232bd"
+source_hash = "sha256:b48fbf120dc231ba56c7a7d6ad71125181bc59a7ac4edddea6dda3a3acbf0bc5"
 
 [[derived.functions]]
 name = "truncate"
@@ -177,7 +177,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/functions.ts#namedFunctions" ]
-source_hash = "sha256:7feb7e4586b8baa7"
+source_hash = "sha256:bbe8ed41143cbe2a"
 
 [[derived.functions.params]]
 name = "e"
@@ -345,7 +345,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/extract/functions.ts#isFunctionValue", "src/extract/functions.ts#unwrapExpression" ]
 called_by = [ "src/extract/functions.ts#extractFunctions" ]
-source_hash = "sha256:636edbe6e34577fa"
+source_hash = "sha256:1a7af5d5c2f9f936"
 
 [[derived.functions.params]]
 name = "sf"
@@ -473,7 +473,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/functions.ts#extractFunctions" ]
-source_hash = "sha256:465974b42569b09e"
+source_hash = "sha256:e14c37411dc6d3da"
 
 [[derived.functions.params]]
 name = "unit"
@@ -521,7 +521,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/extract/functions.ts#namedFunctions", "src/extract/functions.ts#truncate", "src/extract/functions.ts#valueName", "src/types.ts#sortEffects" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:0365e8ff263f8642"
+source_hash = "sha256:ca35758a71eb9491"
 
 [[derived.functions.params]]
 name = "project"

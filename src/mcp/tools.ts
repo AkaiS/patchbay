@@ -38,7 +38,7 @@ function contractView(c: ContractDoc, fn?: string) {
   const d = c.derived;
   if (fn) {
     const f = d.functions.find((x) => x.name === fn);
-    if (!f) throw new Error(`${c.source} has no function ${fn}`);
+    if (!f) { throw new Error(`${c.source} has no function ${fn}`); }
     return { layer: "contract", id: `${c.source}#${fn}`, file: c.id, function: f, effects_declared: c.effects_declared[fn] ?? [], purpose: c.summaries?.[fn]?.text };
   }
   return {
@@ -66,11 +66,11 @@ function requestsUnder(nodes: IntentNode[], id: string): Set<string> {
   const out = new Set<string>();
   const seen = new Set<string>();
   const walk = (at: string) => {
-    if (seen.has(at)) return;
+    if (seen.has(at)) { return; }
     seen.add(at);
     const n = nodes.find((x) => x.id === at);
-    if (n?.kind === "request") out.add(at);
-    for (const c of nodes) if (c.parent === at) walk(c.id);
+    if (n?.kind === "request") { out.add(at); }
+    for (const c of nodes) { if (c.parent === at) { walk(c.id); } }
   };
   walk(id);
   return out;
@@ -103,9 +103,9 @@ function intentView(n: IntentNode, graph: GraphPayload) {
 
 /** `"10-40"` → lines 10..40 (1-based, inclusive). */
 function lineRange(text: string, range?: string): string {
-  if (!range) return text;
+  if (!range) { return text; }
   const m = range.match(/^(\d+)(?:-(\d+))?$/);
-  if (!m) throw new Error('range must look like "10-40" or "10"');
+  if (!m) { throw new Error('range must look like "10-40" or "10"'); }
   const lines = text.split("\n");
   const from = Math.max(1, Number(m[1]));
   const to = Math.min(lines.length, Number(m[2] ?? m[1]));
@@ -119,12 +119,12 @@ function lineRange(text: string, range?: string): string {
 function repoFile(root: string, rel: string): string {
   const abs = path.resolve(root, rel);
   const inside = path.relative(root, abs);
-  if (inside.startsWith("..") || path.isAbsolute(inside)) throw new Error("path is outside the repo");
+  if (inside.startsWith("..") || path.isAbsolute(inside)) { throw new Error("path is outside the repo"); }
   const parts = inside.split(path.sep);
   if (parts.some((p) => p === ".git" || p === "node_modules") || /^\.env/.test(parts[parts.length - 1])) {
     throw new Error("this path is not served (.git, node_modules, .env files)");
   }
-  if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) throw new Error(`no file ${rel}`);
+  if (!fs.existsSync(abs) || !fs.statSync(abs).isFile()) { throw new Error(`no file ${rel}`); }
   return abs;
 }
 
@@ -165,9 +165,9 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
       async handler({ id }) {
         const g = graph();
         const n = g.intent.find((x) => x.id === id);
-        if (n) return json(intentView(n, g));
+        if (n) { return json(intentView(n, g)); }
         const c = findContract(g, String(id));
-        if (!c) throw new Error(`no node "${id}"; use search_nodes to find ids`);
+        if (!c) { throw new Error(`no node "${id}"; use search_nodes to find ids`); }
         return json(contractView(c.contract, c.fn));
       },
     },
@@ -192,7 +192,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
                 : purpose.toLowerCase().includes(q)
                   ? "purpose"
                   : undefined;
-            if (hit) out.push({ id: c.id, layer: "contract", title: c.source, match: hit });
+            if (hit) { out.push({ id: c.id, layer: "contract", title: c.source, match: hit }); }
           }
         }
         if (layer !== "contract") {
@@ -202,7 +202,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
               : [n.purpose, n.body].some((s) => s?.toLowerCase().includes(q))
                 ? "body"
                 : undefined;
-            if (hit) out.push({ id: n.id, layer: "intent", title: `${n.kind}: ${n.title}`, match: hit });
+            if (hit) { out.push({ id: n.id, layer: "intent", title: `${n.kind}: ${n.title}`, match: hit }); }
           }
         }
         return out.length ? json(out.slice(0, 30)) : "No matches.";
@@ -220,24 +220,24 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
         const out: { kind: string; direction: string; id: string }[] = [];
         const want = (k: string) => !edge_kind || edge_kind === k;
         if (n) {
-          if (want("nesting") && n.parent) out.push({ kind: "nesting", direction: "parent", id: n.parent });
-          if (want("nesting")) for (const x of g.intent.filter((x) => x.parent === n.id)) out.push({ kind: "nesting", direction: "nested", id: x.id });
+          if (want("nesting") && n.parent) { out.push({ kind: "nesting", direction: "parent", id: n.parent }); }
+          if (want("nesting")) { for (const x of g.intent.filter((x) => x.parent === n.id)) { out.push({ kind: "nesting", direction: "nested", id: x.id }); } }
           if (want("constrains")) {
             const invs = new Set(n.invariants.map((i) => i.id));
-            for (const c of g.contracts) if (c.intent.includes(n.id) || c.invariants.some((i) => invs.has(i))) out.push({ kind: "constrains", direction: "contract", id: c.id });
+            for (const c of g.contracts) { if (c.intent.includes(n.id) || c.invariants.some((i) => invs.has(i))) { out.push({ kind: "constrains", direction: "contract", id: c.id }); } }
           }
           return out.length ? json(out) : "No neighbors.";
         }
         const c = findContract(g, String(id));
-        if (!c) throw new Error(`no node "${id}"`);
+        if (!c) { throw new Error(`no node "${id}"`); }
         const cid = c.contract.id;
         for (const e of g.edges) {
-          if (!want(e.kind)) continue;
-          if (e.from === cid) out.push({ kind: e.kind, direction: "out", id: e.to });
-          if (e.to === cid) out.push({ kind: e.kind, direction: "in", id: e.from });
+          if (!want(e.kind)) { continue; }
+          if (e.from === cid) { out.push({ kind: e.kind, direction: "out", id: e.to }); }
+          if (e.to === cid) { out.push({ kind: e.kind, direction: "in", id: e.from }); }
         }
         if (want("constrains")) {
-          for (const i of c.contract.intent) out.push({ kind: "constrains", direction: "intent", id: i });
+          for (const i of c.contract.intent) { out.push({ kind: "constrains", direction: "intent", id: i }); }
           for (const inv of c.contract.invariants) {
             const holder = g.intent.find((x) => x.invariants.some((i) => i.id === inv));
             out.push({ kind: "constrains", direction: "invariant", id: holder ? `${holder.id} (${inv})` : inv });
@@ -266,7 +266,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
       readOnly: true,
       async handler({ filter }) {
         const runner = detectRunner(root);
-        if (!runner) throw new Error("package.json lists neither vitest nor jest");
+        if (!runner) { throw new Error("package.json lists neither vitest nor jest"); }
         const { results, exitCode } = await runTests(root, runner, str(filter) ? [String(filter)] : []);
         const all = Object.entries(results.results);
         const failed = all.filter(([, r]) => r.status === "failed").map(([id, r]) => `✗ ${id}\n  ${r.message?.split("\n")[0] ?? ""}`);
@@ -282,7 +282,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
       readOnly: true,
       async handler() {
         const { code, out } = await run("npx", ["--no-install", "tsc", "--noEmit"], root);
-        if (code === 0) return "OK: tsc found no errors.";
+        if (code === 0) { return "OK: tsc found no errors."; }
         return clip(out.split("\n").slice(0, 60).join("\n"));
       },
     },
@@ -354,9 +354,9 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
       readOnly: false,
       async handler(a) {
         const id = str(a.id) ?? activeRequest(root);
-        if (!id) throw new Error("no active request");
+        if (!id) { throw new Error("no active request"); }
         setRequestStatus(root, id, "done");
-        if (activeRequest(root) === id) setActiveRequest(root, null);
+        if (activeRequest(root) === id) { setActiveRequest(root, null); }
         return `Done: ${id}.`;
       },
     },

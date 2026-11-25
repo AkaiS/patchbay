@@ -103,9 +103,9 @@ export function summaryCall(opts: SummarizerOptions = {}): (input: string, about
   async function once(input: string): Promise<SummaryCall> {
     let result;
     for await (const message of run({ prompt: input, options })) {
-      if (message.type === "result") result = message;
+      if (message.type === "result") { result = message; }
     }
-    if (!result) throw new Error("Claude Code exited without a result");
+    if (!result) { throw new Error("Claude Code exited without a result"); }
     const call = {
       model: Object.keys(result.modelUsage)[0] ?? model,
       stop_reason: result.stop_reason,
@@ -121,11 +121,11 @@ export function summaryCall(opts: SummarizerOptions = {}): (input: string, about
       },
       request: { model, system: SYSTEM_PROMPT, input },
     };
-    if (result.subtype !== "success") throw new Error(result.errors.join("; ") || result.subtype);
-    if (result.is_error) throw new Error(result.result || "Claude Code returned an error");
-    if (result.stop_reason === "refusal") throw new RefusalError(call);
+    if (result.subtype !== "success") { throw new Error(result.errors.join("; ") || result.subtype); }
+    if (result.is_error) { throw new Error(result.result || "Claude Code returned an error"); }
+    if (result.stop_reason === "refusal") { throw new RefusalError(call); }
     const text = result.result.trim();
-    if (!text) throw new Error(`empty purpose (stop_reason: ${result.stop_reason})`);
+    if (!text) { throw new Error(`empty purpose (stop_reason: ${result.stop_reason})`); }
     return { ...call, text };
   }
 }

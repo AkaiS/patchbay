@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `StagedPanel`, the staged drawer listing drift diffs and staged Intent Nodes grouped by request, with accept, revert, link, highlight, commit and build controls, plus `CommitButton` for committing a request's accepted work; `StagedPanelProps` types its inputs."
-basis = "sha256:9b158959d094d045"
+basis = "sha256:06bda199d8e69ee7"
 status = "unreviewed"
 
 [summaries.CausePath]
@@ -22,8 +22,8 @@ basis = "sha256:6c95e209ea1f099c"
 status = "unreviewed"
 
 [summaries.CommitButton]
-text = "Renders a button that calls `commit(request)` to git-commit the contract files of the request's uncommitted accepted diffs and Intent Nodes. Returns null when nothing is uncommitted or a done Build exists for the request. Reads \"Commit now\" while diffs remain staged."
-basis = "sha256:12469fd7d157701c"
+text = "Renders a button calling `commit(request)` to git-commit the request file and contract files of its uncommitted accepted diffs and Intent Nodes, or null if nothing is uncommitted or a done Build exists. Shows \"Commit now\" unless `commitReady`."
+basis = "sha256:3a015147f000625a"
 status = "unreviewed"
 
 [summaries.DiffSections]
@@ -33,7 +33,7 @@ status = "unreviewed"
 
 [summaries.IntentLines]
 text = "Renders the staged \"New Intent Nodes\" group listing each node's kind, parent title and title, with per-node accept/revert buttons and an \"Accept all\" button calling `props.actIntent`; returns null when `nodes` is empty."
-basis = "sha256:8ab4a265f614b7df"
+basis = "sha256:0a6079ecb6c48e28"
 status = "unreviewed"
 
 [summaries.Line]
@@ -48,17 +48,17 @@ status = "unreviewed"
 
 [summaries.NewCalls]
 text = "Renders the \"New calls\" section listing `calls` not yet in committed contract files, grouped by caller → callee file with each callee's effects and a Show button calling `props.reveal` on the caller's card; returns null when `calls` is empty."
-basis = "sha256:dd3a4223835c97bc"
+basis = "sha256:466db7c6905fec95"
 status = "unreviewed"
 
 [summaries.StagedPanel]
-text = "Renders the staged drawer for `drift` and staged Intent Nodes, grouped by request, with accept, link, highlight, commit and build controls per group. Buttons call `accept`, `actIntent`, `link`, `commit` and `onClose`."
-basis = "sha256:2b2a3629d656fdb7"
+text = "Renders the Staged drawer listing `drift` diffs, broken contracts and staged Intent Nodes grouped by request, with accept, link, highlight, commit and build controls per group. Buttons call `accept`, `actIntent`, `link`, `commit`, `focusIntent` and `onClose`."
+basis = "sha256:a1227fc60cc59b9c"
 status = "unreviewed"
 
 [summaries.causeGroups]
 text = "Groups staged `effects_declared` diffs that share a cause: additions by effect value and cause edge (`from>to`) or site, skipping adds without a cause; removals by effect value alone. Returns only groups with more than one diff, largest first."
-basis = "sha256:914319d174e4180a"
+basis = "sha256:e18e1293875340ff"
 status = "unreviewed"
 
 [summaries.fileOf]
@@ -78,7 +78,7 @@ external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:2c421169297b161518ff03d1ae4986d30a8c4d33a2f1a425b2c7a0f53855b2e4"
+source_hash = "sha256:d00c0d9401aa2c556a204a1de37887d3801ffbdaa44079e3a0bd0837bec18042"
 
 [[derived.functions]]
 name = "CommitButton"
@@ -91,7 +91,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/commit.ts#commitReady", "src/commit.ts#uncommitted" ]
 called_by = [ "ui/src/IntentLayer.tsx#RequestCard", "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:2b19d753f6bedd2b"
+source_hash = "sha256:5037326da72f38e8"
 
 [[derived.functions.params]]
 name = "{ request, intent, staged, builds, commit }"
@@ -149,7 +149,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:c3d4528baa70976a"
+source_hash = "sha256:99a82962dd812d11"
 
 [[derived.functions.params]]
 name = "{ calls, props }"
@@ -192,7 +192,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:61216b0035839f61"
+source_hash = "sha256:bb1fc8ee0446a903"
 
 [[derived.functions.params]]
 name = "{ nodes, props }"
@@ -357,7 +357,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#DiffSections" ]
-source_hash = "sha256:a8b925b7320d62be"
+source_hash = "sha256:a0ee3780fa911476"
 
 [[derived.functions.params]]
 name = "staged"
@@ -471,7 +471,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/commit.ts#commitReady", "src/commit.ts#needsBuild", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/StagedPanel.tsx#CommitButton", "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#IntentLines", "ui/src/StagedPanel.tsx#LinkSelect", "ui/src/StagedPanel.tsx#NewCalls", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:89df58b8c75b9078"
+source_hash = "sha256:043103193b9803a9"
 
 [[derived.functions.params]]
 name = "props"

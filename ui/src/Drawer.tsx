@@ -183,7 +183,7 @@ function FnLink({ id, fns, open }: { id: string; fns: Map<string, FunctionRef>; 
 }
 
 function Fields({ fields }: { fields?: TypeField[] }) {
-  if (!fields || fields.length === 0) return null;
+  if (!fields || fields.length === 0) { return null; }
   return (
     <ul className="fields">
       {fields.map((f) => (
@@ -309,7 +309,7 @@ function FunctionView({ fnRef, props }: { fnRef: FunctionRef; props: DrawerProps
 
 function SourceLink({ source, props }: { source: string; props: DrawerProps }) {
   const contractId = props.contractIdOf(source);
-  if (!contractId) return null;
+  if (!contractId) { return null; }
   return (
     <Button variant="outline" size="sm" className="mt-4 self-start" onClick={() => props.open({ kind: "file", id: contractId, source })}>
       View source and contract TOML
@@ -321,7 +321,7 @@ function ModuleView({ path, props }: { path: string; props: DrawerProps }) {
   const mod = props.moduleAt(path);
   const byFile = new Map<string, FunctionRef[]>();
   for (const ref of mod.internal) {
-    if (!byFile.has(ref.source)) byFile.set(ref.source, []);
+    if (!byFile.has(ref.source)) { byFile.set(ref.source, []); }
     byFile.get(ref.source)!.push(ref);
   }
   return (
@@ -423,8 +423,8 @@ function RawView({ id, kind, line }: { id: string; kind: "contract" | "source"; 
   useEffect(() => {
     lineRef.current?.scrollIntoView({ block: "center" });
   }, [raw]);
-  if (error) return <div className="warn">{error}</div>;
-  if (!raw) return <div className="muted">Loading…</div>;
+  if (error) { return <div className="warn">{error}</div>; }
+  if (!raw) { return <div className="muted">Loading…</div>; }
   const lines = raw.text.replace(/\n$/, "").split("\n");
   return (
     <>

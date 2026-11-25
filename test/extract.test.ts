@@ -12,13 +12,13 @@ const FIXTURES = path.join(import.meta.dirname, "fixtures");
 
 function file(extraction: Extraction, source: string): FileExtraction {
   const f = extraction.files.find((x) => x.source === source);
-  if (!f) throw new Error(`no extraction for ${source}; have ${extraction.files.map((x) => x.source)}`);
+  if (!f) { throw new Error(`no extraction for ${source}; have ${extraction.files.map((x) => x.source)}`); }
   return f;
 }
 
 function exportNamed(f: FileExtraction, name: string) {
   const e = f.derived.exports.find((x) => x.name === name);
-  if (!e) throw new Error(`no export ${name} in ${f.source}`);
+  if (!e) { throw new Error(`no export ${name} in ${f.source}`); }
   return e;
 }
 
@@ -124,7 +124,7 @@ describe("extract: function contracts", () => {
   const ex = extract(path.join(FIXTURES, "basic"));
   const fn = (source: string, name: string) => {
     const f = file(ex, source).derived.functions.find((x) => x.name === name);
-    if (!f) throw new Error(`no function ${name} in ${source}`);
+    if (!f) { throw new Error(`no function ${name} in ${source}`); }
     return f;
   };
 

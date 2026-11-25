@@ -39,15 +39,15 @@ export function unitEffects(
   const out: Record<string, string[]> = {};
   const covered = new Set<string>();
   for (const fn of derived.functions) {
-    if (!fn.exported || fn.side_effects.length === 0) continue;
+    if (!fn.exported || fn.side_effects.length === 0) { continue; }
     out[fn.name] = byVocabulary(fn.side_effects);
-    for (const e of fn.side_effects) covered.add(e);
+    for (const e of fn.side_effects) { covered.add(e); }
   }
   for (const src of new Set(derived.exports.flatMap((e) => (e.reexported_from ? [e.reexported_from] : [])))) {
-    for (const e of reexported(src) ?? []) covered.add(e);
+    for (const e of reexported(src) ?? []) { covered.add(e); }
   }
   const rest = derived.side_effects.filter((e) => !covered.has(e));
-  if (rest.length > 0) out[FILE_UNIT] = byVocabulary(rest);
+  if (rest.length > 0) { out[FILE_UNIT] = byVocabulary(rest); }
   return out;
 }
 
@@ -107,8 +107,8 @@ export interface Drift {
 
 /** One line of `exports_declared`: `name(params): T` for functions, `<kind> name: T` otherwise. */
 export function exportLine(e: ExportInfo): string {
-  if (e.kind === "function" && e.signature) return `${e.name}${e.signature}`;
-  if (e.signature) return `${e.kind} ${e.name}: ${e.signature}`;
+  if (e.kind === "function" && e.signature) { return `${e.name}${e.signature}`; }
+  if (e.signature) { return `${e.kind} ${e.name}: ${e.signature}`; }
   return `${e.kind} ${e.name}`;
 }
 
@@ -126,10 +126,10 @@ function setDiff(node: string, field: DriftField, authored: string[], derived: s
   const out: StagedDiff[] = [];
   const base = { node, field, ...(unit !== undefined ? { unit } : {}), source: "extractor" as const };
   for (const value of derived) {
-    if (!have.has(value)) out.push({ id: diffId(node, field, "add", value, unit), ...base, op: "add", value, breaks: true });
+    if (!have.has(value)) { out.push({ id: diffId(node, field, "add", value, unit), ...base, op: "add", value, breaks: true }); }
   }
   for (const value of authored) {
-    if (!want.has(value)) out.push({ id: diffId(node, field, "remove", value, unit), ...base, op: "remove", value, breaks: removeBreaks });
+    if (!want.has(value)) { out.push({ id: diffId(node, field, "remove", value, unit), ...base, op: "remove", value, breaks: removeBreaks }); }
   }
   return out;
 }
@@ -138,17 +138,17 @@ function setDiff(node: string, field: DriftField, authored: string[], derived: s
 function causeOf(c: ContractDoc, effect: string, unit: string, declares: Declares): StagedDiff["cause"] {
   let best: string[] | undefined;
   for (const fn of c.derived.functions) {
-    if (unit !== FILE_UNIT && fn.name !== unit) continue;
+    if (unit !== FILE_UNIT && fn.name !== unit) { continue; }
     for (const p of fn.effect_paths) {
-      if (p.effect === effect && p.path.length > 0 && (!best || p.path.length < best.length)) best = p.path;
+      if (p.effect === effect && p.path.length > 0 && (!best || p.path.length < best.length)) { best = p.path; }
     }
   }
-  if (!best) return undefined;
+  if (!best) { return undefined; }
   const path = best;
   const cause: NonNullable<StagedDiff["cause"]> = { path, site: path[path.length - 1] };
   // The last entry is the call site, not a function.
   const at = path.findIndex((fn, i) => i > 0 && i < path.length - 1 && declares(fn, effect));
-  if (at > 0) cause.edge = { from: path[at - 1], to: path[at] };
+  if (at > 0) { cause.edge = { from: path[at - 1], to: path[at] }; }
   return cause;
 }
 
@@ -160,7 +160,7 @@ export function declaresIn(contracts: ContractDoc[]): Declares {
   const bySource = new Map(contracts.map((c) => [c.source, c]));
   return (fn, effect) => {
     const hash = fn.lastIndexOf("#");
-    if (hash < 0) return false;
+    if (hash < 0) { return false; }
     return bySource.get(fn.slice(0, hash))?.effects_declared?.[fn.slice(hash + 1)]?.includes(effect) ?? false;
   };
 }
@@ -181,9 +181,9 @@ export function contractDrift(
     effects.push(...setDiff(c.id, "effects_declared", declared[unit] ?? [], derived[unit] ?? [], false, unit));
   }
   for (const d of effects) {
-    if (d.op !== "add") continue;
+    if (d.op !== "add") { continue; }
     const cause = causeOf(c, d.value, d.unit!, declares);
-    if (cause) d.cause = cause;
+    if (cause) { d.cause = cause; }
   }
   return [...effects, ...setDiff(c.id, "exports_declared", c.exports_declared ?? [], declaredExports(c.derived.exports), true)];
 }
@@ -200,11 +200,11 @@ export function intentDrift(nodes: IntentNode[], testIds: Set<string>): StagedDi
   for (const n of nodes) {
     for (const inv of n.invariants) {
       for (const test of inv.enforced_by) {
-        if (testIds.has(test)) continue;
+        if (testIds.has(test)) { continue; }
         const file = test.split(" > ")[0];
         const shared = (t: string) => {
           let i = 0;
-          while (i < t.length && t[i] === test[i]) i++;
+          while (i < t.length && t[i] === test[i]) { i++; }
           return i;
         };
         const candidates = [...testIds]
@@ -242,8 +242,8 @@ export function computeDrift(contracts: ContractDoc[], reverted: Set<string>, in
   const testIds = new Set(tests ?? contracts.flatMap((c) => c.derived.tests));
   const declares = declaresIn(contracts);
   for (const d of [...contracts.flatMap((c) => contractDrift(c, reexported, declares)), ...intentDrift(intent, testIds)]) {
-    if (!reverted.has(d.id)) staged.push(d);
-    else if (d.breaks) broken.push(d);
+    if (!reverted.has(d.id)) { staged.push(d); }
+    else if (d.breaks) { broken.push(d); }
   }
   return { staged, broken };
 }
@@ -255,8 +255,8 @@ export function computeDrift(contracts: ContractDoc[], reverted: Set<string>, in
 export function applyDiffs(current: string[], field: DiffField, diffs: StagedDiff[]): string[] {
   const next = new Set(current);
   for (const d of diffs) {
-    if (d.op === "add") next.add(d.value);
-    else next.delete(d.value);
+    if (d.op === "add") { next.add(d.value); }
+    else { next.delete(d.value); }
   }
   return field === "effects_declared" ? byVocabulary(next) : field === "exports_declared" ? [...next].sort() : [...next];
 }
