@@ -15,12 +15,12 @@ loadEffectTable = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Maps imported modules and global calls to side effects: `loadEffectTable` builds a module-to-EffectCategory lookup from DEFAULT_MODULES plus `.topology/effects.toml`, `effectsFor` turns a category and called member into concrete effects, and GLOBAL_CALLS covers globals like `fetch`."
-basis = "sha256:63d563621474b13a"
+basis = "sha256:a542f53a39ac7370"
 status = "unreviewed"
 
 [summaries.candidates]
 text = "Normalizes `moduleName` by stripping a `node:` or `@types/` prefix and returns the lookup keys for the effect table: the normalized name, followed by its package name (scope-aware) when that differs."
-basis = "sha256:7298b63d426a3180"
+basis = "sha256:21d44595bb616c5f"
 status = "unreviewed"
 
 [summaries.effectsFor]
@@ -39,7 +39,7 @@ imports = [ "src/types.ts" ]
 external_imports = [ "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read" ]
 tests = []
-source_hash = "sha256:77a57ff575225f8cb00a0ea317f3889e9031ede35c245589e44232bab6074d9c"
+source_hash = "sha256:2ef4d4ad013278c4157437ebcc3c194555b7bf972e2dc451751f93600970efce"
 
 [[derived.functions]]
 name = "candidates"
@@ -52,7 +52,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/effects/table.ts#effectsFor", "src/effects/table.ts#loadEffectTable" ]
-source_hash = "sha256:9357f1eafebb90f9"
+source_hash = "sha256:f976fef95af8d865"
 
 [[derived.functions.params]]
 name = "moduleName"

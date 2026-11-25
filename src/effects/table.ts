@@ -73,7 +73,7 @@ export interface EffectTable {
 
 /** `node:fs/promises` -> `fs/promises`; `drizzle-orm/pg-core` -> `drizzle-orm`; `@types/pg` -> `pg`. */
 function candidates(moduleName: string): Array<string> {
-  let m = moduleName.replace(/^node:/, "").replace(/^@types\//, "");
+  const m = moduleName.replace(/^node:/, "").replace(/^@types\//, "");
   const parts = m.split("/");
   const pkg = m.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
   return m === pkg ? [m] : [m, pkg];

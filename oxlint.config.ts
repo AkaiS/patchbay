@@ -19,7 +19,6 @@ export default defineConfig({
     'no-promise-executor-return': 'off',
     'no-unused-expressions': 'off',
     'no-unused-vars': 'off',
-    'prefer-const': 'off',
     'preserve-caught-error': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-chained-type-assertions': 'off',

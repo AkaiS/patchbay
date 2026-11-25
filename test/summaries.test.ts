@@ -232,8 +232,7 @@ describe("turning purpose generation off", () => {
     const total = pendingTargets(summaryTargets(root, readGraph(root).contracts)).length;
     const states: Array<string> = [];
     let calls = 0;
-    let worker!: SummaryWorker;
-    worker = new SummaryWorker(
+    const worker: SummaryWorker = new SummaryWorker(
       root,
       () => readGraph(root).contracts,
       async (input) => {
