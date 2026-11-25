@@ -7,6 +7,7 @@
   "scripts": {
     "patchbay": "tsx src/cli.ts",
     "test": "vitest run",
+    "lint": "oxlint .",
     "typecheck": "tsc --noEmit && tsc --noEmit -p ui",
     "build:ui": "vite build --config ui/vite.config.ts",
     "dev:ui": "vite --config ui/vite.config.ts"
@@ -40,10 +41,13 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/oxlint-config": "0.2.0",
     "@types/node": "22.10.2",
     "@types/react": "18.3.12",
     "@types/react-dom": "18.3.1",
     "@vitejs/plugin-react": "4.3.4",
+    "oxlint": "1.95.0",
+    "tsrs": "7.1.0-beta.tsrs5",
     "tsx": "4.20.3",
     "vite": "5.4.11",
     "vitest": "3.2.4"
