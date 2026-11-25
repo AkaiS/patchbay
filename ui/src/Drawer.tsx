@@ -417,7 +417,7 @@ function RawView({ id, kind, line }: { id: string; kind: "contract" | "source"; 
     setRaw(null);
     setError(null);
     fetch(`/api/raw?id=${encodeURIComponent(id)}&kind=${kind}`)
-      .then((r) => (r.ok ? r.json() : r.json().then((b) => Promise.reject(new Error(b.error)))))
+      .then((r) => (r.ok ? r.json() : r.json().then((b) => { throw new Error(b.error); })))
       .then(setRaw)
       .catch((e: Error) => setError(e.message));
   }, [id, kind]);
@@ -458,7 +458,7 @@ function LockSection({ id, locked }: { id: string; locked: boolean }) {
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ id, locked: !locked }),
     })
-      .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+      .then((r) => (r.ok ? undefined : r.json().then((b) => { throw new Error(b.error); })))
       .catch((e: Error) => setError(e.message))
       .finally(() => setBusy(false));
   };

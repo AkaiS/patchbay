@@ -15,7 +15,7 @@ Drawer = [ "net_out" ]
 
 [summaries."(file)"]
 text = "Provides the `Drawer` slide-over and its `DrawerTarget`/`DrawerProps` types, showing a module, function or file contract with editable purposes via `summarize`, raw TOML and source from `/api/raw`, and a file lock toggle that POSTs `/api/contracts/locked`."
-basis = "sha256:f1962118b0f2e7bb"
+basis = "sha256:58ff05956baf41d2"
 status = "unreviewed"
 
 [summaries.ClassOrValueView]
@@ -45,7 +45,7 @@ status = "unreviewed"
 
 [summaries.LockSection]
 text = "Renders the lock badge and a Lock/Unlock button for the item `id`; clicking POSTs the toggled `locked` value to `/api/contracts/locked` and shows any server error inline."
-basis = "sha256:932958211e22d206"
+basis = "sha256:adbc287369858063"
 status = "unreviewed"
 
 [summaries.ModuleView]
@@ -65,7 +65,7 @@ status = "unreviewed"
 
 [summaries.RawView]
 text = "Fetches the raw contract or source text for `id` from `/api/raw` and renders it with its path and line numbers, highlighting and scrolling to `line` if given; shows loading or error states."
-basis = "sha256:f1f1fed3484c3d9e"
+basis = "sha256:83c71c8e18c3d709"
 status = "unreviewed"
 
 [summaries.SourceLink]
@@ -80,7 +80,7 @@ external_imports = [ "@/components", "@/lib", "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:65aa88fbc77b128c93af61019de8820cbedf03e8a43d12b774a2904012f1e972"
+source_hash = "sha256:12e12c2f91e4507bbb44a42bbc320df5259b7ef9821f2fe1b1830e705857b0ce"
 
 [[derived.functions]]
 name = "PurposeSection"
@@ -388,7 +388,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = []
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:d02206597a89e733"
+source_hash = "sha256:68fdd5b79f9d5bb4"
 
 [[derived.functions.params]]
 name = "{ id, kind, line }"
@@ -439,7 +439,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = []
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:a21b06740ac50622"
+source_hash = "sha256:66c6fba271f0ad0c"
 
 [[derived.functions.params]]
 name = "{ id, locked }"

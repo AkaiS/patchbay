@@ -142,7 +142,7 @@ export function App() {
       });
   const actDiscussion = (action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: Array<string>) =>
     fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text, free, nodes }) })
-      .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+      .then((r) => (r.ok ? undefined : r.json().then((b) => { throw new Error(b.error); })))
       .then(() => {
         if (action === "clear") { setDisc((p) => ({ ...p, open: null, draft: null })); }
         return loadDiscussions();
@@ -155,7 +155,7 @@ export function App() {
   const load = useCallback(() => {
     lastLoad.current = Date.now();
     return fetch("/api/graph")
-      .then((r) => (r.ok ? r.text() : r.json().then((b) => Promise.reject(new Error(b.error)))))
+      .then((r) => (r.ok ? r.text() : r.json().then((b) => { throw new Error(b.error); })))
       .then((text: string) => {
         // Unchanged data keeps the same graph object, so nothing re-renders.
         if (text === lastText.current) { return; }
@@ -202,7 +202,7 @@ export function App() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ ids }),
       })
-        .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+        .then((r) => (r.ok ? undefined : r.json().then((b) => { throw new Error(b.error); })))
         .then(load)
         .catch((e: Error) => setError(e.message));
     },
@@ -212,7 +212,7 @@ export function App() {
   const post = useCallback(
     (url: string, body: unknown) =>
       fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
-        .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+        .then((r) => (r.ok ? undefined : r.json().then((b) => { throw new Error(b.error); })))
         .then(load),
     [load],
   );
@@ -254,7 +254,7 @@ export function App() {
         headers: { "content-type": "application/json" },
         body: JSON.stringify(action),
       })
-        .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
+        .then((r) => (r.ok ? undefined : r.json().then((b) => { throw new Error(b.error); })))
         .then(load),
     [load],
   );
