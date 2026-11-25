@@ -20,7 +20,7 @@ function freshRepo(): string {
 
 type Call = { prompt: string; options: Options };
 const signal = { signal: new AbortController().signal } as never;
-const tick = () => new Promise((r) => setTimeout(r, 10));
+const tick = () => new Promise((r) => { setTimeout(r, 10); });
 
 /**
  * A stand-in for `query`. A prompt with "hang" waits until the turn is aborted; a prompt with
@@ -34,7 +34,7 @@ function agent(root: string) {
       yield { type: "system", subtype: "init", session_id: "sess-stop" };
       if (params.prompt.includes("hang")) {
         const s = params.options.abortController!.signal;
-        await new Promise((r) => (s.aborted ? r(null) : s.addEventListener("abort", r)));
+        await new Promise((r) => { if (s.aborted) { r(null); } else { s.addEventListener("abort", r); } });
         throw new Error("aborted");
       }
       if (params.prompt.includes("edit")) {

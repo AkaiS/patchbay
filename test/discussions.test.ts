@@ -147,7 +147,7 @@ describe("discussion endpoints", () => {
   it("start, list, say, refuse while running, and clear over HTTP", async () => {
     const root = freshRepo();
     let release!: () => void;
-    const gate = new Promise<void>((r) => (release = r));
+    const gate = new Promise<void>((r) => { release = r; });
     const agent = fakeAgent(root, () => "ok");
     const run = ((p: Call) => {
       const it = (agent.run as (p: Call) => AsyncGenerator)(p);
@@ -169,11 +169,11 @@ describe("discussion endpoints", () => {
       expect((await post("/say", { id, text: "more" })).status).toBe(409);
       expect((await post("/say", { id: "disc-nope", text: "more" })).status).toBe(404);
       release();
-      await new Promise((r) => setTimeout(r, 50));
+      await new Promise((r) => { setTimeout(r, 50); });
       const listed = (await (await fetch(`${base}/api/discussions`)).json()) as { discussions: Array<{ id: string; state: string }> };
       expect(listed.discussions).toMatchObject([{ id, state: "awaiting_review" }]);
       expect((await post("/clear", { id })).status).toBe(200);
-      await new Promise((r) => setTimeout(r, 20));
+      await new Promise((r) => { setTimeout(r, 20); });
       expect(ds.list()).toEqual([]);
     } finally {
       server.close();
