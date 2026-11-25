@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides styled wrappers around Radix `TabsPrimitive` (`Tabs`, `TabsList`, `TabsTrigger`, `TabsContent`) with `data-slot` tags, horizontal/vertical orientation, and `default`/`line` list variants via the exported `tabsListVariants`, forwarding all props."
-basis = "sha256:eee10f2e9f31e412"
+basis = "sha256:f0206f278006c550"
 status = "unreviewed"
 
 [summaries.Tabs]

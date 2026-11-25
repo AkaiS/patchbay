@@ -60,7 +60,7 @@ status = "unreviewed"
 
 [summaries.patchbayTools]
 text = "Builds the Patchbay agent tools for the repo at `root`: node reading, search and neighbors, source reading, `run_tests`, `typecheck`, staging diffs and Intent Nodes, and starting and finishing requests. Staged changes link to `opts.request` or the active request."
-basis = "sha256:402b6691bf280aeb"
+basis = "sha256:6a06830740e4ec03"
 status = "unreviewed"
 
 [summaries.repoFile]
@@ -753,11 +753,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:428" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
+path = [ "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:409" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"

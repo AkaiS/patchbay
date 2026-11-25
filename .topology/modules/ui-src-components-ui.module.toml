@@ -4,6 +4,6 @@ path = "ui/src/components/ui"
 
 [summary]
 text = "Provides shared styled UI primitives (`Badge`, `Button`, `Input`, `NativeSelect`, `Tabs`, `Textarea`) that forward native or Radix props and merge caller `className`, plus `badgeVariants`, `buttonVariants` and `tabsListVariants` for reusing their styles elsewhere."
-basis = "sha256:f8aaa3175f3ba534"
+basis = "sha256:7acc0992b3de8287"
 status = "unreviewed"
 

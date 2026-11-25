@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides the `Badge` component, a small pill-shaped label rendered as a `span` (or its child when `asChild`) styled by `variant`, and exports `badgeVariants` so other elements can reuse the same badge classes."
-basis = "sha256:c3230a94938a4f92"
+basis = "sha256:abb87bf4f4a5d942"
 status = "unreviewed"
 
 [summaries.Badge]

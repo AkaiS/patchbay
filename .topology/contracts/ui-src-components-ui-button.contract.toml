@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides the `Button` component, which renders a `<button>` (or its child via `asChild`) styled by `variant` and `size`, and `buttonVariants`, the class generator for applying the same button styles to other elements."
-basis = "sha256:aa63512a028daada"
+basis = "sha256:890b71caf065a9fd"
 status = "unreviewed"
 
 [summaries.Button]

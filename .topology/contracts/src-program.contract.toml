@@ -15,12 +15,12 @@ loadProject = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Provides `loadProject`, which reads a repo under a root directory and builds a TypeScript program with workspace-aware module resolution. It returns a `Project` with the type checker, source and test file sets, workspace packages, and `rel` and `resolve` helpers."
-basis = "sha256:0b926030195497bd"
+basis = "sha256:76611829d06e0cc0"
 status = "unreviewed"
 
 [summaries.compilerOptionsFor]
 text = "Reads `root`/tsconfig.json if present and returns its compiler options, forced to no-emit, skipLibCheck, no JS, non-incremental and no declarations; defaults to ESNext modules with Bundler resolution when no moduleResolution is set."
-basis = "sha256:e7a7dc455cfcc3e4"
+basis = "sha256:73eb0c6172c91cf6"
 status = "unreviewed"
 
 [summaries.extensionOf]

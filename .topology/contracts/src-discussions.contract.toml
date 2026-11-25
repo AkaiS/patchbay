@@ -36,7 +36,7 @@ status = "unreviewed"
 
 [summaries."Discussions.boundText"]
 text = "Reads each node id with the patchbay `read_node` tool and returns their contents joined as `<node id=\"…\">` blocks, with an error message in place of any node that fails to read; may touch git, request files and the clock."
-basis = "sha256:bfe6305858c80b8c"
+basis = "sha256:c717e4ad927f654b"
 status = "unreviewed"
 
 [summaries."Discussions.canUseTool"]
@@ -106,7 +106,7 @@ status = "unreviewed"
 
 [summaries."Discussions.remove"]
 text = "Deletes discussion `d`'s file and before-file, releases its build task, restores `previousActive` as the active request if `d.request` is still active, deletes its session if `sessionId` is set (ignoring errors), then calls `onChange`."
-basis = "sha256:22b9e4f36f1843c9"
+basis = "sha256:97ae7f12e2a174be"
 status = "unreviewed"
 
 [summaries."Discussions.resolve"]
@@ -989,11 +989,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
+path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:428" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
+path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:409" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1568,7 +1568,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.remove", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
+path = [ "src/discussions.ts#Discussions.remove", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:428" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"

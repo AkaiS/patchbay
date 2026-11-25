@@ -50,12 +50,12 @@ status = "unreviewed"
 
 [summaries.request]
 text = "Runs the `patchbay request` subcommands in the project directory: `start` begins a new active request, `stop` clears it, `done` finishes the active or named request via `requestDone`, and no subcommand prints the active request. Returns the exit code."
-basis = "sha256:41acb635afa86968"
+basis = "sha256:98e87938fb872d14"
 status = "unreviewed"
 
 [summaries.requestDone]
 text = "Finishes request `id` in project `dir`, via the running server's `/api/requests/done` if one is up, otherwise through `finishRequest` locally; prints check results and returns exit code 0 when done or built, 1 on error or failed checks."
-basis = "sha256:376b00a380a24c40"
+basis = "sha256:49458c40885dfd92"
 status = "unreviewed"
 
 [summaries.serve]
@@ -305,7 +305,7 @@ path = [ "src/cli.ts#request", "src/intent.ts#readIntent", "fs.existsSync() at s
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:437" ]
+path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:439" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -347,11 +347,11 @@ path = [ "src/cli.ts#requestDone", "fetch() at src/cli.ts:272" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:397" ]
+path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:399" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
+path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:409" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"

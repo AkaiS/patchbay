@@ -25,7 +25,7 @@ status = "unreviewed"
 
 [summaries.extract]
 text = "Analyzes the TypeScript project at rootDir and returns an Extraction: per-file derived data (uses, functions, exports, imports, side effects, state types, linked tests, source hash), sorted local import edges, testFiles, testIds and testCount. Reads the effect table from disk."
-basis = "sha256:66faf2a011471ef8"
+basis = "sha256:382a664a807356f1"
 status = "unreviewed"
 
 [summaries.importedSymbols]
@@ -385,7 +385,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/extract/index.ts#extract", "src/effects/table.ts#loadEffectTable", "fs.existsSync() at src/effects/table.ts:91" ]
+path = [ "src/extract/index.ts#extract", "src/effects/table.ts#loadEffectTable", "fs.existsSync() at src/effects/table.ts:93" ]
 
 [[derived.functions.return_fields]]
 name = "root"

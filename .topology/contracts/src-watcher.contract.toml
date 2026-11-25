@@ -26,12 +26,12 @@ status = "unreviewed"
 
 [summaries.refresh]
 text = "Re-extracts the repo at `root` and rewrites its topology via `writeTopology` (without seeding), returning the elapsed time in `ms` and the `changed` paths. Writes topology files to disk."
-basis = "sha256:b4fe40502e4c59b9"
+basis = "sha256:8e884280c3613a83"
 status = "unreviewed"
 
 [summaries.watchRepo]
 text = "Watches `root` recursively, calling `handlers.onFile` for each changed path; after relevant changes settle for `debounceMs` (default 200), runs `refresh` to rewrite the topology, reporting via `onStart`, `onDone` or `onError`. Returns `close()` to stop watching."
-basis = "sha256:04d342a105068966"
+basis = "sha256:3b1807dc3a63e13a"
 status = "unreviewed"
 
 [derived]
@@ -80,11 +80,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:80" ]
+path = [ "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:86" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:73" ]
+path = [ "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:79" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -153,7 +153,7 @@ path = [ "src/watcher.ts#watchRepo", "fs.watch() at src/watcher.ts:86" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/watcher.ts#watchRepo", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:73" ]
+path = [ "src/watcher.ts#watchRepo", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:79" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"

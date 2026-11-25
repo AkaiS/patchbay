@@ -49,7 +49,7 @@ status = "unreviewed"
 
 [summaries."Builds.firstPrompt"]
 text = "Builds the opening prompt for a build agent from the request title and body, the accepted `goal` contract diffs with each affected node's current contents via `read_node`, and the accepted `tickets`; returns the combined text."
-basis = "sha256:c8d537029f613952"
+basis = "sha256:15a39ad9da8ff000"
 status = "unreviewed"
 
 [summaries."Builds.get"]
@@ -74,12 +74,12 @@ status = "unreviewed"
 
 [summaries."Builds.loop"]
 text = "Runs agent turns for build `id` starting from `prompt`, checking changed nodes and retrying until checks pass, fail MAX_ATTEMPTS times, the agent proposes contract changes, or `abort` fires; saves build state and records success on the request."
-basis = "sha256:d81bb5d4d709f570"
+basis = "sha256:40d3fd91f253120a"
 status = "unreviewed"
 
 [summaries."Builds.options"]
 text = "Builds the Agent SDK `Options` for a build turn on `b`: allows Patchbay MCP build tools plus Read/Glob/Grep, gates Edit/Write through `canUseTool`, uses `abort`, resumes `b.sessionId` if set, and passes `process.env` plus `telemetryEnv` as `env`."
-basis = "sha256:0e004f4e2da721f8"
+basis = "sha256:61851804b57bd3fb"
 status = "unreviewed"
 
 [summaries."Builds.record"]
@@ -104,7 +104,7 @@ status = "unreviewed"
 
 [summaries."Builds.start"]
 text = "Starts a saved build for the given request's goal and tickets, making it the active request until done; returns the build id and a `done` promise. Throws if another build or Discussion is running, the request is unknown, or nothing needs building."
-basis = "sha256:72e0a7cbacb05055"
+basis = "sha256:da6909f83e0e2edb"
 status = "unreviewed"
 
 [summaries."Builds.stop"]
@@ -760,7 +760,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.start", "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:397" ]
+path = [ "src/builds.ts#Builds.start", "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:399" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -1038,11 +1038,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
+path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:428" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
+path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:409" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1081,7 +1081,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.loop", "src/intent.ts#setRequestMeta", "fs.readFileSync() at src/intent.ts:416" ]
+path = [ "src/builds.ts#Builds.loop", "src/intent.ts#setRequestMeta", "fs.readFileSync() at src/intent.ts:418" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -1193,11 +1193,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
+path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:428" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
+path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:409" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"

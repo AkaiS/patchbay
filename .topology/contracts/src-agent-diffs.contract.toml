@@ -43,7 +43,7 @@ status = "unreviewed"
 
 [summaries.stageAgentDiff]
 text = "Validates an agent's proposed add/remove change to a Contract Node's field (intent, invariants, effects_declared or locked) and stores it as a StagedDiff with source \"agent\", writing it to disk and returning it; throws on invalid input."
-basis = "sha256:b7cc9b87fa2d098f"
+basis = "sha256:8f94833848c7820e"
 status = "unreviewed"
 
 [summaries.stageLock]
@@ -227,7 +227,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
+path = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:428" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"

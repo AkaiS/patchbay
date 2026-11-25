@@ -20,7 +20,7 @@ writeServerFile = [ "fs_write" ]
 
 [summaries."(file)"]
 text = "Tracks outside edits per request in `.topology/.streams/request-edits.json` (`recordEdit`, `readEdits`, `outsideEdited`) and closes requests with `finishRequest`, checking edits into an \"outside\" build. Also records and reads the running server's port in `server.json`."
-basis = "sha256:5248859e3a877886"
+basis = "sha256:3ebfa8f34ac5b422"
 status = "unreviewed"
 
 [summaries.clearEdits]
@@ -35,7 +35,7 @@ status = "unreviewed"
 
 [summaries.finishRequest]
 text = "Closes request `id`: marks it \"done\" if already built or not edited outside; otherwise checks the outside edits, returning \"failed\" on failure, or records an \"outside\" build, sets `built_at`, clears the active request and edits. Throws if unknown."
-basis = "sha256:5625842d77c83e35"
+basis = "sha256:bc14770297ae3dd0"
 status = "unreviewed"
 
 [summaries.git]
@@ -75,12 +75,12 @@ status = "unreviewed"
 
 [summaries.writeEdits]
 text = "Overwrites the edits file under `root` (from `editsFile`) with `all`, a map of keys to string lists, as pretty-printed JSON. Creates the file's parent directory if needed."
-basis = "sha256:837e827516d8729c"
+basis = "sha256:e4244657acfb4c60"
 status = "unreviewed"
 
 [summaries.writeServerFile]
 text = "Records the running server for `root` by writing its `port` and the current process `pid` as JSON to the path from `serverFile(root)`, creating the parent directory if needed and overwriting any existing file."
-basis = "sha256:d853e90f31b2e3ff"
+basis = "sha256:df92d1b0e79f0362"
 status = "unreviewed"
 
 [derived]
@@ -425,11 +425,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:379" ]
+path = [ "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:399" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:389" ]
+path = [ "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:409" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -441,7 +441,7 @@ path = [ "src/outside.ts#finishRequest", "new Date() at src/outside.ts:122" ]
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/outside.ts#finishRequest", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:287" ]
+path = [ "src/outside.ts#finishRequest", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:292" ]
 
 [[derived.functions]]
 name = "runningServerPort"

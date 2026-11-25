@@ -21,7 +21,7 @@ status = "unreviewed"
 
 [summaries.sdkMcpServer]
 text = "Builds an in-process MCP server config exposing the Patchbay tools for `root`, filtered by `include`, with each tool marked read-only per `readOnly`. Tool calls may read and write request files, run git, and read the clock."
-basis = "sha256:adbf5df1d4b9a4fe"
+basis = "sha256:2c64335cfd0cc62f"
 status = "unreviewed"
 
 [summaries.sdkToolName]
@@ -31,7 +31,7 @@ status = "unreviewed"
 
 [summaries.serveStdio]
 text = "Starts an MCP server over stdio that exposes every `patchbayTools(root)` tool for the given project root, flagging read-only ones; tool calls may read and write intent files and run git."
-basis = "sha256:9cc9720fe7fb323c"
+basis = "sha256:1b82414070dc897b"
 status = "unreviewed"
 
 [summaries.textResult]
@@ -153,11 +153,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:428" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:409" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -186,11 +186,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:428" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:409" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
