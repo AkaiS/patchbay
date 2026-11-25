@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `analyzeEffects`, which classifies the external effects of every function, initializer and file top level in a `Project` using an `EffectTable`. It propagates them along call edges and returns an `EffectAnalysis` for per-unit, per-file and per-declaration effects and effect paths."
-basis = "sha256:4ba6a55a601c36c6"
+basis = "sha256:924cbc483d21f469"
 status = "unreviewed"
 
 [summaries.analyzeEffects]
@@ -33,7 +33,7 @@ status = "unreviewed"
 
 [summaries.isDeclarationNameOf]
 text = "Returns true when the identifier `node` is the `name` node of the declaration `decl`, meaning it is the declared name itself rather than a reference to it."
-basis = "sha256:96a7f8d5950ced36"
+basis = "sha256:e54319d6ea456dd6"
 status = "unreviewed"
 
 [summaries.isFunctionWithBody]
@@ -58,7 +58,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:e18697ea6897492c2c6c04c191cc32998bb1152a1dfa026be15bbab9112835d7"
+source_hash = "sha256:d436971bd638466842e56ac711dcbebbe3465ca44d334ca92634dc8a96a99e8e"
 
 [[derived.functions]]
 name = "isFunctionWithBody"
@@ -714,7 +714,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
-source_hash = "sha256:19363e174b29e77c"
+source_hash = "sha256:cb655d3c311091b4"
 
 [[derived.functions.params]]
 name = "node"

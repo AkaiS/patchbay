@@ -1267,7 +1267,7 @@
       "kind": "imports",
       "from": "ui-src-effects",
       "to": "src-types",
-      "type_only": true
+      "type_only": false
     },
     {
       "kind": "imports",

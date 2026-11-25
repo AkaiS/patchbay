@@ -65,6 +65,9 @@ interface Ctx extends IntentLayerProps {
   select: (id: string | null) => void;
 }
 
+/** An event target that is a DOM element, so it has `closest`. */
+const isElement = (t: EventTarget | null): t is Element => t !== null && "closest" in t && typeof t.closest === "function";
+
 const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "tickets", issue: "issues", invariant: "invariants", request: "requests" };
 
 /** "3 tickets, 1 request", for a collapsed node. */
@@ -134,7 +137,7 @@ export function IntentLayer(props: IntentLayerProps) {
         if (!el) { return; }
         el.scrollIntoView({ block: "center", behavior: "smooth" });
         el.classList.remove("is-target");
-        void (el as HTMLElement).offsetWidth;
+        if ("offsetWidth" in el) { void el.offsetWidth; }
         el.classList.add("is-target");
       }),
     );
@@ -300,7 +303,7 @@ function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
         className={`intent-select${ctx.selected === node.id ? " is-selected" : ""}`}
         onClick={(e) => {
           // Buttons and links keep their own clicks; the rest of the card selects it. A nested card stops the click, so its parent is not selected too.
-          if ((e.target as HTMLElement).closest("button, a, input, textarea, summary")) { return; }
+          if (isElement(e.target) && e.target.closest("button, a, input, textarea, summary")) { return; }
           e.stopPropagation();
           ctx.select(ctx.selected === node.id ? null : node.id);
         }}

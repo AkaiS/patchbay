@@ -152,6 +152,9 @@ export const runChecks: Checker = async (root, changed) => {
   return checks;
 };
 
+/** A tool call's input as a record: its own fields, or none when it is not an object. */
+const inputRecord = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? Object.fromEntries(Object.entries(v)) : {});
+
 /** A one-line note for a tool call in the transcript. */
 function toolNote(name: string, input: Record<string, unknown>): string {
   const short = name.startsWith(`mcp__${MCP_NAME}__`) ? name.slice(`mcp__${MCP_NAME}__`.length) : name;
@@ -430,7 +433,7 @@ export class Builds {
         if (m.type === "assistant") {
           for (const block of m.message.content) {
             if (block.type === "text" && block.text.trim()) { push({ role: "assistant", text: block.text.trim() }); }
-            else if (block.type === "tool_use") { push({ role: "tool", text: toolNote(block.name, block.input as Record<string, unknown>) }); }
+            else if (block.type === "tool_use") { push({ role: "tool", text: toolNote(block.name, inputRecord(block.input)) }); }
           }
         } else if (m.type === "result") { result = m; }
       }
@@ -442,7 +445,7 @@ export class Builds {
     } catch (error) {
       if (abort.signal.aborted) { return false; }
       const b = this.get(id);
-      if (b) { this.save({ ...b, state: "error", error: (error as Error).message }); }
+      if (b) { this.save({ ...b, state: "error", error: error instanceof Error ? error.message : String(error) }); }
       return false;
     }
   }

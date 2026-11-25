@@ -13,12 +13,17 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides the `IntentDiffs` side panel, which lists staged, reverted and accepted diffs of every request nested under an Intent Node, grouped by request and file, wiring accept, revert, discuss, close and navigation actions to `IntentDiffsProps` callbacks."
-basis = "sha256:bb16127a7887be36"
+basis = "sha256:c8815a2626cb1d86"
 status = "unreviewed"
 
 [summaries.IntentDiffs]
 text = "Renders a side panel listing the staged, reverted and accepted diffs of every request nested under the intent `node`, grouped by request and file. Accept, revert, discuss, close and navigation actions call the matching `props` callbacks."
-basis = "sha256:33c0d661e3291f28"
+basis = "sha256:e346a36518096835"
+status = "unreviewed"
+
+[summaries.acceptedLabel]
+text = "Returns the short display label for an accepted intent diff `d`: \"agent · …\" for agent-sourced diffs, \"export\" for `exports_declared`, \"test · unit\" for `enforced_by`, otherwise \"effect · unit\" or \"effect · file\"."
+basis = "sha256:d1f21dd6e279b8c3"
 status = "unreviewed"
 
 [derived]
@@ -28,20 +33,78 @@ external_imports = [ "@/components" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:985df58ae264b123db87b93e836a39d25a3d648efde7842391941e0489aab522"
+source_hash = "sha256:b17f12434fde0fb2f9a88cc350aaec30c6e6fd5f385cf70437db800a558a5a13"
+
+[[derived.functions]]
+name = "acceptedLabel"
+exported = false
+line = 23
+end_line = 28
+signature = "(d: AcceptedDiff): string"
+returns = "string"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/IntentDiffs.tsx#IntentDiffs" ]
+source_hash = "sha256:08a1667d00a44f5f"
+
+[[derived.functions.params]]
+name = "d"
+type = "AcceptedDiff"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "node"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "field"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "unit"
+type = "string | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "op"
+type = "\"add\" | \"remove\""
+optional = false
+
+[[derived.functions.params.fields]]
+name = "value"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "at"
+type = "string"
+optional = false
+
+[[derived.functions.params.fields]]
+name = "source"
+type = "\"agent\" | \"extractor\" | undefined"
+optional = true
+
+[[derived.functions.params.fields]]
+name = "rationale"
+type = "string | undefined"
+optional = true
 
 [[derived.functions]]
 name = "IntentDiffs"
 exported = true
-line = 27
-end_line = 141
+line = 35
+end_line = 149
 signature = "(props: IntentDiffsProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/intent-tree.ts#requestsUnder" ]
+calls = [ "ui/src/IntentDiffs.tsx#acceptedLabel", "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/intent-tree.ts#requestsUnder" ]
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:dc95452fe445bd14"
+source_hash = "sha256:a2849102dd6d41c6"
 
 [[derived.functions.params]]
 name = "props"

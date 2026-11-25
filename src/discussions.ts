@@ -74,6 +74,9 @@ export interface DiscussionsOptions {
 
 const now = () => new Date().toISOString();
 
+/** A tool call's input as a record: its own fields, or none when it is not an object. */
+const inputRecord = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? Object.fromEntries(Object.entries(v)) : {});
+
 /** A short title from the user's first message. */
 function titleOf(text: string): string {
   const line = text.trim().split("\n")[0];
@@ -570,7 +573,7 @@ export class Discussions {
           for (const block of m.message.content) {
             if (block.type === "text" && block.text.trim()) { update((d) => d.messages.push({ role: "assistant", text: block.text.trim(), at: now() })); }
             else if (block.type === "tool_use") {
-              const input = block.input as Record<string, unknown>;
+              const input = inputRecord(block.input);
               bySource ??= new Map(readGraph(this.root).contracts.map((c) => [c.source, c.id]));
               const touched = readTarget(this.root, block.name, input, bySource);
               update((d) => {
@@ -591,7 +594,7 @@ export class Discussions {
       if (abort.signal.aborted || !this.get(id)) { return false; }
       update((d) => {
         d.state = "error";
-        d.error = (error as Error).message;
+        d.error = error instanceof Error ? error.message : String(error);
       });
       return false;
     } finally {

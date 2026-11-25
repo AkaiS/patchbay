@@ -15,12 +15,12 @@ App = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "Exports `App`, the root Patchbay page: loads `/api/graph`, discussions and builds, reloads on `/api/events`, and renders the Intent/Contract/Data tabs and Discussions panel, POSTing diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:57b26cbd24c92f19"
+basis = "sha256:34ba5a1a25cd244e"
 status = "unreviewed"
 
 [summaries.App]
 text = "Root Patchbay page: loads /api/graph, discussions and builds, refreshes on /api/events, and renders the Intent/Contract/Data tabs with the Discussions panel. It POSTs diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:d039f1acdcb62e1f"
+basis = "sha256:4b6c143cab61d44b"
 status = "unreviewed"
 
 [summaries.ContractCanvas]
@@ -73,6 +73,11 @@ text = "Computes the frame `Rect` for each expanded directory in `tree` (excludi
 basis = "sha256:d1dd5c8b5bb6d775"
 status = "unreviewed"
 
+[summaries.isLayer]
+text = "Type guard that returns true when the string `v` is one of the values in `LAYERS`, narrowing it to `Layer`."
+basis = "sha256:f20d1277c0d7cefd"
+status = "unreviewed"
+
 [summaries.newEdgeLabel]
 text = "Builds the label for an `AggregatedEdge`: the call count when above 1 and \"+N new\" when `fresh` is positive, joined by \" · \". When `newCalls` exist, adds a `<title>` tooltip listing each via `newCallLine`; returns undefined if there's nothing to show."
 basis = "sha256:c2afeac8f86ae324"
@@ -100,13 +105,31 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:b26277fd8571e148ff8d0eaa3d4be7f8334acaaa4b1e2457a5b10b8b21b9ad86"
+source_hash = "sha256:7d79ccc84301efe575e6992fb6b7b94a29951e871caad51e27518da91ee36d77"
+
+[[derived.functions]]
+name = "isLayer"
+exported = false
+line = 36
+end_line = 36
+signature = "(v: string): v is Layer"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/App.tsx#App" ]
+source_hash = "sha256:649a3fb6b4418ed7"
+
+[[derived.functions.params]]
+name = "v"
+type = "string"
+optional = false
 
 [[derived.functions]]
 name = "WatchBadge"
 exported = false
-line = 47
-end_line = 69
+line = 49
+end_line = 71
 signature = "({ status }: { status: WatchStatus; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -143,8 +166,8 @@ optional = false
 [[derived.functions]]
 name = "present"
 exported = false
-line = 72
-end_line = 76
+line = 74
+end_line = 78
 signature = "<K, V>(map: Map<K, V>, key: K, what: string): V"
 returns = "V"
 side_effects = []
@@ -171,8 +194,8 @@ optional = false
 [[derived.functions]]
 name = "dirAt"
 exported = false
-line = 78
-end_line = 78
+line = 80
+end_line = 80
 signature = "(tree: Tree, path: string): Dir"
 returns = "Dir"
 side_effects = []
@@ -239,8 +262,8 @@ optional = false
 [[derived.functions]]
 name = "collapseSet"
 exported = false
-line = 81
-end_line = 89
+line = 83
+end_line = 91
 signature = "(tree: Tree, expanded: Set<string>, path: string): Set<string>"
 returns = "Set<string>"
 side_effects = []
@@ -282,23 +305,23 @@ optional = false
 [[derived.functions]]
 name = "App"
 exported = true
-line = 91
-end_line = 400
+line = 93
+end_line = 404
 signature = "(): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 params = []
 returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
-calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/IntentLayer.tsx#IntentLayer" ]
+calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/App.tsx#isLayer", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:469dbc8b562a2363"
+source_hash = "sha256:251c811a0bfccdd4"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/App.tsx#App", "fetch() at ui/src/App.tsx:146" ]
+path = [ "ui/src/App.tsx#App", "fetch() at ui/src/App.tsx:148" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/App.tsx#App", "Date.now() at ui/src/App.tsx:165" ]
+path = [ "ui/src/App.tsx#App", "Date.now() at ui/src/App.tsx:167" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -318,8 +341,8 @@ optional = false
 [[derived.functions]]
 name = "newEdgeLabel"
 exported = false
-line = 420
-end_line = 429
+line = 424
+end_line = 433
 signature = "(e: AggregatedEdge): ReactNode"
 returns = "ReactNode"
 side_effects = []
@@ -371,8 +394,8 @@ optional = false
 [[derived.functions]]
 name = "framesOf"
 exported = false
-line = 431
-end_line = 441
+line = 435
+end_line = 445
 signature = "(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>, sizeOf: (key: string) => Size): Map<string, Rect>"
 returns = "Map<string, Rect>"
 side_effects = []
@@ -419,8 +442,8 @@ optional = false
 [[derived.functions]]
 name = "ancestorsOf"
 exported = false
-line = 444
-end_line = 452
+line = 448
+end_line = 456
 signature = "(tree: Tree, key: string): Array<string>"
 returns = "string[]"
 side_effects = []
@@ -457,8 +480,8 @@ optional = false
 [[derived.functions]]
 name = "RequestChip"
 exported = false
-line = 459
-end_line = 497
+line = 463
+end_line = 501
 signature = "({ graph, start, stop, open, }: { graph: GraphPayload; start: (title: string, text: string) => Promise<void>; stop: () …"
 returns = "React.JSX.Element"
 side_effects = []
@@ -510,8 +533,8 @@ optional = false
 [[derived.functions]]
 name = "NewRequest"
 exported = false
-line = 499
-end_line = 536
+line = 503
+end_line = 540
 signature = "({ start, close }: { start: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -553,8 +576,8 @@ optional = false
 [[derived.functions]]
 name = "tokens"
 exported = false
-line = 538
-end_line = 538
+line = 542
+end_line = 542
 signature = "(n: number): string"
 returns = "string"
 side_effects = []
@@ -571,8 +594,8 @@ optional = false
 [[derived.functions]]
 name = "allInput"
 exported = false
-line = 540
-end_line = 541
+line = 544
+end_line = 545
 signature = "(c: { input_tokens: number; cache_read_input_tokens: number; cache_creation_input_tokens: number; }): number"
 returns = "number"
 side_effects = []
@@ -604,8 +627,8 @@ optional = false
 [[derived.functions]]
 name = "usageLine"
 exported = false
-line = 544
-end_line = 557
+line = 548
+end_line = 561
 signature = "(u: SummaryState[\"usage\"] | undefined): string"
 returns = "string"
 side_effects = []
@@ -667,8 +690,8 @@ optional = false
 [[derived.functions]]
 name = "PurposeBadge"
 exported = false
-line = 560
-end_line = 614
+line = 564
+end_line = 618
 signature = "({ s, setEnabled }: { s: SummaryState; setEnabled: (enabled: boolean) => Promise<void>; }): import(\"/Users/akaisenghor/…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -710,8 +733,8 @@ optional = false
 [[derived.functions]]
 name = "ContractCanvas"
 exported = false
-line = 627
-end_line = 1433
+line = 631
+end_line = 1437
 signature = "({ graph, act, actIntent, summarize, intentFocus, setIntentFocus, active, showIntent, target, subTarget, discuss, link,…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]

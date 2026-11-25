@@ -100,8 +100,8 @@ function workspaceGlobs(root: string): Array<string> {
   const manifest = readJson(path.join(root, "package.json"));
   const ws = manifest?.workspaces;
   if (Array.isArray(ws)) { return ws as Array<string>; }
-  if (ws && typeof ws === "object" && Array.isArray((ws as { packages?: unknown }).packages)) {
-    return (ws as { packages: Array<string> }).packages;
+  if (ws && typeof ws === "object" && "packages" in ws && Array.isArray(ws.packages)) {
+    return ws.packages.filter((p): p is string => typeof p === "string");
   }
   return [];
 }
@@ -149,7 +149,7 @@ export function findWorkspacePackages(root: string): Array<WorkspacePackage> {
 function pickExportTarget(target: unknown): string | undefined {
   if (typeof target === "string") { return target; }
   if (!target || typeof target !== "object") { return undefined; }
-  const obj = target as Record<string, unknown>;
+  const obj: Record<string, unknown> = Object.fromEntries(Object.entries(target));
   for (const key of ["source", "import", "default", "require", "types"]) {
     const t = pickExportTarget(obj[key]);
     if (t) { return t; }
@@ -191,7 +191,7 @@ export function resolveWorkspaceImport(
   let target: string | undefined;
   if (typeof exportsField === "string" && !sub) { target = exportsField; }
   else if (exportsField && typeof exportsField === "object") {
-    const map = exportsField as Record<string, unknown>;
+    const map: Record<string, unknown> = Object.fromEntries(Object.entries(exportsField));
     target = pickExportTarget(exportKey in map ? map[exportKey] : sub ? undefined : map);
   }
   if (!target && !sub) {

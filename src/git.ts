@@ -80,7 +80,7 @@ function commitFiles(root: string, req: IntentNode, files: Array<string>, messag
     } catch {
       // The index may be locked; leave it.
     }
-    const stderr = (error as { stderr?: string }).stderr?.trim();
+    const stderr = typeof error === "object" && error !== null && "stderr" in error && typeof error.stderr === "string" ? error.stderr.trim() : undefined;
     throw new Error(`git commit failed${stderr ? `: ${stderr}` : ""}`, { cause: error });
   }
 }

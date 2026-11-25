@@ -24,12 +24,12 @@ runChecks = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 
 [summaries."(file)"]
 text = "The `Builds` class runs agent Builds for a request's committed contract diffs and tickets, gates edits with `pathPermission`, and retries `runChecks` up to `MAX_ATTEMPTS`. Builds persist as JSON under `buildsDir` and spawn Claude Code sessions and check processes."
-basis = "sha256:229ef97bab52a1ef"
+basis = "sha256:182b8f8590c0de87"
 status = "unreviewed"
 
 [summaries."Builds.canUseTool"]
 text = "Returns a CanUseTool callback for build `id` that denies tool calls `pathPermission` rejects against the build's goal nodes, and otherwise allows them, recording newly edited paths in the build's `edited` list via `save`."
-basis = "sha256:96d9e825360c5c57"
+basis = "sha256:be6c68deeffd88fc"
 status = "unreviewed"
 
 [summaries."Builds.checks"]
@@ -39,7 +39,7 @@ status = "unreviewed"
 
 [summaries."Builds.constructor"]
 text = "Creates a Builds manager for the project at `root`, using `opts.run`, `opts.check` and `opts.model` when given and falling back to `query`, `runChecks` and `BUILD_MODEL`. Construction itself starts no build, check or file access."
-basis = "sha256:a0956ea0a515faf0"
+basis = "sha256:a794957efda0f24c"
 status = "unreviewed"
 
 [summaries."Builds.file"]
@@ -49,12 +49,12 @@ status = "unreviewed"
 
 [summaries."Builds.firstPrompt"]
 text = "Builds the opening prompt for a build agent from the request title and body, the accepted `goal` contract diffs with each affected node's current contents via `read_node`, and the accepted `tickets`; returns the combined text."
-basis = "sha256:5086e74eb6eaa8aa"
+basis = "sha256:c8d537029f613952"
 status = "unreviewed"
 
 [summaries."Builds.get"]
 text = "Reads the build with `id` from disk, returning null if missing or unreadable; a build saved as running or checking that is not in `this.running` comes back as `error` with an \"interrupted\" message."
-basis = "sha256:97cf2bde28d9d396"
+basis = "sha256:f21314256bee4706"
 status = "unreviewed"
 
 [summaries."Builds.hold"]
@@ -69,22 +69,22 @@ status = "unreviewed"
 
 [summaries."Builds.list"]
 text = "Returns every stored Build read from the builds directory under `this.root`, newest `created` first, skipping files that fail to load; returns an empty array if the directory cannot be read."
-basis = "sha256:9a2094541589a3c9"
+basis = "sha256:b9186d8af17db7a5"
 status = "unreviewed"
 
 [summaries."Builds.loop"]
 text = "Runs agent turns for build `id` starting from `prompt`, checking changed nodes and retrying until checks pass, fail MAX_ATTEMPTS times, the agent proposes contract changes, or `abort` fires; saves build state and records success on the request."
-basis = "sha256:875bb34f0607ed6f"
+basis = "sha256:d81bb5d4d709f570"
 status = "unreviewed"
 
 [summaries."Builds.options"]
 text = "Builds the Agent SDK `Options` for a build turn on `b`: allows Patchbay MCP build tools plus Read/Glob/Grep, gates Edit/Write through `canUseTool`, uses `abort`, resumes `b.sessionId` if set, and passes `process.env` plus `telemetryEnv` as `env`."
-basis = "sha256:148a4964c7eb78d7"
+basis = "sha256:0e004f4e2da721f8"
 status = "unreviewed"
 
 [summaries."Builds.record"]
 text = "Creates a finished Build from the given request, edited files, checks, attempts and messages, with a new timestamped id, state \"done\" and source defaulting to \"discussion\"; saves it to disk and returns it."
-basis = "sha256:f2617463de03ec4d"
+basis = "sha256:2e25698a8eda9741"
 status = "unreviewed"
 
 [summaries."Builds.release"]
@@ -94,27 +94,27 @@ status = "unreviewed"
 
 [summaries."Builds.remove"]
 text = "Deletes the stored build file for `id` and its linked session (errors ignored), then calls `onChange`. Does nothing if the build does not exist or is still running."
-basis = "sha256:d816d906c09e40ea"
+basis = "sha256:7abc3af9d94e9f6e"
 status = "unreviewed"
 
 [summaries."Builds.save"]
 text = "Writes the Build `b` as pretty-printed JSON to its file in the builds directory, creating the directory if needed, then calls the `onChange` callback if one was given."
-basis = "sha256:857f259424ee146f"
+basis = "sha256:150199bf791d98d2"
 status = "unreviewed"
 
 [summaries."Builds.start"]
 text = "Starts a saved build for the given request's goal and tickets, making it the active request until done; returns the build id and a `done` promise. Throws if another build or Discussion is running, the request is unknown, or nothing needs building."
-basis = "sha256:7303acadb7ec0124"
+basis = "sha256:72e0a7cbacb05055"
 status = "unreviewed"
 
 [summaries."Builds.stop"]
 text = "Aborts the running build with the given `id` and saves it with state `\"error\"` and error `\"stopped\"`; does nothing if that build is not running."
-basis = "sha256:4b3b92d4ee07d4b1"
+basis = "sha256:c3af9f36f28562c4"
 status = "unreviewed"
 
 [summaries."Builds.turn"]
 text = "Runs one traced Claude Code turn for build `id` with `prompt`, appending assistant text and tool notes to the build's messages and recording its `sessionId`. Returns true on success; false if aborted or on failure, which sets the build's `state` to \"error\"."
-basis = "sha256:1db8579d6c5d4247"
+basis = "sha256:ddba7e4797ef6936"
 status = "unreviewed"
 
 [summaries.buildTools]
@@ -137,6 +137,11 @@ text = "Builds the prompt telling the agent which checks failed: lists each fail
 basis = "sha256:12bd9c5f07f4367d"
 status = "unreviewed"
 
+[summaries.inputRecord]
+text = "Coerces an unknown value into a plain record: returns a shallow copy of an object's own enumerable entries, or an empty object when `v` is not a non-null object."
+basis = "sha256:6c812745859112cf"
+status = "unreviewed"
+
 [summaries.inside]
 text = "Resolves `p` against `root` and returns its path relative to `root` when it lies strictly inside `root`; returns `undefined` if it escapes `root` or equals `root` itself."
 basis = "sha256:84c5a95aca1b25f8"
@@ -154,12 +159,12 @@ status = "unreviewed"
 
 [summaries.pathPermission]
 text = "Decides whether tool `name` may run with `input` under `root`: Read/Glob/Grep only inside the repository; Edit/Write only on unprotected files not locked (per `lockedSources`) unless allowed by `mayEditLocked`, returning the edited path. Other tools are denied."
-basis = "sha256:d50341734fc90e4b"
+basis = "sha256:f0548790454a9d34"
 status = "unreviewed"
 
 [summaries.runChecks]
 text = "Refreshes the topology for `root`, then returns three `BuildCheck`s for the `changed` nodes: typecheck, their linked tests run with vitest or jest, and side-effect drift against contracts. It writes topology files and spawns processes."
-basis = "sha256:aa13b791207685d4"
+basis = "sha256:efaa65123f1c3135"
 status = "unreviewed"
 
 [summaries.toolNote]
@@ -174,7 +179,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > POST /api/discussions/stop and /revert", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Revert puts back the edited files as they were before the Discussion's first edit", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop during Resolve keeps the Discussion", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop ends the running turn, keeps the transcript, and the next message resumes the session" ]
-source_hash = "sha256:18f6b07be78fe6fae99dd528500249453186c7300ebcab0d256d4dbc3f60cc39"
+source_hash = "sha256:ec2cd44f78550cc14d2fb6d10feafa373beeff313824e8669207df64ad664e86"
 
 [[derived.functions]]
 name = "buildsDir"
@@ -339,7 +344,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#pathPermission", "src/topology/write.ts#lockedSources", "fs.existsSync() at src/topology/write.ts:197" ]
+path = [ "src/builds.ts#pathPermission", "src/topology/write.ts#lockedSources", "fs.existsSync() at src/topology/write.ts:203" ]
 
 [[derived.functions]]
 name = "lockedMessage"
@@ -411,11 +416,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#runChecks", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:80" ]
+path = [ "src/builds.ts#runChecks", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:86" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#runChecks", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:73" ]
+path = [ "src/builds.ts#runChecks", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:79" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -426,10 +431,28 @@ effect = "clock"
 path = [ "src/builds.ts#runChecks", "src/watcher.ts#refresh", "performance.now() at src/watcher.ts:42" ]
 
 [[derived.functions]]
-name = "toolNote"
+name = "inputRecord"
 exported = false
 line = 156
-end_line = 160
+end_line = 156
+signature = "(v: unknown): Record<string, unknown>"
+returns = "Record<string, unknown>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/builds.ts#Builds.turn" ]
+source_hash = "sha256:7ccf497592567d99"
+
+[[derived.functions.params]]
+name = "v"
+type = "unknown"
+optional = false
+
+[[derived.functions]]
+name = "toolNote"
+exported = false
+line = 159
+end_line = 163
 signature = "(name: string, input: Record<string, unknown>): string"
 returns = "string"
 side_effects = []
@@ -451,8 +474,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.constructor"
 exported = true
-line = 178
-end_line = 185
+line = 181
+end_line = 188
 signature = "(root: string, opts?: BuildsOptions): Builds"
 returns = "Builds"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -497,11 +520,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.constructor", "src/builds.ts#runChecks", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:80" ]
+path = [ "src/builds.ts#Builds.constructor", "src/builds.ts#runChecks", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:86" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.constructor", "src/builds.ts#runChecks", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:73" ]
+path = [ "src/builds.ts#Builds.constructor", "src/builds.ts#runChecks", "src/watcher.ts#refresh", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:79" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -514,8 +537,8 @@ path = [ "src/builds.ts#Builds.constructor", "src/builds.ts#runChecks", "src/wat
 [[derived.functions]]
 name = "Builds.file"
 exported = false
-line = 187
-end_line = 190
+line = 190
+end_line = 193
 signature = "(id: string): string"
 returns = "string"
 side_effects = []
@@ -532,8 +555,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.get"
 exported = true
-line = 192
-end_line = 201
+line = 195
+end_line = 204
 signature = "(id: string): Build | null"
 returns = "Build | null"
 side_effects = [ "fs_read" ]
@@ -548,7 +571,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:195" ]
+path = [ "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:198" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -618,8 +641,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.list"
 exported = true
-line = 203
-end_line = 215
+line = 206
+end_line = 218
 signature = "(): Array<Build>"
 params = []
 returns = "Build[]"
@@ -630,13 +653,13 @@ source_hash = "sha256:df075a708f8c3e56"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.list", "fs.readdirSync() at src/builds.ts:206" ]
+path = [ "src/builds.ts#Builds.list", "fs.readdirSync() at src/builds.ts:209" ]
 
 [[derived.functions]]
 name = "Builds.save"
 exported = false
-line = 217
-end_line = 221
+line = 220
+end_line = 224
 signature = "(b: Build): void"
 returns = "void"
 side_effects = [ "fs_write" ]
@@ -716,13 +739,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:218" ]
+path = [ "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:221" ]
 
 [[derived.functions]]
 name = "Builds.start"
 exported = true
-line = 227
-end_line = 264
+line = 230
+end_line = 267
 signature = "(request: string): { id: string; done: Promise<void>; }"
 returns = "{ id: string; done: Promise<void>; }"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
@@ -737,11 +760,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.start", "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:395" ]
+path = [ "src/builds.ts#Builds.start", "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:397" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.start", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:218" ]
+path = [ "src/builds.ts#Builds.start", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:221" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
@@ -757,7 +780,7 @@ path = [ "src/builds.ts#Builds.start", "src/builds.ts#now", "new Date() at src/b
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/builds.ts#Builds.start", "Math.random() at src/builds.ts:238" ]
+path = [ "src/builds.ts#Builds.start", "Math.random() at src/builds.ts:241" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -772,8 +795,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.isRunning"
 exported = true
-line = 267
-end_line = 269
+line = 270
+end_line = 272
 signature = "(): boolean"
 params = []
 returns = "boolean"
@@ -786,8 +809,8 @@ source_hash = "sha256:87c0829101654ef0"
 [[derived.functions]]
 name = "Builds.hold"
 exported = true
-line = 275
-end_line = 280
+line = 278
+end_line = 283
 signature = "(key: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -804,8 +827,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.release"
 exported = true
-line = 282
-end_line = 284
+line = 285
+end_line = 287
 signature = "(key: string): void"
 returns = "void"
 side_effects = []
@@ -822,8 +845,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.record"
 exported = true
-line = 287
-end_line = 292
+line = 290
+end_line = 295
 signature = "(b: Pick<Build, \"request\" | \"edited\" | \"checks\" | \"attempts\" | \"messages\"> & { source?: Build[\"source\"]; }): Build"
 returns = "Build"
 side_effects = [ "fs_write", "clock", "random" ]
@@ -838,7 +861,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.record", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:218" ]
+path = [ "src/builds.ts#Builds.record", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:221" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -846,7 +869,7 @@ path = [ "src/builds.ts#Builds.record", "src/builds.ts#now", "new Date() at src/
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:289" ]
+path = [ "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:292" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -916,8 +939,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.checks"
 exported = true
-line = 295
-end_line = 297
+line = 298
+end_line = 300
 signature = "(nodes: Array<string>): Promise<Array<BuildCheck>>"
 returns = "Promise<BuildCheck[]>"
 side_effects = []
@@ -934,8 +957,8 @@ optional = false
 [[derived.functions]]
 name = "Builds.stop"
 exported = true
-line = 300
-end_line = 306
+line = 303
+end_line = 309
 signature = "(id: string): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
@@ -950,17 +973,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.stop", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:195" ]
+path = [ "src/builds.ts#Builds.stop", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:198" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.stop", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:218" ]
+path = [ "src/builds.ts#Builds.stop", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:221" ]
 
 [[derived.functions]]
 name = "Builds.remove"
 exported = true
-line = 309
-end_line = 315
+line = 312
+end_line = 318
 signature = "(id: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write" ]
@@ -975,17 +998,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.remove", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:195" ]
+path = [ "src/builds.ts#Builds.remove", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:198" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.remove", "fs.rmSync() at src/builds.ts:312" ]
+path = [ "src/builds.ts#Builds.remove", "fs.rmSync() at src/builds.ts:315" ]
 
 [[derived.functions]]
 name = "Builds.firstPrompt"
 exported = false
-line = 317
-end_line = 334
+line = 320
+end_line = 337
 signature = "(title: string, body: string, goal: Array<AcceptedDiff>, tickets: Array<IntentNode>): Promise<string>"
 returns = "Promise<string>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -1015,11 +1038,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:424" ]
+path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:405" ]
+path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1027,13 +1050,13 @@ path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:348" ]
+path = [ "src/builds.ts#Builds.firstPrompt", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:351" ]
 
 [[derived.functions]]
 name = "Builds.loop"
 exported = false
-line = 337
-end_line = 376
+line = 340
+end_line = 379
 signature = "(id: string, prompt: string, abort: AbortController): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -1058,11 +1081,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.loop", "src/intent.ts#setRequestMeta", "fs.readFileSync() at src/intent.ts:414" ]
+path = [ "src/builds.ts#Builds.loop", "src/intent.ts#setRequestMeta", "fs.readFileSync() at src/intent.ts:416" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.loop", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:218" ]
+path = [ "src/builds.ts#Builds.loop", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:221" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
@@ -1079,8 +1102,8 @@ path = [ "src/builds.ts#Builds.loop", "src/builds.ts#now", "new Date() at src/bu
 [[derived.functions]]
 name = "Builds.options"
 exported = false
-line = 378
-end_line = 397
+line = 381
+end_line = 400
 signature = "(b: Build, abort: AbortController, telemetryEnv?: Record<string, string>): Options"
 returns = "Options"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -1170,15 +1193,15 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:424" ]
+path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:405" ]
+path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/builds.ts#Builds.options", "process.env at src/builds.ts:395" ]
+path = [ "src/builds.ts#Builds.options", "process.env at src/builds.ts:398" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1186,7 +1209,7 @@ path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "src/
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:348" ]
+path = [ "src/builds.ts#Builds.options", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:351" ]
 
 [[derived.functions.return_fields]]
 name = "abortController"
@@ -1266,8 +1289,8 @@ optional = true
 [[derived.functions]]
 name = "Builds.canUseTool"
 exported = true
-line = 400
-end_line = 409
+line = 403
+end_line = 412
 signature = "(id: string): CanUseTool"
 returns = "CanUseTool"
 side_effects = [ "fs_read", "fs_write" ]
@@ -1282,23 +1305,23 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:195" ]
+path = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:198" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:218" ]
+path = [ "src/builds.ts#Builds.canUseTool", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:221" ]
 
 [[derived.functions]]
 name = "Builds.turn"
 exported = false
-line = 412
-end_line = 448
+line = 415
+end_line = 451
 signature = "(id: string, prompt: string, abort: AbortController): Promise<boolean>"
 returns = "Promise<boolean>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
-calls = [ "src/builds.ts#Builds.get", "src/builds.ts#Builds.options", "src/builds.ts#Builds.save", "src/builds.ts#now", "src/builds.ts#toolNote", "src/telemetry.ts#traceTurn" ]
+calls = [ "src/builds.ts#Builds.get", "src/builds.ts#Builds.options", "src/builds.ts#Builds.save", "src/builds.ts#inputRecord", "src/builds.ts#now", "src/builds.ts#toolNote", "src/telemetry.ts#traceTurn" ]
 called_by = [ "src/builds.ts#Builds.loop" ]
-source_hash = "sha256:03ae8f6e40d81764"
+source_hash = "sha256:f95eb1afaf72d566"
 
 [[derived.functions.params]]
 name = "id"
@@ -1317,11 +1340,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:195" ]
+path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.get", "fs.readFileSync() at src/builds.ts:198" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:218" ]
+path = [ "src/builds.ts#Builds.turn", "src/builds.ts#Builds.save", "fs.mkdirSync() at src/builds.ts:221" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"

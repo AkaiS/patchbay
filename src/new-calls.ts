@@ -15,6 +15,10 @@ export interface CallSource {
 type CallPair = Pick<NewCall, "from" | "to">;
 const pairKey = (c: CallPair) => `${c.from}->${c.to}`;
 
+/** A parsed TOML value's own fields, or none when it is not a table. */
+const table = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null && !Array.isArray(v) ? Object.fromEntries(Object.entries(v)) : {});
+const strings = (v: unknown): Array<string> => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+
 /** Every (caller, callee) function pair of one contract whose callee is in another file. */
 export function callPairs(c: CallSource): Array<CallPair> {
   const out: Array<CallPair> = [];
@@ -105,10 +109,16 @@ function readAt(root: string, spec: string): CallSource | null {
   } catch {
     return null; // Not in HEAD.
   }
-  // oxlint-disable-next-line quality/no-chained-type-assertions -- contract files are written by writeTopology; no ContractDoc schema to validate against.
-  const doc = parseToml(text) as unknown as Partial<ContractDoc>;
+  const doc = parseToml(text);
   if (typeof doc.source !== "string" || !doc.derived) { return null; }
-  return { source: doc.source, derived: { functions: doc.derived.functions ?? [] } };
+  const fns = table(doc.derived).functions;
+  const functions = Array.isArray(fns)
+    ? fns.flatMap((f) => {
+        const fn = table(f);
+        return typeof fn.name === "string" ? [{ name: fn.name, calls: strings(fn.calls) }] : [];
+      })
+    : [];
+  return { source: doc.source, derived: { functions } };
 }
 
 /** New calls for the contracts `GET /api/graph` returns. */

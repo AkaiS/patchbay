@@ -26,7 +26,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "Provides the `Discussions` class, which stores Discussions as JSON under `discussionsDir` and runs their Claude Code turns: start, say, stop, narrow, free-mode edits with revert and Finish, Resolve into proposals, and clear. Also exports the prompts and `readTarget`."
-basis = "sha256:bf4241a85673920d"
+basis = "sha256:00a62d816f08f6d2"
 status = "unreviewed"
 
 [summaries."Discussions.beforeFile"]
@@ -36,17 +36,17 @@ status = "unreviewed"
 
 [summaries."Discussions.boundText"]
 text = "Reads each node id with the patchbay `read_node` tool and returns their contents joined as `<node id=\"…\">` blocks, with an error message in place of any node that fails to read; may touch git, request files and the clock."
-basis = "sha256:81b5fb79b888b3a5"
+basis = "sha256:bfe6305858c80b8c"
 status = "unreviewed"
 
 [summaries."Discussions.canUseTool"]
 text = "Returns the tool-permission callback for discussion `id`: denies disallowed tools (recording locked contracts in `waitingContract`) or edits while a Build holds the repo; allowed edits ensure an active request, snapshot the file's original contents, and record it in `edited`."
-basis = "sha256:42592a8b7ad22c5e"
+basis = "sha256:78a8b54f660679f5"
 status = "unreviewed"
 
 [summaries."Discussions.clear"]
 text = "Deletes the discussion with the given id: aborts its running task, if any, then removes its stored files from disk. Does nothing if no discussion with that id exists."
-basis = "sha256:c2a875f10ea22221"
+basis = "sha256:87636a44fe01e42c"
 status = "unreviewed"
 
 [summaries."Discussions.constructor"]
@@ -56,12 +56,12 @@ status = "unreviewed"
 
 [summaries."Discussions.contractChanges"]
 text = "Returns the set of node ids that the discussion `id`'s change request would alter, using `buildGoal` over the project intent read from disk. Returns an empty set when the discussion or its request is missing."
-basis = "sha256:72044660b8a0b3c5"
+basis = "sha256:cd446dbbca430a7a"
 status = "unreviewed"
 
 [summaries."Discussions.ensureRequest"]
 text = "Returns the `request` of discussion `id`, creating it with `writeRequest` and saving it to the discussion file on first use. Throws if the discussion does not exist."
-basis = "sha256:522669e44e74a5e7"
+basis = "sha256:809eed62d9fca7d8"
 status = "unreviewed"
 
 [summaries."Discussions.file"]
@@ -71,97 +71,102 @@ status = "unreviewed"
 
 [summaries."Discussions.finish"]
 text = "Runs checks on a free-mode discussion's edited nodes, asking the agent to fix failures up to MAX_ATTEMPTS; on success records the build, marks the request built and removes the discussion. Throws unless the discussion is free-mode with edits and a request."
-basis = "sha256:9465f1fb05546e5f"
+basis = "sha256:6f6ffa28c8685f0e"
 status = "unreviewed"
 
 [summaries."Discussions.get"]
 text = "Reads the discussion `id` from its file, or returns null if missing or unreadable. Reports a running or checking turn this process isn't running as an interrupted error, and drops `waitingContract` nodes the request has committed."
-basis = "sha256:1f6f679a380fc42c"
+basis = "sha256:6c544dd7f0702017"
 status = "unreviewed"
 
 [summaries."Discussions.list"]
 text = "Reads every saved discussion from the project's discussions directory and returns them newest first by `created`, skipping files `get` cannot load; returns an empty array if the directory cannot be read."
-basis = "sha256:ec4fefe855465ab4"
+basis = "sha256:69b287050fe4b045"
 status = "unreviewed"
 
 [summaries."Discussions.narrow"]
 text = "Restricts discussion `id` to the deduplicated Contract Node ids in `nodes`, saving it with `narrowed: true`. Throws if `nodes` is empty, exceeds `MAX_BOUND`, or names ids absent from the current graph."
-basis = "sha256:0a2c5fabc81b39f8"
+basis = "sha256:23fa4fca5fdd2b24"
 status = "unreviewed"
 
 [summaries."Discussions.need"]
 text = "Loads the Discussion with the given id from disk via get, throwing if no such discussion exists or if the agent is still answering it (id is in running)."
-basis = "sha256:79814e20bb086ec1"
+basis = "sha256:8449d8ce3d0fb370"
 status = "unreviewed"
 
 [summaries."Discussions.options"]
 text = "Builds the Agent SDK `Options` for a discussion turn: free-mode code tools gated by `canUseTool` (none when `resolving` is `\"issue\"`), Patchbay MCP tools filtered by `resolving`, session resume, and an env merging `process.env` with `telemetryEnv`."
-basis = "sha256:02945bd18375b87e"
+basis = "sha256:898275ab880936fd"
 status = "unreviewed"
 
 [summaries."Discussions.readBefore"]
 text = "Reads the saved \"before\" snapshot for discussion `id` from its `beforeFile`, returning a map of file path to prior content (`null` where none). It returns an empty object if the file is missing or unparseable."
-basis = "sha256:04c37aa563fba541"
+basis = "sha256:b615e640d2055096"
 status = "unreviewed"
 
 [summaries."Discussions.remove"]
 text = "Deletes discussion `d`'s file and before-file, releases its build task, restores `previousActive` as the active request if `d.request` is still active, deletes its session if `sessionId` is set (ignoring errors), then calls `onChange`."
-basis = "sha256:ac0ae2b218385c35"
+basis = "sha256:22b9e4f36f1843c9"
 status = "unreviewed"
 
 [summaries."Discussions.resolve"]
 text = "Runs a Resolve agent turn (or Resolve-as-issue when `as` is \"issue\") for the Discussion `id`, linked to its own request; on success appends the agent's summary, marks the request done, deletes the Discussion, and returns `{ ok }` or `{ ok: false, error }`."
-basis = "sha256:51bf297c16fc54cd"
+basis = "sha256:2ddbc4e4f861b634"
 status = "unreviewed"
 
 [summaries."Discussions.revert"]
 text = "Restores the discussion's `edited` files from saved before-copies, deleting files that did not exist, and returns the restored paths. Logs a \"Reverted\" message, updates `edited`/`reverted`, clears `checks`, releases the build when none remain; throws if nothing restorable."
-basis = "sha256:61309a3023fa6bc6"
+basis = "sha256:e83151a872d1115d"
 status = "unreviewed"
 
 [summaries."Discussions.save"]
 text = "Writes discussion `d` as pretty-printed JSON to its file under the discussions directory, creating the directory if needed, then calls the `onChange` callback if one was given."
-basis = "sha256:e34f86fd0def247e"
+basis = "sha256:9b00eb3a39cc3988"
 status = "unreviewed"
 
 [summaries."Discussions.say"]
 text = "Appends the user's `text` to discussion `id`, marks it running, saves it, and runs the next agent turn, whose prompt first notes any reverted files and, if narrowed, the newly bound nodes. Throws on unknown id or empty text."
-basis = "sha256:4a621c8e0e9c6712"
+basis = "sha256:93168ffcab7c0ff9"
 status = "unreviewed"
 
 [summaries."Discussions.setFree"]
 text = "Turns free mode on or off for the discussion `id` and saves it to disk. Turning it on throws if the discussion has nodes or builds are unavailable; turning it off throws if it has edited code."
-basis = "sha256:6ea986f65076a63c"
+basis = "sha256:f873e4444951250d"
 status = "unreviewed"
 
 [summaries."Discussions.start"]
 text = "Creates and saves a new running Discussion bound to `nodes` from the user's `text` (throws on empty text), then runs its first turn in the background. Returns the new `id` and a `done` promise that resolves when that turn finishes."
-basis = "sha256:dcba5a73f47f194c"
+basis = "sha256:dfab40a7112d4cbb"
 status = "unreviewed"
 
 [summaries."Discussions.stop"]
 text = "Aborts the running turn of discussion `id`, appends a \"Stopped.\" tool message and saves the discussion with state `awaiting_review`. Throws if the discussion does not exist or no turn is running."
-basis = "sha256:b3da84735932185d"
+basis = "sha256:5da8b4b95c02aa58"
 status = "unreviewed"
 
 [summaries."Discussions.turn"]
 text = "Runs one Claude Code turn for discussion `id` with `prompt`, saving session id, assistant text, tool notes and read contracts as they arrive. Sets state `awaiting_review` and resolves `true`, or `false` on error (state `error`) or abort."
-basis = "sha256:4440f2ce92fd48e3"
+basis = "sha256:6664a0fe9af5a456"
 status = "unreviewed"
 
 [summaries."Discussions.writeBefore"]
 text = "Overwrites the discussion's before-file for `id` (path from `beforeFile`) with `all`, a map of file paths to their prior contents (`null` for absent files), serialized as JSON."
-basis = "sha256:308ba8583d07b1bf"
+basis = "sha256:10e7a0a67ba172d6"
 status = "unreviewed"
 
 [summaries."Discussions.writeRequest"]
 text = "Writes a new request intent node for discussion `d`, titled \"Discussion: <title>\", whose body is the first user message plus the bound nodes, and parents it under the first bound non-request intent node. Returns the new request's id."
-basis = "sha256:1a296b0dae4ed9eb"
+basis = "sha256:2c9aff71d4deafd7"
 status = "unreviewed"
 
 [summaries.discussionsDir]
 text = "Returns the path of the discussions directory under the project `root`, `TOPOLOGY_DIR/.streams/discussions`, where `Discussions` stores its files. It only builds the path and does not create the directory."
 basis = "sha256:a65dd8089ffaee64"
+status = "unreviewed"
+
+[summaries.inputRecord]
+text = "Converts `v` into a shallow-copied `Record<string, unknown>` of its own enumerable string-keyed entries when it is a non-null object; returns an empty object for anything else."
+basis = "sha256:acac2636664a05c9"
 status = "unreviewed"
 
 [summaries.issueTools]
@@ -206,7 +211,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > discusses the whole project when no nodes are bound", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > POST /api/discussions/stop and /revert", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Revert puts back the edited files as they were before the Discussion's first edit", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop during Resolve keeps the Discussion", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop ends the running turn, keeps the transcript, and the next message resumes the session", "test/touched.test.ts > Touched nodes (SPEC §7.3) > Narrow to these binds the Discussion and the next prompt carries their read_node, once", "test/touched.test.ts > Touched nodes (SPEC §7.3) > POST /api/discussions/narrow", "test/touched.test.ts > Touched nodes (SPEC §7.3) > a Discussion records the Contract Nodes it read, once each", "test/touched.test.ts > Touched nodes (SPEC §7.3) > readTarget maps read_node, read_source and Read to a Contract Node" ]
-source_hash = "sha256:4c30bbd75f9ef036923d7e884cadfc67742c4c268330e5fd68c1c9c443863e1d"
+source_hash = "sha256:88102d281d3c42eb15d7adb019de255330e75b9e15e88af99cf44a2168916925"
 
 [[derived.functions]]
 name = "discussionsDir"
@@ -373,10 +378,28 @@ effect = "clock"
 path = [ "src/discussions.ts#now", "new Date() at src/discussions.ts:75" ]
 
 [[derived.functions]]
-name = "titleOf"
+name = "inputRecord"
 exported = false
 line = 78
-end_line = 81
+end_line = 78
+signature = "(v: unknown): Record<string, unknown>"
+returns = "Record<string, unknown>"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/discussions.ts#Discussions.turn" ]
+source_hash = "sha256:7ccf497592567d99"
+
+[[derived.functions.params]]
+name = "v"
+type = "unknown"
+optional = false
+
+[[derived.functions]]
+name = "titleOf"
+exported = false
+line = 81
+end_line = 84
 signature = "(text: string): string"
 returns = "string"
 side_effects = []
@@ -393,8 +416,8 @@ optional = false
 [[derived.functions]]
 name = "toolNote"
 exported = false
-line = 84
-end_line = 88
+line = 87
+end_line = 91
 signature = "(name: string, input: Record<string, unknown>): string"
 returns = "string"
 side_effects = []
@@ -416,8 +439,8 @@ optional = false
 [[derived.functions]]
 name = "readTarget"
 exported = true
-line = 98
-end_line = 109
+line = 101
+end_line = 112
 signature = "(root: string, name: string, input: Record<string, unknown>, bySource: Map<string, string>): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -449,8 +472,8 @@ optional = false
 [[derived.functions]]
 name = "Discussions.constructor"
 exported = true
-line = 124
-end_line = 130
+line = 127
+end_line = 133
 signature = "(root: string, opts?: DiscussionsOptions): Discussions"
 returns = "Discussions"
 side_effects = []
@@ -502,8 +525,8 @@ optional = true
 [[derived.functions]]
 name = "Discussions.file"
 exported = false
-line = 132
-end_line = 135
+line = 135
+end_line = 138
 signature = "(id: string): string"
 returns = "string"
 side_effects = []
@@ -520,8 +543,8 @@ optional = false
 [[derived.functions]]
 name = "Discussions.get"
 exported = true
-line = 137
-end_line = 153
+line = 140
+end_line = 156
 signature = "(id: string): Discussion | null"
 returns = "Discussion | null"
 side_effects = [ "fs_read" ]
@@ -536,7 +559,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:140" ]
+path = [ "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:143" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -616,8 +639,8 @@ optional = true
 [[derived.functions]]
 name = "Discussions.list"
 exported = true
-line = 155
-end_line = 167
+line = 158
+end_line = 170
 signature = "(): Array<Discussion>"
 params = []
 returns = "Discussion[]"
@@ -628,13 +651,13 @@ source_hash = "sha256:ad3f269db280cd03"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.list", "fs.readdirSync() at src/discussions.ts:158" ]
+path = [ "src/discussions.ts#Discussions.list", "fs.readdirSync() at src/discussions.ts:161" ]
 
 [[derived.functions]]
 name = "Discussions.save"
 exported = false
-line = 169
-end_line = 173
+line = 172
+end_line = 176
 signature = "(d: Discussion): void"
 returns = "void"
 side_effects = [ "fs_write" ]
@@ -724,13 +747,13 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions]]
 name = "Discussions.start"
 exported = true
-line = 179
-end_line = 203
+line = 182
+end_line = 206
 signature = "(nodes: Array<string>, text: string): { id: string; done: Promise<void>; }"
 returns = "{ id: string; done: Promise<void>; }"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
@@ -750,11 +773,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.start", "src/discussions.ts#Discussions.turn", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:37" ]
+path = [ "src/discussions.ts#Discussions.start", "src/discussions.ts#Discussions.turn", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:43" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.start", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.start", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
@@ -770,7 +793,7 @@ path = [ "src/discussions.ts#Discussions.start", "src/discussions.ts#now", "new 
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:183" ]
+path = [ "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:186" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -785,8 +808,8 @@ optional = false
 [[derived.functions]]
 name = "Discussions.say"
 exported = true
-line = 209
-end_line = 228
+line = 212
+end_line = 231
 signature = "(id: string, text: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -806,11 +829,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.turn", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:37" ]
+path = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.turn", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:43" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
@@ -827,8 +850,8 @@ path = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#now", "new Da
 [[derived.functions]]
 name = "Discussions.stop"
 exported = true
-line = 234
-end_line = 243
+line = 237
+end_line = 246
 signature = "(id: string): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -843,11 +866,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.stop", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:140" ]
+path = [ "src/discussions.ts#Discussions.stop", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:143" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.stop", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.stop", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -856,8 +879,8 @@ path = [ "src/discussions.ts#Discussions.stop", "src/discussions.ts#now", "new D
 [[derived.functions]]
 name = "Discussions.revert"
 exported = true
-line = 250
-end_line = 274
+line = 253
+end_line = 277
 signature = "(id: string): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -872,11 +895,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.revert", "src/discussions.ts#Discussions.readBefore", "fs.readFileSync() at src/discussions.ts:283" ]
+path = [ "src/discussions.ts#Discussions.revert", "src/discussions.ts#Discussions.readBefore", "fs.readFileSync() at src/discussions.ts:286" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.revert", "fs.rmSync() at src/discussions.ts:259" ]
+path = [ "src/discussions.ts#Discussions.revert", "fs.rmSync() at src/discussions.ts:262" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -885,8 +908,8 @@ path = [ "src/discussions.ts#Discussions.revert", "src/discussions.ts#now", "new
 [[derived.functions]]
 name = "Discussions.beforeFile"
 exported = false
-line = 276
-end_line = 278
+line = 279
+end_line = 281
 signature = "(id: string): string"
 returns = "string"
 side_effects = []
@@ -903,8 +926,8 @@ optional = false
 [[derived.functions]]
 name = "Discussions.readBefore"
 exported = false
-line = 281
-end_line = 287
+line = 284
+end_line = 290
 signature = "(id: string): Record<string, string | null>"
 returns = "Record<string, string | null>"
 side_effects = [ "fs_read" ]
@@ -919,13 +942,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.readBefore", "fs.readFileSync() at src/discussions.ts:283" ]
+path = [ "src/discussions.ts#Discussions.readBefore", "fs.readFileSync() at src/discussions.ts:286" ]
 
 [[derived.functions]]
 name = "Discussions.writeBefore"
 exported = false
-line = 289
-end_line = 291
+line = 292
+end_line = 294
 signature = "(id: string, all: Record<string, string | null>): void"
 returns = "void"
 side_effects = [ "fs_write" ]
@@ -945,13 +968,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.writeBefore", "fs.writeFileSync() at src/discussions.ts:290" ]
+path = [ "src/discussions.ts#Discussions.writeBefore", "fs.writeFileSync() at src/discussions.ts:293" ]
 
 [[derived.functions]]
 name = "Discussions.boundText"
 exported = false
-line = 294
-end_line = 299
+line = 297
+end_line = 302
 signature = "(nodes: Array<string>): Promise<string>"
 returns = "Promise<string>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -966,11 +989,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:424" ]
+path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:405" ]
+path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:407" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -978,13 +1001,13 @@ path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayT
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:348" ]
+path = [ "src/discussions.ts#Discussions.boundText", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:351" ]
 
 [[derived.functions]]
 name = "Discussions.narrow"
 exported = true
-line = 305
-end_line = 314
+line = 308
+end_line = 317
 signature = "(id: string, nodes: Array<string>): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write", "process_spawn" ]
@@ -1004,11 +1027,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.narrow", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:37" ]
+path = [ "src/discussions.ts#Discussions.narrow", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:43" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.narrow", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.narrow", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1017,8 +1040,8 @@ path = [ "src/discussions.ts#Discussions.narrow", "src/server/server.ts#readGrap
 [[derived.functions]]
 name = "Discussions.setFree"
 exported = true
-line = 320
-end_line = 326
+line = 323
+end_line = 329
 signature = "(id: string, free: boolean): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
@@ -1038,17 +1061,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.setFree", "src/discussions.ts#Discussions.need", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:140" ]
+path = [ "src/discussions.ts#Discussions.setFree", "src/discussions.ts#Discussions.need", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:143" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.setFree", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.setFree", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions]]
 name = "Discussions.finish"
 exported = true
-line = 334
-end_line = 377
+line = 337
+end_line = 380
 signature = "(id: string): Promise<{ ok: boolean; error?: string; }>"
 returns = "Promise<{ ok: boolean; error?: string; }>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
@@ -1063,11 +1086,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.finish", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:140" ]
+path = [ "src/discussions.ts#Discussions.finish", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:143" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.finish", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.finish", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
@@ -1083,7 +1106,7 @@ path = [ "src/discussions.ts#Discussions.finish", "src/discussions.ts#now", "new
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/discussions.ts#Discussions.finish", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:289" ]
+path = [ "src/discussions.ts#Discussions.finish", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:292" ]
 
 [[derived.functions.return_fields]]
 name = "ok"
@@ -1098,8 +1121,8 @@ optional = true
 [[derived.functions]]
 name = "Discussions.resolve"
 exported = true
-line = 383
-end_line = 405
+line = 386
+end_line = 408
 signature = "(id: string, as?: \"proposals\" | \"issue\"): Promise<{ ok: boolean; error?: string; }>"
 returns = "Promise<{ ok: boolean; error?: string; }>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -1119,11 +1142,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.writeRequest", "src/intent.ts#writeRequest", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:238" ]
+path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.writeRequest", "src/intent.ts#writeRequest", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:240" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
@@ -1135,7 +1158,7 @@ path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussio
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:467" ]
+path = [ "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:470" ]
 
 [[derived.functions.return_fields]]
 name = "ok"
@@ -1150,8 +1173,8 @@ optional = true
 [[derived.functions]]
 name = "Discussions.ensureRequest"
 exported = false
-line = 408
-end_line = 415
+line = 411
+end_line = 418
 signature = "(id: string): string"
 returns = "string"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -1166,21 +1189,21 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.ensureRequest", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:140" ]
+path = [ "src/discussions.ts#Discussions.ensureRequest", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:143" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.ensureRequest", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.ensureRequest", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/discussions.ts#Discussions.ensureRequest", "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:467" ]
+path = [ "src/discussions.ts#Discussions.ensureRequest", "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:470" ]
 
 [[derived.functions]]
 name = "Discussions.contractChanges"
 exported = false
-line = 418
-end_line = 421
+line = 421
+end_line = 424
 signature = "(id: string): Set<string>"
 returns = "Set<string>"
 side_effects = [ "fs_read" ]
@@ -1195,13 +1218,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.contractChanges", "src/intent.ts#readIntent", "fs.existsSync() at src/intent.ts:131" ]
+path = [ "src/discussions.ts#Discussions.contractChanges", "src/intent.ts#readIntent", "fs.existsSync() at src/intent.ts:133" ]
 
 [[derived.functions]]
 name = "Discussions.canUseTool"
 exported = true
-line = 428
-end_line = 457
+line = 431
+end_line = 460
 signature = "(id: string): CanUseTool"
 returns = "CanUseTool"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -1216,21 +1239,21 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.canUseTool", "fs.existsSync() at src/discussions.ts:450" ]
+path = [ "src/discussions.ts#Discussions.canUseTool", "fs.existsSync() at src/discussions.ts:453" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.canUseTool", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.canUseTool", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/discussions.ts#Discussions.canUseTool", "src/discussions.ts#Discussions.ensureRequest", "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:467" ]
+path = [ "src/discussions.ts#Discussions.canUseTool", "src/discussions.ts#Discussions.ensureRequest", "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:470" ]
 
 [[derived.functions]]
 name = "Discussions.writeRequest"
 exported = false
-line = 460
-end_line = 468
+line = 463
+end_line = 471
 signature = "(d: Discussion): string"
 returns = "string"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -1320,21 +1343,21 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.writeRequest", "src/intent.ts#writeRequest", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:238" ]
+path = [ "src/discussions.ts#Discussions.writeRequest", "src/intent.ts#writeRequest", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:240" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.writeRequest", "src/intent.ts#writeRequest", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:236" ]
+path = [ "src/discussions.ts#Discussions.writeRequest", "src/intent.ts#writeRequest", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:238" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:467" ]
+path = [ "src/discussions.ts#Discussions.writeRequest", "new Date() at src/discussions.ts:470" ]
 
 [[derived.functions]]
 name = "Discussions.clear"
 exported = true
-line = 474
-end_line = 480
+line = 477
+end_line = 483
 signature = "(id: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write" ]
@@ -1349,17 +1372,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.clear", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:140" ]
+path = [ "src/discussions.ts#Discussions.clear", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:143" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.clear", "src/discussions.ts#Discussions.remove", "fs.rmSync() at src/discussions.ts:490" ]
+path = [ "src/discussions.ts#Discussions.clear", "src/discussions.ts#Discussions.remove", "fs.rmSync() at src/discussions.ts:493" ]
 
 [[derived.functions]]
 name = "Discussions.need"
 exported = false
-line = 482
-end_line = 487
+line = 485
+end_line = 490
 signature = "(id: string): Discussion"
 returns = "Discussion"
 side_effects = [ "fs_read" ]
@@ -1374,7 +1397,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.need", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:140" ]
+path = [ "src/discussions.ts#Discussions.need", "src/discussions.ts#Discussions.get", "fs.readFileSync() at src/discussions.ts:143" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -1454,8 +1477,8 @@ optional = true
 [[derived.functions]]
 name = "Discussions.remove"
 exported = false
-line = 489
-end_line = 499
+line = 492
+end_line = 502
 signature = "(d: Discussion): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write" ]
@@ -1545,17 +1568,17 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.remove", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:424" ]
+path = [ "src/discussions.ts#Discussions.remove", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.remove", "fs.rmSync() at src/discussions.ts:490" ]
+path = [ "src/discussions.ts#Discussions.remove", "fs.rmSync() at src/discussions.ts:493" ]
 
 [[derived.functions]]
 name = "Discussions.options"
 exported = false
-line = 506
-end_line = 534
+line = 509
+end_line = 537
 signature = "(d: Discussion, resolving: boolean | \"issue\", abort: AbortController, telemetryEnv?: Record<string, string>): Options"
 returns = "Options"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
@@ -1660,15 +1683,15 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.canUseTool", "fs.existsSync() at src/discussions.ts:450" ]
+path = [ "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.canUseTool", "fs.existsSync() at src/discussions.ts:453" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.canUseTool", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.canUseTool", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:532" ]
+path = [ "src/discussions.ts#Discussions.options", "process.env at src/discussions.ts:535" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -1676,7 +1699,7 @@ path = [ "src/discussions.ts#Discussions.options", "src/mcp/tools.ts#patchbayToo
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/discussions.ts#Discussions.options", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:348" ]
+path = [ "src/discussions.ts#Discussions.options", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:351" ]
 
 [[derived.functions.return_fields]]
 name = "abortController"
@@ -1756,14 +1779,14 @@ optional = true
 [[derived.functions]]
 name = "Discussions.turn"
 exported = false
-line = 541
-end_line = 600
+line = 544
+end_line = 603
 signature = "(id: string, prompt: string, resolving?: boolean | \"issue\", given?: AbortController): Promise<boolean>"
 returns = "Promise<boolean>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock" ]
-calls = [ "src/discussions.ts#Discussions.get", "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.save", "src/discussions.ts#now", "src/discussions.ts#readTarget", "src/discussions.ts#toolNote", "src/server/server.ts#readGraph", "src/telemetry.ts#traceTurn" ]
+calls = [ "src/discussions.ts#Discussions.get", "src/discussions.ts#Discussions.options", "src/discussions.ts#Discussions.save", "src/discussions.ts#inputRecord", "src/discussions.ts#now", "src/discussions.ts#readTarget", "src/discussions.ts#toolNote", "src/server/server.ts#readGraph", "src/telemetry.ts#traceTurn" ]
 called_by = [ "src/discussions.ts#Discussions.finish", "src/discussions.ts#Discussions.resolve", "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.start" ]
-source_hash = "sha256:88400f54b086dd15"
+source_hash = "sha256:436e3c5fd209dd05"
 
 [[derived.functions.params]]
 name = "id"
@@ -1787,11 +1810,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/discussions.ts#Discussions.turn", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:37" ]
+path = [ "src/discussions.ts#Discussions.turn", "src/server/server.ts#readGraph", "fs.readdirSync() at src/server/server.ts:43" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:170" ]
+path = [ "src/discussions.ts#Discussions.turn", "src/discussions.ts#Discussions.save", "fs.mkdirSync() at src/discussions.ts:173" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"

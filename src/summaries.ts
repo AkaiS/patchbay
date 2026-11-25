@@ -46,6 +46,9 @@ export interface SummaryTarget {
   inputs: Array<string>;
 }
 
+/** A parsed TOML table's own fields, or none when it is not a table. */
+const table = (v: unknown): Record<string, unknown> => (typeof v === "object" && v !== null ? Object.fromEntries(Object.entries(v)) : {});
+
 const hash = (...parts: Array<string>) =>
   "sha256:" + createHash("sha256").update(parts.join("\u0000")).digest("hex").slice(0, 16);
 
@@ -268,7 +271,7 @@ export function writeSummary(root: string, target: Pick<SummaryTarget, "kind" | 
   const file = contractFile(root, target.owner);
   if (!file) { return; }
   const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
-  const summaries = { ...((doc.summaries as Record<string, Summary>) ?? {}) };
+  const summaries = table(doc.summaries);
   if (summary) { summaries[target.key] = summary; }
   else { delete summaries[target.key]; }
   // Keep [summaries] directly above [derived].

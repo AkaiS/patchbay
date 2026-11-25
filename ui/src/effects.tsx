@@ -1,6 +1,9 @@
+import { EFFECTS } from "../../src/types.ts";
 import type { Effect } from "../../src/types.ts";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+
+const isEffect = (v: string): v is Effect => EFFECTS.some((e) => e === v);
 
 const LABEL: Record<Effect, string> = {
   db_read: "db read",
@@ -47,10 +50,10 @@ export function EffectChips({ effects, empty = "no side effects" }: { effects: A
   return (
     <>
       {effects.map((e) => {
-        const group = GROUP[e as Effect] ?? "env";
+        const group = isEffect(e) ? GROUP[e] : "env";
         return (
           <Badge key={e} variant="outline" className={cn("rounded-[5px] border-transparent text-[11px] font-normal", `chip-${group}`, TONE[group])} title={e}>
-            {LABEL[e as Effect] ?? e}
+            {isEffect(e) ? LABEL[e] : e}
           </Badge>
         );
       })}
@@ -75,8 +78,8 @@ export function MiniEffects({ effects }: { effects: Array<string> }) {
   return (
     <span className="mini-effects">
       {effects.map((e) => (
-        <span key={e} className={`mini chip-${GROUP[e as Effect] ?? "env"}`} title={e}>
-          {SHORT[e as Effect] ?? e}
+        <span key={e} className={`mini chip-${isEffect(e) ? GROUP[e] : "env"}`} title={e}>
+          {isEffect(e) ? SHORT[e] : e}
         </span>
       ))}
     </span>

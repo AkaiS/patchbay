@@ -24,6 +24,8 @@ export interface PatchbayTool {
   handler(args: Record<string, unknown>): Promise<string>;
 }
 
+const isNewIntentKind = (v: unknown): v is NewIntent["kind"] => v !== "request" && INTENT_KINDS.some((k) => k === v);
+
 const MAX_TEXT = 20_000;
 const clip = (s: string) => (s.length > MAX_TEXT ? `${s.slice(0, MAX_TEXT)}\n… (${s.length - MAX_TEXT} more characters)` : s);
 const json = (v: unknown) => clip(JSON.stringify(v, null, 2));
@@ -318,7 +320,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): Array<Patch
       description:
         "Propose a new Intent Node, staged until the user accepts it, linked to the active request: a prd, an adr (a decision), a ticket (work to do), an issue (a problem, with no fix chosen) or an invariant. Use `parent` (an Intent Node id) and `section` (a heading number of the parent's doc, e.g. \"4.1\") to nest it.",
       shape: {
-        kind: z.enum((opts.intentKinds ?? INTENT_KINDS.filter((k) => k !== "request")) as [IntentKind, ...Array<IntentKind>]),
+        kind: z.enum(opts.intentKinds ?? INTENT_KINDS.filter((k) => k !== "request")),
         title: z.string(),
         purpose: z.string().optional(),
         body: z.string().optional(),
@@ -327,8 +329,9 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): Array<Patch
       },
       readOnly: false,
       async handler(a) {
+        if (!isNewIntentKind(a.kind)) { throw new Error(`kind must be one of ${INTENT_KINDS.filter((k) => k !== "request").join(", ")}`); }
         const id = addIntent(root, {
-          kind: a.kind as NewIntent["kind"],
+          kind: a.kind,
           title: String(a.title),
           purpose: str(a.purpose),
           body: str(a.body),

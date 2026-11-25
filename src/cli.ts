@@ -27,6 +27,8 @@ const UI_DIR = path.resolve(import.meta.dirname, "../dist/ui");
 const PACKAGE_VERSION = (JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8")) as { version: string }).version;
 const DEFAULT_PORT = 4870;
 
+const isNewIntentKind = (v: string | undefined): v is NewIntent["kind"] => v !== "request" && INTENT_KINDS.some((k) => k === v);
+
 const USAGE = `Usage:
   patchbay init [dir]                       Extract Contract Nodes into <dir>/${TOPOLOGY_DIR}/
   patchbay [dir] [--port N] [--no-open]     Start the canvas for <dir> and watch it for changes
@@ -199,12 +201,12 @@ function intent(
   const [sub, kind, ...words] = rest;
   const kinds = INTENT_KINDS.filter((k) => k !== "request");
   const title = words.join(" ").trim();
-  if (sub !== "add" || !kinds.includes(kind as NewIntent["kind"]) || !title) {
+  if (sub !== "add" || !isNewIntentKind(kind) || !title) {
     console.error(`usage: patchbay intent add <${kinds.join("|")}> <title> [--parent ID] [--section S] [--purpose P] [--text T] [--dir D]`);
     return 2;
   }
   try {
-    const id = addIntent(dir, { kind: kind as NewIntent["kind"], title, parent: o.parent, section: o.section, purpose: o.purpose, body: o.text });
+    const id = addIntent(dir, { kind, title, parent: o.parent, section: o.section, purpose: o.purpose, body: o.text });
     const req = activeRequest(dir);
     console.log(`staged: ${id}${req ? ` (request ${req})` : " (no active request)"}`);
     return 0;
@@ -310,7 +312,7 @@ async function test(root: string, extra: Array<string>): Promise<number> {
     );
     return exitCode;
   } catch (error) {
-    console.error(`patchbay test: ${(error as Error).message}`);
+    console.error(`patchbay test: ${error instanceof Error ? error.message : String(error)}`);
     return 1;
   }
 }

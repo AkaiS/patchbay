@@ -15,7 +15,7 @@ import { acceptDiffs, setLocked, TOPOLOGY_DIR } from "../topology/write.ts";
 import { commitCode, commitContract, CommitRefused, isGitRepo, withGitState } from "../git.ts";
 import { finishRequest } from "../outside.ts";
 import { readNewCalls } from "../new-calls.ts";
-import type { ContractDoc, DiffAction, GraphEdge, GraphPayload, IntentNode, RawPayload, StartRequest, SummaryAction, SummaryState } from "./api.ts";
+import type { ContractDoc, GraphEdge, GraphPayload, IntentNode, RawPayload, SummaryAction, SummaryState } from "./api.ts";
 import type { EventHub } from "./events.ts";
 
 const MIME: Record<string, string> = {
@@ -25,6 +25,12 @@ const MIME: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".json": "application/json",
 };
+
+const SUMMARY_VERBS: ReadonlyArray<SummaryAction["action"]> = ["confirm", "override", "regenerate"];
+const isSummaryVerb = (v: unknown): v is SummaryAction["action"] => SUMMARY_VERBS.some((a) => a === v);
+const isAcceptOrRevert = (v: string | undefined): v is "accept" | "revert" => v === "accept" || v === "revert";
+/** A JSON request body's fields, or none when the body is not an object. */
+const fields = (body: unknown): Record<string, unknown> => (typeof body === "object" && body !== null ? Object.fromEntries(Object.entries(body)) : {});
 
 /** State of the summary worker in the serving process. Without a worker it is `off`. */
 export type WorkerStatus = Pick<SummaryState, "worker" | "error">;
@@ -200,10 +206,10 @@ export function createServer(opts: ServerOptions): http.Server {
         return;
       }
 
-      const diffAction = url.pathname.match(/^\/api\/diffs\/(accept|revert)$/)?.[1] as "accept" | "revert" | undefined;
-      if (diffAction) {
+      const diffAction = url.pathname.match(/^\/api\/diffs\/(accept|revert)$/)?.[1];
+      if (isAcceptOrRevert(diffAction)) {
         return postJson(req, res, (body) => {
-          const { ids } = body as DiffAction;
+          const { ids } = fields(body);
           if (!Array.isArray(ids) || !ids.every((i) => typeof i === "string")) {
             return json(res, 400, { error: "expected { ids: string[] }" });
           }
@@ -219,7 +225,7 @@ export function createServer(opts: ServerOptions): http.Server {
       const discussions = opts.discussions;
       if (url.pathname === "/api/discussions" && discussions) {
         return postJson(req, res, (body) => {
-          const { nodes, text } = body as { nodes?: unknown; text?: unknown };
+          const { nodes, text } = fields(body);
           // No nodes: a discussion about the whole project.
           if (!Array.isArray(nodes) || !nodes.every((n) => typeof n === "string") || typeof text !== "string" || !text.trim()) {
             return json(res, 400, { error: "expected { nodes: string[] (empty for the whole project), text: string }" });
@@ -231,18 +237,21 @@ export function createServer(opts: ServerOptions): http.Server {
       const discussionAction = url.pathname.match(/^\/api\/discussions\/(say|resolve|resolve-issue|clear|finish|free|narrow|stop|revert)$/)?.[1];
       if (discussionAction && discussions) {
         return postJson(req, res, (body) => {
-          const { id, text, free, nodes } = body as { id?: unknown; text?: unknown; free?: unknown; nodes?: unknown };
+          const { id, text, free, nodes } = fields(body);
           if (typeof id !== "string" || !discussions.get(id)) { return json(res, 404, { error: "unknown discussion" }); }
           if (discussionAction === "say" && (typeof text !== "string" || !text.trim())) { return json(res, 400, { error: "expected { id, text: string }" }); }
           if (discussionAction === "free" && typeof free !== "boolean") { return json(res, 400, { error: "expected { id, free: boolean }" }); }
           if (discussionAction === "narrow" && !(Array.isArray(nodes) && nodes.every((n) => typeof n === "string"))) {
             return json(res, 400, { error: "expected { id, nodes: string[] }" });
           }
+          // Checked above for the actions that use them.
+          const sayText = typeof text === "string" ? text : "";
+          const narrowTo = Array.isArray(nodes) ? nodes.filter((n): n is string => typeof n === "string") : [];
           try {
             // Turns run in the background; the UI follows them through `discussions` events.
             const work =
               discussionAction === "say"
-                ? discussions.say(id, text as string)
+                ? discussions.say(id, sayText)
                 : discussionAction === "resolve"
                   ? discussions.resolve(id)
                   : discussionAction === "resolve-issue"
@@ -250,9 +259,9 @@ export function createServer(opts: ServerOptions): http.Server {
                   : discussionAction === "finish"
                     ? discussions.finish(id)
                     : discussionAction === "free"
-                      ? discussions.setFree(id, free as boolean)
+                      ? discussions.setFree(id, free === true)
                       : discussionAction === "narrow"
-                        ? discussions.narrow(id, nodes as Array<string>)
+                        ? discussions.narrow(id, narrowTo)
                         : discussionAction === "stop"
                           ? discussions.stop(id)
                           : discussionAction === "revert"
@@ -261,7 +270,7 @@ export function createServer(opts: ServerOptions): http.Server {
             // oxlint-disable-next-line no-console -- the server logs to the terminal `patchbay` runs in.
             void Promise.resolve(work).catch((error: unknown) => console.error(`  discussion ${id}: ${error}`));
           } catch (error) {
-            return json(res, 409, { error: (error as Error).message });
+            return json(res, 409, { error: error instanceof Error ? error.message : String(error) });
           }
           json(res, 200, { ok: true });
         });
@@ -269,7 +278,7 @@ export function createServer(opts: ServerOptions): http.Server {
 
       if (url.pathname === "/api/contracts/locked") {
         return postJson(req, res, (body) => {
-          const { id, locked } = body as { id?: unknown; locked?: unknown };
+          const { id, locked } = fields(body);
           if (typeof id !== "string" || typeof locked !== "boolean") { return json(res, 400, { error: "expected { id: string, locked: boolean }" }); }
           if (!setLocked(root, id, locked)) { return json(res, 404, { error: "unknown contract" }); }
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [id] });
@@ -279,7 +288,7 @@ export function createServer(opts: ServerOptions): http.Server {
 
       if (url.pathname === "/api/diffs/link") {
         return postJson(req, res, (body) => {
-          const { ids, request } = body as { ids?: unknown; request?: unknown };
+          const { ids, request } = fields(body);
           if (!Array.isArray(ids) || !ids.every((i) => typeof i === "string") || (request !== null && typeof request !== "string")) {
             return json(res, 400, { error: "expected { ids: string[], request: string | null }" });
           }
@@ -293,11 +302,11 @@ export function createServer(opts: ServerOptions): http.Server {
 
       if (url.pathname === "/api/summaries") {
         return postJson(req, res, (body) => {
-          const action = body as SummaryAction;
-          if (typeof action.target !== "string" || !["confirm", "override", "regenerate"].includes(action.action)) {
+          const { target, action, text } = fields(body);
+          if (typeof target !== "string" || !isSummaryVerb(action)) {
             return json(res, 400, { error: "expected { target: string, action: confirm|override|regenerate, text? }" });
           }
-          if (!applySummaryAction(root, readGraph(root).contracts, action)) {
+          if (!applySummaryAction(root, readGraph(root).contracts, { target, action, ...(typeof text === "string" ? { text } : {}) })) {
             return json(res, 404, { error: "unknown target, no purpose to confirm, or empty override text" });
           }
           opts.onSummaryChange?.();
@@ -308,7 +317,7 @@ export function createServer(opts: ServerOptions): http.Server {
 
       if (url.pathname === "/api/summaries/enabled") {
         return postJson(req, res, (body) => {
-          const { enabled } = body as { enabled?: unknown };
+          const { enabled } = fields(body);
           if (typeof enabled !== "boolean") { return json(res, 400, { error: "expected { enabled: boolean }" }); }
           if (!opts.setSummariesEnabled?.(enabled)) { return json(res, 409, { error: "patchbay was started with --no-summaries" }); }
           json(res, 200, { ok: true });
@@ -317,7 +326,7 @@ export function createServer(opts: ServerOptions): http.Server {
 
       if (url.pathname === "/api/requests") {
         return postJson(req, res, (body) => {
-          const { title, text } = body as StartRequest;
+          const { title, text } = fields(body);
           if (typeof title !== "string" || !title.trim() || (text !== undefined && typeof text !== "string")) {
             return json(res, 400, { error: "expected { title: string, text?: string }" });
           }
@@ -329,7 +338,7 @@ export function createServer(opts: ServerOptions): http.Server {
 
       if (url.pathname === "/api/issues") {
         return postJson(req, res, (body) => {
-          const { title, text, parent } = body as { title?: unknown; text?: unknown; parent?: unknown };
+          const { title, text, parent } = fields(body);
           if (typeof title !== "string" || !title.trim() || (text !== undefined && typeof text !== "string") || (parent !== undefined && typeof parent !== "string")) {
             return json(res, 400, { error: "expected { title: string, text?: string, parent?: string }" });
           }
@@ -338,14 +347,14 @@ export function createServer(opts: ServerOptions): http.Server {
             opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
             json(res, 200, { id });
           } catch (error) {
-            json(res, 409, { error: (error as Error).message });
+            json(res, 409, { error: error instanceof Error ? error.message : String(error) });
           }
         });
       }
 
       if (url.pathname === "/api/issues/status") {
         return postJson(req, res, (body) => {
-          const { id, status } = body as { id?: unknown; status?: unknown };
+          const { id, status } = fields(body);
           if (typeof id !== "string" || (status !== "open" && status !== "done")) { return json(res, 400, { error: 'expected { id: string, status: "open" | "done" }' }); }
           if (!setIssueStatus(root, id, status)) { return json(res, 404, { error: "unknown issue" }); }
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
@@ -353,10 +362,10 @@ export function createServer(opts: ServerOptions): http.Server {
         });
       }
 
-      const intentAction = url.pathname.match(/^\/api\/intent\/(accept|revert)$/)?.[1] as "accept" | "revert" | undefined;
-      if (intentAction) {
+      const intentAction = url.pathname.match(/^\/api\/intent\/(accept|revert)$/)?.[1];
+      if (isAcceptOrRevert(intentAction)) {
         return postJson(req, res, (body) => {
-          const { ids } = body as { ids?: unknown };
+          const { ids } = fields(body);
           if (!Array.isArray(ids) || !ids.every((x) => typeof x === "string")) { return json(res, 400, { error: "expected { ids: string[] }" }); }
           const done = actOnIntent(root, intentAction, ids);
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
@@ -366,7 +375,7 @@ export function createServer(opts: ServerOptions): http.Server {
 
       if (url.pathname === "/api/intent/unaccept") {
         return postJson(req, res, (body) => {
-          const { ids } = body as { ids?: unknown };
+          const { ids } = fields(body);
           if (!Array.isArray(ids) || !ids.every((x) => typeof x === "string")) { return json(res, 400, { error: "expected { ids: string[] }" }); }
           const linked = new Set(readGraph(root).contracts.flatMap((c) => c.intent ?? []));
           const result = unacceptIntent(root, ids, linked);
@@ -380,7 +389,7 @@ export function createServer(opts: ServerOptions): http.Server {
 
       if (url.pathname === "/api/requests/active") {
         return postJson(req, res, (body) => {
-          const { id } = body as { id?: unknown };
+          const { id } = fields(body);
           if (id !== null && typeof id !== "string") { return json(res, 400, { error: "expected { id: string | null }" }); }
           if (!setActiveRequest(root, id)) { return json(res, 404, { error: "unknown request" }); }
           opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
@@ -402,7 +411,7 @@ export function createServer(opts: ServerOptions): http.Server {
             void done.catch(() => {});
             json(res, 200, { id });
           } catch (error) {
-            json(res, 409, { error: (error as Error).message });
+            json(res, 409, { error: error instanceof Error ? error.message : String(error) });
           }
         });
       }
@@ -473,7 +482,7 @@ export function createServer(opts: ServerOptions): http.Server {
 
       if (url.pathname === "/api/requests/status") {
         return postJson(req, res, (body) => {
-          const { id, status } = body as { id?: unknown; status?: unknown };
+          const { id, status } = fields(body);
           if (typeof id !== "string" || (status !== "open" && status !== "done")) {
             return json(res, 400, { error: "expected { id: string, status: open|done }" });
           }

@@ -11,20 +11,21 @@ export default defineConfig({
     'test/fixtures/**',
   ],
   rules: {
-    // Migration baseline: rules that failed when the preset was adopted.
-    // Each one is re-enabled with its fixes, or kept off with a reason.
-    // Kept off: `...(x !== undefined ? { x } : {})` is how this repo leaves keys out of TOML and
+    // Preset rules this repo keeps off, each with its reason.
+    // `...(x !== undefined ? { x } : {})` is how this repo leaves keys out of TOML and
     // JSON output (TOML has no undefined); 33 sites would become mutable builder statements.
     'quality/no-conditional-empty-object-spread': 'off',
-    // Kept off: it flags `Record<string, T>` tables that are indexed by any string (MIME, TONE) and
+    // It flags `Record<string, T>` tables that are indexed by any string (MIME, TONE) and
     // annotated returns of exported functions, which are part of each file's exports_declared.
     'quality/no-known-value-widening': 'off',
-    // Kept off: `Record<string, unknown>` holds parsed TOML and JSON before it is narrowed; a schema
+    // `Record<string, unknown>` holds parsed TOML and JSON before it is narrowed; a schema
     // per document (zod is already a dependency) is a redesign, not a lint fix.
     'quality/no-unsafe-dictionary-type': 'off',
-    // Kept off for now: 10 effects in ui/src reset state when a prop changes. Fixing them means
+    // For now: 10 effects in ui/src reset state when a prop changes. Fixing them means
     // restructuring with `key` resets or derived state, which needs checking in the browser.
     'react/set-state-in-effect': 'off',
+    // 42 `JSON.parse`/`parseYaml`/`res.json()` results are asserted to their types at file and HTTP
+    // boundaries, plus `readGraph`'s ContractDoc; the same schema work as no-unsafe-dictionary-type.
     'typescript/no-unsafe-type-assertion': 'off',
   },
   overrides: [

@@ -19,6 +19,14 @@ export interface IntentDiffsProps {
 
 type Line = { key: string; node: string; d: StagedDiff | AcceptedDiff; staged?: StagedDiff; broken?: boolean };
 
+/** `diffLabel` for an accepted diff, which records the same fields. */
+function acceptedLabel(d: AcceptedDiff): string {
+  if (d.source === "agent") { return d.field === "effects_declared" ? `agent · effect · ${d.unit ?? "(file)"}` : `agent · ${d.field}`; }
+  if (d.field === "exports_declared") { return "export"; }
+  if (d.field === "enforced_by") { return `test · ${d.unit}`; }
+  return d.unit === undefined || d.unit === "(file)" ? "effect · file" : `effect · ${d.unit}`;
+}
+
 /**
  * Every diff of the selected Intent Node, through the requests nested under it (SPEC §3.2):
  * staged and reverted diffs with Accept and Revert, then accepted ones from each request's
@@ -111,7 +119,7 @@ export function IntentDiffs(props: IntentDiffsProps) {
                         title={"at" in l.d ? `Accepted ${l.d.at.slice(0, 16).replace("T", " ")}` : diffTitle(l.d, !!l.broken)}
                       >
                         <span className="diff-sign">{l.d.op === "add" ? "+" : "−"}</span>
-                        <span className="diff-field">{diffLabel(l.d as StagedDiff)}</span>
+                        <span className="diff-field">{"at" in l.d ? acceptedLabel(l.d) : diffLabel(l.d)}</span>
                         <span className="diff-value">{l.d.value}</span>
                         {staged ? (
                           <>

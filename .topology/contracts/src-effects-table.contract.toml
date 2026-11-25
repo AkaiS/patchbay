@@ -15,7 +15,7 @@ loadEffectTable = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Maps imported modules and global calls to side effects: `loadEffectTable` builds a module-to-EffectCategory lookup from DEFAULT_MODULES plus `.topology/effects.toml`, `effectsFor` turns a category and called member into concrete effects, and GLOBAL_CALLS covers globals like `fetch`."
-basis = "sha256:a542f53a39ac7370"
+basis = "sha256:ce8f768353217d5c"
 status = "unreviewed"
 
 [summaries.candidates]
@@ -28,9 +28,14 @@ text = "Maps an effect category plus a called module and member name to the conc
 basis = "sha256:c9c5802ba2574767"
 status = "unreviewed"
 
+[summaries.isEffectCategory]
+text = "Type guard that returns true when the string `v` is one of the values in `CATEGORIES`, narrowing it to `EffectCategory`; used by `loadEffectTable` to validate category strings."
+basis = "sha256:f7d7e47783db1ac6"
+status = "unreviewed"
+
 [summaries.loadEffectTable]
 text = "Builds an EffectTable from DEFAULT_MODULES merged with module overrides read from `root/.topology/effects.toml`, if present; `lookup` returns the EffectCategory for a module name or undefined. Throws on an unknown category in the file."
-basis = "sha256:587cf864ded0f9bb"
+basis = "sha256:8e6991dc04cae1ac"
 status = "unreviewed"
 
 [derived]
@@ -39,13 +44,31 @@ imports = [ "src/types.ts" ]
 external_imports = [ "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read" ]
 tests = []
-source_hash = "sha256:2ef4d4ad013278c4157437ebcc3c194555b7bf972e2dc451751f93600970efce"
+source_hash = "sha256:5e9d4477a90aa521a3c9b5e28601784845d325130bf26574a0c52ec004410586"
+
+[[derived.functions]]
+name = "isEffectCategory"
+exported = false
+line = 29
+end_line = 29
+signature = "(v: string): v is EffectCategory"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/effects/table.ts#loadEffectTable" ]
+source_hash = "sha256:aed5c79512a1330f"
+
+[[derived.functions.params]]
+name = "v"
+type = "string"
+optional = false
 
 [[derived.functions]]
 name = "candidates"
 exported = false
-line = 75
-end_line = 80
+line = 77
+end_line = 82
 signature = "(moduleName: string): Array<string>"
 returns = "string[]"
 side_effects = []
@@ -62,14 +85,14 @@ optional = false
 [[derived.functions]]
 name = "loadEffectTable"
 exported = true
-line = 88
-end_line = 107
+line = 90
+end_line = 109
 signature = "(root: string): EffectTable"
 returns = "EffectTable"
 side_effects = [ "fs_read" ]
-calls = [ "src/effects/table.ts#candidates" ]
+calls = [ "src/effects/table.ts#candidates", "src/effects/table.ts#isEffectCategory" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:83f735af48838399"
+source_hash = "sha256:44128e6efa032a94"
 
 [[derived.functions.params]]
 name = "root"
@@ -78,7 +101,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/effects/table.ts#loadEffectTable", "fs.existsSync() at src/effects/table.ts:91" ]
+path = [ "src/effects/table.ts#loadEffectTable", "fs.existsSync() at src/effects/table.ts:93" ]
 
 [[derived.functions.return_fields]]
 name = "lookup"
@@ -88,8 +111,8 @@ optional = false
 [[derived.functions]]
 name = "effectsFor"
 exported = true
-line = 124
-end_line = 151
+line = 126
+end_line = 153
 signature = "(category: EffectCategory, moduleName: string, member: string): Array<Effect>"
 returns = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
 side_effects = []

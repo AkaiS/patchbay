@@ -26,6 +26,8 @@ const CATEGORIES = new Set<EffectCategory>([
   "random",
 ]);
 
+const isEffectCategory = (v: string): v is EffectCategory => [...CATEGORIES].some((c) => c === v);
+
 export const DEFAULT_MODULES: Record<string, EffectCategory> = {
   fs: "fs",
   "fs/promises": "fs",
@@ -91,8 +93,8 @@ export function loadEffectTable(root: string): EffectTable {
   if (fs.existsSync(configPath)) {
     const doc = parseToml(fs.readFileSync(configPath, "utf8")) as { modules?: Record<string, unknown> };
     for (const [name, category] of Object.entries(doc.modules ?? {})) {
-      if (typeof category === "string" && CATEGORIES.has(category as EffectCategory)) {
-        modules[name] = category as EffectCategory;
+      if (typeof category === "string" && isEffectCategory(category)) {
+        modules[name] = category;
       } else {
         throw new Error(`${configPath}: unknown effect category for "${name}": ${String(category)}`);
       }

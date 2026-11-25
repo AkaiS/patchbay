@@ -30,6 +30,9 @@ export interface DiscussionPanelProps {
   showSubgraph: (title: string, core: Array<string>, extra: Array<string>) => void;
 }
 
+/** An event target that is a DOM element, so it has `closest`. */
+const isElement = (t: EventTarget | null): t is Element => t !== null && "closest" in t && typeof t.closest === "function";
+
 const STATE_LABEL: Record<Discussion["state"], string> = {
   running: "running",
   checking: "checking",
@@ -91,7 +94,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
     return () => ro.disconnect();
   }, []);
   const drag = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button")) { return; }
+    if (isElement(e.target) && e.target.closest("button")) { return; }
     e.preventDefault();
     const start = { px: e.clientX, py: e.clientY, ...box };
     let last = box;

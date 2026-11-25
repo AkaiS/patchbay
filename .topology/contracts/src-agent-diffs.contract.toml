@@ -18,37 +18,42 @@ stageAgentDiff = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Stores agent-proposed StagedDiffs in `.topology/.streams/agent-diffs.json` until Accept or Revert: `stageAgentDiff` validates and saves one linked to a request, `readAgentDiffs` lists them, `dropAgentDiffs` removes and `relinkAgentDiffs` relinks them by id."
-basis = "sha256:4f8d511c79729ed6"
+basis = "sha256:4a55e59af59b88c2"
 status = "unreviewed"
 
 [summaries.dropAgentDiffs]
 text = "Removes the agent diffs whose `id` is in `ids` from the agent diff store under `root`, rewriting the store only if at least one diff was removed."
-basis = "sha256:aa0ec2e7d0115333"
+basis = "sha256:1da51a07ab877408"
+status = "unreviewed"
+
+[summaries.isAgentField]
+text = "Type guard that returns true when the string `v` is one of the names in `AGENT_FIELDS`, narrowing it to `AgentField`."
+basis = "sha256:62eba03ac0609e16"
 status = "unreviewed"
 
 [summaries.readAgentDiffs]
 text = "Reads the agent-diffs store file under `root` and returns its `StagedDiff[]` list. Returns an empty array if the file is missing, unreadable, malformed, or has no `diffs` array."
-basis = "sha256:f59bcef68f77335c"
+basis = "sha256:f4da1e05479ad112"
 status = "unreviewed"
 
 [summaries.relinkAgentDiffs]
 text = "Sets the `request` link of the agent diffs whose ids are in `ids` under `root`, rewriting the stored diffs only if any changed. Returns the ids whose `request` actually changed."
-basis = "sha256:1680aaf7b91ad093"
+basis = "sha256:25acc846a3304742"
 status = "unreviewed"
 
 [summaries.stageAgentDiff]
 text = "Validates an agent's proposed add/remove change to a Contract Node's field (intent, invariants, effects_declared or locked) and stores it as a StagedDiff with source \"agent\", writing it to disk and returning it; throws on invalid input."
-basis = "sha256:eb5443217ca129ad"
+basis = "sha256:b7cc9b87fa2d098f"
 status = "unreviewed"
 
 [summaries.stageLock]
 text = "Stages an agent diff that locks or unlocks contract `c` from `input.value` (\"true\"/\"false\"), saving it to the agent-diffs store under `root` and returning the `StagedDiff`; throws if the value is invalid or already matches `c.locked`."
-basis = "sha256:1e3ff6982c12448c"
+basis = "sha256:5b54e8620bd65977"
 status = "unreviewed"
 
 [summaries.store]
 text = "Saves `diff` into the agent diffs stored under `root`, replacing any existing diff with the same `id`, and returns `diff`. Reads and rewrites the agent diffs file on disk."
-basis = "sha256:fa0894d24218fa49"
+basis = "sha256:2ed81539abe4a467"
 status = "unreviewed"
 
 [summaries.storeFile]
@@ -58,7 +63,7 @@ status = "unreviewed"
 
 [summaries.writeAgentDiffs]
 text = "Overwrites the agent-diff store file for `root` with the given `diffs` as pretty-printed JSON (`{ diffs }`), creating the store's parent directory if needed."
-basis = "sha256:44261873ce394bcc"
+basis = "sha256:8a628fe0b9b3fab2"
 status = "unreviewed"
 
 [derived]
@@ -68,13 +73,31 @@ external_imports = [ "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it", "test/mcp.test.ts > read_node of an Intent Node > lists the staged diffs of the requests under it (SPEC §7.2)" ]
-source_hash = "sha256:3b24b8e1d7687692ac214e071cef3f6f390d3b13683eb96dd3316aa2b1a86bce"
+source_hash = "sha256:31c96bdeb80485f2e278890a0b173ba1c3d8fbcfc4c19ee0f4dfbbf7f2f8051d"
+
+[[derived.functions]]
+name = "isAgentField"
+exported = false
+line = 16
+end_line = 16
+signature = "(v: string): v is AgentField"
+returns = "boolean"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "src/agent-diffs.ts#stageAgentDiff" ]
+source_hash = "sha256:4d4ade2f282b43a5"
+
+[[derived.functions.params]]
+name = "v"
+type = "string"
+optional = false
 
 [[derived.functions]]
 name = "storeFile"
 exported = false
-line = 16
-end_line = 16
+line = 18
+end_line = 18
 signature = "(root: string): string"
 returns = "string"
 side_effects = []
@@ -91,8 +114,8 @@ optional = false
 [[derived.functions]]
 name = "readAgentDiffs"
 exported = true
-line = 18
-end_line = 25
+line = 20
+end_line = 27
 signature = "(root: string): Array<StagedDiff>"
 returns = "StagedDiff[]"
 side_effects = [ "fs_read" ]
@@ -107,13 +130,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:20" ]
+path = [ "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:22" ]
 
 [[derived.functions]]
 name = "writeAgentDiffs"
 exported = false
-line = 27
-end_line = 30
+line = 29
+end_line = 32
 signature = "(root: string, diffs: Array<StagedDiff>): void"
 returns = "void"
 side_effects = [ "fs_write" ]
@@ -133,19 +156,19 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:28" ]
+path = [ "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:30" ]
 
 [[derived.functions]]
 name = "stageAgentDiff"
 exported = true
-line = 47
-end_line = 96
+line = 49
+end_line = 98
 signature = "(root: string, input: StageDiffInput, contracts: Array<ContractDoc>, intent: Array<IntentNode>, request?: string | null…"
 returns = "StagedDiff"
 side_effects = [ "fs_read", "fs_write" ]
-calls = [ "src/agent-diffs.ts#stageLock", "src/agent-diffs.ts#store", "src/drift.ts#diffId", "src/intent.ts#activeRequest" ]
+calls = [ "src/agent-diffs.ts#isAgentField", "src/agent-diffs.ts#stageLock", "src/agent-diffs.ts#store", "src/drift.ts#diffId", "src/intent.ts#activeRequest" ]
 called_by = [ "src/mcp/tools.ts#patchbayTools" ]
-source_hash = "sha256:1a699cc012cec19c"
+source_hash = "sha256:037772aa7e9a6aad"
 
 [[derived.functions.params]]
 name = "root"
@@ -204,11 +227,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:408" ]
+path = [ "src/agent-diffs.ts#stageAgentDiff", "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:426" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/agent-diffs.ts#stageAgentDiff", "src/agent-diffs.ts#stageLock", "src/agent-diffs.ts#store", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:28" ]
+path = [ "src/agent-diffs.ts#stageAgentDiff", "src/agent-diffs.ts#stageLock", "src/agent-diffs.ts#store", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -273,8 +296,8 @@ optional = true
 [[derived.functions]]
 name = "store"
 exported = false
-line = 98
-end_line = 101
+line = 100
+end_line = 103
 signature = "(root: string, diff: StagedDiff): StagedDiff"
 returns = "StagedDiff"
 side_effects = [ "fs_read", "fs_write" ]
@@ -354,11 +377,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/agent-diffs.ts#store", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:20" ]
+path = [ "src/agent-diffs.ts#store", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:22" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/agent-diffs.ts#store", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:28" ]
+path = [ "src/agent-diffs.ts#store", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -423,8 +446,8 @@ optional = true
 [[derived.functions]]
 name = "stageLock"
 exported = false
-line = 107
-end_line = 124
+line = 109
+end_line = 126
 signature = "(root: string, c: ContractDoc, input: StageDiffInput, request: string | null): StagedDiff"
 returns = "StagedDiff"
 side_effects = [ "fs_read", "fs_write" ]
@@ -539,11 +562,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/agent-diffs.ts#stageLock", "src/agent-diffs.ts#store", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:20" ]
+path = [ "src/agent-diffs.ts#stageLock", "src/agent-diffs.ts#store", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:22" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/agent-diffs.ts#stageLock", "src/agent-diffs.ts#store", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:28" ]
+path = [ "src/agent-diffs.ts#stageLock", "src/agent-diffs.ts#store", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "id"
@@ -608,8 +631,8 @@ optional = true
 [[derived.functions]]
 name = "dropAgentDiffs"
 exported = true
-line = 127
-end_line = 131
+line = 129
+end_line = 133
 signature = "(root: string, ids: Set<string>): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
@@ -629,17 +652,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:20" ]
+path = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:22" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:28" ]
+path = [ "src/agent-diffs.ts#dropAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:30" ]
 
 [[derived.functions]]
 name = "relinkAgentDiffs"
 exported = true
-line = 134
-end_line = 139
+line = 136
+end_line = 141
 signature = "(root: string, ids: Set<string>, request: string | null): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write" ]
@@ -664,11 +687,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:20" ]
+path = [ "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#readAgentDiffs", "fs.readFileSync() at src/agent-diffs.ts:22" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:28" ]
+path = [ "src/agent-diffs.ts#relinkAgentDiffs", "src/agent-diffs.ts#writeAgentDiffs", "fs.mkdirSync() at src/agent-diffs.ts:30" ]
 
 [[derived.exports]]
 name = "readAgentDiffs"

@@ -32,6 +32,8 @@ import { collapseInPlace, computeFrames, expandInPlace, layoutLR, layoutNested, 
 import type { LayoutLevel, Pos, Rect, Size } from "./layout.ts";
 
 type Layer = "intent" | "contract" | "data";
+const LAYERS: ReadonlyArray<Layer> = ["intent", "contract", "data"];
+const isLayer = (v: string): v is Layer => LAYERS.some((l) => l === v);
 type CanvasNode = FileNode | DirNode | FrameNode;
 const nodeTypes = { file: FileCard, dir: DirCard, frame: FrameCard };
 const CARD_Z = 1000;
@@ -290,9 +292,11 @@ export function App() {
             {discussions.some((d) => d.state === "running" || d.state === "checking") && <span className="text-[11px] text-muted-foreground tabular-nums"> · running</span>}
           </Button>
         </div>
-        <Tabs value={layer} onValueChange={(v) => setLayer(v as Layer)}>
+        <Tabs value={layer} onValueChange={(v) => {
+          if (isLayer(v)) { setLayer(v); }
+        }}>
           <TabsList>
-            {(["intent", "contract", "data"] as Array<Layer>).map((l) => (
+            {LAYERS.map((l) => (
               <TabsTrigger key={l} value={l} className="px-3">
                 {l[0].toUpperCase() + l.slice(1)}
                 <span className="text-[11px] text-muted-foreground tabular-nums">{l === "contract" ? graph.contracts.length : l === "intent" ? graph.intent.length : 0}</span>

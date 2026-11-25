@@ -7,6 +7,12 @@ import type { Extraction } from "../types.ts";
 
 export const TOPOLOGY_DIR = ".topology";
 const CONTRACT_SUFFIX = ".contract.toml";
+
+/** A parsed `effects_declared` table: unit → effects, keeping only string entries. */
+const effectTable = (v: unknown): Record<string, Array<string>> =>
+  typeof v === "object" && v !== null
+    ? Object.fromEntries(Object.entries(v).map(([unit, list]) => [unit, Array.isArray(list) ? list.filter((e): e is string => typeof e === "string") : []]))
+    : {};
 const HEADER =
   "# Patchbay Contract Node.\n" +
   "# Authored fields (above [summaries]) change only through accepted staged diffs.\n" +
@@ -228,7 +234,7 @@ export function acceptDiffs(root: string, diffs: Array<StagedDiff>): Array<strin
     if (!file) { continue; }
     const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
     const effects = list.filter((d) => d.field === "effects_declared");
-    if (effects.length > 0) { doc.effects_declared = applyEffectDiffs((doc.effects_declared as Record<string, Array<string>>) ?? {}, effects); }
+    if (effects.length > 0) { doc.effects_declared = applyEffectDiffs(effectTable(doc.effects_declared), effects); }
     const exports = list.filter((d) => d.field === "exports_declared");
     if (exports.length > 0) {
       const current = Array.isArray(doc.exports_declared) ? (doc.exports_declared as Array<string>) : [];

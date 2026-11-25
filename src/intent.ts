@@ -14,6 +14,8 @@ import { TOPOLOGY_DIR } from "./topology/write.ts";
 
 export const INTENT_KINDS: ReadonlyArray<IntentKind> = ["request", "adr", "prd", "ticket", "issue", "invariant"];
 
+const isIntentKind = (v: string): v is IntentKind => INTENT_KINDS.some((k) => k === v);
+
 const intentDir = (root: string) => path.join(root, TOPOLOGY_DIR, "intent");
 const streamsFile = (root: string, name: string) => path.join(root, TOPOLOGY_DIR, ".streams", name);
 
@@ -36,8 +38,8 @@ export function parseIntent(name: string, text: string): IntentNode {
   if (!m) { throw new Error("no YAML frontmatter (--- ... ---)"); }
   const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
   const fromName = name.match(/^(.+)\.([a-z]+)\.md$/);
-  const kind = (str(meta.kind) ?? fromName?.[2]) as IntentKind;
-  if (!INTENT_KINDS.includes(kind)) { throw new Error(`unknown kind "${kind}" (expected ${INTENT_KINDS.join(", ")})`); }
+  const kind = str(meta.kind) ?? fromName?.[2];
+  if (kind === undefined || !isIntentKind(kind)) { throw new Error(`unknown kind "${kind}" (expected ${INTENT_KINDS.join(", ")})`); }
   const id = str(meta.id) ?? fromName?.[1];
   if (!id) { throw new Error("no id"); }
   const invariants = Array.isArray(meta.invariants)

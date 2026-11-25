@@ -13,6 +13,8 @@ import { EFFECTS } from "./types.ts";
  * recomputed from the code, so they are stored. Reverting one deletes it; it never breaks
  * the contract.
  */
+const isAgentField = (v: string): v is AgentField => AGENT_FIELDS.some((f) => f === v);
+
 const storeFile = (root: string) => path.join(root, TOPOLOGY_DIR, ".streams", "agent-diffs.json");
 
 export function readAgentDiffs(root: string): Array<StagedDiff> {
@@ -53,10 +55,10 @@ export function stageAgentDiff(
 ): StagedDiff {
   const c = contracts.find((x) => x.id === input.node || x.source === input.node);
   if (!c) { throw new Error(`no Contract Node "${input.node}" (pass a contract id or source path)`); }
-  if (!(AGENT_FIELDS as ReadonlyArray<string>).includes(input.field)) {
+  const field = input.field;
+  if (!isAgentField(field)) {
     throw new Error(`field must be one of ${AGENT_FIELDS.join(", ")}; exports follow the code`);
   }
-  const field = input.field as AgentField;
   if (!input.rationale.trim()) { throw new Error("rationale is empty: say why the change is wanted"); }
   if (field === "locked") { return stageLock(root, c, input, request); }
   if (input.op !== "add" && input.op !== "remove") { throw new Error('op must be "add" or "remove"'); }

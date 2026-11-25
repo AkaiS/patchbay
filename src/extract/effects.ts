@@ -430,5 +430,5 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
 }
 
 function isDeclarationNameOf(node: ts.Identifier, decl: ts.Declaration): boolean {
-  return (decl as { name?: ts.Node }).name === node;
+  return "name" in decl && decl.name === node;
 }

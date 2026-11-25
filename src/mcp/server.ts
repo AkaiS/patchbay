@@ -13,7 +13,7 @@ const textResult = async (t: PatchbayTool, args: Record<string, unknown>) => {
   try {
     return { content: [{ type: "text" as const, text: await t.handler(args) }] };
   } catch (error) {
-    return { content: [{ type: "text" as const, text: (error as Error).message }], isError: true };
+    return { content: [{ type: "text" as const, text: error instanceof Error ? error.message : String(error) }], isError: true };
   }
 };
 
