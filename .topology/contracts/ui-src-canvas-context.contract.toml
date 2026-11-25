@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides CanvasContext and the useCanvas hook, giving cards hover spotlight, selection, intent focus, test results and canvas actions (expand, collapse, open contracts, accept or revert staged diffs, focusIntent, showIntent) without putting them in node data; useCanvas throws outside a provider."
-basis = "sha256:820d8e60b904cb60"
+basis = "sha256:43e35a57cf597225"
 status = "unreviewed"
 
 [summaries.useCanvas]
@@ -28,7 +28,7 @@ external_imports = [ "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:55454f1c72f1081e720f5a7b2df4b5eceec2d58a05756a2590e895ad776be9d6"
+source_hash = "sha256:06a9d7412a2b1c073e279f5950e5f7e7e8577f2effea7da0f82e31403bb23983"
 
 [[derived.functions]]
 name = "useCanvas"

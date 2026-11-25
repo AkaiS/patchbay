@@ -57,7 +57,7 @@ export interface IntentCanvasProps {
   diffs: Array<StagedDiff>;
   colors: Map<string, string>;
   selected: string | null;
-  select(id: string | null): void;
+  select: (id: string | null) => void;
 }
 
 /**

@@ -12,8 +12,8 @@ invariants = []
 
 [effects_declared]
 [summaries."(file)"]
-text = "Provides `StagedPanel`, the staged drawer listing drift diffs and staged Intent Nodes grouped by request, with accept, revert, link, highlight, commit and build controls, plus `CommitButton` for committing a request's accepted work; `StagedPanelProps` types its inputs."
-basis = "sha256:671c111d19c5ada3"
+text = "Provides `StagedPanel`, the Staged drawer listing new calls, drift diffs, broken contracts and staged Intent Nodes grouped by request, with accept, revert, link, highlight, commit and build controls; `CommitButton` commits a request's accepted work; `StagedPanelProps` types its inputs."
+basis = "sha256:b22964eb7ead7a25"
 status = "unreviewed"
 
 [summaries.CausePath]
@@ -22,7 +22,7 @@ basis = "sha256:e7583dcd82b1d777"
 status = "unreviewed"
 
 [summaries.CommitButton]
-text = "Renders a button calling `commit(request)` to git-commit the request file and contract files of its uncommitted accepted diffs and Intent Nodes, or null if nothing is uncommitted or a done Build exists. Shows \"Commit now\" unless `commitReady`."
+text = "Renders a button calling `commit(request)` to git-commit the request file and contract files of its uncommitted accepted diffs and Intent Nodes, or null if nothing is uncommitted or the request has a done Build. Shows \"Commit now\" unless `commitReady`."
 basis = "sha256:cc88da2b6c95290f"
 status = "unreviewed"
 
@@ -43,7 +43,7 @@ status = "unreviewed"
 
 [summaries.LinkSelect]
 text = "Renders a dropdown for linking staged diffs to a request in `requests` (or moving them away from `from`), listing open requests first, newest first. Calls `onPick` with the chosen request id, or `null` for \"No request\"."
-basis = "sha256:6372ed646b0c5544"
+basis = "sha256:216cc114a43d28da"
 status = "unreviewed"
 
 [summaries.NewCalls]
@@ -78,13 +78,13 @@ external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:414beba80d34a4788067faa548ac79eeeb4492b139fc76019a8e37a67c72b005"
+source_hash = "sha256:13a7e918b9152ac563a1a5e02a796d1522a773baecd0748c73d5efc74e1426bf"
 
 [[derived.functions]]
 name = "CommitButton"
 exported = true
-line = 45
-end_line = 63
+line = 46
+end_line = 64
 signature = "({ request, intent, staged, builds, commit }: { request: string; intent: Array<IntentNode>; staged: Array<StagedDiff>; …"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -141,8 +141,8 @@ optional = false
 [[derived.functions]]
 name = "NewCalls"
 exported = false
-line = 66
-end_line = 116
+line = 67
+end_line = 117
 signature = "({ calls, props }: { calls: Array<NewCall>; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/n…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -184,8 +184,8 @@ optional = false
 [[derived.functions]]
 name = "IntentLines"
 exported = false
-line = 119
-end_line = 154
+line = 120
+end_line = 155
 signature = "({ nodes, props }: { nodes: Array<IntentNode>; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchba…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -227,8 +227,8 @@ optional = false
 [[derived.functions]]
 name = "shortName"
 exported = false
-line = 158
-end_line = 158
+line = 159
+end_line = 159
 signature = "(step: string): string"
 returns = "string"
 side_effects = []
@@ -245,8 +245,8 @@ optional = false
 [[derived.functions]]
 name = "fileOf"
 exported = false
-line = 159
-end_line = 159
+line = 160
+end_line = 160
 signature = "(step: string): string"
 returns = "string"
 side_effects = []
@@ -263,8 +263,8 @@ optional = false
 [[derived.functions]]
 name = "CausePath"
 exported = false
-line = 162
-end_line = 175
+line = 163
+end_line = 176
 signature = "({ cause }: { cause: NonNullable<StagedDiff[\"cause\"]>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@t…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -301,8 +301,8 @@ optional = false
 [[derived.functions]]
 name = "Line"
 exported = false
-line = 177
-end_line = 198
+line = 178
+end_line = 199
 signature = "({ d, broken, props }: { d: StagedDiff; broken: boolean; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projec…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -349,8 +349,8 @@ optional = false
 [[derived.functions]]
 name = "causeGroups"
 exported = false
-line = 207
-end_line = 218
+line = 208
+end_line = 219
 signature = "(staged: Array<StagedDiff>): Array<Group>"
 returns = "Group[]"
 side_effects = []
@@ -367,19 +367,19 @@ optional = false
 [[derived.functions]]
 name = "LinkSelect"
 exported = false
-line = 224
-end_line = 246
-signature = "({ from, requests, onPick }: { from: string; requests: Map<string, IntentNode>; onPick(request: string | null): void; }…"
+line = 225
+end_line = 247
+signature = "({ from, requests, onPick }: { from: string; requests: Map<string, IntentNode>; onPick: (request: string | null) => voi…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:b4ae960ff51d234f"
+source_hash = "sha256:030cda51023d49ec"
 
 [[derived.functions.params]]
 name = "{ from, requests, onPick }"
-type = "{ from: string; requests: Map<string, IntentNode>; onPick(request: string | null): void; }"
+type = "{ from: string; requests: Map<string, IntentNode>; onPick: (request: string | null) => void; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -415,8 +415,8 @@ optional = false
 [[derived.functions]]
 name = "DiffSections"
 exported = false
-line = 249
-end_line = 333
+line = 250
+end_line = 334
 signature = "({ staged, broken, props }: { staged: Array<StagedDiff>; broken: Array<StagedDiff>; props: StagedPanelProps; }): import…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -463,8 +463,8 @@ optional = false
 [[derived.functions]]
 name = "StagedPanel"
 exported = true
-line = 339
-end_line = 444
+line = 340
+end_line = 445
 signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []

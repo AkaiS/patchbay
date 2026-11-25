@@ -19,32 +19,32 @@ import { cn } from "@/lib/utils";
 
 export interface IntentLayerProps {
   graph: GraphPayload;
-  setActive(id: string | null): Promise<void>;
-  setStatus(id: string, status: "open" | "done"): Promise<void>;
+  setActive: (id: string | null) => Promise<void>;
+  setStatus: (id: string, status: "open" | "done") => Promise<void>;
   /** "+ Issue" (SPEC §3.2): write an open issue in the user's words. */
-  writeIssue(title: string, text: string): Promise<void>;
+  writeIssue: (title: string, text: string) => Promise<void>;
   /** Close or reopen an issue. */
-  setIssueStatus(id: string, status: "open" | "done"): Promise<void>;
+  setIssueStatus: (id: string, status: "open" | "done") => Promise<void>;
   /** Commit contract for a request (SPEC §7.5). */
-  commit(id: string): void;
+  commit: (id: string) => void;
   builds: Array<Build>;
   buildActions: BuildActions;
   /** Accept or revert staged Intent Nodes. */
-  actIntent(action: "accept" | "revert", ids: Array<string>): void;
+  actIntent: (action: "accept" | "revert", ids: Array<string>) => void;
   /** Switch to the Contract tab with this node's staged diffs highlighted. */
-  showOnCanvas(id: string): void;
+  showOnCanvas: (id: string) => void;
   /** Put accepted Intent Nodes back in the Staged list (SPEC §3.2). */
-  unacceptIntent(ids: Array<string>): void;
+  unacceptIntent: (ids: Array<string>) => void;
   /** Accept or revert staged diffs, e.g. an `enforced_by` test that no longer exists. */
-  actDiffs(action: "accept" | "revert", ids: Array<string>): void;
+  actDiffs: (action: "accept" | "revert", ids: Array<string>) => void;
   /** An Intent Node to center, from a cross-layer badge (SPEC §4.1). */
   target: { id: string; n: number } | null;
   /** Switch to the Contract tab and reveal this contract's card. */
-  showContract(contractId: string): void;
+  showContract: (contractId: string) => void;
   /** Open a new Discussion about these nodes (SPEC §7.3). */
-  discuss(nodes: Array<string>): void;
+  discuss: (nodes: Array<string>) => void;
   /** Center an Intent Node on this tab. */
-  showIntent(id: string): void;
+  showIntent: (id: string) => void;
 }
 
 /** What every card needs to render itself and its nested nodes. */
@@ -54,15 +54,15 @@ interface Ctx extends IntentLayerProps {
   /** Nodes nested under each node id (SPEC §3.2: by `parent`). */
   children: Map<string, Array<IntentNode>>;
   /** Whether a node's nested nodes are shown. */
-  isOpen(id: string): boolean;
-  toggle(id: string): void;
+  isOpen: (id: string) => boolean;
+  toggle: (id: string) => void;
   /** Nodes on the path from the top level down to the target, the target last. */
   targetPath: Array<string>;
   /** Contract ids linked to each Intent Node (`intent`, `invariants`, staged diffs). */
   linkedContracts: Map<string, Set<string>>;
   /** The node whose diffs the side panel lists, or null. */
   selected: string | null;
-  select(id: string | null): void;
+  select: (id: string | null) => void;
 }
 
 const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "tickets", issue: "issues", invariant: "invariants", request: "requests" };
@@ -409,7 +409,7 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
 }
 
 /** A Contract Node's source path; clicking it reveals the card on the Contract tab (SPEC §4.1). */
-function FileLink({ id, source, show }: { id: string; source?: string; show(id: string): void }) {
+function FileLink({ id, source, show }: { id: string; source?: string; show: (id: string) => void }) {
   if (!source) { return <code>{id}</code>; }
   return (
     <button type="button" className="file-link" onClick={() => show(id)} title="Show this file on the Contract tab">

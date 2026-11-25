@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `DiscussionPanel`, a draggable, resizable Discussions window listing discussions with a new-discussion form or transcript (saving its box to localStorage), and `DiscussionComposer`, the minimized chat bubble that replies to a target or starts a whole-project Discussion."
-basis = "sha256:dc439ef87a2f0458"
+basis = "sha256:a725ed5ea31f2ecf"
 status = "unreviewed"
 
 [summaries.About]
@@ -23,7 +23,7 @@ status = "unreviewed"
 
 [summaries.DiscussionComposer]
 text = "Renders the chat input bar that sends text via `say` to `target`, or via `start` as a new whole-project Discussion. While `target` is running or checking it offers `stop`; it also shows send errors, the `running` count, `detach` and `expand`."
-basis = "sha256:8b78db4485482a99"
+basis = "sha256:452969241f233bc3"
 status = "unreviewed"
 
 [summaries.DiscussionPanel]
@@ -38,7 +38,7 @@ status = "unreviewed"
 
 [summaries.Touched]
 text = "Lists the graph files discussion `d` edited or read as checkable `NodeChip`s; \"Show on canvas\" calls `showSubgraph` with edited files as core, and \"Narrow to these\" passes up to `MAX_BOUND` checked files to `narrow`. Renders null when none."
-basis = "sha256:fbfa4b1acbc4aa61"
+basis = "sha256:d161afe7023fe915"
 status = "unreviewed"
 
 [summaries.Transcript]
@@ -67,7 +67,7 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:7391036f71f920ebe620c8276f17abd656e9505e665d54fcd566ad1251cefb60"
+source_hash = "sha256:33e5362c88fbcbcbfa998d6e66e0af70423cddcb3c661693cca1c6239d84d117"
 
 [[derived.functions]]
 name = "clamp"
@@ -346,7 +346,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:a68790a0e0fe6506"
+source_hash = "sha256:13074c37ced38cc7"
 
 [[derived.functions.params]]
 name = "props"
@@ -462,11 +462,11 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/DiscussionPanel.tsx#Transcript" ]
-source_hash = "sha256:ccf4b6d05b0f8443"
+source_hash = "sha256:0b7a9718ac7da511"
 
 [[derived.functions.params]]
 name = "{ d, graph, running, NodeChip, narrow, showSubgraph }"
-type = "{ d: Discussion; graph: GraphPayload; running: boolean; NodeChip: Chip; narrow(nodes: Array<string>): void; showSubgrap…"
+type = "{ d: Discussion; graph: GraphPayload; running: boolean; NodeChip: Chip; narrow: (nodes: Array<string>) => void; showSub…"
 optional = false
 
 [[derived.functions.params.fields]]

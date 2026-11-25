@@ -17,17 +17,17 @@ export interface DiscussionPanelProps {
   /** Nodes picked for a new Discussion: source paths or Intent Node ids. */
   draft: Array<string> | null;
   open: string | null;
-  setOpen(id: string | null): void;
+  setOpen: (id: string | null) => void;
   /** Minimize the window into the composer bubble. */
-  onClose(): void;
+  onClose: () => void;
   /** Start drafting a Discussion about the whole project. */
-  newProject(): void;
-  start(nodes: Array<string>, text: string): Promise<void>;
-  act(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: Array<string>): Promise<void>;
-  showContract(contractId: string): void;
-  showIntent(id: string): void;
+  newProject: () => void;
+  start: (nodes: Array<string>, text: string) => Promise<void>;
+  act: (action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: Array<string>) => Promise<void>;
+  showContract: (contractId: string) => void;
+  showIntent: (id: string) => void;
   /** Open a subgraph on the Contract tab: `core` and `extra` are contract ids. */
-  showSubgraph(title: string, core: Array<string>, extra: Array<string>): void;
+  showSubgraph: (title: string, core: Array<string>, extra: Array<string>) => void;
 }
 
 const STATE_LABEL: Record<Discussion["state"], string> = {
@@ -251,13 +251,13 @@ export function DiscussionComposer(props: {
               variant="outline"
               size="xs"
               className="discussion-composer-title min-w-0 gap-1.5 rounded-full pr-2 pl-0.5 font-normal text-foreground"
-              onClick={props.expand}
+              onClick={() => props.expand()}
               title={`Open “${target.title}”`}
             >
               <span className={`discussion-state is-${target.state}`}>{STATE_LABEL[target.state]}</span>
               <span className="grow">{target.title}</span>
             </Button>
-            <Button variant="ghost" size="icon-xs" className="text-muted-foreground" onClick={props.detach} title="Start a new discussion instead">
+            <Button variant="ghost" size="icon-xs" className="text-muted-foreground" onClick={() => props.detach()} title="Start a new discussion instead">
               ✕
             </Button>
           </span>
@@ -287,7 +287,7 @@ export function DiscussionComposer(props: {
             ↑
           </Button>
         )}
-        <Button variant="outline" size="sm" onClick={props.expand} title="Open the Discussions window">
+        <Button variant="outline" size="sm" onClick={() => props.expand()} title="Open the Discussions window">
           ⤢{props.running > 0 && <span className="count"> {props.running} running</span>}
         </Button>
       </div>
@@ -344,7 +344,7 @@ function Touched({ d, graph, running, NodeChip, narrow, showSubgraph }: {
   graph: GraphPayload;
   running: boolean;
   NodeChip: Chip;
-  narrow(nodes: Array<string>): void;
+  narrow: (nodes: Array<string>) => void;
   showSubgraph: DiscussionPanelProps["showSubgraph"];
 }) {
   const bySource = new Map(graph.contracts.map((c) => [c.source, c.id]));

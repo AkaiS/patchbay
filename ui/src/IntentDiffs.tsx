@@ -9,12 +9,12 @@ export interface IntentDiffsProps {
   /** The selected Intent Node: a request, or a ticket or PRD with requests nested under it. */
   node: IntentNode;
   colors: Map<string, string>;
-  actDiffs(action: "accept" | "revert", ids: Array<string>): void;
-  showOnCanvas(id: string): void;
-  showContract(contractId: string): void;
-  showIntent(id: string): void;
-  discuss(nodes: Array<string>): void;
-  onClose(): void;
+  actDiffs: (action: "accept" | "revert", ids: Array<string>) => void;
+  showOnCanvas: (id: string) => void;
+  showContract: (contractId: string) => void;
+  showIntent: (id: string) => void;
+  discuss: (nodes: Array<string>) => void;
+  onClose: () => void;
 }
 
 type Line = { key: string; node: string; d: StagedDiff | AcceptedDiff; staged?: StagedDiff; broken?: boolean };

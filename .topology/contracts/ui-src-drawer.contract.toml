@@ -15,7 +15,7 @@ Drawer = [ "net_out" ]
 
 [summaries."(file)"]
 text = "Provides the `Drawer` slide-over and its `DrawerTarget`/`DrawerProps` types, showing a module, function or file contract with editable purposes via `summarize`, raw TOML and source from `/api/raw`, and a file lock toggle that POSTs `/api/contracts/locked`."
-basis = "sha256:3b428a11c9de1b70"
+basis = "sha256:5522e3d0eb7ac36d"
 status = "unreviewed"
 
 [summaries.ClassOrValueView]
@@ -80,7 +80,7 @@ external_imports = [ "@/components", "@/lib", "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:1e82106a501fb1aa73cbb4e921863cfe777929e0624ef680b75319138c8fcdeb"
+source_hash = "sha256:b1e339bfdc6fec385b07d5f4afca695607cf9c4f3492db12ed07a62e665e1274"
 
 [[derived.functions]]
 name = "PurposeSection"

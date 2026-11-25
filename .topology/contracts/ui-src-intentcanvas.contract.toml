@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `IntentCanvas`, which renders `graph.intent` as a read-only left-to-right React Flow tree of Intent Node cards with diff counts, request colors and active state; clicking a card toggles selection through `select`, clicking the pane clears it."
-basis = "sha256:8d4b2d3cc4d06c73"
+basis = "sha256:957ab2d79b4beef0"
 status = "unreviewed"
 
 [summaries.IntentCanvas]
@@ -33,7 +33,7 @@ external_imports = [ "@/components", "@xyflow/react", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:ab7bf1da9af0daf433a84c62dec83c9e9466f563eac96c9342873aefa36b1ff4"
+source_hash = "sha256:358e570199988cad725f940ad4229e408114156c2b86b493af8dfab9cac1e143"
 
 [[derived.functions]]
 name = "IntentCanvas"

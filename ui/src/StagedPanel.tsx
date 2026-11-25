@@ -14,27 +14,27 @@ export interface StagedPanelProps {
   /** Calls the code has that the committed contract files do not (SPEC §4.4). */
   newCalls: Array<NewCall>;
   contracts: Map<string, ContractDoc>;
-  accept(ids: Array<string>): void;
-  revert(ids: Array<string>): void;
+  accept: (ids: Array<string>) => void;
+  revert: (ids: Array<string>) => void;
   /** Link staged diffs to another request, or to none (`null`). */
-  link(ids: Array<string>, request: string | null): void;
+  link: (ids: Array<string>, request: string | null) => void;
   /** Expand the folders down to a contract's card, select it and frame it. */
-  reveal(contractId: string): void;
+  reveal: (contractId: string) => void;
   /** Switch to the Intent tab and center an Intent Node, for diffs on one (`enforced_by`). */
-  showIntent(id: string): void;
+  showIntent: (id: string) => void;
   /** Requests by id, to group diffs by the request that caused them. */
   requests: Map<string, IntentNode>;
   activeRequest: string | null;
   /** Every Intent Node; the staged ones are listed under the request that wrote them. */
   intent: Array<IntentNode>;
-  actIntent(action: "accept" | "revert", ids: Array<string>): void;
+  actIntent: (action: "accept" | "revert", ids: Array<string>) => void;
   /** Whether the repo is a git work tree; without it there is no Commit contract. */
   git: boolean;
   /** Commit contract for a request (SPEC §7.5). */
-  commit(id: string): void;
+  commit: (id: string) => void;
   builds: Array<Build>;
   buildActions: BuildActions;
-  onClose(): void;
+  onClose: () => void;
 }
 
 /**
@@ -42,6 +42,7 @@ export interface StagedPanelProps {
  * Nodes that are not committed: "Commit contract" once nothing linked to it is staged,
  * "Commit now" before that.
  */
+// oxlint-disable-next-line typescript/unbound-method -- `commit(id): void` is part of the exported signature; changing it changes exports_declared.
 export function CommitButton({ request, intent, staged, builds, commit }: { request: string; intent: Array<IntentNode>; staged: Array<StagedDiff>; builds: Array<Build>; commit(id: string): void }) {
   // A finished Build's Commit code commits these files too (SPEC §7.5, step 3).
   if (builds.some((b) => b.request === request && b.state === "done")) { return null; }
@@ -221,7 +222,7 @@ function causeGroups(staged: Array<StagedDiff>): Array<Group> {
  * Move a request group's staged diffs to another request: "Link to…" for diffs first
  * seen while no request was active, "Move to…" otherwise. Open requests are listed first.
  */
-function LinkSelect({ from, requests, onPick }: { from: string; requests: Map<string, IntentNode>; onPick(request: string | null): void }) {
+function LinkSelect({ from, requests, onPick }: { from: string; requests: Map<string, IntentNode>; onPick: (request: string | null) => void }) {
   const options = [...requests.values()]
     .filter((r) => r.id !== from)
     .sort((a, b) => (a.status === b.status ? (b.created ?? "").localeCompare(a.created ?? "") : a.status === "done" ? 1 : -1));

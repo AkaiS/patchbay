@@ -23,7 +23,6 @@ export default defineConfig({
     'react/set-state-in-effect': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
-    'typescript/unbound-method': 'off',
     'unicorn/consistent-function-scoping': 'off',
   },
   overrides: [

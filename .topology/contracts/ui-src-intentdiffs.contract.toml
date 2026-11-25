@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides the `IntentDiffs` side panel, which lists staged, reverted and accepted diffs of every request nested under an Intent Node, grouped by request and file, wiring accept, revert, discuss, close and navigation actions to `IntentDiffsProps` callbacks."
-basis = "sha256:b9b1df78fd9b6967"
+basis = "sha256:a002bd1550c1250c"
 status = "unreviewed"
 
 [summaries.IntentDiffs]
@@ -28,7 +28,7 @@ external_imports = [ "@/components" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:d0461fab4e2447fb7966eb862d221392bb285dee355e7c014f9cf17e9cde40ee"
+source_hash = "sha256:055f35c7f8ac87747cceaf9a869458f08d8224adb78e8d7490952e58360a0f43"
 
 [[derived.functions]]
 name = "IntentDiffs"

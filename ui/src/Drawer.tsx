@@ -20,15 +20,15 @@ export interface DrawerProps {
   target: DrawerTarget;
   fns: Map<string, FunctionRef>;
   /** Module contract of a folder; `moduleOfFile` gives the folder a file is directly in. */
-  moduleAt(path: string): ModuleContract;
-  moduleOfFile(source: string): ModuleContract;
-  contractIdOf(source: string): string | undefined;
-  contract(id: string): ContractDoc | undefined;
-  open(target: DrawerTarget): void;
-  onClose(): void;
+  moduleAt: (path: string) => ModuleContract;
+  moduleOfFile: (source: string) => ModuleContract;
+  contractIdOf: (source: string) => string | undefined;
+  contract: (id: string) => ContractDoc | undefined;
+  open: (target: DrawerTarget) => void;
+  onClose: () => void;
   purposes: PurposeIndex;
   /** `POST /api/summaries`; resolves once the graph has reloaded. */
-  summarize(action: SummaryAction): Promise<void>;
+  summarize: (action: SummaryAction) => Promise<void>;
 }
 
 const CHIP: Record<NonNullable<Purpose["status"]>, { label: string; title: string }> = {
