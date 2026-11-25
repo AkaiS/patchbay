@@ -13,7 +13,7 @@ export const editsFile = (root: string) => path.join(root, TOPOLOGY_DIR, ".strea
 /** `.topology/.streams/server.json`: the running server's port, so `patchbay request done` can ask it. */
 export const serverFile = (root: string) => path.join(root, TOPOLOGY_DIR, ".streams", "server.json");
 
-const git = (root: string, args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+const git = (root: string, args: Array<string>) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
 function tracked(root: string, rel: string): boolean {
   try {
@@ -23,16 +23,16 @@ function tracked(root: string, rel: string): boolean {
   }
 }
 
-export function readEdits(root: string): Record<string, string[]> {
+export function readEdits(root: string): Record<string, Array<string>> {
   try {
     const all = JSON.parse(fs.readFileSync(editsFile(root), "utf8")) as Record<string, unknown>;
-    return Object.fromEntries(Object.entries(all).filter((e): e is [string, string[]] => Array.isArray(e[1])));
+    return Object.fromEntries(Object.entries(all).filter((e): e is [string, Array<string>] => Array.isArray(e[1])));
   } catch {
     return {};
   }
 }
 
-function writeEdits(root: string, all: Record<string, string[]>) {
+function writeEdits(root: string, all: Record<string, Array<string>>) {
   fs.mkdirSync(path.dirname(editsFile(root)), { recursive: true });
   fs.writeFileSync(editsFile(root), JSON.stringify(all, null, 2) + "\n");
 }
@@ -75,7 +75,7 @@ function clearEdits(root: string, id: string) {
 
 
 /** The recorded edits of a request that still differ from `HEAD`, ignored files left out. Sorted. */
-export function outsideEdited(root: string, id: string): string[] {
+export function outsideEdited(root: string, id: string): Array<string> {
   const recorded = readEdits(root)[id] ?? [];
   if (recorded.length === 0) { return []; }
   let out: string;
@@ -99,7 +99,7 @@ export function outsideEdited(root: string, id: string): string[] {
   return recorded.filter((r) => changed.has(r));
 }
 
-export type DoneResult = { state: "done" } | { state: "built"; build: Build } | { state: "failed"; checks: BuildCheck[] };
+export type DoneResult = { state: "done" } | { state: "built"; build: Build } | { state: "failed"; checks: Array<BuildCheck> };
 
 /**
  * `patchbay request done` (SPEC §3.2.1, outside edits). A request with outside edits and no

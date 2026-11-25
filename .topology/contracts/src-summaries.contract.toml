@@ -20,7 +20,7 @@ writeSummary = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Computes summary targets for functions, files and modules with basis hashes and model prompts, reports pending and stale-override targets, stores summaries in contract and module TOML files, applies user summary actions, and provides SummaryWorker to write pending summaries concurrently."
-basis = "sha256:83e65ea0e9980212"
+basis = "sha256:2acc936b5b79dac9"
 status = "unreviewed"
 
 [summaries."SummaryWorker.busy"]
@@ -30,7 +30,7 @@ status = "unreviewed"
 
 [summaries."SummaryWorker.constructor"]
 text = "Creates a SummaryWorker for the repo at root that summarizes contracts from readContracts using summarize, reporting progress and errors through events, with up to concurrency (default 4) jobs at once."
-basis = "sha256:12a59511e866f2d5"
+basis = "sha256:d9e7f803a2a7f949"
 status = "unreviewed"
 
 [summaries."SummaryWorker.kick"]
@@ -50,7 +50,7 @@ status = "unreviewed"
 
 [summaries.applySummaryAction]
 text = "Applies a confirm, override or regenerate `SummaryAction` to the summary target with id `action.target`, rewriting or deleting its stored summary via `writeSummary`. Returns false if the target, current summary or override text is missing."
-basis = "sha256:b5450e4e5dffd0cd"
+basis = "sha256:c46f88fe3a4ab46b"
 status = "unreviewed"
 
 [summaries.describeFunction]
@@ -65,12 +65,12 @@ status = "unreviewed"
 
 [summaries.hash]
 text = "Joins the given string parts with NUL separators and returns a short deterministic fingerprint: \"sha256:\" followed by the first 16 hex characters of their SHA-256 digest."
-basis = "sha256:682fba56e39d8ba8"
+basis = "sha256:c6e09783045a035e"
 status = "unreviewed"
 
 [summaries.intentText]
 text = "Reads the intent Markdown files for the given `ids` from the `intent` folder under `root`'s `TOPOLOGY_DIR` and joins them under `--- id ---` headers, marking unfound ids `(missing)`. Returns \"\" if `ids` is empty or the folder is absent."
-basis = "sha256:9ae7bd438cf5ee7f"
+basis = "sha256:6fe6f46e569fb079"
 status = "unreviewed"
 
 [summaries.modulePath]
@@ -85,7 +85,7 @@ status = "unreviewed"
 
 [summaries.pendingTargets]
 text = "Returns the targets that need a new summary, meaning those with no `current` summary or whose `current` is not `\"overridden\"` and has a stale `basis`. The result is sorted by `order`, then by `id`."
-basis = "sha256:436d0ac7c976073c"
+basis = "sha256:b9ba7fed8b95e9f3"
 status = "unreviewed"
 
 [summaries.readModuleSummaries]
@@ -100,17 +100,17 @@ status = "unreviewed"
 
 [summaries.staleOverrides]
 text = "Returns the ids of `targets` whose current summary has status \"overridden\" but whose recorded `basis` no longer matches the target's current `basis`, meaning a user override is now stale."
-basis = "sha256:c69b2ead59e66253"
+basis = "sha256:d28c8a3af8dbef06"
 status = "unreviewed"
 
 [summaries.summaryTargets]
 text = "Builds the list of SummaryTarget entries (one per function, file, and summarized module) from the given contracts, each with its id, inputs, basis hash, and prompt input. Reads each contract's source file under root."
-basis = "sha256:acab1f490fbd8870"
+basis = "sha256:4e9a61ef023a5f10"
 status = "unreviewed"
 
 [summaries.withCurrent]
 text = "Appends a `current_purpose` section built from `current.text` to `parts`, drops empty entries, and joins the rest with blank lines into one prompt string."
-basis = "sha256:b09e311686ac70a6"
+basis = "sha256:f3fba988d0791ab2"
 status = "unreviewed"
 
 [summaries.writeSummary]
@@ -124,20 +124,20 @@ imports = [ "src/modules.ts", "src/server/api.ts", "src/telemetry.ts", "src/topo
 external_imports = [ "node:crypto", "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:b84cdea7abf8630b2d6a26b374f197f736eca0267b04842303e551638942bb94"
+source_hash = "sha256:ec3c488985eaa73dbb1f3ce806d22075c8b99d8461e54ee60e2d63ae316d8c9d"
 
 [[derived.functions]]
 name = "hash"
 exported = false
 line = 47
 end_line = 48
-signature = "(...parts: string[]): string"
+signature = "(...parts: Array<string>): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/summaries.ts#summaryTargets" ]
-source_hash = "sha256:d2e833f6a122c040"
+source_hash = "sha256:27e2a23759fa8b13"
 
 [[derived.functions.params]]
 name = "parts"
@@ -149,12 +149,12 @@ name = "intentText"
 exported = false
 line = 51
 end_line = 61
-signature = "(root: string, ids: string[]): string"
+signature = "(root: string, ids: Array<string>): string"
 returns = "string"
 side_effects = [ "fs_read" ]
 calls = []
 called_by = [ "src/summaries.ts#summaryTargets" ]
-source_hash = "sha256:0925c7ac4ce75ca3"
+source_hash = "sha256:710464a92d528f62"
 
 [[derived.functions.params]]
 name = "root"
@@ -364,13 +364,13 @@ name = "withCurrent"
 exported = false
 line = 88
 end_line = 90
-signature = "(parts: string[], current?: Summary): string"
+signature = "(parts: Array<string>, current?: Summary): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = [ "src/summaries.ts#section" ]
 called_by = [ "src/summaries.ts#summaryTargets" ]
-source_hash = "sha256:1dd19101d14a3005"
+source_hash = "sha256:795b3dfa17af48a0"
 
 [[derived.functions.params]]
 name = "parts"
@@ -446,12 +446,12 @@ name = "summaryTargets"
 exported = true
 line = 111
 end_line = 233
-signature = "(root: string, contracts: ContractDoc[]): SummaryTarget[]"
+signature = "(root: string, contracts: Array<ContractDoc>): Array<SummaryTarget>"
 returns = "SummaryTarget[]"
 side_effects = [ "fs_read" ]
 calls = [ "src/modules.ts#buildTree", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/modules.ts#summarizedModules", "src/summaries.ts#describeFunction", "src/summaries.ts#fnSignature", "src/summaries.ts#hash", "src/summaries.ts#intentText", "src/summaries.ts#readModuleSummaries", "src/summaries.ts#section", "src/summaries.ts#withCurrent" ]
 called_by = [ "src/server/server.ts#readSummaries", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#applySummaryAction" ]
-source_hash = "sha256:e6ce675cf2308bdb"
+source_hash = "sha256:c548e0e8b918e46d"
 
 [[derived.functions.params]]
 name = "root"
@@ -472,13 +472,13 @@ name = "pendingTargets"
 exported = true
 line = 236
 end_line = 240
-signature = "(targets: SummaryTarget[]): SummaryTarget[]"
+signature = "(targets: Array<SummaryTarget>): Array<SummaryTarget>"
 returns = "SummaryTarget[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/server/server.ts#readSummaries", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#SummaryWorker.setEnabled" ]
-source_hash = "sha256:d20a9d3f81e9bd9d"
+source_hash = "sha256:72fce066cb88618d"
 
 [[derived.functions.params]]
 name = "targets"
@@ -490,13 +490,13 @@ name = "staleOverrides"
 exported = true
 line = 243
 end_line = 245
-signature = "(targets: SummaryTarget[]): string[]"
+signature = "(targets: Array<SummaryTarget>): Array<string>"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/server/server.ts#readSummaries" ]
-source_hash = "sha256:47fea87f272e4a24"
+source_hash = "sha256:456517b8f3c38abe"
 
 [[derived.functions.params]]
 name = "targets"
@@ -641,12 +641,12 @@ name = "applySummaryAction"
 exported = true
 line = 296
 end_line = 315
-signature = "(root: string, contracts: ContractDoc[], action: SummaryAction): boolean"
+signature = "(root: string, contracts: Array<ContractDoc>, action: SummaryAction): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/summaries.ts#summaryTargets", "src/summaries.ts#writeSummary" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:1ed17b6eba622f73"
+source_hash = "sha256:c276dbe79ff5f6b6"
 
 [[derived.functions.params]]
 name = "root"
@@ -691,13 +691,13 @@ name = "SummaryWorker.constructor"
 exported = true
 line = 338
 end_line = 344
-signature = "(root: string, readContracts: () => ContractDoc[], summarize: Summarize, events: WorkerEvents, concurrency?: number): S…"
+signature = "(root: string, readContracts: () => Array<ContractDoc>, summarize: Summarize, events: WorkerEvents, concurrency?: numbe…"
 returns = "SummaryWorker"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/cli.ts#serve" ]
-source_hash = "sha256:cd30ccb8a4dec427"
+source_hash = "sha256:7134ca92bbb3e01e"
 
 [[derived.functions.params]]
 name = "root"
@@ -706,7 +706,7 @@ optional = false
 
 [[derived.functions.params]]
 name = "readContracts"
-type = "() => ContractDoc[]"
+type = "() => Array<ContractDoc>"
 optional = false
 
 [[derived.functions.params]]

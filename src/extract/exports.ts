@@ -28,8 +28,8 @@ function kindOf(decl: ts.Declaration | undefined): ExportKind {
 }
 
 export interface FileExports {
-  exports: ExportInfo[];
-  stateTypes: StateType[];
+  exports: Array<ExportInfo>;
+  stateTypes: Array<StateType>;
 }
 
 export function extractExports(sf: ts.SourceFile, project: Project, effects: EffectAnalysis): FileExports {
@@ -37,8 +37,8 @@ export function extractExports(sf: ts.SourceFile, project: Project, effects: Eff
   const moduleSymbol = checker.getSymbolAtLocation(sf);
   if (!moduleSymbol) { return { exports: [], stateTypes: [] }; }
 
-  const exports: ExportInfo[] = [];
-  const stateTypes: StateType[] = [];
+  const exports: Array<ExportInfo> = [];
+  const stateTypes: Array<StateType> = [];
 
   for (const sym of checker.getExportsOfModule(moduleSymbol)) {
     const target = sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;

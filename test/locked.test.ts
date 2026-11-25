@@ -85,7 +85,7 @@ describe("Locked contracts (SPEC §3.1)", () => {
   it("free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", async () => {
     const root = freshRepo();
     setLocked(root, "src-store", true);
-    const decisions: string[] = [];
+    const decisions: Array<string> = [];
     const run = ((params: { prompt: string; options: Options }) =>
       (async function* () {
         yield { type: "system", subtype: "init", session_id: "s" };

@@ -12,8 +12,8 @@ export const fileKey = (id: string) => `f:${id}`;
 export const dirKey = (path: string) => `d:${path}`;
 
 /** Nodes shown for a set of expanded directories. The root is always expanded. */
-export function visibleNodes(tree: Tree, expanded: Set<string>): VisibleNode[] {
-  const out: VisibleNode[] = [];
+export function visibleNodes(tree: Tree, expanded: Set<string>): Array<VisibleNode> {
+  const out: Array<VisibleNode> = [];
   const walk = (path: string) => {
     const dir = tree.dirs.get(path)!;
     for (const id of dir.files) { out.push({ kind: "file", key: fileKey(id), id }); }
@@ -28,7 +28,7 @@ export function visibleNodes(tree: Tree, expanded: Set<string>): VisibleNode[] {
 
 /** Key of the visible node that represents a contract: itself, or its outermost collapsed ancestor. */
 export function representative(tree: Tree, expanded: Set<string>, id: string): string {
-  const chain: string[] = [];
+  const chain: Array<string> = [];
   for (let p: string | null = tree.fileDir.get(id)!; p !== null && p !== ROOT; p = tree.dirs.get(p)!.parent) {
     chain.unshift(p);
   }
@@ -75,7 +75,7 @@ export interface AggregatedEdge {
   /** How many of the `count` pairs are new calls (SPEC §4.4). */
   fresh: number;
   /** Those new calls, with their effects. */
-  newCalls: NewCall[];
+  newCalls: Array<NewCall>;
 }
 
 /** One new call for a tooltip: `src/a.ts#saveUser → src/b.ts#writeCache · fs_write` (SPEC §4.4). */
@@ -84,7 +84,7 @@ export function newCallLine(c: NewCall): string {
 }
 
 /** Map file-level import edges onto visible nodes, merging duplicates and dropping self-loops. */
-export function aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[] {
+export function aggregateEdges(tree: Tree, expanded: Set<string>, edges: Array<GraphEdge>): Array<AggregatedEdge> {
   const out = new Map<string, AggregatedEdge>();
   for (const e of edges) {
     const from = representative(tree, expanded, e.from);
@@ -107,7 +107,7 @@ export function aggregateEdges(tree: Tree, expanded: Set<string>, edges: GraphEd
 }
 
 /** Keys of nodes one edge away from `key`, and keys of those edges. */
-export function oneHop(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string> } {
+export function oneHop(edges: Array<AggregatedEdge>, key: string): { nodes: Set<string>; edges: Set<string> } {
   const nodes = new Set<string>([key]);
   const edgeKeys = new Set<string>();
   for (const e of edges) {
@@ -126,12 +126,12 @@ export function oneHop(edges: AggregatedEdge[], key: string): { nodes: Set<strin
  * `edges` are file-level edges (`aggregateEdges` with every folder open).
  */
 export function subgraph(
-  edges: AggregatedEdge[],
-  core: string[],
+  edges: Array<AggregatedEdge>,
+  core: Array<string>,
   neighbors: boolean,
   /** Files shown beside the core, faded like connected files (a Discussion's files it only read). */
-  extra: string[] = [],
-): { members: Set<string>; edges: AggregatedEdge[] } {
+  extra: Array<string> = [],
+): { members: Set<string>; edges: Array<AggregatedEdge> } {
   const coreSet = new Set(core);
   const members = new Set([...core, ...extra]);
   if (neighbors) {

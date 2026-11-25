@@ -9,15 +9,15 @@ import type { FunctionContract } from "./types.ts";
 /** The part of a contract new calls are worked out from. */
 export interface CallSource {
   source: string;
-  derived: { functions: (Pick<FunctionContract, "name" | "calls"> & { side_effects?: string[] })[] };
+  derived: { functions: Array<Pick<FunctionContract, "name" | "calls"> & { side_effects?: Array<string> }> };
 }
 
 type CallPair = Pick<NewCall, "from" | "to">;
 const pairKey = (c: CallPair) => `${c.from}->${c.to}`;
 
 /** Every (caller, callee) function pair of one contract whose callee is in another file. */
-export function callPairs(c: CallSource): CallPair[] {
-  const out: CallPair[] = [];
+export function callPairs(c: CallSource): Array<CallPair> {
+  const out: Array<CallPair> = [];
   for (const fn of c.derived.functions) {
     for (const to of fn.calls) {
       if (to.slice(0, to.lastIndexOf("#")) === c.source) { continue; }
@@ -34,9 +34,9 @@ export function callPairs(c: CallSource): CallPair[] {
  * with no entry is unchanged, so none of its pairs are new. Each new call carries its
  * callee's `side_effects` from `current` (SPEC §4.4, effects on new calls).
  */
-export function newCalls(current: (CallSource & { contract_file: string })[], committed: Map<string, CallSource | null>): NewCall[] {
-  const effectsOf = new Map<string, string[]>(current.flatMap((c) => c.derived.functions.map((fn) => [`${c.source}#${fn.name}`, fn.side_effects ?? []] as const)));
-  const out: NewCall[] = [];
+export function newCalls(current: Array<CallSource & { contract_file: string }>, committed: Map<string, CallSource | null>): Array<NewCall> {
+  const effectsOf = new Map<string, Array<string>>(current.flatMap((c) => c.derived.functions.map((fn) => [`${c.source}#${fn.name}`, fn.side_effects ?? []] as const)));
+  const out: Array<NewCall> = [];
   for (const c of current) {
     if (!committed.has(c.contract_file)) { continue; }
     const base = committed.get(c.contract_file);
@@ -52,7 +52,7 @@ export function newCalls(current: (CallSource & { contract_file: string })[], co
   return out;
 }
 
-const git = (root: string, args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
+const git = (root: string, args: Array<string>) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"], maxBuffer: 64 * 1024 * 1024 });
 
 /** `HEAD` copies parsed so far, by `<HEAD sha>:<path>`; a committed file never changes. */
 const headCache = new Map<string, CallSource | null>();
@@ -107,7 +107,7 @@ function readAt(root: string, spec: string): CallSource | null {
 }
 
 /** New calls for the contracts `GET /api/graph` returns. */
-export function readNewCalls(root: string, contracts: ContractDoc[]): NewCall[] {
+export function readNewCalls(root: string, contracts: Array<ContractDoc>): Array<NewCall> {
   const committed = committedContracts(root);
   return committed.size === 0 ? [] : newCalls(contracts, committed);
 }

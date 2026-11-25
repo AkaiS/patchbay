@@ -15,11 +15,11 @@ const HEADER =
 /** Authored fields of a Contract Node and their empty defaults. */
 const AUTHORED_DEFAULTS = {
   title: "",
-  intent: [] as string[],
-  exports_declared: [] as string[],
-  invariants: [] as string[],
+  intent: [] as Array<string>,
+  exports_declared: [] as Array<string>,
+  invariants: [] as Array<string>,
   /** Effects each exported function may have, plus `(file)` (SPEC §5.4). */
-  effects_declared: {} as Record<string, string[]>,
+  effects_declared: {} as Record<string, Array<string>>,
 };
 
 export function contractId(source: string): string {
@@ -39,9 +39,9 @@ export interface WriteSummary {
   written: number;
   created: number;
   /** Contract files whose source file no longer exists. Left in place. */
-  stale: string[];
+  stale: Array<string>;
   /** Contract ids whose file content changed in this write. */
-  changed: string[];
+  changed: Array<string>;
 }
 
 export interface WriteOptions {
@@ -104,7 +104,7 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
   const reexported = (src: string) => derivedBySource.get(src)?.side_effects;
 
   let created = 0;
-  const changed: string[] = [];
+  const changed: Array<string> = [];
   for (const f of extraction.files) {
     const id = idFor.get(f.source)!;
     const prior = existing.get(f.source);
@@ -126,7 +126,7 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
     const legacy = prior?.doc.side_effects_declared;
     delete authored.side_effects_declared;
     if (prior && !("effects_declared" in prior.doc) && Array.isArray(legacy)) {
-      const allowed = new Set(legacy as string[]);
+      const allowed = new Set(legacy as Array<string>);
       authored.effects_declared = Object.fromEntries(
         Object.entries(units)
           .map(([unit, effects]) => [unit, effects.filter((e) => allowed.has(e))] as const)
@@ -212,19 +212,19 @@ export function contractFile(root: string, id: string): string | undefined {
  * Accept staged diffs: write each one into its authored field. Only the authored field
  * changes; `[derived]` is left as the extractor wrote it. Returns the contract ids written.
  */
-export function acceptDiffs(root: string, diffs: StagedDiff[]): string[] {
-  const byNode = new Map<string, StagedDiff[]>();
+export function acceptDiffs(root: string, diffs: Array<StagedDiff>): Array<string> {
+  const byNode = new Map<string, Array<StagedDiff>>();
   for (const d of diffs) { byNode.set(d.node, [...(byNode.get(d.node) ?? []), d]); }
-  const written: string[] = [];
+  const written: Array<string> = [];
   for (const [node, list] of byNode) {
     const file = contractFile(root, node);
     if (!file) { continue; }
     const doc = parseToml(fs.readFileSync(file, "utf8")) as Record<string, unknown>;
     const effects = list.filter((d) => d.field === "effects_declared");
-    if (effects.length > 0) { doc.effects_declared = applyEffectDiffs((doc.effects_declared as Record<string, string[]>) ?? {}, effects); }
+    if (effects.length > 0) { doc.effects_declared = applyEffectDiffs((doc.effects_declared as Record<string, Array<string>>) ?? {}, effects); }
     const exports = list.filter((d) => d.field === "exports_declared");
     if (exports.length > 0) {
-      const current = Array.isArray(doc.exports_declared) ? (doc.exports_declared as string[]) : [];
+      const current = Array.isArray(doc.exports_declared) ? (doc.exports_declared as Array<string>) : [];
       doc.exports_declared = applyDiffs(current, "exports_declared", exports);
     }
     // `locked` (SPEC §3.1): `+ locked` sets it, `− locked` removes it (omitted when false).
@@ -236,7 +236,7 @@ export function acceptDiffs(root: string, diffs: StagedDiff[]): string[] {
     // Lists an agent proposes changes to (SPEC §7.2): `intent` and `invariants`.
     for (const field of ["intent", "invariants"] as const) {
       const ds = list.filter((d) => d.field === field);
-      if (ds.length > 0) { doc[field] = applyDiffs(Array.isArray(doc[field]) ? (doc[field] as string[]) : [], field, ds); }
+      if (ds.length > 0) { doc[field] = applyDiffs(Array.isArray(doc[field]) ? (doc[field] as Array<string>) : [], field, ds); }
     }
     if (writeIfChanged(file, renderContract(doc))) { written.push(node); }
   }

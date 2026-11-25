@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Canvas view state over the module `Tree`: computes visible file and directory nodes for expanded folders, picks a budgeted default expansion, aggregates import edges onto visible nodes, and selects one-hop neighbourhoods, subgraphs and new-call tooltip lines."
-basis = "sha256:2a357533d282f8f9"
+basis = "sha256:cf0e4f9f1ebd75d0"
 status = "unreviewed"
 
 [summaries.aggregateEdges]
 text = "Collapses `edges` onto the visible `representative` endpoints given the `expanded` dirs, drops self-loops, and returns one `AggregatedEdge` per from→to pair with `count`, `typeOnly` (true only if all merged edges are type-only), and `fresh`/`newCalls` for new edges."
-basis = "sha256:560fa8d0f8f16be1"
+basis = "sha256:1de636ff9ac8ea98"
 status = "unreviewed"
 
 [summaries.defaultExpanded]
@@ -43,22 +43,22 @@ status = "unreviewed"
 
 [summaries.oneHop]
 text = "Finds the immediate neighbourhood of node `key` in `edges`: returns the set of node keys directly connected to it (including `key` itself) and the set of keys of the `AggregatedEdge`s touching it."
-basis = "sha256:c850a374f1f3f45a"
+basis = "sha256:39aa41bd0df921f6"
 status = "unreviewed"
 
 [summaries.representative]
 text = "Returns the canvas node key that stands for the item `id` under the current `expanded` set. This is the `dirKey` of its outermost collapsed ancestor directory, or its own `fileKey` when every ancestor directory is expanded."
-basis = "sha256:819cb50aa2fe3323"
+basis = "sha256:d7a811f272f2c205"
 status = "unreviewed"
 
 [summaries.subgraph]
 text = "Selects the files to show around `core`: the `core` and `extra` files, plus the direct neighbours of `core` across `edges` when `neighbors` is true. Returns those `members` and the `edges` whose two ends are both members."
-basis = "sha256:8fdc816afa5a72e1"
+basis = "sha256:54116c3736f62a40"
 status = "unreviewed"
 
 [summaries.visibleNodes]
 text = "Lists the canvas nodes to show for `tree` from `ROOT`: every file in an expanded directory becomes a `file` node, and each collapsed child directory becomes a single `dir` node; directories in `expanded` are opened recursively."
-basis = "sha256:1018ca40254c10e1"
+basis = "sha256:437e4e62a3ed6982"
 status = "unreviewed"
 
 [derived]
@@ -68,7 +68,7 @@ external_imports = []
 side_effects = []
 state_types = []
 tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the new calls on the aggregated edge (SPEC §4.4)", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
-source_hash = "sha256:096439e9c1c5db43bff196b62b9b2af3b0d47739373eb0d9796684e1dce1ca14"
+source_hash = "sha256:cb549aaa2e87e81751a3041d1e4edcf1968bbc666ee5c38fc7e2ccc4e225e506"
 
 [[derived.functions]]
 name = "fileKey"
@@ -111,13 +111,13 @@ name = "visibleNodes"
 exported = true
 line = 15
 end_line = 27
-signature = "(tree: Tree, expanded: Set<string>): VisibleNode[]"
+signature = "(tree: Tree, expanded: Set<string>): Array<VisibleNode>"
 returns = "VisibleNode[]"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/graph.ts#defaultExpanded" ]
-source_hash = "sha256:dff69c4b8f5ee148"
+source_hash = "sha256:faa498fcb985add5"
 
 [[derived.functions.params]]
 name = "tree"
@@ -155,7 +155,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey" ]
 called_by = [ "ui/src/graph.ts#aggregateEdges" ]
-source_hash = "sha256:856cefe70d68edba"
+source_hash = "sha256:0b04be8ce66a6fef"
 
 [[derived.functions.params]]
 name = "tree"
@@ -263,13 +263,13 @@ name = "aggregateEdges"
 exported = true
 line = 87
 end_line = 107
-signature = "(tree: Tree, expanded: Set<string>, edges: GraphEdge[]): AggregatedEdge[]"
+signature = "(tree: Tree, expanded: Set<string>, edges: Array<GraphEdge>): Array<AggregatedEdge>"
 returns = "AggregatedEdge[]"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/graph.ts#representative" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:e1f64bc90bfe6e73"
+source_hash = "sha256:351ec76ed6cd20e0"
 
 [[derived.functions.params]]
 name = "tree"
@@ -306,13 +306,13 @@ name = "oneHop"
 exported = true
 line = 110
 end_line = 121
-signature = "(edges: AggregatedEdge[], key: string): { nodes: Set<string>; edges: Set<string>; }"
+signature = "(edges: Array<AggregatedEdge>, key: string): { nodes: Set<string>; edges: Set<string>; }"
 returns = "{ nodes: Set<string>; edges: Set<string>; }"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:f94efe26032976fb"
+source_hash = "sha256:9f1e835ebf14f3ab"
 
 [[derived.functions.params]]
 name = "edges"
@@ -339,13 +339,13 @@ name = "subgraph"
 exported = true
 line = 128
 end_line = 144
-signature = "(edges: AggregatedEdge[], core: string[], neighbors: boolean, extra?: string[]): { members: Set<string>; edges: Aggrega…"
-returns = "{ members: Set<string>; edges: AggregatedEdge[]; }"
+signature = "(edges: Array<AggregatedEdge>, core: Array<string>, neighbors: boolean, extra?: Array<string>): { members: Set<string>;…"
+returns = "{ members: Set<string>; edges: Array<AggregatedEdge>; }"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:a9c5f2a62c129485"
+source_hash = "sha256:62df52f1d9223626"
 
 [[derived.functions.params]]
 name = "edges"

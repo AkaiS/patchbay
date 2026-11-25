@@ -34,7 +34,7 @@ export function appendUsage(root: string, record: UsageRecord): void {
   fs.appendFileSync(file, JSON.stringify(record) + "\n");
 }
 
-export function readUsage(root: string): UsageRecord[] {
+export function readUsage(root: string): Array<UsageRecord> {
   try {
     return fs
       .readFileSync(usagePath(root), "utf8")
@@ -55,7 +55,7 @@ export function readUsage(root: string): UsageRecord[] {
 const empty = () => ({ calls: 0, input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 0, cache_creation_input_tokens: 0, cost_usd: 0, duration_ms: 0 });
 
 /** Totals over every recorded call, overall and by target kind. */
-export function usageTotals(records: UsageRecord[]): UsageTotals {
+export function usageTotals(records: Array<UsageRecord>): UsageTotals {
   const all = empty();
   const byKind: UsageTotals["by_kind"] = {};
   for (const r of records) {

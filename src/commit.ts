@@ -8,7 +8,7 @@ import type { AcceptedDiff, IntentNode } from "./server/api.ts";
  */
 
 /** Accepted diffs and Intent Nodes of a request that are newer than its last Commit contract. */
-export function uncommitted(nodes: IntentNode[], request: string): { diffs: AcceptedDiff[]; nodes: IntentNode[] } {
+export function uncommitted(nodes: Array<IntentNode>, request: string): { diffs: Array<AcceptedDiff>; nodes: Array<IntentNode> } {
   const req = nodes.find((n) => n.id === request && n.kind === "request");
   if (!req) { return { diffs: [], nodes: [] }; }
   const since = req.committedAt ?? "";
@@ -20,7 +20,7 @@ export function uncommitted(nodes: IntentNode[], request: string): { diffs: Acce
 }
 
 /** True when a request has something uncommitted and nothing linked to it is still staged. */
-export function commitReady(nodes: IntentNode[], staged: { request?: string | null }[], request: string): boolean {
+export function commitReady(nodes: Array<IntentNode>, staged: Array<{ request?: string | null }>, request: string): boolean {
   const u = uncommitted(nodes, request);
   if (u.diffs.length + u.nodes.length === 0) { return false; }
   return !staged.some((d) => d.request === request) && !nodes.some((n) => n.staged && n.request === request);
@@ -33,7 +33,7 @@ const CODE_FIELDS = new Set(["effects_declared", "invariants"]);
  * Build (SPEC §7.5, step 2): the request's committed agent diffs that need code and that no
  * Build has finished yet. Extractor drift needs no build: the code already matches it.
  */
-export function buildGoal(nodes: IntentNode[], request: string): AcceptedDiff[] {
+export function buildGoal(nodes: Array<IntentNode>, request: string): Array<AcceptedDiff> {
   const req = nodes.find((n) => n.id === request && n.kind === "request");
   if (!req?.committedAt) { return []; }
   const built = req.builtAt ?? "";
@@ -44,7 +44,7 @@ export function buildGoal(nodes: IntentNode[], request: string): AcceptedDiff[] 
  * Build (SPEC §7.5, step 2): tickets accepted under the request, committed, and accepted
  * after its last finished Build. A ticket is built from its words.
  */
-export function buildTickets(nodes: IntentNode[], request: string): IntentNode[] {
+export function buildTickets(nodes: Array<IntentNode>, request: string): Array<IntentNode> {
   const req = nodes.find((n) => n.id === request && n.kind === "request");
   if (!req?.committedAt) { return []; }
   const built = req.builtAt ?? "";
@@ -52,6 +52,6 @@ export function buildTickets(nodes: IntentNode[], request: string): IntentNode[]
 }
 
 /** True when the request has committed agent diffs or tickets that no Build has finished. */
-export function needsBuild(nodes: IntentNode[], request: string): boolean {
+export function needsBuild(nodes: Array<IntentNode>, request: string): boolean {
   return buildGoal(nodes, request).length + buildTickets(nodes, request).length > 0;
 }

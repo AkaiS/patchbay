@@ -32,8 +32,8 @@ const PURPOSE_H = 40;
 
 /** Staged and broken diffs of one card, as the card shows them. */
 export type CardDrift = {
-  staged: StagedDiff[];
-  broken: StagedDiff[];
+  staged: Array<StagedDiff>;
+  broken: Array<StagedDiff>;
 };
 
 function driftHeight(d: CardDrift): number {
@@ -48,7 +48,7 @@ export type FnRow = {
   name: string;
   params: string;
   returns: string;
-  effects: Effect[];
+  effects: Array<Effect>;
   status: FunctionStatus | "class" | "value";
   purpose?: string;
 };
@@ -59,11 +59,11 @@ export type FileCardModel = {
   dirLabel: string;
   folderLabel: string;
   parent: string | null;
-  rows: FnRow[];
+  rows: Array<FnRow>;
   /** Rows not shown, e.g. private helpers past MAX_ROWS. */
   hiddenRows: number;
   privateCount: number;
-  typeNames: string[];
+  typeNames: Array<string>;
   drift: CardDrift;
   height: number;
 };
@@ -74,7 +74,7 @@ export type DirCardModel = {
   path: string;
   parent: string | null;
   stats: DirStats;
-  rows: FnRow[];
+  rows: Array<FnRow>;
   hiddenRows: number;
   /** Entries imported from outside the folder. When 0, `rows` are the index file's exports. */
   interfaceCount: number;
@@ -88,9 +88,9 @@ export type FrameModel = {
   label: string;
   path: string;
   parent: string | null;
-  interfaceNames: string[];
+  interfaceNames: Array<string>;
   /** Index-file exports, shown when nothing in the repo imports from the folder. */
-  entryNames: string[];
+  entryNames: Array<string>;
   internalCount: number;
   files: number;
   /** The folder's purpose; the one-line header shows it as a tooltip. */
@@ -251,7 +251,7 @@ function PurposeLine({ p }: { p?: Purpose }) {
   );
 }
 
-function Rows({ rows }: { rows: FnRow[] }) {
+function Rows({ rows }: { rows: Array<FnRow> }) {
   const ctx = useCanvas();
   return (
     <ul className="fn-rows nodrag">
@@ -441,11 +441,11 @@ const VIA_WORD: Record<LinkVia, string> = { intent: "for", invariant: "constrain
  * One badge per link reason and Intent Node kind. Clicking a badge with one node switches
  * to the Intent tab and centers it; with several, it lists them to pick from.
  */
-function LinkBadges({ contractIds }: { contractIds: string[] }) {
+function LinkBadges({ contractIds }: { contractIds: Array<string> }) {
   const { links, showIntent } = useCanvas();
   const [open, setOpen] = useState<string | null>(null);
   // A folder's badges are its files' links, each Intent Node counted once per reason.
-  const groups = new Map<string, CrossLink[]>();
+  const groups = new Map<string, Array<CrossLink>>();
   for (const l of contractIds.flatMap(links)) {
     const k = `${l.via}:${l.node.kind}`;
     const list = groups.get(k) ?? [];
@@ -500,7 +500,7 @@ function DirTestsFoot({ path }: { path: string }) {
 }
 
 /** "12 tests · 1 failed", from the last `patchbay test` run (SPEC §6). */
-function TestsFoot({ tests }: { tests: string[] }) {
+function TestsFoot({ tests }: { tests: Array<string> }) {
   const { testResults } = useCanvas();
   if (tests.length === 0) { return <span className="warn">no tests</span>; }
   const { counts, failed } = tally(testResults, tests);

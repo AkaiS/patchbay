@@ -23,7 +23,7 @@ const kept = ["above", "below", "right"];
 const added = ["a", "b", "c"];
 const internal = [{ from: "a", to: "b" }];
 
-function frameOf(pos: Map<string, Pos>, keys: string[]): Rect {
+function frameOf(pos: Map<string, Pos>, keys: Array<string>): Rect {
   return computeFrames(["dir"], () => ({ cards: keys, folders: [] }), pos, size).get("dir")!;
 }
 

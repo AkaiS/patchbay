@@ -26,10 +26,10 @@ export interface EffectAnalysis {
   declarationEffects(decl: ts.Declaration): Set<Effect>;
   unitOf(node: ts.Node): Unit | undefined;
   /** All units of one file, the file's top level first. */
-  unitsOf(file: string): Unit[];
+  unitsOf(file: string): Array<Unit>;
   effectsOf(unit: Unit): Set<Effect>;
   /** Units from `unit` to the one with the direct effect, and the call that causes it. */
-  effectPath(unit: Unit, effect: Effect): { units: Unit[]; site: string } | undefined;
+  effectPath(unit: Unit, effect: Effect): { units: Array<Unit>; site: string } | undefined;
 }
 
 type FunctionLikeWithBody =
@@ -116,12 +116,12 @@ function rootIdentifier(expr: ts.Expression): ts.Identifier | undefined {
 export function analyzeEffects(project: Project, table: EffectTable): EffectAnalysis {
   const { program, checker } = project;
   const unitOf = new Map<ts.Node, Unit>();
-  const fileUnits = new Map<string, Unit[]>();
+  const fileUnits = new Map<string, Array<Unit>>();
   const sourceFiles = program.getSourceFiles().filter((sf) => project.sources.has(sf.fileName));
 
   // Pass 1: create a unit for every function body and for each file's top level.
   for (const sf of sourceFiles) {
-    const units: Unit[] = [];
+    const units: Array<Unit> = [];
     const make = (node: ts.Node) => {
       const u: Unit = {
         file: sf.fileName,
@@ -156,7 +156,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
     sym.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(sym) : sym;
 
   /** Units defined by a declaration: the function itself, or a class's constructor. */
-  const unitsForDeclaration = (decl: ts.Declaration): Unit[] => {
+  const unitsForDeclaration = (decl: ts.Declaration): Array<Unit> => {
     const direct = unitOf.get(decl);
     if (direct) { return [direct]; }
     if (
@@ -184,9 +184,9 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
   };
 
   /** Modules imported by the `new X()` / `x()` expressions in a variable's initializer. */
-  const constructedFrom = (sym: ts.Symbol, depth: number): string[] => {
+  const constructedFrom = (sym: ts.Symbol, depth: number): Array<string> => {
     if (depth > 3) { return []; }
-    const out: string[] = [];
+    const out: Array<string> = [];
     for (const decl of sym.declarations ?? []) {
       if (!(ts.isVariableDeclaration(decl) || ts.isPropertyDeclaration(decl)) || !decl.initializer) { continue; }
       const visit = (n: ts.Node) => {
@@ -218,7 +218,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
   };
 
   /** External effects of one call or `new` expression. */
-  const externalEffects = (call: ts.CallExpression | ts.NewExpression): Effect[] => {
+  const externalEffects = (call: ts.CallExpression | ts.NewExpression): Array<Effect> => {
     const callee = call.expression;
     const root = rootIdentifier(callee);
 
@@ -234,7 +234,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
         ? callee
         : undefined;
     let member = nameNode?.text ?? "";
-    const origins: string[] = [];
+    const origins: Array<string> = [];
 
     // 1. Where the called symbol is declared (handles methods on typed client instances).
     if (nameNode) {
@@ -375,7 +375,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
   }
 
   const effectPath = (unit: Unit, effect: Effect) => {
-    const units: Unit[] = [];
+    const units: Array<Unit> = [];
     const seen = new Set<Unit>();
     for (let u: Unit | undefined = unit; u && !seen.has(u); u = via.get(u)!.get(effect)) {
       seen.add(u);
@@ -403,7 +403,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
     },
     declarationEffects: (decl) => {
       if (ts.isClassDeclaration(decl) || ts.isClassExpression(decl)) {
-        const members: Unit[] = [];
+        const members: Array<Unit> = [];
         const visit = (n: ts.Node) => {
           const u = unitOf.get(n);
           if (u) { members.push(u); }

@@ -27,7 +27,7 @@ const tick = () => new Promise((r) => setTimeout(r, 10));
  * "edit" edits src/store.ts and creates src/new.ts through `canUseTool`, twice each.
  */
 function agent(root: string) {
-  const calls: Call[] = [];
+  const calls: Array<Call> = [];
   const run = ((params: Call) => {
     calls.push(params);
     return (async function* () {

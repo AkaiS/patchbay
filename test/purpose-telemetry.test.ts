@@ -43,7 +43,7 @@ describe("Purpose traces (SPEC §7.6)", () => {
     fs.cpSync(path.join(import.meta.dirname, "fixtures/basic"), root, { recursive: true });
     writeTopology(extract(root), { seed: true });
 
-    const errors: string[] = [];
+    const errors: Array<string> = [];
     const worker = new SummaryWorker(root, () => readGraph(root).contracts, claudeSummarizer({ model: "claude-haiku-5-5", run: fakeQuery }), {
       onProgress: () => {},
       onError: (m) => errors.push(m),

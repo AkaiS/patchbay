@@ -34,8 +34,8 @@ function freshRepo(): string {
  * (what the prompt asks for when the purpose is still accurate), otherwise a purpose
  * made from the first line of the input. Records every input it was sent.
  */
-function fakeSummarizer(): { summarize: Summarize; inputs: string[] } {
-  const inputs: string[] = [];
+function fakeSummarizer(): { summarize: Summarize; inputs: Array<string> } {
+  const inputs: Array<string> = [];
   const summarize: Summarize = async (input) => {
     inputs.push(input);
     const current = input.match(/<current_purpose>\n([\s\S]*?)\n<\/current_purpose>/)?.[1];
@@ -44,8 +44,8 @@ function fakeSummarizer(): { summarize: Summarize; inputs: string[] } {
   return { summarize, inputs };
 }
 
-async function runWorker(root: string, summarize: Summarize): Promise<string[]> {
-  const errors: string[] = [];
+async function runWorker(root: string, summarize: Summarize): Promise<Array<string>> {
+  const errors: Array<string> = [];
   const worker = new SummaryWorker(root, () => readGraph(root).contracts, summarize, {
     onProgress: () => {},
     onError: (m) => errors.push(m),
@@ -237,7 +237,7 @@ describe("turning purpose generation off", () => {
   it("stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on", async () => {
     const root = freshRepo();
     const total = pendingTargets(summaryTargets(root, readGraph(root).contracts)).length;
-    const states: string[] = [];
+    const states: Array<string> = [];
     let calls = 0;
     let worker!: SummaryWorker;
     worker = new SummaryWorker(
@@ -269,7 +269,7 @@ describe("summary endpoint", () => {
   let base: string;
   let server: ReturnType<typeof createServer>;
   let changes = 0;
-  const toggles: boolean[] = [];
+  const toggles: Array<boolean> = [];
 
   beforeAll(async () => {
     root = freshRepo();

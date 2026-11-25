@@ -72,7 +72,7 @@ export interface EffectTable {
 }
 
 /** `node:fs/promises` -> `fs/promises`; `drizzle-orm/pg-core` -> `drizzle-orm`; `@types/pg` -> `pg`. */
-function candidates(moduleName: string): string[] {
+function candidates(moduleName: string): Array<string> {
   let m = moduleName.replace(/^node:/, "").replace(/^@types\//, "");
   const parts = m.split("/");
   const pkg = m.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
@@ -121,7 +121,7 @@ const NET_CALLS = /^(request|get|fetch|connect|createConnection|default)$/;
 const RANDOM_CALLS = /^(random|getRandomValues)/;
 
 /** Effects of calling `member` on a module whose category is `category`. */
-export function effectsFor(category: EffectCategory, moduleName: string, member: string): Effect[] {
+export function effectsFor(category: EffectCategory, moduleName: string, member: string): Array<Effect> {
   const mod = candidates(moduleName)[0];
   switch (category) {
     case "fs":
@@ -151,7 +151,7 @@ export function effectsFor(category: EffectCategory, moduleName: string, member:
 }
 
 /** Calls to globals, keyed by the callee text (`fetch`, `Date.now`, ...). */
-export const GLOBAL_CALLS: Record<string, Effect[]> = {
+export const GLOBAL_CALLS: Record<string, Array<Effect>> = {
   fetch: ["net_out"],
   "Date.now": ["clock"],
   "performance.now": ["clock"],

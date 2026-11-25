@@ -15,7 +15,7 @@ import { writeTopology } from "../src/topology/write.ts";
 import { refresh } from "../src/watcher.ts";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures/basic");
-const git = (root: string, ...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+const git = (root: string, ...args: Array<string>) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
 
 /**
  * A git repo with a request whose committed contract says `add` in src/pure.ts reads the
@@ -42,7 +42,7 @@ type Call = { prompt: string; options: Options };
 
 /** A stand-in for `query`. `act` runs during the turn, with the session's options, as the agent's tool calls would. */
 function fakeAgent(act: (call: Call, n: number) => Promise<void> | void = () => {}) {
-  const calls: Call[] = [];
+  const calls: Array<Call> = [];
   const run = ((params: Call) => {
     calls.push(params);
     const n = calls.length;
@@ -64,7 +64,7 @@ async function editPure(root: string, call: Call) {
   fs.writeFileSync(file, fs.readFileSync(file, "utf8").replace("return a + b;", "return a + b + Date.now() * 0;"));
 }
 
-const pass: BuildCheck[] = [
+const pass: Array<BuildCheck> = [
   { name: "typecheck", ok: true, output: "OK" },
   { name: "tests", ok: true, output: "passed" },
   { name: "drift", ok: true, output: "matches" },
@@ -133,7 +133,7 @@ describe("Builds", () => {
 
   it("sends failed checks back to the agent on the same session, and gives up after 4 runs", async () => {
     const { root, request } = repoToBuild();
-    const fail: BuildCheck[] = [{ name: "typecheck", ok: false, output: "src/pure.ts(9,3): error TS2322" }, ...pass.slice(1)];
+    const fail: Array<BuildCheck> = [{ name: "typecheck", ok: false, output: "src/pure.ts(9,3): error TS2322" }, ...pass.slice(1)];
     let runs = 0;
     const agent = fakeAgent();
     const builds = new Builds(root, { run: agent.run, check: async () => (++runs < 3 ? fail : pass) });
@@ -205,7 +205,7 @@ describe("Build from a ticket", () => {
     expect(needsBuild(readIntent(root).nodes, request)).toBe(true);
 
     const agent = fakeAgent((c) => editPure(root, c));
-    let checked: string[] = [];
+    let checked: Array<string> = [];
     const builds = new Builds(root, { run: agent.run, check: async (_r, nodes) => ((checked = nodes), pass) });
     const { id, done } = builds.start(request);
     await done;
@@ -267,7 +267,7 @@ describe("Build endpoints", () => {
       expect(started.status).toBe(200);
       const { id } = (await started.json()) as { id: string };
       for (let i = 0; i < 50 && builds.get(id)?.state !== "done"; i++) { await new Promise((r) => setTimeout(r, 20)); }
-      const list = (await (await fetch(`${url}/api/builds`)).json()) as { builds: { id: string; state: string }[] };
+      const list = (await (await fetch(`${url}/api/builds`)).json()) as { builds: Array<{ id: string; state: string }> };
       expect(list.builds.map((b) => [b.id, b.state])).toEqual([[id, "done"]]);
       const committed = await post("/api/requests/commit-code", { id: request });
       expect(committed.status).toBe(200);

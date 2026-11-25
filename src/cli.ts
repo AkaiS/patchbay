@@ -187,7 +187,7 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
 
 /** `patchbay intent add <kind> <title> [--parent ID] [--section S] [--purpose P] [--text T] [--dir D]`. */
 function intent(
-  rest: string[],
+  rest: Array<string>,
   o: { dir?: string; text?: string; parent?: string; section?: string; purpose?: string },
 ): number {
   const dir = path.resolve(o.dir ?? process.cwd());
@@ -213,7 +213,7 @@ function intent(
  * `patchbay request start <title> [--text T]`, `stop`, `done [id]`, or no subcommand to
  * show the active request. `--dir D` names the repo (default: the current directory).
  */
-async function request(rest: string[], dirOption: string | undefined, text: string | undefined, parent: string | undefined): Promise<number> {
+async function request(rest: Array<string>, dirOption: string | undefined, text: string | undefined, parent: string | undefined): Promise<number> {
   const dir = path.resolve(dirOption ?? process.cwd());
   const [sub, ...words] = rest;
   const titleOf = (id: string | null) => (id ? (readIntent(dir).nodes.find((n) => n.id === id)?.title ?? id) : "");
@@ -263,7 +263,7 @@ async function requestDone(dir: string, id: string): Promise<number> {
   if (port !== undefined) {
     console.log(`checking with the server on port ${port}…`);
     const res = await fetch(`http://127.0.0.1:${port}/api/requests/done`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id }) });
-    const body = (await res.json()) as DoneResult & { error?: string; checks?: BuildCheck[] };
+    const body = (await res.json()) as DoneResult & { error?: string; checks?: Array<BuildCheck> };
     done = res.status === 422 ? { state: "failed", checks: body.checks ?? [] } : res.ok ? body : { state: "error", error: body.error ?? `server answered ${res.status}` };
   } else {
     done = await finishRequest(dir, id, new Builds(dir));
@@ -287,7 +287,7 @@ async function requestDone(dir: string, id: string): Promise<number> {
   return 0;
 }
 
-async function test(root: string, extra: string[]): Promise<number> {
+async function test(root: string, extra: Array<string>): Promise<number> {
   const runner = detectRunner(root);
   if (!runner) {
     console.error(`patchbay test: ${root}/package.json lists neither vitest nor jest`);
@@ -347,7 +347,7 @@ if (flag("--help") || flag("-h")) {
   const noSummaries = flag("--no-summaries");
   const model = option("--summary-model") ?? SUMMARY_MODEL;
   const port = Number(option("--port") ?? DEFAULT_PORT);
-  if (!(SUMMARY_MODELS as readonly string[]).includes(model)) {
+  if (!(SUMMARY_MODELS as ReadonlyArray<string>).includes(model)) {
     console.error(`--summary-model must be one of ${SUMMARY_MODELS.join(", ")}`);
     process.exitCode = 2;
   } else {

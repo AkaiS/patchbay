@@ -25,37 +25,37 @@ export interface IntentLayerProps {
   setIssueStatus(id: string, status: "open" | "done"): Promise<void>;
   /** Commit contract for a request (SPEC §7.5). */
   commit(id: string): void;
-  builds: Build[];
+  builds: Array<Build>;
   buildActions: BuildActions;
   /** Accept or revert staged Intent Nodes. */
-  actIntent(action: "accept" | "revert", ids: string[]): void;
+  actIntent(action: "accept" | "revert", ids: Array<string>): void;
   /** Switch to the Contract tab with this node's staged diffs highlighted. */
   showOnCanvas(id: string): void;
   /** Put accepted Intent Nodes back in the Staged list (SPEC §3.2). */
-  unacceptIntent(ids: string[]): void;
+  unacceptIntent(ids: Array<string>): void;
   /** Accept or revert staged diffs, e.g. an `enforced_by` test that no longer exists. */
-  actDiffs(action: "accept" | "revert", ids: string[]): void;
+  actDiffs(action: "accept" | "revert", ids: Array<string>): void;
   /** An Intent Node to center, from a cross-layer badge (SPEC §4.1). */
   target: { id: string; n: number } | null;
   /** Switch to the Contract tab and reveal this contract's card. */
   showContract(contractId: string): void;
   /** Open a new Discussion about these nodes (SPEC §7.3). */
-  discuss(nodes: string[]): void;
+  discuss(nodes: Array<string>): void;
   /** Center an Intent Node on this tab. */
   showIntent(id: string): void;
 }
 
 /** What every card needs to render itself and its nested nodes. */
 interface Ctx extends IntentLayerProps {
-  diffs: StagedDiff[];
+  diffs: Array<StagedDiff>;
   colors: Map<string, string>;
   /** Nodes nested under each node id (SPEC §3.2: by `parent`). */
-  children: Map<string, IntentNode[]>;
+  children: Map<string, Array<IntentNode>>;
   /** Whether a node's nested nodes are shown. */
   isOpen(id: string): boolean;
   toggle(id: string): void;
   /** Nodes on the path from the top level down to the target, the target last. */
-  targetPath: string[];
+  targetPath: Array<string>;
   /** Contract ids linked to each Intent Node (`intent`, `invariants`, staged diffs). */
   linkedContracts: Map<string, Set<string>>;
   /** The node whose diffs the side panel lists, or null. */
@@ -66,7 +66,7 @@ interface Ctx extends IntentLayerProps {
 const PLURAL: Record<IntentKind, string> = { prd: "PRDs", adr: "ADRs", ticket: "tickets", issue: "issues", invariant: "invariants", request: "requests" };
 
 /** "3 tickets, 1 request", for a collapsed node. */
-function countLine(nodes: IntentNode[]): string {
+function countLine(nodes: Array<IntentNode>): string {
   const by = new Map<IntentKind, number>();
   for (const n of nodes) { by.set(n.kind, (by.get(n.kind) ?? 0) + 1); }
   return ORDER.filter((k) => by.has(k))
@@ -93,7 +93,7 @@ const KIND_LABEL: Record<IntentKind, string> = {
 };
 
 /** Widest intent first: what the product is for, then decisions, then work items and asks. */
-const ORDER: IntentKind[] = ["prd", "adr", "ticket", "issue", "invariant", "request"];
+const ORDER: Array<IntentKind> = ["prd", "adr", "ticket", "issue", "invariant", "request"];
 
 /**
  * The Intent tab (SPEC §4.1): every Intent Node by kind, for reading. Requests show the
@@ -105,7 +105,7 @@ export function IntentLayer(props: IntentLayerProps) {
   const { graph } = props;
   const diffs = [...graph.drift.staged, ...graph.drift.broken];
   const parents = nestingParents(graph.intent);
-  const children = new Map<string, IntentNode[]>();
+  const children = new Map<string, Array<IntentNode>>();
   for (const n of graph.intent) {
     const p = parents.get(n.id);
     if (p) { children.set(p, [...(children.get(p) ?? []), n]); }
@@ -114,7 +114,7 @@ export function IntentLayer(props: IntentLayerProps) {
   // Nested nodes are hidden until their parent is opened, except staged ones, which open their parents.
   const [flipped, setFlipped] = useState<Set<string>>(new Set());
   const openByDefault = (id: string) => descendants(children, id).some((n) => n.staged);
-  const targetPath: string[] = [];
+  const targetPath: Array<string> = [];
   for (let id = props.target?.id; id; id = parents.get(id)) { targetPath.unshift(id); }
   // Open every node above the target, then center it and flash it.
   useEffect(() => {
@@ -198,7 +198,7 @@ export function IntentLayer(props: IntentLayerProps) {
   };
 
   const top = graph.intent.filter((n) => !parents.get(n.id));
-  const byKind = new Map<IntentKind, IntentNode[]>();
+  const byKind = new Map<IntentKind, Array<IntentNode>>();
   for (const n of top) { byKind.set(n.kind, [...(byKind.get(n.kind) ?? []), n]); }
   for (const list of byKind.values()) { list.sort(byOrder(graph.activeRequest)); }
   const unlinked = diffs.filter((d) => !d.request).length;
@@ -416,7 +416,7 @@ function FileLink({ id, source, show }: { id: string; source?: string; show(id: 
   );
 }
 
-function RequestCard({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: StagedDiff[] } & IntentLayerProps) {
+function RequestCard({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: Array<StagedDiff> } & IntentLayerProps) {
   const active = graph.activeRequest === node.id;
   const sources = new Map(graph.contracts.map((c) => [c.id, c.source]));
   const files = [...new Set(diffs.map((d) => d.node))].sort((a, b) => (sources.get(a) ?? a).localeCompare(sources.get(b) ?? b));
@@ -484,8 +484,8 @@ interface Section {
 }
 
 /** Split Markdown into `#` to `####` sections. Text before the first heading goes under the doc's title. */
-function sections(md: string, title: string): Section[] {
-  const out: Section[] = [{ depth: 1, heading: title, text: "" }];
+function sections(md: string, title: string): Array<Section> {
+  const out: Array<Section> = [{ depth: 1, heading: title, text: "" }];
   let fence = false;
   for (const line of md.split("\n")) {
     if (/^\s*(```|~~~)/.test(line)) { fence = !fence; }

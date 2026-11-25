@@ -27,9 +27,9 @@ function titleOf(arg: ts.Expression | undefined, sf: ts.SourceFile): string | un
  * Static test IDs in a vitest/jest file: `<file> > <describe> > ... > <it>`.
  * Titles that are not literals are skipped.
  */
-export function extractTestIds(sf: ts.SourceFile, rel: string): string[] {
-  const ids: string[] = [];
-  const stack: string[] = [];
+export function extractTestIds(sf: ts.SourceFile, rel: string): Array<string> {
+  const ids: Array<string> = [];
+  const stack: Array<string> = [];
 
   const visit = (node: ts.Node) => {
     if (ts.isCallExpression(node)) {

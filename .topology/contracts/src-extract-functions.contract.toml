@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `extractFunctions`, which builds a FunctionContract for every named function, method and function-valued member in the project's source files, keyed by file path. Also exports `TOP_LEVEL`, the caller name used for module top-level code in `called_by`."
-basis = "sha256:780ee60095b97560"
+basis = "sha256:710a5bde526f49a7"
 status = "unreviewed"
 
 [summaries.extractFunctions]
 text = "Builds a FunctionContract for every named function in the project's source files, keyed by file path. Each contract carries its signature, params and return fields, side effects with effect paths, calls and called-by ids, and a source hash."
-basis = "sha256:9b0ba5a8e25a098e"
+basis = "sha256:e2e12a61c6a4a830"
 status = "unreviewed"
 
 [summaries.isFunctionValue]
@@ -28,7 +28,7 @@ status = "unreviewed"
 
 [summaries.namedFunctions]
 text = "Lists the top-level named functions in `sf` (function declarations, function-valued variables, object-literal members as `obj.prop`, and class members as `Class.member`) that `effects.unitOf` maps to a unit, marking private class members as not exportable."
-basis = "sha256:0ade07fae9377770"
+basis = "sha256:34162bfbcdb28bc7"
 status = "unreviewed"
 
 [summaries.truncate]
@@ -53,7 +53,7 @@ external_imports = [ "node:crypto", "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:b48fbf120dc231ba56c7a7d6ad71125181bc59a7ac4edddea6dda3a3acbf0bc5"
+source_hash = "sha256:317ddfda49e41f6b845ddec7e141a89042b5486520a13ae62d8be49809c8262e"
 
 [[derived.functions]]
 name = "truncate"
@@ -339,13 +339,13 @@ name = "namedFunctions"
 exported = false
 line = 39
 end_line = 88
-signature = "(sf: ts.SourceFile, effects: EffectAnalysis): NamedFunction[]"
+signature = "(sf: ts.SourceFile, effects: EffectAnalysis): Array<NamedFunction>"
 returns = "NamedFunction[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/extract/functions.ts#isFunctionValue", "src/extract/functions.ts#unwrapExpression" ]
 called_by = [ "src/extract/functions.ts#extractFunctions" ]
-source_hash = "sha256:1a7af5d5c2f9f936"
+source_hash = "sha256:b28fd4f63eae79ef"
 
 [[derived.functions.params]]
 name = "sf"
@@ -449,7 +449,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "unitsOf"
-type = "(file: string) => Unit[]"
+type = "(file: string) => Array<Unit>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -459,7 +459,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "effectPath"
-type = "(unit: Unit, effect: Effect) => { units: Unit[]; site: string; } | undefined"
+type = "(unit: Unit, effect: Effect) => { units: Array<Unit>; site: string; } | undefined"
 optional = false
 
 [[derived.functions]]
@@ -515,13 +515,13 @@ name = "extractFunctions"
 exported = true
 line = 110
 end_line = 250
-signature = "(project: Project, effects: EffectAnalysis): Map<string, FunctionContract[]>"
+signature = "(project: Project, effects: EffectAnalysis): Map<string, Array<FunctionContract>>"
 returns = "Map<string, FunctionContract[]>"
 side_effects = []
 effect_paths = []
 calls = [ "src/extract/functions.ts#namedFunctions", "src/extract/functions.ts#truncate", "src/extract/functions.ts#valueName", "src/types.ts#sortEffects" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:ca35758a71eb9491"
+source_hash = "sha256:993ae41ffba286fb"
 
 [[derived.functions.params]]
 name = "project"
@@ -590,7 +590,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "unitsOf"
-type = "(file: string) => Unit[]"
+type = "(file: string) => Array<Unit>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -600,7 +600,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "effectPath"
-type = "(unit: Unit, effect: Effect) => { units: Unit[]; site: string; } | undefined"
+type = "(unit: Unit, effect: Effect) => { units: Array<Unit>; site: string; } | undefined"
 optional = false
 
 [[derived.exports]]

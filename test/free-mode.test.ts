@@ -26,9 +26,9 @@ const signal = { signal: new AbortController().signal } as never;
  * A stand-in for `query` that edits like an agent in free mode: it asks `canUseTool` for each
  * file in `edits(call)` and writes the ones allowed.
  */
-function editingAgent(root: string, edits: (call: Call) => string[]) {
-  const calls: Call[] = [];
-  const denied: string[] = [];
+function editingAgent(root: string, edits: (call: Call) => Array<string>) {
+  const calls: Array<Call> = [];
+  const denied: Array<string> = [];
   const run = ((params: Call) => {
     calls.push(params);
     return (async function* () {
@@ -45,7 +45,7 @@ function editingAgent(root: string, edits: (call: Call) => string[]) {
   return { run, calls, denied };
 }
 
-const pass: BuildCheck[] = [
+const pass: Array<BuildCheck> = [
   { name: "typecheck", ok: true, output: "OK" },
   { name: "tests", ok: true, output: "passed" },
   { name: "drift", ok: true, output: "match" },
@@ -57,12 +57,12 @@ describe("Free mode (SPEC §7.3)", () => {
     const builds = new Builds(root);
     const agent = editingAgent(root, (c) => (c.prompt.includes("make save async") ? ["src/store.ts", ".topology/graph.json", "../outside.ts"] : []));
     // The first check run fails; the failure goes back to the agent as the next turn.
-    const runs: string[][] = [];
-    const check = async (_root: string, nodes: string[]) => {
+    const runs: Array<Array<string>> = [];
+    const check = async (_root: string, nodes: Array<string>) => {
       runs.push(nodes);
       return runs.length === 1 ? [{ name: "typecheck" as const, ok: false, output: "src/store.ts(3,1): error TS1005" }, ...pass.slice(1)] : pass;
     };
-    const deleted: string[] = [];
+    const deleted: Array<string> = [];
     const ds = new Discussions(root, { run: agent.run, builds, check, deleteSession: async (id) => void deleted.push(id) });
     const mine = startRequest(root, "Unrelated work");
 

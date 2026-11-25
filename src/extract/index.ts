@@ -13,7 +13,7 @@ import { extractTestIds } from "./tests.ts";
  * Project symbols a file imports or re-exports, resolved through re-export chains to the
  * file that declares them. A namespace import (`import * as x`) is recorded as `<file>#*`.
  */
-function importedSymbols(sf: ts.SourceFile, project: Project): { file: string; name: string }[] {
+function importedSymbols(sf: ts.SourceFile, project: Project): Array<{ file: string; name: string }> {
   const { checker } = project;
   const out = new Map<string, { file: string; name: string }>();
   const add = (file: string, name: string) => {
@@ -110,9 +110,9 @@ export function extract(rootDir: string): Extraction {
   const functions = extractFunctions(project, effects);
   const { program, checker } = project;
 
-  const files: FileExtraction[] = [];
+  const files: Array<FileExtraction> = [];
   const byPath = new Map<string, FileExtraction>();
-  const edges: ImportEdge[] = [];
+  const edges: Array<ImportEdge> = [];
 
   for (const sf of program.getSourceFiles()) {
     if (!project.sources.has(sf.fileName)) { continue; }
@@ -154,15 +154,15 @@ export function extract(rootDir: string): Extraction {
     if (!set) { tests.set(abs, (set = new Set())); }
     for (const id of ids) { set.add(id); }
   };
-  const add = <K>(map: Map<K, Set<string>>, key: K, ids: string[]) => {
+  const add = <K>(map: Map<K, Set<string>>, key: K, ids: Array<string>) => {
     let set = map.get(key);
     if (!set) { map.set(key, (set = new Set())); }
     ids.forEach((id) => set.add(id));
   };
   const bySymbol = new Map<ts.Symbol, Set<string>>();
   const byNamespace = new Map<string, Set<string>>();
-  const testIds: string[] = [];
-  const testFiles: string[] = [];
+  const testIds: Array<string> = [];
+  const testFiles: Array<string> = [];
   for (const sf of program.getSourceFiles()) {
     if (!project.tests.has(sf.fileName)) { continue; }
     const rel = project.rel(sf.fileName);

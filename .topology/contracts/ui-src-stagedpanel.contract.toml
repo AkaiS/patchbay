@@ -13,27 +13,27 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `StagedPanel`, the staged drawer listing drift diffs and staged Intent Nodes grouped by request, with accept, revert, link, highlight, commit and build controls, plus `CommitButton` for committing a request's accepted work; `StagedPanelProps` types its inputs."
-basis = "sha256:06bda199d8e69ee7"
+basis = "sha256:56e4a73934abdfa9"
 status = "unreviewed"
 
 [summaries.CausePath]
 text = "Renders a staged diff's `cause` as a \"via A → B → C\" line of `shortName` steps, bolding the two steps joined by `cause.edge` and the arrow between them."
-basis = "sha256:6c95e209ea1f099c"
+basis = "sha256:e7583dcd82b1d777"
 status = "unreviewed"
 
 [summaries.CommitButton]
 text = "Renders a button calling `commit(request)` to git-commit the request file and contract files of its uncommitted accepted diffs and Intent Nodes, or null if nothing is uncommitted or a done Build exists. Shows \"Commit now\" unless `commitReady`."
-basis = "sha256:3a015147f000625a"
+basis = "sha256:cc88da2b6c95290f"
 status = "unreviewed"
 
 [summaries.DiffSections]
 text = "Renders the staged and broken diffs as sections: cause groups with Accept all/Revert all buttons, then one section per node, sorted by source, with Show/Show on Intent buttons and its diff Lines. Buttons call props.accept, revert, reveal and showIntent."
-basis = "sha256:f11f09f76bd7c3b3"
+basis = "sha256:3d28dc2671a6921c"
 status = "unreviewed"
 
 [summaries.IntentLines]
 text = "Renders the staged \"New Intent Nodes\" group listing each node's kind, parent title and title, with per-node accept/revert buttons and an \"Accept all\" button calling `props.actIntent`; returns null when `nodes` is empty."
-basis = "sha256:0a6079ecb6c48e28"
+basis = "sha256:9c3665be98ab065b"
 status = "unreviewed"
 
 [summaries.Line]
@@ -48,17 +48,17 @@ status = "unreviewed"
 
 [summaries.NewCalls]
 text = "Renders the \"New calls\" section listing `calls` not yet in committed contract files, grouped by caller → callee file with each callee's effects and a Show button calling `props.reveal` on the caller's card; returns null when `calls` is empty."
-basis = "sha256:466db7c6905fec95"
+basis = "sha256:dea7a7e64d1795b4"
 status = "unreviewed"
 
 [summaries.StagedPanel]
 text = "Renders the Staged drawer listing `drift` diffs, broken contracts and staged Intent Nodes grouped by request, with accept, link, highlight, commit and build controls per group. Buttons call `accept`, `actIntent`, `link`, `commit`, `focusIntent` and `onClose`."
-basis = "sha256:a1227fc60cc59b9c"
+basis = "sha256:833bc2f5b272785a"
 status = "unreviewed"
 
 [summaries.causeGroups]
 text = "Groups staged `effects_declared` diffs that share a cause: additions by effect value and cause edge (`from>to`) or site, skipping adds without a cause; removals by effect value alone. Returns only groups with more than one diff, largest first."
-basis = "sha256:e18e1293875340ff"
+basis = "sha256:c2f2ea11c9fa32d1"
 status = "unreviewed"
 
 [summaries.fileOf]
@@ -78,24 +78,24 @@ external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:d00c0d9401aa2c556a204a1de37887d3801ffbdaa44079e3a0bd0837bec18042"
+source_hash = "sha256:aa0854f56aaef91216e8d6180506f5c85fbcca48b253498563859b2d8c85eea6"
 
 [[derived.functions]]
 name = "CommitButton"
 exported = true
 line = 44
 end_line = 62
-signature = "({ request, intent, staged, builds, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Bu…"
+signature = "({ request, intent, staged, builds, commit }: { request: string; intent: Array<IntentNode>; staged: Array<StagedDiff>; …"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = [ "src/commit.ts#commitReady", "src/commit.ts#uncommitted" ]
 called_by = [ "ui/src/IntentLayer.tsx#RequestCard", "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:5037326da72f38e8"
+source_hash = "sha256:fca4ef19c1c885c8"
 
 [[derived.functions.params]]
 name = "{ request, intent, staged, builds, commit }"
-type = "{ request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Build[]; commit(id: string): void; }"
+type = "{ request: string; intent: Array<IntentNode>; staged: Array<StagedDiff>; builds: Array<Build>; commit(id: string): void…"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -143,17 +143,17 @@ name = "NewCalls"
 exported = false
 line = 65
 end_line = 115
-signature = "({ calls, props }: { calls: NewCall[]; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_m…"
+signature = "({ calls, props }: { calls: Array<NewCall>; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/n…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:99a82962dd812d11"
+source_hash = "sha256:6673b9d9cdb2055f"
 
 [[derived.functions.params]]
 name = "{ calls, props }"
-type = "{ calls: NewCall[]; props: StagedPanelProps; }"
+type = "{ calls: Array<NewCall>; props: StagedPanelProps; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -186,17 +186,17 @@ name = "IntentLines"
 exported = false
 line = 118
 end_line = 153
-signature = "({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchbay/nod…"
+signature = "({ nodes, props }: { nodes: Array<IntentNode>; props: StagedPanelProps; }): import(\"/Users/akaisenghor/Projects/patchba…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:bb1fc8ee0446a903"
+source_hash = "sha256:a6feb99fbab80ea2"
 
 [[derived.functions.params]]
 name = "{ nodes, props }"
-type = "{ nodes: IntentNode[]; props: StagedPanelProps; }"
+type = "{ nodes: Array<IntentNode>; props: StagedPanelProps; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -280,7 +280,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "cause"
-type = "{ path: string[]; site: string; edge?: { from: string; to: string; }; }"
+type = "{ path: Array<string>; site: string; edge?: { from: string; to: string; }; }"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -351,13 +351,13 @@ name = "causeGroups"
 exported = false
 line = 206
 end_line = 217
-signature = "(staged: StagedDiff[]): Group[]"
+signature = "(staged: Array<StagedDiff>): Array<Group>"
 returns = "Group[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#DiffSections" ]
-source_hash = "sha256:a0ee3780fa911476"
+source_hash = "sha256:951c9537b6db410e"
 
 [[derived.functions.params]]
 name = "staged"
@@ -417,17 +417,17 @@ name = "DiffSections"
 exported = false
 line = 248
 end_line = 332
-signature = "({ staged, broken, props }: { staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps; }): import(\"/Users/a…"
+signature = "({ staged, broken, props }: { staged: Array<StagedDiff>; broken: Array<StagedDiff>; props: StagedPanelProps; }): import…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/StagedPanel.tsx#Line", "ui/src/StagedPanel.tsx#causeGroups", "ui/src/StagedPanel.tsx#fileOf", "ui/src/StagedPanel.tsx#shortName" ]
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:deec22a6a79e2861"
+source_hash = "sha256:6d2bfe418d13c726"
 
 [[derived.functions.params]]
 name = "{ staged, broken, props }"
-type = "{ staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps; }"
+type = "{ staged: Array<StagedDiff>; broken: Array<StagedDiff>; props: StagedPanelProps; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -495,17 +495,17 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "accept"
-type = "(ids: string[]) => void"
+type = "(ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "revert"
-type = "(ids: string[]) => void"
+type = "(ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "link"
-type = "(ids: string[], request: string | null) => void"
+type = "(ids: Array<string>, request: string | null) => void"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -535,7 +535,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "actIntent"
-type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+type = "(action: \"accept\" | \"revert\", ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]

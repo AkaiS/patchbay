@@ -15,7 +15,7 @@ loadProject = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Provides `loadProject`, which reads a repo under a root directory and builds a TypeScript program with workspace-aware module resolution. It returns a `Project` with the type checker, source and test file sets, workspace packages, and `rel` and `resolve` helpers."
-basis = "sha256:b294cec12e04abb2"
+basis = "sha256:0b926030195497bd"
 status = "unreviewed"
 
 [summaries.compilerOptionsFor]
@@ -40,7 +40,7 @@ external_imports = [ "node:fs", "node:path", "typescript" ]
 side_effects = [ "fs_read" ]
 state_types = []
 tests = []
-source_hash = "sha256:8cc9f386cb671dda21f513b8ba916ee51e5201741799ca17bbe336c14f16cde4"
+source_hash = "sha256:6fbbafa482e497abddab5f9e1d1f2c80e5acf468bad3a2e97bc6d46982eea3f1"
 
 [[derived.functions]]
 name = "extensionOf"

@@ -36,8 +36,8 @@ function unwrapExpression(e: ts.Expression): ts.Expression {
 }
 
 /** Module-level functions, module-level `const f = () => …`, and methods of module-level classes. */
-function namedFunctions(sf: ts.SourceFile, effects: EffectAnalysis): NamedFunction[] {
-  const out: NamedFunction[] = [];
+function namedFunctions(sf: ts.SourceFile, effects: EffectAnalysis): Array<NamedFunction> {
+  const out: Array<NamedFunction> = [];
   const add = (name: string, node: FunctionNode, exportDecl: ts.Node, canExport = true) => {
     const unit = effects.unitOf(node);
     if (unit) { out.push({ name, node, exportDecl, canExport, unit }); }
@@ -107,7 +107,7 @@ function valueName(unit: Unit): string | undefined {
   return undefined;
 }
 
-export function extractFunctions(project: Project, effects: EffectAnalysis): Map<string, FunctionContract[]> {
+export function extractFunctions(project: Project, effects: EffectAnalysis): Map<string, Array<FunctionContract>> {
   const { checker, program } = project;
 
   const isLibType = (t: ts.Type) => {
@@ -119,7 +119,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
   };
 
   /** Properties of an object type, one level deep. Undefined for primitives, functions and built-ins. */
-  const expandFields = (type: ts.Type, at: ts.Node): TypeField[] | undefined => {
+  const expandFields = (type: ts.Type, at: ts.Node): Array<TypeField> | undefined => {
     let t = type;
     if (t.isUnion()) {
       const nonNullish = t.types.filter((x) => !(x.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null | ts.TypeFlags.Void)));
@@ -137,7 +137,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
   };
 
   // Collect named functions per file and give each unit an id.
-  const perFile = new Map<string, NamedFunction[]>();
+  const perFile = new Map<string, Array<NamedFunction>>();
   const idOf = new Map<Unit, string>();
   for (const sf of program.getSourceFiles()) {
     if (!project.sources.has(sf.fileName)) { continue; }
@@ -162,7 +162,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
     return out;
   };
 
-  const calls = new Map<Unit, string[]>();
+  const calls = new Map<Unit, Array<string>>();
   const calledBy = new Map<string, Set<string>>();
   const addCaller = (callee: string, caller: string) => {
     if (!calledBy.has(callee)) { calledBy.set(callee, new Set()); }
@@ -185,7 +185,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
     return name ? `${project.rel(u.file)}#${name}` : undefined;
   };
 
-  const out = new Map<string, FunctionContract[]>();
+  const out = new Map<string, Array<FunctionContract>>();
   for (const [file, fns] of perFile) {
     const sf = program.getSourceFile(file)!;
     const exportedDecls = new Set<ts.Node>();
@@ -203,7 +203,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
         const sig = checker.getSignatureFromDeclaration(f.node);
         const ret = sig ? checker.getReturnTypeOfSignature(sig) : undefined;
         const awaited = ret ? (checker.getAwaitedType(ret) ?? ret) : undefined;
-        const params: ParamInfo[] = f.node.parameters.map((p) => {
+        const params: Array<ParamInfo> = f.node.parameters.map((p) => {
           const type = checker.getTypeAtLocation(p);
           const info: ParamInfo = {
             name: p.name.getText(sf),
@@ -227,7 +227,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
           effect_paths: fx.flatMap((effect) => {
             const p = effects.effectPath(f.unit, effect);
             if (!p) { return []; }
-            const path: string[] = [];
+            const path: Array<string> = [];
             for (const u of p.units) {
               const label = labelOf(u);
               if (label && path[path.length - 1] !== label) { path.push(label); }

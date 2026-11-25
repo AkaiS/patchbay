@@ -14,9 +14,9 @@ export interface Dir {
   /** Display label, e.g. `git/src` for a merged chain under `packages`. */
   label: string;
   parent: string | null;
-  childDirs: string[];
+  childDirs: Array<string>;
   /** Contract ids directly inside this directory. */
-  files: string[];
+  files: Array<string>;
   depth: number;
 }
 
@@ -29,10 +29,10 @@ export interface Tree {
 
 export const ROOT = "";
 
-export function buildTree(contracts: ContractDoc[]): Tree {
+export function buildTree(contracts: Array<ContractDoc>): Tree {
   // Raw tree: every directory segment.
   const rawChildren = new Map<string, Set<string>>([[ROOT, new Set()]]);
-  const rawFiles = new Map<string, string[]>([[ROOT, []]]);
+  const rawFiles = new Map<string, Array<string>>([[ROOT, []]]);
   const ensure = (dir: string) => {
     if (rawChildren.has(dir)) { return; }
     rawChildren.set(dir, new Set());
@@ -82,13 +82,13 @@ export function buildTree(contracts: ContractDoc[]): Tree {
 export interface DirStats {
   files: number;
   exports: number;
-  sideEffects: Effect[];
+  sideEffects: Array<Effect>;
   tests: number;
   untested: number;
 }
 
 /** Contract ids anywhere under a directory. */
-export function filesUnder(tree: Tree, path: string): string[] {
+export function filesUnder(tree: Tree, path: string): Array<string> {
   const dir = tree.dirs.get(path)!;
   return [...dir.files, ...dir.childDirs.flatMap((c) => filesUnder(tree, c))];
 }
@@ -97,7 +97,7 @@ export function filesUnder(tree: Tree, path: string): string[] {
  * Folders that get their own purpose: every folder on the canvas except the root, with
  * at least two files under it. A one-file folder shows its file's purpose instead.
  */
-export function summarizedModules(tree: Tree): string[] {
+export function summarizedModules(tree: Tree): Array<string> {
   return [...tree.dirs.keys()].filter((p) => p !== ROOT && filesUnder(tree, p).length >= 2);
 }
 
@@ -164,19 +164,19 @@ export interface InterfaceEntry {
   /** Function contract when the entry is a function. */
   fn?: FunctionContract;
   /** Source files outside the module that import this entry. */
-  usedBy: string[];
+  usedBy: Array<string>;
 }
 
 export interface ModuleContract {
   path: string;
-  interface: InterfaceEntry[];
+  interface: Array<InterfaceEntry>;
   /**
    * When nothing in the repo imports from the module: functions exported by its `index`
    * file, which code outside the repo may call (e.g. a published package's entry point).
    */
-  entryExports: FunctionRef[];
+  entryExports: Array<FunctionRef>;
   /** Functions under the module that are not in its interface. */
-  internal: FunctionRef[];
+  internal: Array<FunctionRef>;
   files: number;
 }
 
@@ -196,7 +196,7 @@ export function moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: 
       users.get(use)!.add(c.source);
     }
   }
-  const entries: InterfaceEntry[] = [...users].map(([id, by]) => {
+  const entries: Array<InterfaceEntry> = [...users].map(([id, by]) => {
     const [source, name] = splitId(id);
     const contract = [...tree.contracts.values()].find((c) => c.source === source);
     const kind = contract?.derived.exports.find((e) => e.name === name)?.kind ?? "unknown";
@@ -232,9 +232,9 @@ export function functionStatus(contract: ModuleContract, ref: FunctionRef): Func
  * functions are in different files. `aggregateEdges` then counts pairs per visible edge.
  * `newCalls` maps `<caller id>-><callee id>` to its new call (SPEC §4.4); its edge gets `new`.
  */
-export function callEdges(tree: Tree, newCalls: Map<string, NewCall> = new Map()): GraphEdge[] {
+export function callEdges(tree: Tree, newCalls: Map<string, NewCall> = new Map()): Array<GraphEdge> {
   const idBySource = new Map([...tree.contracts.values()].map((c) => [c.source, c.id]));
-  const out: GraphEdge[] = [];
+  const out: Array<GraphEdge> = [];
   for (const c of tree.contracts.values()) {
     for (const fn of c.derived.functions) {
       for (const callee of fn.calls) {

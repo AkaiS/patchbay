@@ -9,7 +9,7 @@ export interface BuildActions {
   build(request: string): void;
   stop(id: string): void;
   /** Commit code (step 3): the build's files (or the chosen ones), their contracts and the request. */
-  commitCode(request: string, files?: string[]): void;
+  commitCode(request: string, files?: Array<string>): void;
 }
 
 const count = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
@@ -35,9 +35,9 @@ export function BuildStatus({
   actions,
 }: {
   request: string;
-  intent: IntentNode[];
-  staged: StagedDiff[];
-  builds: Build[];
+  intent: Array<IntentNode>;
+  staged: Array<StagedDiff>;
+  builds: Array<Build>;
   actions: BuildActions;
 }) {
   const goal = buildGoal(intent, request);

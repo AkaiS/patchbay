@@ -20,7 +20,7 @@ writeServerFile = [ "fs_write" ]
 
 [summaries."(file)"]
 text = "Tracks outside edits per request in `.topology/.streams/request-edits.json` (`recordEdit`, `readEdits`, `outsideEdited`) and closes requests with `finishRequest`, checking edits into an \"outside\" build. Also records and reads the running server's port in `server.json`."
-basis = "sha256:6c6e2692f74079f4"
+basis = "sha256:5248859e3a877886"
 status = "unreviewed"
 
 [summaries.clearEdits]
@@ -35,22 +35,22 @@ status = "unreviewed"
 
 [summaries.finishRequest]
 text = "Closes request `id`: marks it \"done\" if already built or not edited outside; otherwise checks the outside edits, returning \"failed\" on failure, or records an \"outside\" build, sets `built_at`, clears the active request and edits. Throws if unknown."
-basis = "sha256:e9f94d009fdae10c"
+basis = "sha256:68b9a4660afb5a6e"
 status = "unreviewed"
 
 [summaries.git]
 text = "Runs `git` synchronously with `args` in the `root` directory and returns its stdout as a UTF-8 string; spawns a child process and throws if git exits non-zero."
-basis = "sha256:3e7165301384007d"
+basis = "sha256:4ade9c361417fac1"
 status = "unreviewed"
 
 [summaries.outsideEdited]
 text = "Returns the paths recorded for edit request `id` under `root` that `git status` reports as changed, relative to `root`. Returns an empty list when nothing was recorded or git fails."
-basis = "sha256:284b93c0142e4351"
+basis = "sha256:cd4ad89f36d00a37"
 status = "unreviewed"
 
 [summaries.readEdits]
 text = "Reads the outside-edits JSON file for `root` (located by `editsFile`) and returns its entries whose values are arrays, keyed as stored. Returns an empty object if the file is missing or unparseable."
-basis = "sha256:67b6791f1e515174"
+basis = "sha256:490fc19bce6706b1"
 status = "unreviewed"
 
 [summaries.recordEdit]
@@ -75,7 +75,7 @@ status = "unreviewed"
 
 [summaries.writeEdits]
 text = "Overwrites the edits file under `root` (from `editsFile`) with `all`, a map of keys to string lists, as pretty-printed JSON. Creates the file's parent directory if needed."
-basis = "sha256:dc906013f1735f0b"
+basis = "sha256:837e827516d8729c"
 status = "unreviewed"
 
 [summaries.writeServerFile]
@@ -90,7 +90,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done" ]
-source_hash = "sha256:bb4004caed011aef12154e9a14bec7bb3434bab83f55c5846ac03adead43daca"
+source_hash = "sha256:bc127284ea999475794412f1cee7b9b5b354d66ade5eb3fbe76d6151320b3014"
 
 [[derived.functions]]
 name = "editsFile"
@@ -133,12 +133,12 @@ name = "git"
 exported = false
 line = 16
 end_line = 16
-signature = "(root: string, args: string[]): string"
+signature = "(root: string, args: Array<string>): string"
 returns = "string"
 side_effects = [ "process_spawn" ]
 calls = []
 called_by = [ "src/outside.ts#outsideEdited", "src/outside.ts#tracked" ]
-source_hash = "sha256:ad54b78c60dc7a55"
+source_hash = "sha256:76b37364a631bbdc"
 
 [[derived.functions.params]]
 name = "root"
@@ -185,12 +185,12 @@ name = "readEdits"
 exported = true
 line = 26
 end_line = 33
-signature = "(root: string): Record<string, string[]>"
+signature = "(root: string): Record<string, Array<string>>"
 returns = "Record<string, string[]>"
 side_effects = [ "fs_read" ]
 calls = [ "src/outside.ts#editsFile" ]
 called_by = [ "src/outside.ts#clearEdits", "src/outside.ts#outsideEdited", "src/outside.ts#recordEdit" ]
-source_hash = "sha256:5155e0e1b708a3f3"
+source_hash = "sha256:af2c10cc35109f77"
 
 [[derived.functions.params]]
 name = "root"
@@ -206,12 +206,12 @@ name = "writeEdits"
 exported = false
 line = 35
 end_line = 38
-signature = "(root: string, all: Record<string, string[]>): void"
+signature = "(root: string, all: Record<string, Array<string>>): void"
 returns = "void"
 side_effects = [ "fs_write" ]
 calls = [ "src/outside.ts#editsFile" ]
 called_by = [ "src/outside.ts#clearEdits", "src/outside.ts#recordEdit" ]
-source_hash = "sha256:6d5db0c65ef597fa"
+source_hash = "sha256:dc824eee0de66859"
 
 [[derived.functions.params]]
 name = "root"
@@ -296,12 +296,12 @@ name = "outsideEdited"
 exported = true
 line = 78
 end_line = 100
-signature = "(root: string, id: string): string[]"
+signature = "(root: string, id: string): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "process_spawn" ]
 calls = [ "src/outside.ts#git", "src/outside.ts#readEdits" ]
 called_by = [ "src/outside.ts#finishRequest" ]
-source_hash = "sha256:47ec951ee059b20d"
+source_hash = "sha256:61b7e0fdbf8ef0a3"
 
 [[derived.functions.params]]
 name = "root"
@@ -395,7 +395,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "list"
-type = "() => Build[]"
+type = "() => Array<Build>"
 optional = false
 
 [[derived.functions.params.fields]]

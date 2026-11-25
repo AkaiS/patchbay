@@ -36,7 +36,7 @@ const TONE: Record<string, string> = {
   time: "text-(color:--c-time)",
 };
 
-export function EffectChips({ effects, empty = "no side effects" }: { effects: string[]; empty?: string }) {
+export function EffectChips({ effects, empty = "no side effects" }: { effects: Array<string>; empty?: string }) {
   if (effects.length === 0) {
     return (
       <Badge variant="outline" className="rounded-[5px] text-[11px] font-normal text-(color:--faint)">
@@ -71,7 +71,7 @@ const SHORT: Record<Effect, string> = {
 };
 
 /** Compact effect tags for one function row. */
-export function MiniEffects({ effects }: { effects: string[] }) {
+export function MiniEffects({ effects }: { effects: Array<string> }) {
   return (
     <span className="mini-effects">
       {effects.map((e) => (
@@ -83,7 +83,7 @@ export function MiniEffects({ effects }: { effects: string[] }) {
   );
 }
 
-export const EFFECT_LEGEND: { group: string; label: string }[] = [
+export const EFFECT_LEGEND: Array<{ group: string; label: string }> = [
   { group: "db", label: "database" },
   { group: "net", label: "network" },
   { group: "fs", label: "filesystem" },

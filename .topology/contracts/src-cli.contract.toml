@@ -15,7 +15,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "The `patchbay` command-line entry point: `init` writes the contract topology, the default command serves and watches the canvas, and `request`, `intent`, `test` and `mcp` manage requests, stage intents, run tests and serve MCP tools."
-basis = "sha256:6cf41939b137066b"
+basis = "sha256:e43bc02de915e0dd"
 status = "unreviewed"
 
 [summaries.flag]
@@ -30,7 +30,7 @@ status = "unreviewed"
 
 [summaries.intent]
 text = "Handles `patchbay intent add <kind> <title>`: stages a new non-request intent via `addIntent` in `o.dir` (default cwd), writing intent files, and prints its id with the active request. Returns 0 on success, 2 on bad usage, 1 on error."
-basis = "sha256:c1bf881cdeb5442a"
+basis = "sha256:54445446f0a2ddcb"
 status = "unreviewed"
 
 [summaries.option]
@@ -40,12 +40,12 @@ status = "unreviewed"
 
 [summaries.request]
 text = "Runs the `patchbay request` subcommands in the project directory: `start` begins a new active request, `stop` clears it, `done` finishes the active or named request via `requestDone`, and no subcommand prints the active request. Returns the exit code."
-basis = "sha256:d39de43f5650201c"
+basis = "sha256:4432e96731f80018"
 status = "unreviewed"
 
 [summaries.requestDone]
 text = "Finishes request `id` in project `dir`, via the running server's `/api/requests/done` if one is up, otherwise through `finishRequest` locally; prints check results and returns exit code 0 when done or built, 1 on error or failed checks."
-basis = "sha256:75e97a1b738504f6"
+basis = "sha256:980d0c3b87459e48"
 status = "unreviewed"
 
 [summaries.serve]
@@ -55,7 +55,7 @@ status = "unreviewed"
 
 [summaries.test]
 text = "Runs the project's vitest or jest tests under `root` with `extra` args, writes results to `testResultsFile`, prints a pass/fail/skip summary, and returns the runner's exit code (2 if no runner, 1 on error)."
-basis = "sha256:0452f381bfea50e4"
+basis = "sha256:89b12d037ff56711"
 status = "unreviewed"
 
 [derived]
@@ -66,7 +66,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "net_out", "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = []
-source_hash = "sha256:85c4dd1e54dfd1e923e51e79c69185d991ea03543eb34c0546d4e05c1a99107b"
+source_hash = "sha256:6e40fe3c91855120cf295fa4da51906b26e819a94ff4c0acdddf129b7d29eae5"
 
 [[derived.functions]]
 name = "init"
@@ -163,12 +163,12 @@ name = "intent"
 exported = false
 line = 189
 end_line = 210
-signature = "(rest: string[], o: { dir?: string; text?: string; parent?: string; section?: string; purpose?: string; }): number"
+signature = "(rest: Array<string>, o: { dir?: string; text?: string; parent?: string; section?: string; purpose?: string; }): number"
 returns = "number"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/intent.ts#activeRequest", "src/intent.ts#addIntent" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:6552e825519d5eaa"
+source_hash = "sha256:f1d07110aac10e4a"
 
 [[derived.functions.params]]
 name = "rest"
@@ -222,12 +222,12 @@ name = "request"
 exported = false
 line = 216
 end_line = 254
-signature = "(rest: string[], dirOption: string | undefined, text: string | undefined, parent: string | undefined): Promise<number>"
+signature = "(rest: Array<string>, dirOption: string | undefined, text: string | undefined, parent: string | undefined): Promise<num…"
 returns = "Promise<number>"
 side_effects = [ "net_out", "fs_read", "fs_write", "process_spawn", "clock", "random" ]
 calls = [ "src/cli.ts#requestDone", "src/intent.ts#activeRequest", "src/intent.ts#readIntent", "src/intent.ts#requestExists", "src/intent.ts#setActiveRequest", "src/intent.ts#startRequest" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:2d907f59c87512d3"
+source_hash = "sha256:c575c0e35f53ab7a"
 
 [[derived.functions.params]]
 name = "rest"
@@ -283,7 +283,7 @@ returns = "Promise<number>"
 side_effects = [ "net_out", "fs_read", "fs_write", "process_spawn", "clock", "random" ]
 calls = [ "src/builds.ts#Builds.constructor", "src/outside.ts#finishRequest", "src/outside.ts#runningServerPort" ]
 called_by = [ "src/cli.ts#request" ]
-source_hash = "sha256:6bbcf2228ae04be3"
+source_hash = "sha256:2e02ec65adb7a55c"
 
 [[derived.functions.params]]
 name = "dir"
@@ -324,12 +324,12 @@ name = "test"
 exported = false
 line = 290
 end_line = 311
-signature = "(root: string, extra: string[]): Promise<number>"
+signature = "(root: string, extra: Array<string>): Promise<number>"
 returns = "Promise<number>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/test-results.ts#detectRunner", "src/test-results.ts#runTests", "src/test-results.ts#testResultsFile" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:a83149c8be32ac1d"
+source_hash = "sha256:7233bbadd115710d"
 
 [[derived.functions.params]]
 name = "root"

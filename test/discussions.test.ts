@@ -22,7 +22,7 @@ type Call = { prompt: string; options: Options };
 
 /** A stand-in for `query`: one assistant message per turn; during Resolve it stages a diff, as the agent would. */
 function fakeAgent(root: string, reply: (call: Call) => string, fail?: (call: Call) => string | undefined) {
-  const calls: Call[] = [];
+  const calls: Array<Call> = [];
   const run = ((params: { prompt: string; options: Options }) => {
     calls.push(params);
     return (async function* () {
@@ -53,7 +53,7 @@ describe("Discussions", () => {
   it("binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", async () => {
     const root = freshRepo();
     const agent = fakeAgent(root, (c) => `answer ${c.prompt.length}`);
-    const deleted: string[] = [];
+    const deleted: Array<string> = [];
     let changes = 0;
     const ds = new Discussions(root, { run: agent.run, deleteSession: async (id) => void deleted.push(id), onChange: () => changes++ });
     const mine = startRequest(root, "Unrelated work");
@@ -170,7 +170,7 @@ describe("discussion endpoints", () => {
       expect((await post("/say", { id: "disc-nope", text: "more" })).status).toBe(404);
       release();
       await new Promise((r) => setTimeout(r, 50));
-      const listed = (await (await fetch(`${base}/api/discussions`)).json()) as { discussions: { id: string; state: string }[] };
+      const listed = (await (await fetch(`${base}/api/discussions`)).json()) as { discussions: Array<{ id: string; state: string }> };
       expect(listed.discussions).toMatchObject([{ id, state: "awaiting_review" }]);
       expect((await post("/clear", { id })).status).toBe(200);
       await new Promise((r) => setTimeout(r, 20));

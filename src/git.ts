@@ -16,7 +16,7 @@ export class CommitRefused extends Error {
   }
 }
 
-const git = (root: string, args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+const git = (root: string, args: Array<string>) => execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
 
 const gitRepos = new Map<string, boolean>();
 
@@ -38,7 +38,7 @@ export function isGitRepo(root: string): boolean {
  * Set `inGit` on each Intent Node in a git repo: true when its file has no change git has
  * not committed (SPEC §7.5). In a repo with no commit yet, every file is uncommitted.
  */
-export function withGitState(root: string, nodes: IntentNode[]): IntentNode[] {
+export function withGitState(root: string, nodes: Array<IntentNode>): Array<IntentNode> {
   if (!isGitRepo(root)) { return nodes; }
   const dir = `${TOPOLOGY_DIR}/intent`;
   let changed: Set<string>;
@@ -53,7 +53,7 @@ export function withGitState(root: string, nodes: IntentNode[]): IntentNode[] {
 }
 
 /** The repo-relative contract file of a Contract Node, or an Intent Node's file, for `node`. */
-function nodeFile(root: string, nodes: IntentNode[], node: string): string | undefined {
+function nodeFile(root: string, nodes: Array<IntentNode>, node: string): string | undefined {
   const contract = contractFile(root, node);
   if (contract) { return path.relative(root, contract); }
   return nodes.find((n) => n.id === node)?.file;
@@ -64,7 +64,7 @@ function nodeFile(root: string, nodes: IntentNode[], node: string): string | und
  * `git commit --only`, so nothing else in the working tree or the git index is committed.
  * On failure the request file is put back as it was.
  */
-function commitFiles(root: string, req: IntentNode, files: string[], message: string, fields: Record<string, unknown>): { hash: string; files: string[] } {
+function commitFiles(root: string, req: IntentNode, files: Array<string>, message: string, fields: Record<string, unknown>): { hash: string; files: Array<string> } {
   const list = [...new Set(files)].sort();
   const reqFile = path.join(root, req.file);
   const before = fs.readFileSync(reqFile, "utf8");
@@ -85,7 +85,7 @@ function commitFiles(root: string, req: IntentNode, files: string[], message: st
   }
 }
 
-function needRequest(root: string, id: string): { nodes: IntentNode[]; req: IntentNode } {
+function needRequest(root: string, id: string): { nodes: Array<IntentNode>; req: IntentNode } {
   const nodes = withGitState(root, readIntent(root).nodes);
   const req = nodes.find((n) => n.id === id && n.kind === "request");
   if (!req) { throw new CommitRefused(`unknown request "${id}"`, 404); }
@@ -98,7 +98,7 @@ function needRequest(root: string, id: string): { nodes: IntentNode[]; req: Inte
  * request's uncommitted accepted diffs, the Intent Nodes accepted under it, and the request
  * file, which first gets `committed_at`.
  */
-export function commitContract(root: string, id: string, now = new Date()): { hash: string; files: string[] } {
+export function commitContract(root: string, id: string, now = new Date()): { hash: string; files: Array<string> } {
   const { nodes, req } = needRequest(root, id);
   const u = uncommitted(nodes, id);
   if (u.diffs.length + u.nodes.length === 0) { throw new CommitRefused("nothing accepted since the last commit", 409); }
@@ -111,7 +111,7 @@ export function commitContract(root: string, id: string, now = new Date()): { ha
  * the contracts of drift accepted since the last commit, `graph.json` and the request file,
  * which is marked done. Files the agent edited and then deleted are committed as deleted.
  */
-export function commitCode(root: string, id: string, edited: string[], now = new Date()): { hash: string; files: string[] } {
+export function commitCode(root: string, id: string, edited: Array<string>, now = new Date()): { hash: string; files: Array<string> } {
   const { nodes, req } = needRequest(root, id);
   const tracked = (f: string) => fs.existsSync(path.join(root, f)) || git(root, ["ls-files", "--", f]) !== "";
   const code = edited.filter(tracked);

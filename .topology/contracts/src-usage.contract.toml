@@ -16,7 +16,7 @@ readUsage = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Records token, cost and duration usage of each purpose call by appending `UsageRecord` lines to `.streams/summary-usage.jsonl` under `TOPOLOGY_DIR`, reads them back, and sums them into `UsageTotals` overall and per kind."
-basis = "sha256:d3757eadfca1a4e3"
+basis = "sha256:211695b32474fe59"
 status = "unreviewed"
 
 [summaries.appendUsage]
@@ -31,7 +31,7 @@ status = "unreviewed"
 
 [summaries.readUsage]
 text = "Reads the usage log at `usagePath(root)` and returns its lines parsed as `UsageRecord` entries, skipping blank or malformed lines; returns an empty array if the file is missing or unreadable."
-basis = "sha256:d6a49a67207f93d2"
+basis = "sha256:d31270ffdd6c0408"
 status = "unreviewed"
 
 [summaries.usagePath]
@@ -41,7 +41,7 @@ status = "unreviewed"
 
 [summaries.usageTotals]
 text = "Sums `records` into a `UsageTotals`: call count, token counts, `cost_usd` and `duration_ms` overall and per kind in `by_kind`, with `since` set to the first record's `at`."
-basis = "sha256:6defa6a45e376d4e"
+basis = "sha256:bcd91c25c0988096"
 status = "unreviewed"
 
 [derived]
@@ -51,7 +51,7 @@ external_imports = [ "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write" ]
 state_types = []
 tests = [ "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:2df6e7586b1f4f1d79813d5dd6dee71c87bede72a3d6a41794edfad863eea878"
+source_hash = "sha256:3cb1ccf9317bca5d8192c7517c969d1054ebde84cb6fdbdec2342da8509ed956"
 
 [[derived.functions]]
 name = "usagePath"
@@ -152,12 +152,12 @@ name = "readUsage"
 exported = true
 line = 37
 end_line = 53
-signature = "(root: string): UsageRecord[]"
+signature = "(root: string): Array<UsageRecord>"
 returns = "UsageRecord[]"
 side_effects = [ "fs_read" ]
 calls = [ "src/usage.ts#usagePath" ]
 called_by = [ "src/server/server.ts#readSummaries" ]
-source_hash = "sha256:c1b8ff478dd46c33"
+source_hash = "sha256:a6b49ed51f573f5a"
 
 [[derived.functions.params]]
 name = "root"
@@ -222,13 +222,13 @@ name = "usageTotals"
 exported = true
 line = 58
 end_line = 73
-signature = "(records: UsageRecord[]): UsageTotals"
+signature = "(records: Array<UsageRecord>): UsageTotals"
 returns = "UsageTotals"
 side_effects = []
 effect_paths = []
 calls = [ "src/usage.ts#empty" ]
 called_by = [ "src/server/server.ts#readSummaries" ]
-source_hash = "sha256:bb20b5f87de46162"
+source_hash = "sha256:a1bac905917f15b9"
 
 [[derived.functions.params]]
 name = "records"

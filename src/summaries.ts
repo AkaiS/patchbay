@@ -41,14 +41,14 @@ export interface SummaryTarget {
    * module's files and interface functions. Their purpose text is part of `basis`, and
    * the worker writes this target only after none of them is pending.
    */
-  inputs: string[];
+  inputs: Array<string>;
 }
 
-const hash = (...parts: string[]) =>
+const hash = (...parts: Array<string>) =>
   "sha256:" + createHash("sha256").update(parts.join("\u0000")).digest("hex").slice(0, 16);
 
 /** Text of the Intent Nodes a contract links to, from `.topology/intent/<id>.*.md`. */
-function intentText(root: string, ids: string[]): string {
+function intentText(root: string, ids: Array<string>): string {
   const dir = path.join(root, TOPOLOGY_DIR, "intent");
   if (ids.length === 0 || !fs.existsSync(dir)) { return ""; }
   const names = fs.readdirSync(dir);
@@ -85,7 +85,7 @@ function section(title: string, body: string): string {
   return body ? `<${title}>\n${body}\n</${title}>` : "";
 }
 
-function withCurrent(parts: string[], current?: Summary): string {
+function withCurrent(parts: Array<string>, current?: Summary): string {
   return [...parts, section("current_purpose", current?.text ?? "")].filter(Boolean).join("\n\n");
 }
 
@@ -108,8 +108,8 @@ export function readModuleSummaries(root: string): Record<string, Summary> {
 }
 
 /** Every summary target in the repo with its current basis and model input. */
-export function summaryTargets(root: string, contracts: ContractDoc[]): SummaryTarget[] {
-  const out: SummaryTarget[] = [];
+export function summaryTargets(root: string, contracts: Array<ContractDoc>): Array<SummaryTarget> {
+  const out: Array<SummaryTarget> = [];
   const readSource = (source: string) => fs.readFileSync(path.join(root, source), "utf8");
 
   for (const c of contracts) {
@@ -233,14 +233,14 @@ export function summaryTargets(root: string, contracts: ContractDoc[]): SummaryT
 }
 
 /** Targets waiting for a summary, in the order to write them. Overridden summaries never wait. */
-export function pendingTargets(targets: SummaryTarget[]): SummaryTarget[] {
+export function pendingTargets(targets: Array<SummaryTarget>): Array<SummaryTarget> {
   return targets
     .filter((t) => !t.current || (t.current.status !== "overridden" && t.current.basis !== t.basis))
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }
 
 /** Overridden summaries whose inputs changed since the user wrote them. */
-export function staleOverrides(targets: SummaryTarget[]): string[] {
+export function staleOverrides(targets: Array<SummaryTarget>): Array<string> {
   return targets.filter((t) => t.current?.status === "overridden" && t.current.basis !== t.basis).map((t) => t.id);
 }
 
@@ -293,7 +293,7 @@ export function nextSummary(target: SummaryTarget, text: string): Summary {
  * - `override`: store the user's text. The worker never rewrites it.
  * - `regenerate`: drop the purpose, so the worker writes a new one.
  */
-export function applySummaryAction(root: string, contracts: ContractDoc[], action: SummaryAction): boolean {
+export function applySummaryAction(root: string, contracts: Array<ContractDoc>, action: SummaryAction): boolean {
   const target = summaryTargets(root, contracts).find((t) => t.id === action.target);
   if (!target) { return false; }
   if (action.action === "confirm") {
@@ -337,7 +337,7 @@ export class SummaryWorker {
 
   constructor(
     private root: string,
-    private readContracts: () => ContractDoc[],
+    private readContracts: () => Array<ContractDoc>,
     private summarize: Summarize,
     private events: WorkerEvents,
     private concurrency = 4,

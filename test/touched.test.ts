@@ -20,8 +20,8 @@ function freshRepo(): string {
 type Call = { prompt: string; options: Options };
 
 /** A stand-in for `query` whose answer is a list of tool calls. */
-function readingAgent(tools: (call: Call) => { name: string; input: Record<string, unknown> }[]) {
-  const calls: Call[] = [];
+function readingAgent(tools: (call: Call) => Array<{ name: string; input: Record<string, unknown> }>) {
+  const calls: Array<Call> = [];
   const run = ((params: Call) => {
     calls.push(params);
     return (async function* () {

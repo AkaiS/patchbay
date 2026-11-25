@@ -24,7 +24,7 @@ runChecks = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 
 [summaries."(file)"]
 text = "The `Builds` class runs agent Builds for a request's committed contract diffs and tickets, gates edits with `pathPermission`, and retries `runChecks` up to `MAX_ATTEMPTS`. Builds persist as JSON under `buildsDir` and spawn Claude Code sessions and check processes."
-basis = "sha256:e150f7d8f1d868cd"
+basis = "sha256:94e53d45104701ff"
 status = "unreviewed"
 
 [summaries."Builds.canUseTool"]
@@ -34,7 +34,7 @@ status = "unreviewed"
 
 [summaries."Builds.checks"]
 text = "Runs the build checks for the given `nodes` against the project's `root` and resolves to the resulting `BuildCheck[]`."
-basis = "sha256:c8ee5527019fccad"
+basis = "sha256:a8b1eba892fad8b5"
 status = "unreviewed"
 
 [summaries."Builds.constructor"]
@@ -49,7 +49,7 @@ status = "unreviewed"
 
 [summaries."Builds.firstPrompt"]
 text = "Builds the opening prompt for a build agent from the request title and body, the accepted `goal` contract diffs with each affected node's current contents via `read_node`, and the accepted `tickets`; returns the combined text."
-basis = "sha256:2ee0c90a938781db"
+basis = "sha256:db8a9f90922c1c5b"
 status = "unreviewed"
 
 [summaries."Builds.get"]
@@ -69,7 +69,7 @@ status = "unreviewed"
 
 [summaries."Builds.list"]
 text = "Returns every stored Build read from the builds directory under `this.root`, newest `created` first, skipping files that fail to load; returns an empty array if the directory cannot be read."
-basis = "sha256:1c3e8ab29a1b16fd"
+basis = "sha256:fce12a95e1245804"
 status = "unreviewed"
 
 [summaries."Builds.loop"]
@@ -129,12 +129,12 @@ status = "unreviewed"
 
 [summaries.changedNodes]
 text = "Returns the sorted, de-duplicated list of node ids touched by a change: the `node` of each accepted diff in `goal` plus the `contractId` of each path in `edited`."
-basis = "sha256:eb584909eea8f7b6"
+basis = "sha256:7e336f3bf53072f9"
 status = "unreviewed"
 
 [summaries.checksFailedPrompt]
 text = "Builds the prompt telling the agent which checks failed: lists each failed `BuildCheck` as a `## name` heading followed by its output, then asks it to fix the code so they pass."
-basis = "sha256:f52ead8ff292b31f"
+basis = "sha256:12bd9c5f07f4367d"
 status = "unreviewed"
 
 [summaries.inside]
@@ -159,7 +159,7 @@ status = "unreviewed"
 
 [summaries.runChecks]
 text = "Refreshes the topology for `root`, then returns three `BuildCheck`s for the `changed` nodes: typecheck, their linked tests run with vitest or jest, and side-effect drift against contracts. It writes topology files and spawns processes."
-basis = "sha256:74f409d449822ae5"
+basis = "sha256:cf9aed3aad9ba7f3"
 status = "unreviewed"
 
 [summaries.toolNote]
@@ -174,7 +174,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > POST /api/discussions/stop and /revert", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Revert puts back the edited files as they were before the Discussion's first edit", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop during Resolve keeps the Discussion", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop ends the running turn, keeps the transcript, and the next message resumes the session" ]
-source_hash = "sha256:17b68a21c266e77459e4e98498d5e2942044a0a48d135f41ba367d6462098a14"
+source_hash = "sha256:aea4dca892c62c945bf0dd9f1cd27f45edc565af2d298505b785cbd8034cc481"
 
 [[derived.functions]]
 name = "buildsDir"
@@ -242,13 +242,13 @@ name = "changedNodes"
 exported = true
 line = 46
 end_line = 46
-signature = "(goal: AcceptedDiff[], edited: string[]): string[]"
+signature = "(goal: Array<AcceptedDiff>, edited: Array<string>): string[]"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/topology/write.ts#contractId" ]
 called_by = [ "src/builds.ts#Builds.loop", "src/discussions.ts#Discussions.finish", "src/outside.ts#finishRequest" ]
-source_hash = "sha256:5c848f21bb4901dd"
+source_hash = "sha256:7b352a66df381c40"
 
 [[derived.functions.params]]
 name = "goal"
@@ -374,13 +374,13 @@ name = "checksFailedPrompt"
 exported = true
 line = 105
 end_line = 106
-signature = "(failed: BuildCheck[]): string"
+signature = "(failed: Array<BuildCheck>): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/builds.ts#Builds.loop", "src/discussions.ts#Discussions.finish" ]
-source_hash = "sha256:a2b38b5922dc0d4c"
+source_hash = "sha256:57d62e936899aa06"
 
 [[derived.functions.params]]
 name = "failed"
@@ -397,7 +397,7 @@ returns = "Promise<BuildCheck[]>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/mcp/tools.ts#patchbayTools", "src/server/server.ts#readGraph", "src/test-results.ts#detectRunner", "src/test-results.ts#runTests", "src/watcher.ts#refresh" ]
 called_by = [ "src/builds.ts#Builds.constructor", "src/discussions.ts#Discussions.finish" ]
-source_hash = "sha256:40097dff72f23745"
+source_hash = "sha256:9cc808178fefc5ef"
 
 [[derived.functions.params]]
 name = "root"
@@ -620,13 +620,13 @@ name = "Builds.list"
 exported = true
 line = 199
 end_line = 211
-signature = "(): Build[]"
+signature = "(): Array<Build>"
 params = []
 returns = "Build[]"
 side_effects = [ "fs_read" ]
 calls = [ "src/builds.ts#Builds.get", "src/builds.ts#buildsDir" ]
 called_by = [ "src/outside.ts#finishRequest", "src/server/server.ts#createServer" ]
-source_hash = "sha256:7ffc2fea300899b2"
+source_hash = "sha256:df075a708f8c3e56"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
@@ -918,13 +918,13 @@ name = "Builds.checks"
 exported = true
 line = 291
 end_line = 293
-signature = "(nodes: string[]): Promise<BuildCheck[]>"
+signature = "(nodes: Array<string>): Promise<Array<BuildCheck>>"
 returns = "Promise<BuildCheck[]>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/outside.ts#finishRequest" ]
-source_hash = "sha256:b91d084a6f0ee296"
+source_hash = "sha256:2384bd5c03235c67"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -986,12 +986,12 @@ name = "Builds.firstPrompt"
 exported = false
 line = 313
 end_line = 328
-signature = "(title: string, body: string, goal: AcceptedDiff[], tickets: IntentNode[]): Promise<string>"
+signature = "(title: string, body: string, goal: Array<AcceptedDiff>, tickets: Array<IntentNode>): Promise<string>"
 returns = "Promise<string>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/mcp/tools.ts#patchbayTools" ]
 called_by = [ "src/builds.ts#Builds.start" ]
-source_hash = "sha256:50d6795ca0b49988"
+source_hash = "sha256:b34cf346e2b95c72"
 
 [[derived.functions.params]]
 name = "title"

@@ -36,7 +36,7 @@ const contracts = [
   contract("packages/cli/src/commands/version.ts"),
   contract("site/data.ts"),
 ];
-const edges: GraphEdge[] = [
+const edges: Array<GraphEdge> = [
   { kind: "imports", from: "packages-cli-src-index", to: "packages-git-src-index", type_only: false },
   { kind: "imports", from: "packages-cli-src-commands-add", to: "packages-git-src-index", type_only: false },
   { kind: "imports", from: "packages-cli-src-commands-version", to: "packages-git-src-index", type_only: true },
@@ -145,7 +145,7 @@ describe("moduleContract", () => {
 });
 
 describe("callEdges", () => {
-  const call = (name: string, calls: string[]) => ({
+  const call = (name: string, calls: Array<string>) => ({
     name,
     exported: true,
     line: 1,

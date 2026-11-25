@@ -20,7 +20,7 @@ export const telemetryEnabled = () => enabled;
  * Configure Logfire for the server process. Returns false, and does nothing, without
  * `LOGFIRE_TOKEN` or a credential file. Tests pass `local` span processors instead: nothing is sent.
  */
-export function startTelemetry(version: string, local?: SpanProcessor[]): boolean {
+export function startTelemetry(version: string, local?: Array<SpanProcessor>): boolean {
   if (enabled) { return true; }
   if (!process.env.LOGFIRE_TOKEN && !hasCredentialFile() && !local) { return false; }
   logfire.configure({

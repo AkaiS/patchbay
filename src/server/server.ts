@@ -32,8 +32,8 @@ export type WorkerStatus = Pick<SummaryState, "worker" | "error">;
 export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }): GraphPayload {
   const dir = path.join(root, TOPOLOGY_DIR);
   const contractsDir = path.join(dir, "contracts");
-  const contracts: ContractDoc[] = [];
-  const stale: string[] = [];
+  const contracts: Array<ContractDoc> = [];
+  const stale: Array<string> = [];
   for (const name of fs.readdirSync(contractsDir).sort()) {
     if (!name.endsWith(".contract.toml")) { continue; }
     const doc = parseToml(fs.readFileSync(path.join(contractsDir, name), "utf8")) as unknown as ContractDoc;
@@ -48,7 +48,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
       contract_file: `${TOPOLOGY_DIR}/contracts/${name}`,
     });
   }
-  const graph = JSON.parse(fs.readFileSync(path.join(dir, "graph.json"), "utf8")) as { edges: GraphEdge[]; tests?: string[] };
+  const graph = JSON.parse(fs.readFileSync(path.join(dir, "graph.json"), "utf8")) as { edges: Array<GraphEdge>; tests?: Array<string> };
   // A graph.json written before `tests` was stored lists only the tests credited to some contract.
   const tests = graph.tests ?? [...new Set(contracts.flatMap((c) => c.derived.tests))].sort();
   const intent = readIntent(root);
@@ -71,7 +71,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
 }
 
 /** The summary queue is recomputed from basis hashes on every read; it is not stored. */
-function readSummaries(root: string, contracts: ContractDoc[], worker: WorkerStatus): SummaryState {
+function readSummaries(root: string, contracts: Array<ContractDoc>, worker: WorkerStatus): SummaryState {
   const targets = summaryTargets(root, contracts);
   return {
     modules: readModuleSummaries(root),
@@ -86,7 +86,7 @@ function readSummaries(root: string, contracts: ContractDoc[], worker: WorkerSta
  * Drift for `contracts`. Forgets reverted ids whose drift is gone, so a recurrence is
  * staged again, and links each diff to the request active when it was first seen.
  */
-function readDrift(root: string, contracts: ContractDoc[], intent: IntentNode[], tests: string[]) {
+function readDrift(root: string, contracts: Array<ContractDoc>, intent: Array<IntentNode>, tests: Array<string>) {
   const reverted = readReverted(root);
   const current = computeDrift(contracts, new Set(), intent, tests).staged.map((d) => d.id);
   const kept = new Set(current.filter((id) => reverted.has(id)));
@@ -100,7 +100,7 @@ function readDrift(root: string, contracts: ContractDoc[], intent: IntentNode[],
 }
 
 /** Accept or revert staged diffs by id. Unknown ids are ignored. Returns contract ids touched. */
-export function actOnDiffs(root: string, action: "accept" | "revert", ids: string[]): string[] {
+export function actOnDiffs(root: string, action: "accept" | "revert", ids: Array<string>): Array<string> {
   const wanted = new Set(ids);
   const { drift } = readGraph(root);
   // A reverted diff that breaks the contract can still be accepted later.
@@ -249,7 +249,7 @@ export function createServer(opts: ServerOptions): http.Server {
                     : discussionAction === "free"
                       ? discussions.setFree(id, free as boolean)
                       : discussionAction === "narrow"
-                        ? discussions.narrow(id, nodes as string[])
+                        ? discussions.narrow(id, nodes as Array<string>)
                         : discussionAction === "stop"
                           ? discussions.stop(id)
                           : discussionAction === "revert"
@@ -418,7 +418,7 @@ export function createServer(opts: ServerOptions): http.Server {
           const build = builds.list().find((b) => b.request === id && b.state === "done");
           if (!build) { return json(res, 409, { error: "no finished build for this request" }); }
           if (readGraph(root).drift.staged.some((d) => d.request === id)) { return json(res, 409, { error: "accept or revert this request's staged diffs first" }); }
-          const chosen = (files as string[] | undefined) ?? build.edited;
+          const chosen = (files as Array<string> | undefined) ?? build.edited;
           const unknown = chosen.filter((f) => !build.edited.includes(f));
           if (unknown.length > 0) { return json(res, 400, { error: `not edited by the build: ${unknown.join(", ")}` }); }
           if (chosen.length === 0) { return json(res, 400, { error: "choose at least one file" }); }

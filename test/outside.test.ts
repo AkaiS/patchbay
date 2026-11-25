@@ -11,7 +11,7 @@ import { createServer, listen } from "../src/server/server.ts";
 import { writeTopology } from "../src/topology/write.ts";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures/basic");
-const git = (root: string, ...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
+const git = (root: string, ...args: Array<string>) => execFileSync("git", args, { cwd: root, encoding: "utf8" });
 
 /** The basic fixture as a git repo with one commit. */
 function freshRepo(): string {
@@ -26,8 +26,8 @@ function freshRepo(): string {
   return root;
 }
 
-const pass = async (): Promise<BuildCheck[]> => [{ name: "typecheck", ok: true, output: "OK" }];
-const fail = async (): Promise<BuildCheck[]> => [{ name: "typecheck", ok: false, output: "src/store.ts(1,1): error" }];
+const pass = async (): Promise<Array<BuildCheck>> => [{ name: "typecheck", ok: true, output: "OK" }];
+const fail = async (): Promise<Array<BuildCheck>> => [{ name: "typecheck", ok: false, output: "src/store.ts(1,1): error" }];
 const status = (root: string, id: string) => readIntent(root).nodes.find((n) => n.id === id)!;
 
 describe("Outside edits (SPEC §3.2.1)", () => {

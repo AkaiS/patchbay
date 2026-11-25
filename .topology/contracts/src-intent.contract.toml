@@ -32,22 +32,22 @@ writeRequest = [ "fs_read", "fs_write", "clock" ]
 
 [summaries."(file)"]
 text = "Reads, writes, stages, accepts and reverts Intent Nodes in `.topology/intent/` under a project root, manages requests and the active request, and links staged diffs to requests via `.streams/` files."
-basis = "sha256:24ad89b7d288b7ed"
+basis = "sha256:5045fa6b0ca1192c"
 status = "unreviewed"
 
 [summaries.acceptEnforcedBy]
 text = "For each intent node named in `diffs`, removes the staged `enforced_by` test entries from its invariants in the node's file frontmatter and rewrites that file. Returns the sorted ids of the nodes whose files were written."
-basis = "sha256:99c8f1f02feaace0"
+basis = "sha256:06fd484b36738666"
 status = "unreviewed"
 
 [summaries.acceptedDiff]
 text = "Parses a raw record into a one-element AcceptedDiff array when node, field and value are strings and op is \"add\" or \"remove\", keeping optional unit, source and rationale; otherwise returns an empty array."
-basis = "sha256:31d20546f5d8ac33"
+basis = "sha256:e1843d981ba68b42"
 status = "unreviewed"
 
 [summaries.actOnIntent]
 text = "Accepts or reverts the staged intent nodes in `ids` under `root`, ignoring unstaged ids: accept adds staged parents and stamps each file `accepted`, revert adds staged descendants and deletes each file. Returns the sorted ids acted on."
-basis = "sha256:263535925bb81695"
+basis = "sha256:a6e4e729b89952dc"
 status = "unreviewed"
 
 [summaries.activeRequest]
@@ -67,7 +67,7 @@ status = "unreviewed"
 
 [summaries.cyclic]
 text = "Returns true when following `node`'s `parent` links through `nodes` revisits an id already on the chain, meaning the parent chain loops; returns false when the chain ends at a missing or absent parent."
-basis = "sha256:9c034ead6a413543"
+basis = "sha256:1227dcd95e9c31c2"
 status = "unreviewed"
 
 [summaries.intentDir]
@@ -77,17 +77,17 @@ status = "unreviewed"
 
 [summaries.nestingParent]
 text = "Returns `node.parent` when it names an existing node in `nodes` and following parents from `node` does not form a cycle (per `cyclic`); otherwise returns undefined."
-basis = "sha256:28f0c2c776a3bf1c"
+basis = "sha256:1abfcd33bae9be24"
 status = "unreviewed"
 
 [summaries.parseIntent]
 text = "Parses an intent file's name and Markdown text into an IntentNode from its YAML frontmatter and body, inferring id and kind from a `<id>.<kind>.md` name when absent; throws if frontmatter, a known kind or an id is missing."
-basis = "sha256:c5394f24eacd0a14"
+basis = "sha256:0fe369ef303b4a65"
 status = "unreviewed"
 
 [summaries.readIntent]
 text = "Reads every `.md` intent file under the project's intent directory for `root`, returning parsed `nodes` (with `body` loaded from `source` when set) and `errors` for unparseable files and missing or cyclic `parent` references."
-basis = "sha256:1e0981beed9c2b75"
+basis = "sha256:252acea3847e130f"
 status = "unreviewed"
 
 [summaries.readSource]
@@ -97,17 +97,17 @@ status = "unreviewed"
 
 [summaries.recordAccepted]
 text = "For each request linked by `diffs`, appends those diffs (with an `at` timestamp from `now`) to the `accepted_diffs` list in the request file's frontmatter under `root` and rewrites the file; diffs without a known request are skipped."
-basis = "sha256:f1e630287a9b838d"
+basis = "sha256:52b8555f5770493d"
 status = "unreviewed"
 
 [summaries.recordOrigins]
 text = "Maps each diff id to the request it originated from, keeping origins stored in diff-origins.json and assigning activeRequest(root) to new ids; drops ids not in `ids` and rewrites the file when the mapping changes."
-basis = "sha256:960bf6e52dbd92ae"
+basis = "sha256:d8dfe09cf0698d16"
 status = "unreviewed"
 
 [summaries.relinkOrigins]
 text = "Reassigns the origin of the given diff ids already listed in `diff-origins.json` under `root` to `request`, rewriting the file if any changed. Returns the ids that changed, or an empty array if the file is missing or unreadable."
-basis = "sha256:8bb8894112de3e33"
+basis = "sha256:d617c4a173ea319b"
 status = "unreviewed"
 
 [summaries.requestExists]
@@ -167,17 +167,17 @@ status = "unreviewed"
 
 [summaries.strings]
 text = "Takes an unknown value and returns its string elements if it is an array, dropping any non-string entries; returns an empty array for anything that is not an array."
-basis = "sha256:0f3b67998e3d7807"
+basis = "sha256:a02fa71f93fbe0b9"
 status = "unreviewed"
 
 [summaries.unacceptBlocker]
 text = "Checks whether the Intent Node `id` in `nodes` can be unaccepted, returning a reason string if not (unknown, already staged, never staged, built on by unstaged children, or listed in `linked` Contract Node intent), otherwise undefined."
-basis = "sha256:e334a97b1facfddd"
+basis = "sha256:cadc95c6d9b9e341"
 status = "unreviewed"
 
 [summaries.unacceptIntent]
 text = "Moves each intent node in `ids` back to staged by rewriting its file's frontmatter (sets `staged: true`, removes `accepted`), unless `unacceptBlocker` refuses it given `linked`; returns the `unaccepted` ids and `refused` ids with reasons."
-basis = "sha256:2c43c4339d11620f"
+basis = "sha256:a2c105c166141258"
 status = "unreviewed"
 
 [summaries.writeIssue]
@@ -202,7 +202,7 @@ external_imports = [ "node:fs", "node:path", "yaml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged", "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > discusses the whole project when no nodes are bound", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > finds a status on every section SPEC.md marks", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > ignores a status line that is not first, and sections without one", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > reads the status line that starts a section", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it", "test/mcp.test.ts > read_node of an Intent Node > lists the staged diffs of the requests under it (SPEC §7.2)", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done" ]
-source_hash = "sha256:18f89fa66a6738862a7b167207d7efaa4508cfbfb75074b45f460d5ee545a72b"
+source_hash = "sha256:3822087627b1755958413211c037a89f35f0cda0bdb849611527b6072f1c1e8f"
 
 [[derived.functions]]
 name = "intentDir"
@@ -250,13 +250,13 @@ name = "strings"
 exported = false
 line = 22
 end_line = 22
-signature = "(v: unknown): string[]"
+signature = "(v: unknown): Array<string>"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/intent.ts#acceptEnforcedBy", "src/intent.ts#parseIntent" ]
-source_hash = "sha256:1ba5f19bfce2655a"
+source_hash = "sha256:9a0c9eba05b0a570"
 
 [[derived.functions.params]]
 name = "v"
@@ -292,7 +292,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/intent.ts#acceptedDiff", "src/intent.ts#str", "src/intent.ts#strings" ]
 called_by = [ "src/intent.ts#readIntent" ]
-source_hash = "sha256:76d9363172dbb964"
+source_hash = "sha256:36f95e72243e5fec"
 
 [[derived.functions.params]]
 name = "name"
@@ -351,7 +351,7 @@ optional = false
 
 [[derived.functions.return_fields]]
 name = "invariants"
-type = "{ id: string; rule: string; enforced_by: string[]; }[]"
+type = "{ id: string; rule: string; enforced_by: Array<string>; }[]"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -384,13 +384,13 @@ name = "acceptedDiff"
 exported = false
 line = 69
 end_line = 84
-signature = "(v: Record<string, unknown>): AcceptedDiff[]"
+signature = "(v: Record<string, unknown>): Array<AcceptedDiff>"
 returns = "AcceptedDiff[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/intent.ts#str" ]
 called_by = [ "src/intent.ts#parseIntent" ]
-source_hash = "sha256:2a8b2e1de655fbc8"
+source_hash = "sha256:ca4aa1b92b276f7e"
 
 [[derived.functions.params]]
 name = "v"
@@ -402,12 +402,12 @@ name = "recordAccepted"
 exported = true
 line = 91
 end_line = 116
-signature = "(root: string, diffs: StagedDiff[], now?: Date): void"
+signature = "(root: string, diffs: Array<StagedDiff>, now?: Date): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/intent.ts#readIntent" ]
 called_by = [ "src/server/server.ts#actOnDiffs" ]
-source_hash = "sha256:0ef47adb5f20bba1"
+source_hash = "sha256:1034a691ee140fa5"
 
 [[derived.functions.params]]
 name = "root"
@@ -441,12 +441,12 @@ name = "readIntent"
 exported = true
 line = 119
 end_line = 140
-signature = "(root: string): { nodes: IntentNode[]; errors: { file: string; message: string; }[]; }"
-returns = "{ nodes: IntentNode[]; errors: { file: string; message: string; }[]; }"
+signature = "(root: string): { nodes: Array<IntentNode>; errors: Array<{ file: string; message: string; }>; }"
+returns = "{ nodes: Array<IntentNode>; errors: Array<{ file: string; message: string; }>; }"
 side_effects = [ "fs_read" ]
 calls = [ "src/intent.ts#cyclic", "src/intent.ts#intentDir", "src/intent.ts#parseIntent", "src/intent.ts#readSource" ]
 called_by = [ "src/builds.ts#Builds.start", "src/cli.ts#request", "src/discussions.ts#Discussions.contractChanges", "src/discussions.ts#Discussions.get", "src/discussions.ts#Discussions.writeRequest", "src/git.ts#needRequest", "src/intent.ts#acceptEnforcedBy", "src/intent.ts#actOnIntent", "src/intent.ts#addIntent", "src/intent.ts#recordAccepted", "src/intent.ts#stagedFile", "src/intent.ts#unacceptIntent", "src/intent.ts#writeIssue", "src/server/server.ts#readGraph" ]
-source_hash = "sha256:70cbbb0554b78087"
+source_hash = "sha256:e7dc96dd42f2cd99"
 
 [[derived.functions.params]]
 name = "root"
@@ -472,13 +472,13 @@ name = "cyclic"
 exported = false
 line = 143
 end_line = 151
-signature = "(nodes: IntentNode[], node: IntentNode): boolean"
+signature = "(nodes: Array<IntentNode>, node: IntentNode): boolean"
 returns = "boolean"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/intent.ts#nestingParent", "src/intent.ts#readIntent" ]
-source_hash = "sha256:2ffad71f1e8ff2c6"
+source_hash = "sha256:7e30c840c7c25359"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -537,7 +537,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "invariants"
-type = "{ id: string; rule: string; enforced_by: string[]; }[]"
+type = "{ id: string; rule: string; enforced_by: Array<string>; }[]"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -570,13 +570,13 @@ name = "nestingParent"
 exported = true
 line = 157
 end_line = 160
-signature = "(nodes: IntentNode[], node: IntentNode): string | undefined"
+signature = "(nodes: Array<IntentNode>, node: IntentNode): string | undefined"
 returns = "string | undefined"
 side_effects = []
 effect_paths = []
 calls = [ "src/intent.ts#cyclic" ]
 called_by = []
-source_hash = "sha256:a0f5f6249e186d4b"
+source_hash = "sha256:0779919a8d476a95"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -635,7 +635,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "invariants"
-type = "{ id: string; rule: string; enforced_by: string[]; }[]"
+type = "{ id: string; rule: string; enforced_by: Array<string>; }[]"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -1043,13 +1043,13 @@ name = "unacceptBlocker"
 exported = true
 line = 272
 end_line = 281
-signature = "(nodes: IntentNode[], id: string, linked: Set<string>): string | undefined"
+signature = "(nodes: Array<IntentNode>, id: string, linked: Set<string>): string | undefined"
 returns = "string | undefined"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/intent.ts#unacceptIntent" ]
-source_hash = "sha256:c5d4c8f4a0929ebc"
+source_hash = "sha256:0efd6c5ac173705b"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -1071,12 +1071,12 @@ name = "unacceptIntent"
 exported = true
 line = 287
 end_line = 305
-signature = "(root: string, ids: string[], linked: Set<string>): { unaccepted: string[]; refused: { id: string; reason: string; }[];…"
-returns = "{ unaccepted: string[]; refused: { id: string; reason: string; }[]; }"
+signature = "(root: string, ids: Array<string>, linked: Set<string>): { unaccepted: Array<string>; refused: Array<{ id: string; reas…"
+returns = "{ unaccepted: Array<string>; refused: Array<{ id: string; reason: string; }>; }"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/intent.ts#readIntent", "src/intent.ts#unacceptBlocker" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:dd661e4ce54d00fa"
+source_hash = "sha256:6707805c9e7e980a"
 
 [[derived.functions.params]]
 name = "root"
@@ -1116,12 +1116,12 @@ name = "acceptEnforcedBy"
 exported = true
 line = 312
 end_line = 331
-signature = "(root: string, diffs: StagedDiff[]): string[]"
+signature = "(root: string, diffs: Array<StagedDiff>): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/intent.ts#readIntent", "src/intent.ts#strings" ]
 called_by = [ "src/server/server.ts#actOnDiffs" ]
-source_hash = "sha256:da6edff734401cc7"
+source_hash = "sha256:b01b3d6ffd9cf5d8"
 
 [[derived.functions.params]]
 name = "root"
@@ -1172,12 +1172,12 @@ name = "actOnIntent"
 exported = true
 line = 345
 end_line = 372
-signature = "(root: string, action: \"accept\" | \"revert\", ids: string[]): string[]"
+signature = "(root: string, action: \"accept\" | \"revert\", ids: Array<string>): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/intent.ts#readIntent", "src/intent.ts#stagedFile" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:bc89f81a9c4c9bd2"
+source_hash = "sha256:c22a64e37ee2cac5"
 
 [[derived.functions.params]]
 name = "root"
@@ -1384,12 +1384,12 @@ name = "relinkOrigins"
 exported = true
 line = 429
 end_line = 443
-signature = "(root: string, ids: Set<string>, request: string | null): string[]"
+signature = "(root: string, ids: Set<string>, request: string | null): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/intent.ts#streamsFile" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:69647e758df40820"
+source_hash = "sha256:9eaba91d368766f2"
 
 [[derived.functions.params]]
 name = "root"
@@ -1419,12 +1419,12 @@ name = "recordOrigins"
 exported = true
 line = 452
 end_line = 470
-signature = "(root: string, ids: string[]): Map<string, string | null>"
+signature = "(root: string, ids: Array<string>): Map<string, string | null>"
 returns = "Map<string, string | null>"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/intent.ts#activeRequest", "src/intent.ts#streamsFile" ]
 called_by = [ "src/server/server.ts#readDrift" ]
-source_hash = "sha256:7727e413008bc080"
+source_hash = "sha256:e64c05ecdf117a2b"
 
 [[derived.functions.params]]
 name = "root"

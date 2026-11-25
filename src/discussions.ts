@@ -149,8 +149,8 @@ export class Discussions {
     return d;
   }
 
-  list(): Discussion[] {
-    let names: string[];
+  list(): Array<Discussion> {
+    let names: Array<string>;
     try {
       names = fs.readdirSync(discussionsDir(this.root));
     } catch {
@@ -173,7 +173,7 @@ export class Discussions {
    * Start a Discussion bound to `nodes` with the user's first message, or about the whole
    * project when `nodes` is empty. Its first turn runs in the background.
    */
-  start(nodes: string[], text: string): { id: string; done: Promise<void> } {
+  start(nodes: Array<string>, text: string): { id: string; done: Promise<void> } {
     if (!text.trim()) { throw new Error("empty message"); }
     const stamp = now().replace(/[-:T.Z]/g, "").slice(0, 14);
     const d: Discussion = {
@@ -244,11 +244,11 @@ export class Discussions {
    * edit here, from `<id>.before.json`, and delete the files it created. A file edited before
    * snapshots were kept stays as it is, in `edited`.
    */
-  revert(id: string): string[] {
+  revert(id: string): Array<string> {
     const d = this.need(id);
     if (!d.edited?.length) { throw new Error("this discussion has not changed code"); }
     const before = this.readBefore(id);
-    const done: string[] = [];
+    const done: Array<string> = [];
     for (const rel of d.edited) {
       if (!(rel in before)) { continue; }
       const abs = path.join(this.root, rel);
@@ -288,7 +288,7 @@ export class Discussions {
   }
 
   /** `<node>` blocks with `read_node` of each node, for a prompt. */
-  private async boundText(nodes: string[]): Promise<string> {
+  private async boundText(nodes: Array<string>): Promise<string> {
     const read = patchbayTools(this.root).find((t) => t.name === "read_node")!;
     const blocks = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((e: Error) => e.message)}\n</node>`));
     return blocks.join("\n");
@@ -298,7 +298,7 @@ export class Discussions {
    * "Narrow to these" (SPEC §7.3): bind the Discussion to these Contract Nodes, at most
    * `MAX_BOUND`. The next turn's prompt carries their `read_node`; free mode stays as it was.
    */
-  narrow(id: string, nodes: string[]): void {
+  narrow(id: string, nodes: Array<string>): void {
     const d = this.need(id);
     const ids = new Set(readGraph(this.root).contracts.map((c) => c.id));
     const chosen = [...new Set(nodes)];

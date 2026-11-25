@@ -17,7 +17,7 @@ runTests = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 
 [summaries."(file)"]
 text = "Detects a project's vitest or jest runner, runs its tests via `npx`, parses the JSON report into `TestResults` keyed by test id, and saves or reads them at `.streams/test-results.json` under `TOPOLOGY_DIR`."
-basis = "sha256:a7c7459ceff33542"
+basis = "sha256:0c86e609c7458439"
 status = "unreviewed"
 
 [summaries.detectRunner]
@@ -27,7 +27,7 @@ status = "unreviewed"
 
 [summaries.parseRunnerJson]
 text = "Converts a Vitest/Jest JSON report into `TestResults`, keying each test by its root-relative file path, ancestor titles and title joined with \" > \", and recording files that failed without assertions in `failedFiles` (messages truncated to 2000 characters)."
-basis = "sha256:47659919c3ba0047"
+basis = "sha256:cdcb7427ae79d520"
 status = "unreviewed"
 
 [summaries.readTestResults]
@@ -37,7 +37,7 @@ status = "unreviewed"
 
 [summaries.runTests]
 text = "Runs the project's vitest or jest suite in `root` via `npx` with `extraArgs`, parses the JSON report into `TestResults`, writes it to `testResultsFile(root)`, and returns the results with the runner's exit code. Throws if no JSON report was produced."
-basis = "sha256:b28831e6aa1a84b4"
+basis = "sha256:9c00bf437742eaee"
 status = "unreviewed"
 
 [summaries.testResultsFile]
@@ -51,7 +51,7 @@ imports = [ "src/server/api.ts", "src/topology/write.ts" ]
 external_imports = [ "node:child_process", "node:fs", "node:os", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 tests = [ "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > finds a status on every section SPEC.md marks", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > ignores a status line that is not first, and sections without one", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > reads the status line that starts a section" ]
-source_hash = "sha256:2ef0f58a607d38b1f25fe7f750fe38548403f62d0a96d6af0c89aa149441d8c0"
+source_hash = "sha256:4d4ecb94ee85674b07d7209d768cc796de84fbfb6288a230f54ca2ff2b649f15"
 
 [[derived.functions]]
 name = "testResultsFile"
@@ -117,7 +117,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "testResults"
-type = "{ name: string; message?: string; assertionResults?: { ancestorTitles?: string[]; title: string; status: string; durati…"
+type = "{ name: string; message?: string; assertionResults?: Array<{ ancestorTitles?: Array<string>; title: string; status: str…"
 optional = true
 
 [[derived.functions.params]]
@@ -196,12 +196,12 @@ name = "runTests"
 exported = true
 line = 73
 end_line = 95
-signature = "(root: string, runner: Runner, extraArgs?: string[]): Promise<{ results: TestResults; exitCode: number; }>"
+signature = "(root: string, runner: Runner, extraArgs?: Array<string>): Promise<{ results: TestResults; exitCode: number; }>"
 returns = "Promise<{ results: TestResults; exitCode: number; }>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/test-results.ts#parseRunnerJson", "src/test-results.ts#testResultsFile" ]
 called_by = [ "src/builds.ts#runChecks", "src/cli.ts#test", "src/mcp/tools.ts#patchbayTools" ]
-source_hash = "sha256:2061e4a085b763b5"
+source_hash = "sha256:55f6ffe50e19b5aa"
 
 [[derived.functions.params]]
 name = "root"

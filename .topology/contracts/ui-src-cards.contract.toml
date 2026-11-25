@@ -15,7 +15,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "Provides the React Flow cards FileCard, DirCard and FrameCard; fileCardModel and dirCardModel, which build card data (rows, purpose, drift, height) from contracts; and diffLabel, diffTitle and RequestDot for showing staged diffs. Card buttons call canvas context handlers."
-basis = "sha256:091283ae08cbb973"
+basis = "sha256:bb885c626687e950"
 status = "unreviewed"
 
 [summaries.Actions]
@@ -35,7 +35,7 @@ status = "unreviewed"
 
 [summaries.LinkBadges]
 text = "Renders badges counting the Intent Nodes linked to the given `contractIds`, grouped by link reason and node kind; clicking a badge calls `showIntent` for a single node or opens a menu listing them. Returns null when there are no links."
-basis = "sha256:7c8fb5243856d560"
+basis = "sha256:64db1cee6eac9d19"
 status = "unreviewed"
 
 [summaries.PurposeLine]
@@ -50,22 +50,22 @@ status = "unreviewed"
 
 [summaries.Rows]
 text = "Renders a list of `FnRow` entries as compact signature rows (name, params, return type, `MiniEffects`), each titled with its purpose and status; clicking a row opens that function's full contract via `useCanvas().openFunction`."
-basis = "sha256:f05b7d138281fbc8"
+basis = "sha256:cf20f80b48b6acc9"
 status = "unreviewed"
 
 [summaries.TestsFoot]
 text = "Renders a card footer summarising the given `tests` against the canvas's `testResults`: test count plus failed, all-passed or not-run counts, with a tooltip listing the last-run time and failed test names; shows \"no tests\" when empty."
-basis = "sha256:8390a845daff6808"
+basis = "sha256:fe25d4f1548d2f38"
 status = "unreviewed"
 
 [summaries.diffLabel]
 text = "Returns a short display label for a StagedDiff from its source, field and unit, such as \"agent · effect · <unit>\", \"export\", \"test · <unit>\" or \"effect · file\"."
-basis = "sha256:9db50fdf7777d4c2"
+basis = "sha256:01f8f2805e63ba21"
 status = "unreviewed"
 
 [summaries.diffTitle]
 text = "Returns the hover title for a staged diff, explaining what changed in `d.value` and what Accept and Revert do. It covers agent proposals (with rationale), stale `enforced_by` test ids, and, when `broken`, the reverted contract break."
-basis = "sha256:36b11fb703080dd4"
+basis = "sha256:210f24b01933b238"
 status = "unreviewed"
 
 [summaries.dirCardModel]
@@ -105,7 +105,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:84eb9d109cf08eec2f4617fd52dd61fbdc8ae9e2602be2ab83993c88c301b536"
+source_hash = "sha256:96bbf7bf4774f0aa40e1b9c509a3e7dd50ecde87062d426cbddc06874c9f9574"
 
 [[derived.functions]]
 name = "driftHeight"
@@ -823,17 +823,17 @@ name = "Rows"
 exported = false
 line = 254
 end_line = 276
-signature = "({ rows }: { rows: FnRow[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Elem…"
+signature = "({ rows }: { rows: Array<FnRow>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop", "ui/src/effects.tsx#MiniEffects" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:f36f3bfa427c0b2e"
+source_hash = "sha256:3460443a31abe788"
 
 [[derived.functions.params]]
 name = "{ rows }"
-type = "{ rows: FnRow[]; }"
+type = "{ rows: Array<FnRow>; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -984,7 +984,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "cause"
-type = "{ path: string[]; site: string; edge?: { from: string; to: string; }; } | undefined"
+type = "{ path: Array<string>; site: string; edge?: { from: string; to: string; }; } | undefined"
 optional = true
 
 [[derived.functions]]
@@ -1062,7 +1062,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "cause"
-type = "{ path: string[]; site: string; edge?: { from: string; to: string; }; } | undefined"
+type = "{ path: Array<string>; site: string; edge?: { from: string; to: string; }; } | undefined"
 optional = true
 
 [[derived.functions.params]]
@@ -1151,17 +1151,17 @@ name = "LinkBadges"
 exported = false
 line = 444
 end_line = 493
-signature = "({ contractIds }: { contractIds: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/i…"
+signature = "({ contractIds }: { contractIds: Array<string>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/re…"
 returns = "React.JSX.Element | null"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#stop" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:6d4274829d9e301e"
+source_hash = "sha256:ca5c75c4de4623dc"
 
 [[derived.functions.params]]
 name = "{ contractIds }"
-type = "{ contractIds: string[]; }"
+type = "{ contractIds: Array<string>; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -1230,16 +1230,16 @@ name = "TestsFoot"
 exported = false
 line = 503
 end_line = 520
-signature = "({ tests }: { tests: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.E…"
+signature = "({ tests }: { tests: Array<string>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/canvas-context.ts#useCanvas", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/cards.tsx#DirTestsFoot" ]
-source_hash = "sha256:7a8d25ae7dc7d838"
+source_hash = "sha256:30194852b5c40894"
 
 [[derived.functions.params]]
 name = "{ tests }"
-type = "{ tests: string[]; }"
+type = "{ tests: Array<string>; }"
 optional = false
 
 [[derived.functions.params.fields]]

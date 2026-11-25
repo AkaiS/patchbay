@@ -12,14 +12,14 @@ import { TOPOLOGY_DIR } from "./topology/write.ts";
  * it, so the Staged list can group diffs by the request that caused them.
  */
 
-export const INTENT_KINDS: readonly IntentKind[] = ["request", "adr", "prd", "ticket", "issue", "invariant"];
+export const INTENT_KINDS: ReadonlyArray<IntentKind> = ["request", "adr", "prd", "ticket", "issue", "invariant"];
 
 const intentDir = (root: string) => path.join(root, TOPOLOGY_DIR, "intent");
 const streamsFile = (root: string, name: string) => path.join(root, TOPOLOGY_DIR, ".streams", name);
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
-const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+const strings = (v: unknown): Array<string> => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : v instanceof Date ? v.toISOString() : undefined);
 
 /** Parse one Intent Node file. `name` is its file name, which gives the id and kind when the frontmatter does not. */
@@ -33,7 +33,7 @@ export function parseIntent(name: string, text: string): IntentNode {
   const id = str(meta.id) ?? fromName?.[1];
   if (!id) { throw new Error("no id"); }
   const invariants = Array.isArray(meta.invariants)
-    ? (meta.invariants as Record<string, unknown>[]).flatMap((inv) =>
+    ? (meta.invariants as Array<Record<string, unknown>>).flatMap((inv) =>
         inv && typeof inv.id === "string" ? [{ id: inv.id, rule: str(inv.rule) ?? "", enforced_by: strings(inv.enforced_by) }] : [],
       )
     : [];
@@ -62,11 +62,11 @@ export function parseIntent(name: string, text: string): IntentNode {
     created: str(meta.created),
     committedAt: str(meta.committed_at),
     builtAt: str(meta.built_at),
-    ...(Array.isArray(meta.accepted_diffs) ? { acceptedDiffs: (meta.accepted_diffs as Record<string, unknown>[]).flatMap(acceptedDiff) } : {}),
+    ...(Array.isArray(meta.accepted_diffs) ? { acceptedDiffs: (meta.accepted_diffs as Array<Record<string, unknown>>).flatMap(acceptedDiff) } : {}),
   };
 }
 
-function acceptedDiff(v: Record<string, unknown>): AcceptedDiff[] {
+function acceptedDiff(v: Record<string, unknown>): Array<AcceptedDiff> {
   if (!v || typeof v.node !== "string" || typeof v.field !== "string" || typeof v.value !== "string") { return []; }
   if (v.op !== "add" && v.op !== "remove") { return []; }
   return [
@@ -88,7 +88,7 @@ function acceptedDiff(v: Record<string, unknown>): AcceptedDiff[] {
  * so a request, and the ticket or PRD it is nested under, still lists them after Accept.
  * Diffs without a request, or whose request file is missing, are not recorded.
  */
-export function recordAccepted(root: string, diffs: StagedDiff[], now = new Date()): void {
+export function recordAccepted(root: string, diffs: Array<StagedDiff>, now = new Date()): void {
   const { nodes } = readIntent(root);
   const at = now.toISOString();
   for (const req of new Set(diffs.flatMap((d) => (d.request ? [d.request] : [])))) {
@@ -97,7 +97,7 @@ export function recordAccepted(root: string, diffs: StagedDiff[], now = new Date
     const file = path.join(root, node.file);
     const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
     const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
-    const list = Array.isArray(meta.accepted_diffs) ? (meta.accepted_diffs as unknown[]) : [];
+    const list = Array.isArray(meta.accepted_diffs) ? (meta.accepted_diffs as Array<unknown>) : [];
     for (const d of diffs.filter((x) => x.request === req)) {
       list.push({
         node: d.node,
@@ -116,10 +116,10 @@ export function recordAccepted(root: string, diffs: StagedDiff[], now = new Date
 }
 
 /** Every Intent Node in the repo, plus files that could not be read. */
-export function readIntent(root: string): { nodes: IntentNode[]; errors: { file: string; message: string }[] } {
+export function readIntent(root: string): { nodes: Array<IntentNode>; errors: Array<{ file: string; message: string }> } {
   const dir = intentDir(root);
-  const nodes: IntentNode[] = [];
-  const errors: { file: string; message: string }[] = [];
+  const nodes: Array<IntentNode> = [];
+  const errors: Array<{ file: string; message: string }> = [];
   if (!fs.existsSync(dir)) { return { nodes, errors }; }
   for (const name of fs.readdirSync(dir).sort()) {
     if (!name.endsWith(".md")) { continue; }
@@ -140,7 +140,7 @@ export function readIntent(root: string): { nodes: IntentNode[]; errors: { file:
 }
 
 /** True when following `parent` from `node` comes back to it. */
-function cyclic(nodes: IntentNode[], node: IntentNode): boolean {
+function cyclic(nodes: Array<IntentNode>, node: IntentNode): boolean {
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const seen = new Set<string>([node.id]);
   for (let p = node.parent; p; p = byId.get(p)?.parent) {
@@ -154,7 +154,7 @@ function cyclic(nodes: IntentNode[], node: IntentNode): boolean {
  * The parent each node is nested under in the Intent tab, or undefined for a top-level
  * node. A missing or cyclic parent puts the node at the top level.
  */
-export function nestingParent(nodes: IntentNode[], node: IntentNode): string | undefined {
+export function nestingParent(nodes: Array<IntentNode>, node: IntentNode): string | undefined {
   if (!node.parent || !nodes.some((n) => n.id === node.parent) || cyclic(nodes, node)) { return undefined; }
   return node.parent;
 }
@@ -269,7 +269,7 @@ export function addIntent(root: string, n: NewIntent, request: string | null = a
  * counts), and no Contract Node lists it in `intent`. `linked` holds the Intent Node ids
  * that Contract Nodes list.
  */
-export function unacceptBlocker(nodes: IntentNode[], id: string, linked: Set<string>): string | undefined {
+export function unacceptBlocker(nodes: Array<IntentNode>, id: string, linked: Set<string>): string | undefined {
   const node = nodes.find((n) => n.id === id);
   if (!node) { return "unknown Intent Node"; }
   if (node.staged) { return "already staged"; }
@@ -284,10 +284,10 @@ export function unacceptBlocker(nodes: IntentNode[], id: string, linked: Set<str
  * Undo accepting Intent Nodes: set `staged` again, so they are back in the Staged list
  * where Revert deletes them. Nodes with an `unacceptBlocker` are left as they are.
  */
-export function unacceptIntent(root: string, ids: string[], linked: Set<string>): { unaccepted: string[]; refused: { id: string; reason: string }[] } {
+export function unacceptIntent(root: string, ids: Array<string>, linked: Set<string>): { unaccepted: Array<string>; refused: Array<{ id: string; reason: string }> } {
   const { nodes } = readIntent(root);
-  const unaccepted: string[] = [];
-  const refused: { id: string; reason: string }[] = [];
+  const unaccepted: Array<string> = [];
+  const refused: Array<{ id: string; reason: string }> = [];
   for (const id of ids) {
     const reason = unacceptBlocker(nodes, id, linked);
     if (reason) {
@@ -309,9 +309,9 @@ export function unacceptIntent(root: string, ids: string[], linked: Set<string>)
  * `invariants[].enforced_by` or, for an invariant node, its top-level `enforced_by`.
  * Returns the Intent Node ids written.
  */
-export function acceptEnforcedBy(root: string, diffs: StagedDiff[]): string[] {
+export function acceptEnforcedBy(root: string, diffs: Array<StagedDiff>): Array<string> {
   const { nodes } = readIntent(root);
-  const written: string[] = [];
+  const written: Array<string> = [];
   for (const id of new Set(diffs.map((d) => d.node))) {
     const node = nodes.find((n) => n.id === id);
     if (!node) { continue; }
@@ -321,7 +321,7 @@ export function acceptEnforcedBy(root: string, diffs: StagedDiff[]): string[] {
     const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
     const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
     if (Array.isArray(meta.invariants)) {
-      for (const inv of meta.invariants as Record<string, unknown>[]) { if (inv && typeof inv.id === "string") { inv.enforced_by = drop(inv.id, inv.enforced_by); } }
+      for (const inv of meta.invariants as Array<Record<string, unknown>>) { if (inv && typeof inv.id === "string") { inv.enforced_by = drop(inv.id, inv.enforced_by); } }
     }
     if (node.kind === "invariant" && meta.enforced_by !== undefined) { meta.enforced_by = drop(node.id, meta.enforced_by); }
     fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
@@ -342,7 +342,7 @@ function stagedFile(root: string, id: string): string | undefined {
  * nested under it, so no node is left without its parent.
  * Returns the ids acted on; ids that are not staged are skipped.
  */
-export function actOnIntent(root: string, action: "accept" | "revert", ids: string[]): string[] {
+export function actOnIntent(root: string, action: "accept" | "revert", ids: Array<string>): Array<string> {
   const { nodes } = readIntent(root);
   const targets = new Set(ids.filter((id) => stagedFile(root, id)));
   if (action === "accept") {
@@ -426,7 +426,7 @@ export function setActiveRequest(root: string, id: string | null): boolean {
  * request was active. Only ids already in `.streams/diff-origins.json` change, so an
  * id that is not a current diff is ignored. Returns the ids changed.
  */
-export function relinkOrigins(root: string, ids: Set<string>, request: string | null): string[] {
+export function relinkOrigins(root: string, ids: Set<string>, request: string | null): Array<string> {
   const file = streamsFile(root, "diff-origins.json");
   let origins: Record<string, string | null>;
   try {
@@ -449,7 +449,7 @@ export function relinkOrigins(root: string, ids: Set<string>, request: string | 
  * same drift comes back, it is linked to whatever is active then. Stored in
  * `.streams/diff-origins.json`. Returns diff id -> request id (or null).
  */
-export function recordOrigins(root: string, ids: string[]): Map<string, string | null> {
+export function recordOrigins(root: string, ids: Array<string>): Map<string, string | null> {
   const file = streamsFile(root, "diff-origins.json");
   let stored: Record<string, string | null> = {};
   try {

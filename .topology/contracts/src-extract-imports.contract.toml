@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `extractImports`, which scans a TypeScript source file's imports, re-exports, `import()` and `require()` calls, returning `FileImports`: resolved project files mapped to type-only status, and sorted external package names with builtins as `node:<name>`."
-basis = "sha256:e3efb6ed6285a535"
+basis = "sha256:5945c5fd51740e2e"
 status = "unreviewed"
 
 [summaries.extractImports]
@@ -33,7 +33,7 @@ external_imports = [ "node:module", "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:e93138f9fb7e414368964bd90cdffd934b71c5152f397b244494f0084b4407c1"
+source_hash = "sha256:0e6234796a7bd05b8e765db969aa57de6d656224557abe39118d21df864f8c36"
 
 [[derived.functions]]
 name = "packageName"

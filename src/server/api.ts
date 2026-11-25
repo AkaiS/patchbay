@@ -20,9 +20,9 @@ export interface SummaryState {
   /** Module purposes, by module path. */
   modules: Record<string, Summary>;
   /** Target ids waiting for a summary: `fn:<source>#<name>`, `file:<source>`, `mod:<path>`. */
-  pending: string[];
+  pending: Array<string>;
   /** Overridden summaries whose basis changed: the user's text may be out of date. */
-  stale: string[];
+  stale: Array<string>;
   worker: "idle" | "running" | "no-login" | "paused" | "error" | "off";
   error?: string;
   /** Tokens used by every purpose call recorded for this repo. */
@@ -61,14 +61,14 @@ export interface ContractDoc {
   source: string;
   title: string;
   /** Ids of Intent Nodes (ADR, PRD, ticket) this contract comes from: why it exists. */
-  intent: string[];
+  intent: Array<string>;
   /** Summarized purposes: `"(file)"` for the file, function names for functions. */
   summaries?: Record<string, Summary>;
   /** Effects each exported function may have, by function name, plus `(file)`. */
-  effects_declared: Record<string, string[]>;
+  effects_declared: Record<string, Array<string>>;
   /** Accepted export lines (`exportLine` in src/drift.ts). */
-  exports_declared: string[];
-  invariants: string[];
+  exports_declared: Array<string>;
+  invariants: Array<string>;
   /** Code changes only contract-first (SPEC §3.1). Omitted when false. */
   locked?: boolean;
   derived: ContractDerived;
@@ -90,27 +90,27 @@ export interface NewCall {
   from: string;
   to: string;
   /** The callee's `side_effects` (transitive): what the new call brings to the caller. */
-  effects: string[];
+  effects: Array<string>;
 }
 
 /** Response of `GET /api/graph`. */
 export interface GraphPayload {
   root: string;
   name: string;
-  contracts: ContractDoc[];
-  edges: GraphEdge[];
+  contracts: Array<ContractDoc>;
+  edges: Array<GraphEdge>;
   /** Every test id the extractor found, including tests that credit no Contract Node (SPEC §6.2). */
-  tests: string[];
+  tests: Array<string>;
   /** Drift between authored and derived fields. */
   drift: Drift;
   /** Call pairs the code has that the committed contract files do not (SPEC §4.4). Empty outside git. */
-  newCalls: NewCall[];
+  newCalls: Array<NewCall>;
   /** Sources of contract files whose source file no longer exists. Not in `contracts`. */
-  stale: string[];
+  stale: Array<string>;
   summaries: SummaryState;
   /** Intent Nodes from `.topology/intent/`, and files there that could not be read. */
-  intent: IntentNode[];
-  intentErrors: { file: string; message: string }[];
+  intent: Array<IntentNode>;
+  intentErrors: Array<{ file: string; message: string }>;
   /** Id of the request new staged diffs are linked to, or null. */
   activeRequest: string | null;
   /** The last `patchbay test` run, or null if it never ran (SPEC §6). */
@@ -163,8 +163,8 @@ export interface IntentNode {
   source?: string;
   purpose?: string;
   chosen?: string;
-  rejected: string[];
-  invariants: { id: string; rule: string; enforced_by: string[] }[];
+  rejected: Array<string>;
+  invariants: Array<{ id: string; rule: string; enforced_by: Array<string> }>;
   drop_dead?: string;
   /** Id of the Intent Node this one came from (a ticket's PRD, a request's ticket). The Intent tab nests it there. */
   parent?: string;
@@ -179,7 +179,7 @@ export interface IntentNode {
   /** Requests only. */
   status?: "open" | "done";
   /** Requests only: staged diffs linked to the request that were accepted, oldest first. */
-  acceptedDiffs?: AcceptedDiff[];
+  acceptedDiffs?: Array<AcceptedDiff>;
   /** ISO time, for requests. */
   created?: string;
   /** Requests only: ISO time of the last Commit contract (SPEC §7.5). Diffs accepted after it are uncommitted. */
@@ -201,7 +201,7 @@ export interface StartRequest {
 
 /** Body of `POST /api/diffs/accept` and `POST /api/diffs/revert`. */
 export interface DiffAction {
-  ids: string[];
+  ids: Array<string>;
 }
 
 /** Server-sent event on `GET /api/events`. */
@@ -222,7 +222,7 @@ export interface Discussion {
   id: string;
   title: string;
   /** Bound nodes: Contract Node ids, source paths or Intent Node ids. */
-  nodes: string[];
+  nodes: Array<string>;
   state: DiscussionState;
   error?: string;
   /** Agent SDK session, resumed by every turn after the first. */
@@ -232,29 +232,29 @@ export interface Discussion {
   /** Free mode (SPEC §7.3): the agent can change code as it talks. */
   free?: boolean;
   /** Free mode: repo-relative files the agent edited or wrote. */
-  edited?: string[];
+  edited?: Array<string>;
   /** Touched nodes (SPEC §7.3): Contract Nodes the agent read with read_node, read_source or Read. */
-  read?: string[];
+  read?: Array<string>;
   /** Set by "Narrow to these": the next turn's prompt carries `read_node` of the new `nodes`. */
   narrowed?: boolean;
   /**
    * Locked Contract Nodes an edit was refused on (SPEC §3.1): the Discussion shows
    * "Waiting for contract" until the request has a committed agent diff on each.
    */
-  waitingContract?: string[];
+  waitingContract?: Array<string>;
   /** Free mode: the active request before the first edit made this Discussion's request active, restored by Finish and Clear. */
   previousActive?: string | null;
   /** Files Revert put back since the agent's last turn; its next prompt names them. */
-  reverted?: string[];
+  reverted?: Array<string>;
   /** The last run of Finish's checks. */
-  checks?: BuildCheck[];
+  checks?: Array<BuildCheck>;
   created: string;
-  messages: DiscussionMessage[];
+  messages: Array<DiscussionMessage>;
 }
 
 /** Response of `GET /api/discussions`, newest first. */
 export interface DiscussionsPayload {
-  discussions: Discussion[];
+  discussions: Array<Discussion>;
 }
 
 /**
@@ -281,28 +281,28 @@ export interface Build {
   state: BuildState;
   error?: string;
   /** The committed agent diffs this build makes the code match. */
-  goal: AcceptedDiff[];
+  goal: Array<AcceptedDiff>;
   /** Ids of the committed tickets this build makes the code do. */
-  tickets?: string[];
+  tickets?: Array<string>;
   /** Repo-relative files the agent edited or wrote. */
-  edited: string[];
+  edited: Array<string>;
   /** The last run of the checks. */
-  checks?: BuildCheck[];
+  checks?: Array<BuildCheck>;
   /** Check runs so far; at most 4 (the first, then 3 retries). */
   attempts: number;
   sessionId: string | null;
   created: string;
-  messages: DiscussionMessage[];
+  messages: Array<DiscussionMessage>;
 }
 
 /** Response of `GET /api/builds`, newest first. */
 export interface BuildsPayload {
-  builds: Build[];
+  builds: Array<Build>;
 }
 
 export type ServerEvent =
   | { type: "extracting" }
-  | { type: "updated"; at: string; ms: number; changed: string[] }
+  | { type: "updated"; at: string; ms: number; changed: Array<string> }
   | { type: "error"; message: string }
   | { type: "summaries"; pending: number; worker: SummaryState["worker"] }
   | { type: "discussions" }

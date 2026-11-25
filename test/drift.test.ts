@@ -233,7 +233,7 @@ describe("drift helpers", () => {
 describe("watcher", () => {
   it("re-extracts after a source file changes", async () => {
     const root = freshRepo();
-    const done = new Promise<string[]>((resolve, reject) => {
+    const done = new Promise<Array<string>>((resolve, reject) => {
       const w = watchRepo(root, {
         onStart: () => {},
         onDone: (r) => {

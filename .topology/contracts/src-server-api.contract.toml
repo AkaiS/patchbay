@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Defines the shared request, response and event types of the Patchbay HTTP API (`GraphPayload`, `ContractDoc`, `IntentNode`, `SummaryState`, `DiscussionsPayload`, `BuildsPayload`, `TestResults`, `ServerEvent`), plus `FILE_KEY`, the `[summaries]` key for a file's own purpose."
-basis = "sha256:c557b90210e96db6"
+basis = "sha256:328c656af5f7faff"
 status = "unreviewed"
 
 [derived]
@@ -23,7 +23,7 @@ imports = [ "src/drift.ts", "src/types.ts" ]
 external_imports = []
 side_effects = []
 tests = [ "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:6824ba852b43298e12c4f8de823be1c4228ec7afa483fe9303fad16431e8df58"
+source_hash = "sha256:c0e7e4596567c93e7d806c8f72cc8d0c130e2f1a382a1267d2c285b915965f2a"
 
 [[derived.exports]]
 name = "FILE_KEY"

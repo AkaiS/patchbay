@@ -9,11 +9,11 @@ export interface IntentDiffsProps {
   /** The selected Intent Node: a request, or a ticket or PRD with requests nested under it. */
   node: IntentNode;
   colors: Map<string, string>;
-  actDiffs(action: "accept" | "revert", ids: string[]): void;
+  actDiffs(action: "accept" | "revert", ids: Array<string>): void;
   showOnCanvas(id: string): void;
   showContract(contractId: string): void;
   showIntent(id: string): void;
-  discuss(nodes: string[]): void;
+  discuss(nodes: Array<string>): void;
   onClose(): void;
 }
 
@@ -70,12 +70,12 @@ export function IntentDiffs(props: IntentDiffsProps) {
       </div>
       {requests.length === 0 && <p className="muted small">No request is nested under this node, so no diffs are linked to it.</p>}
       {requests.map((r) => {
-        const lines: Line[] = [
+        const lines: Array<Line> = [
           ...staged.filter((d) => d.request === r.id).map((d) => ({ key: d.id, node: d.node, d, staged: d })),
           ...broken.filter((d) => d.request === r.id).map((d) => ({ key: d.id, node: d.node, d, staged: d, broken: true })),
           ...(r.acceptedDiffs ?? []).map((d, i) => ({ key: `a${i}`, node: d.node, d })),
         ];
-        const byFile = new Map<string, Line[]>();
+        const byFile = new Map<string, Array<Line>>();
         for (const l of lines) { byFile.set(l.node, [...(byFile.get(l.node) ?? []), l]); }
         const files = [...byFile.keys()].sort((a, b) => fileName(a).localeCompare(fileName(b)));
         return (

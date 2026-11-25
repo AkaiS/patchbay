@@ -26,7 +26,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "Provides the `Discussions` class, which stores Discussions as JSON under `discussionsDir` and runs their Claude Code turns: start, say, stop, narrow, free-mode edits with revert and Finish, Resolve into proposals, and clear. Also exports the prompts and `readTarget`."
-basis = "sha256:86f2c2a545662545"
+basis = "sha256:0a2de28516023f28"
 status = "unreviewed"
 
 [summaries."Discussions.beforeFile"]
@@ -36,7 +36,7 @@ status = "unreviewed"
 
 [summaries."Discussions.boundText"]
 text = "Reads each node id with the patchbay `read_node` tool and returns their contents joined as `<node id=\"…\">` blocks, with an error message in place of any node that fails to read; may touch git, request files and the clock."
-basis = "sha256:52a1a6a1d93178e0"
+basis = "sha256:8ed812ee31167843"
 status = "unreviewed"
 
 [summaries."Discussions.canUseTool"]
@@ -81,12 +81,12 @@ status = "unreviewed"
 
 [summaries."Discussions.list"]
 text = "Reads every saved discussion from the project's discussions directory and returns them newest first by `created`, skipping files `get` cannot load; returns an empty array if the directory cannot be read."
-basis = "sha256:ce1e7ff87d4e1a4e"
+basis = "sha256:174d60cc0be2104e"
 status = "unreviewed"
 
 [summaries."Discussions.narrow"]
 text = "Restricts discussion `id` to the deduplicated Contract Node ids in `nodes`, saving it with `narrowed: true`. Throws if `nodes` is empty, exceeds `MAX_BOUND`, or names ids absent from the current graph."
-basis = "sha256:453eb0a9669cb06a"
+basis = "sha256:1b0e6b55ccbdcff4"
 status = "unreviewed"
 
 [summaries."Discussions.need"]
@@ -116,7 +116,7 @@ status = "unreviewed"
 
 [summaries."Discussions.revert"]
 text = "Restores the discussion's `edited` files from saved before-copies, deleting files that did not exist, and returns the restored paths. Logs a \"Reverted\" message, updates `edited`/`reverted`, clears `checks`, releases the build when none remain; throws if nothing restorable."
-basis = "sha256:354333e4c757b2e5"
+basis = "sha256:6f079ddb45e3f26b"
 status = "unreviewed"
 
 [summaries."Discussions.save"]
@@ -136,7 +136,7 @@ status = "unreviewed"
 
 [summaries."Discussions.start"]
 text = "Creates and saves a new running Discussion bound to `nodes` from the user's `text` (throws on empty text), then runs its first turn in the background. Returns the new `id` and a `done` promise that resolves when that turn finishes."
-basis = "sha256:11715d619705ce2a"
+basis = "sha256:66709724e6b5db4c"
 status = "unreviewed"
 
 [summaries."Discussions.stop"]
@@ -206,7 +206,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > discusses the whole project when no nodes are bound", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > POST /api/discussions/stop and /revert", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Revert puts back the edited files as they were before the Discussion's first edit", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop during Resolve keeps the Discussion", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop ends the running turn, keeps the transcript, and the next message resumes the session", "test/touched.test.ts > Touched nodes (SPEC §7.3) > Narrow to these binds the Discussion and the next prompt carries their read_node, once", "test/touched.test.ts > Touched nodes (SPEC §7.3) > POST /api/discussions/narrow", "test/touched.test.ts > Touched nodes (SPEC §7.3) > a Discussion records the Contract Nodes it read, once each", "test/touched.test.ts > Touched nodes (SPEC §7.3) > readTarget maps read_node, read_source and Read to a Contract Node" ]
-source_hash = "sha256:ce8d24f137a0891fb70deb1238418e87ae3b6efe7cc0eddc7a372b33dcb45a33"
+source_hash = "sha256:5b38e33be0a26999f9bc53e4df001a78c91e356c236d8096035d55960e2c05be"
 
 [[derived.functions]]
 name = "discussionsDir"
@@ -618,13 +618,13 @@ name = "Discussions.list"
 exported = true
 line = 152
 end_line = 164
-signature = "(): Discussion[]"
+signature = "(): Array<Discussion>"
 params = []
 returns = "Discussion[]"
 side_effects = [ "fs_read" ]
 calls = [ "src/discussions.ts#Discussions.get", "src/discussions.ts#discussionsDir" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:526c6cf1aff8d760"
+source_hash = "sha256:ad3f269db280cd03"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
@@ -731,12 +731,12 @@ name = "Discussions.start"
 exported = true
 line = 176
 end_line = 200
-signature = "(nodes: string[], text: string): { id: string; done: Promise<void>; }"
+signature = "(nodes: Array<string>, text: string): { id: string; done: Promise<void>; }"
 returns = "{ id: string; done: Promise<void>; }"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 calls = [ "src/discussions.ts#Discussions.boundText", "src/discussions.ts#Discussions.save", "src/discussions.ts#Discussions.turn", "src/discussions.ts#now", "src/discussions.ts#titleOf" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:0f8a030113c9dc83"
+source_hash = "sha256:3947aa2197c1e209"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -858,12 +858,12 @@ name = "Discussions.revert"
 exported = true
 line = 247
 end_line = 271
-signature = "(id: string): string[]"
+signature = "(id: string): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/builds.ts#Builds.release", "src/discussions.ts#Discussions.beforeFile", "src/discussions.ts#Discussions.need", "src/discussions.ts#Discussions.readBefore", "src/discussions.ts#Discussions.save", "src/discussions.ts#Discussions.writeBefore", "src/discussions.ts#now" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:b9ccacf11ecb9cd3"
+source_hash = "sha256:15dc0f163524f197"
 
 [[derived.functions.params]]
 name = "id"
@@ -952,12 +952,12 @@ name = "Discussions.boundText"
 exported = false
 line = 291
 end_line = 295
-signature = "(nodes: string[]): Promise<string>"
+signature = "(nodes: Array<string>): Promise<string>"
 returns = "Promise<string>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/mcp/tools.ts#patchbayTools" ]
 called_by = [ "src/discussions.ts#Discussions.say", "src/discussions.ts#Discussions.start" ]
-source_hash = "sha256:6d177a961d67126f"
+source_hash = "sha256:640ea606a3b8f269"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -985,12 +985,12 @@ name = "Discussions.narrow"
 exported = true
 line = 301
 end_line = 310
-signature = "(id: string, nodes: string[]): void"
+signature = "(id: string, nodes: Array<string>): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write", "process_spawn" ]
 calls = [ "src/discussions.ts#Discussions.need", "src/discussions.ts#Discussions.save", "src/server/server.ts#readGraph" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:8dcd180736835fdb"
+source_hash = "sha256:88f6ef365cddcf9f"
 
 [[derived.functions.params]]
 name = "id"

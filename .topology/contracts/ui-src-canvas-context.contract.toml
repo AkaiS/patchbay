@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides CanvasContext and the useCanvas hook, giving cards hover spotlight, selection, intent focus, test results and canvas actions (expand, collapse, open contracts, accept or revert staged diffs, focusIntent, showIntent) without putting them in node data; useCanvas throws outside a provider."
-basis = "sha256:69fe4b85cda8778d"
+basis = "sha256:820d8e60b904cb60"
 status = "unreviewed"
 
 [summaries.useCanvas]
 text = "Returns the CanvasCtx from CanvasContext: spotlight, selection and intent-focus state plus canvas actions (expand, collapse, neighbors, open, accept, revert, showStaged, focusIntent, requestOf). Throws if called outside a CanvasContext provider."
-basis = "sha256:c3338388880c7717"
+basis = "sha256:041c2b2df5369e4f"
 status = "unreviewed"
 
 [derived]
@@ -28,7 +28,7 @@ external_imports = [ "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:b9125c7a3cf0b6c39e25e3b82b91fa5cfd71c578e91d6d0fb2cc42b4fb4874aa"
+source_hash = "sha256:55454f1c72f1081e720f5a7b2df4b5eceec2d58a05756a2590e895ad776be9d6"
 
 [[derived.functions]]
 name = "useCanvas"
@@ -91,12 +91,12 @@ optional = false
 
 [[derived.functions.return_fields]]
 name = "accept"
-type = "(ids: string[]) => void"
+type = "(ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.return_fields]]
 name = "revert"
-type = "(ids: string[]) => void"
+type = "(ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.return_fields]]

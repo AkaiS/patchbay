@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Defines the shared extraction data model: the `Effect` list `EFFECTS`, export, parameter and function-contract shapes, `ContractDerived`, `FileExtraction`, `ImportEdge` and `Extraction`, plus `sortEffects` for deduplicating effects into canonical `EFFECTS` order."
-basis = "sha256:13e92eb4a79ea876"
+basis = "sha256:061e61e820b19b80"
 status = "unreviewed"
 
 [summaries.sortEffects]
 text = "Takes any iterable of `Effect` values and returns a new deduplicated array of those effects, ordered by their position in `EFFECTS`."
-basis = "sha256:2e9bc090bfbed3ef"
+basis = "sha256:443a2c9e387b21cf"
 status = "unreviewed"
 
 [derived]
@@ -27,20 +27,20 @@ imports = []
 external_imports = []
 side_effects = []
 tests = []
-source_hash = "sha256:95108ebc8bc3ef98a842b1f7aebe20c9b76306c385a1a54d4c4e79c196ae8195"
+source_hash = "sha256:11d548e093f0ccf2422e7f209ffec9632bc01da9a737635e3daf4abbaa207dc6"
 
 [[derived.functions]]
 name = "sortEffects"
 exported = true
 line = 117
 end_line = 120
-signature = "(effects: Iterable<Effect>): Effect[]"
+signature = "(effects: Iterable<Effect>): Array<Effect>"
 returns = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/extract/exports.ts#extractExports", "src/extract/functions.ts#extractFunctions", "src/extract/index.ts#extract" ]
-source_hash = "sha256:2e4c1e174565a921"
+source_hash = "sha256:19fc5a8d8d47042b"
 
 [[derived.functions.params]]
 name = "effects"

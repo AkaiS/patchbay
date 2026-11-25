@@ -21,7 +21,7 @@ export type DiffField = DriftField | AgentField;
 export const FILE_UNIT = "(file)";
 
 const byVocabulary = (effects: Iterable<string>) => {
-  const order = EFFECTS as readonly string[];
+  const order = EFFECTS as ReadonlyArray<string>;
   return [...new Set(effects)].sort((a, b) => order.indexOf(a) - order.indexOf(b));
 };
 
@@ -34,9 +34,9 @@ const byVocabulary = (effects: Iterable<string>) => {
  */
 export function unitEffects(
   derived: ContractDerived,
-  reexported: (source: string) => string[] | undefined = () => undefined,
-): Record<string, string[]> {
-  const out: Record<string, string[]> = {};
+  reexported: (source: string) => Array<string> | undefined = () => undefined,
+): Record<string, Array<string>> {
+  const out: Record<string, Array<string>> = {};
   const covered = new Set<string>();
   for (const fn of derived.functions) {
     if (!fn.exported || fn.side_effects.length === 0) { continue; }
@@ -64,7 +64,7 @@ export interface StagedDiff {
   /** For `effects_declared`: the exported function the effect belongs to, or `(file)`. For `enforced_by`: the invariant id. */
   unit?: string;
   /** For `enforced_by`: up to 3 test ids in the same test file that no invariant lists, closest first, e.g. the test after a rename. */
-  candidates?: string[];
+  candidates?: Array<string>;
   op: "add" | "remove";
   value: string;
   /** `extractor`: drift, recomputed on every read. `agent`: proposed with `stage_diff` and stored until Accept or Revert. */
@@ -95,14 +95,14 @@ export interface StagedDiff {
    * the edge is where the change is. Missing when no function on the path declares the
    * effect, which means the whole path is new. The UI groups diffs by `edge`, else `site`.
    */
-  cause?: { path: string[]; site: string; edge?: { from: string; to: string } };
+  cause?: { path: Array<string>; site: string; edge?: { from: string; to: string } };
 }
 
 export interface Drift {
   /** Diffs waiting for Accept or Revert. */
-  staged: StagedDiff[];
+  staged: Array<StagedDiff>;
   /** Reverted diffs whose contradiction is still in the code. */
-  broken: StagedDiff[];
+  broken: Array<StagedDiff>;
 }
 
 /** One line of `exports_declared`: `name(params): T` for functions, `<kind> name: T` otherwise. */
@@ -112,7 +112,7 @@ export function exportLine(e: ExportInfo): string {
   return `${e.kind} ${e.name}`;
 }
 
-export function declaredExports(exports: ExportInfo[]): string[] {
+export function declaredExports(exports: Array<ExportInfo>): Array<string> {
   return [...new Set(exports.map(exportLine))].sort();
 }
 
@@ -120,10 +120,10 @@ export function diffId(node: string, field: DiffField, op: "add" | "remove", val
   return `${node}|${field}${unit !== undefined ? `.${unit}` : ""}|${op === "add" ? "+" : "-"}|${value}`;
 }
 
-function setDiff(node: string, field: DriftField, authored: string[], derived: string[], removeBreaks: boolean, unit?: string) {
+function setDiff(node: string, field: DriftField, authored: Array<string>, derived: Array<string>, removeBreaks: boolean, unit?: string) {
   const have = new Set(authored);
   const want = new Set(derived);
-  const out: StagedDiff[] = [];
+  const out: Array<StagedDiff> = [];
   const base = { node, field, ...(unit !== undefined ? { unit } : {}), source: "extractor" as const };
   for (const value of derived) {
     if (!have.has(value)) { out.push({ id: diffId(node, field, "add", value, unit), ...base, op: "add", value, breaks: true }); }
@@ -136,7 +136,7 @@ function setDiff(node: string, field: DriftField, authored: string[], derived: s
 
 /** The shortest path from `unit` (any function for `(file)`) to a call that causes `effect`. */
 function causeOf(c: ContractDoc, effect: string, unit: string, declares: Declares): StagedDiff["cause"] {
-  let best: string[] | undefined;
+  let best: Array<string> | undefined;
   for (const fn of c.derived.functions) {
     if (unit !== FILE_UNIT && fn.name !== unit) { continue; }
     for (const p of fn.effect_paths) {
@@ -156,7 +156,7 @@ function causeOf(c: ContractDoc, effect: string, unit: string, declares: Declare
 export type Declares = (fn: string, effect: string) => boolean;
 
 /** `Declares` over a set of contracts. */
-export function declaresIn(contracts: ContractDoc[]): Declares {
+export function declaresIn(contracts: Array<ContractDoc>): Declares {
   const bySource = new Map(contracts.map((c) => [c.source, c]));
   return (fn, effect) => {
     const hash = fn.lastIndexOf("#");
@@ -171,12 +171,12 @@ export function declaresIn(contracts: ContractDoc[]): Declares {
  */
 export function contractDrift(
   c: ContractDoc,
-  reexported?: (source: string) => string[] | undefined,
+  reexported?: (source: string) => Array<string> | undefined,
   declares: Declares = declaresIn([c]),
-): StagedDiff[] {
+): Array<StagedDiff> {
   const declared = c.effects_declared ?? {};
   const derived = unitEffects(c.derived, reexported);
-  const effects: StagedDiff[] = [];
+  const effects: Array<StagedDiff> = [];
   for (const unit of [...new Set([...Object.keys(derived), ...Object.keys(declared)])].sort()) {
     effects.push(...setDiff(c.id, "effects_declared", declared[unit] ?? [], derived[unit] ?? [], false, unit));
   }
@@ -194,9 +194,9 @@ export function contractDrift(
  * leaves the invariant claiming a test that does not exist, so it breaks the contract.
  * `testIds` is every test id the extractor found.
  */
-export function intentDrift(nodes: IntentNode[], testIds: Set<string>): StagedDiff[] {
+export function intentDrift(nodes: Array<IntentNode>, testIds: Set<string>): Array<StagedDiff> {
   const listed = new Set(nodes.flatMap((n) => n.invariants.flatMap((i) => i.enforced_by)));
-  const out: StagedDiff[] = [];
+  const out: Array<StagedDiff> = [];
   for (const n of nodes) {
     for (const inv of n.invariants) {
       for (const test of inv.enforced_by) {
@@ -234,9 +234,9 @@ export function intentDrift(nodes: IntentNode[], testIds: Set<string>): StagedDi
  * are listed in `broken`. `tests` is every test id the extractor found; without it, the
  * tests credited to some contract are used.
  */
-export function computeDrift(contracts: ContractDoc[], reverted: Set<string>, intent: IntentNode[] = [], tests?: string[]): Drift {
-  const staged: StagedDiff[] = [];
-  const broken: StagedDiff[] = [];
+export function computeDrift(contracts: Array<ContractDoc>, reverted: Set<string>, intent: Array<IntentNode> = [], tests?: Array<string>): Drift {
+  const staged: Array<StagedDiff> = [];
+  const broken: Array<StagedDiff> = [];
   const bySource = new Map(contracts.map((c) => [c.source, c]));
   const reexported = (src: string) => bySource.get(src)?.derived.side_effects;
   const testIds = new Set(tests ?? contracts.flatMap((c) => c.derived.tests));
@@ -252,7 +252,7 @@ export function computeDrift(contracts: ContractDoc[], reverted: Set<string>, in
  * One authored list after accepting `diffs` (all for the same node, field and unit).
  * Effects keep vocabulary order; export lines are sorted.
  */
-export function applyDiffs(current: string[], field: DiffField, diffs: StagedDiff[]): string[] {
+export function applyDiffs(current: Array<string>, field: DiffField, diffs: Array<StagedDiff>): Array<string> {
   const next = new Set(current);
   for (const d of diffs) {
     if (d.op === "add") { next.add(d.value); }
@@ -262,8 +262,8 @@ export function applyDiffs(current: string[], field: DiffField, diffs: StagedDif
 }
 
 /** `effects_declared` after accepting `diffs` for one node. Empty units are dropped. */
-export function applyEffectDiffs(current: Record<string, string[]>, diffs: StagedDiff[]): Record<string, string[]> {
-  const next: Record<string, string[]> = { ...current };
+export function applyEffectDiffs(current: Record<string, Array<string>>, diffs: Array<StagedDiff>): Record<string, Array<string>> {
+  const next: Record<string, Array<string>> = { ...current };
   for (const unit of new Set(diffs.map((d) => d.unit ?? FILE_UNIT))) {
     next[unit] = applyDiffs(next[unit] ?? [], "effects_declared", diffs.filter((d) => (d.unit ?? FILE_UNIT) === unit));
   }

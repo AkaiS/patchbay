@@ -13,17 +13,17 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides React components that render effect names as colour-grouped chips: `EffectChips` with full labels (or an `empty` placeholder), `MiniEffects` with compact labels for function rows, plus `EFFECT_LEGEND` mapping each effect group to a legend label."
-basis = "sha256:3ecf1240bbae73d1"
+basis = "sha256:7ad8fdad0ade843f"
 status = "unreviewed"
 
 [summaries.EffectChips]
 text = "Renders each effect name in `effects` as a chip styled by its effect group (unknown names fall back to \"env\") and showing its short label, or a single outline chip with the `empty` text (default \"no side effects\") when the list is empty."
-basis = "sha256:586930c02cd65665"
+basis = "sha256:7d2a038633be9c77"
 status = "unreviewed"
 
 [summaries.MiniEffects]
 text = "Renders a list of effect names as compact chips inside a `mini-effects` span, showing each effect's `SHORT` label with the full name as a tooltip and colouring it by its `GROUP` (falling back to `env`)."
-basis = "sha256:0b5ce7ad725b2ac2"
+basis = "sha256:a4033bf56c4c46a0"
 status = "unreviewed"
 
 [derived]
@@ -33,24 +33,24 @@ external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:fc6131c922b8c90caef106be942772dadf5a4682fd44f0521f03f211baa60350"
+source_hash = "sha256:3e4fe0cb7786b41bbb0c2d1409af0320d5a847d5617749b02ad99b5b3235efb6"
 
 [[derived.functions]]
 name = "EffectChips"
 exported = true
 line = 39
 end_line = 59
-signature = "({ effects, empty }: { effects: string[]; empty?: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules…"
+signature = "({ effects, empty }: { effects: Array<string>; empty?: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_mo…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView" ]
-source_hash = "sha256:717c08c3d8224cf0"
+source_hash = "sha256:a1621cd0da7b592b"
 
 [[derived.functions.params]]
 name = "{ effects, empty = \"no side effects\" }"
-type = "{ effects: string[]; empty?: string; }"
+type = "{ effects: Array<string>; empty?: string; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -83,17 +83,17 @@ name = "MiniEffects"
 exported = true
 line = 74
 end_line = 84
-signature = "({ effects }: { effects: string[]; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").J…"
+signature = "({ effects }: { effects: Array<string>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/inde…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/cards.tsx#Rows" ]
-source_hash = "sha256:b5bb6a9f0d83bfbb"
+source_hash = "sha256:359fe11e9badd8d7"
 
 [[derived.functions.params]]
 name = "{ effects }"
-type = "{ effects: string[]; }"
+type = "{ effects: Array<string>; }"
 optional = false
 
 [[derived.functions.params.fields]]

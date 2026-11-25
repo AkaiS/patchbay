@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `extractExports`, which lists a source file's exports as `ExportInfo` (kind, truncated signature, `reexported_from`, `side_effects`) and collects its string-literal union and enum `stateTypes`, returned together as `FileExports`."
-basis = "sha256:5ab40a6158ccee6f"
+basis = "sha256:e1bf5299a3e3d9fc"
 status = "unreviewed"
 
 [summaries.extractExports]
 text = "Lists every export of the source file `sf` as `ExportInfo` (kind, signature, `reexported_from`, `side_effects` from `effects`), and collects string-literal union and enum types declared in that file as `stateTypes`. Returns empty lists if the module has no symbol."
-basis = "sha256:6517a1a7335dd29a"
+basis = "sha256:6c41a0977217133d"
 status = "unreviewed"
 
 [summaries.isFunctionValue]
@@ -43,7 +43,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:887e1dc1bbbe6f7f52f9af489b51e3707a327a3d13649449766d6a241070a402"
+source_hash = "sha256:be3e430f385b5e6e3c459cf105d77456cd219992f4341190baedf243308b4318"
 
 [[derived.functions]]
 name = "truncate"
@@ -260,7 +260,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/extract/exports.ts#kindOf", "src/extract/exports.ts#truncate", "src/types.ts#sortEffects" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:1e524da6e8410eb8"
+source_hash = "sha256:8f6327a59c28deed"
 
 [[derived.functions.params]]
 name = "sf"
@@ -409,7 +409,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "unitsOf"
-type = "(file: string) => Unit[]"
+type = "(file: string) => Array<Unit>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -419,7 +419,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "effectPath"
-type = "(unit: Unit, effect: Effect) => { units: Unit[]; site: string; } | undefined"
+type = "(unit: Unit, effect: Effect) => { units: Array<Unit>; site: string; } | undefined"
 optional = false
 
 [[derived.functions.return_fields]]

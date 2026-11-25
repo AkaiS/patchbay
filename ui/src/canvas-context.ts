@@ -25,9 +25,9 @@ export interface CanvasCtx {
   /** Open a folder's module contract. */
   openModule(path: string): void;
   /** Accept staged diffs by id: write them into their authored fields. */
-  accept(ids: string[]): void;
+  accept(ids: Array<string>): void;
   /** Revert staged diffs by id: keep the authored fields as they are. */
-  revert(ids: string[]): void;
+  revert(ids: Array<string>): void;
   /** Open the list of every staged diff. */
   showStaged(): void;
   /**
@@ -42,11 +42,11 @@ export interface CanvasCtx {
   /** The last `patchbay test` run, or null (SPEC §6). */
   testResults: TestResults | null;
   /** Intent Nodes a contract links to, for its cross-layer badges (SPEC §4.1). */
-  links(contractId: string): CrossLink[];
+  links(contractId: string): Array<CrossLink>;
   /** Switch to the Intent tab and center this Intent Node. */
   showIntent(id: string): void;
   /** Contract ids anywhere under a folder, for its test results and badges. */
-  filesUnder(path: string): string[];
+  filesUnder(path: string): Array<string>;
   contract(id: string): ContractDoc | undefined;
 }
 

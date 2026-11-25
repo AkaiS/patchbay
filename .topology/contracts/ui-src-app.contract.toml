@@ -15,17 +15,17 @@ App = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "Exports `App`, the root Patchbay page: loads `/api/graph`, discussions and builds, reloads on `/api/events`, and renders the Intent/Contract/Data tabs and Discussions panel, POSTing diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:dd7e80495baa9b46"
+basis = "sha256:1d224e9ac817863f"
 status = "unreviewed"
 
 [summaries.App]
 text = "Root Patchbay page: loads /api/graph, discussions and builds, refreshes on /api/events, and renders the Intent/Contract/Data tabs with the Discussions panel. It POSTs diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:a486a181fdd0b4ec"
+basis = "sha256:1b8e5ac6eb45cfc7"
 status = "unreviewed"
 
 [summaries.ContractCanvas]
 text = "Renders the React Flow canvas of folder and file cards with call-edge arrows from `graph`, supporting expand/collapse, selection, subgraphs, intent focus and drawers. Reveals `target` and opens `subTarget` when `active`; its Drawer makes network requests."
-basis = "sha256:a937958efc4bb53a"
+basis = "sha256:7a92ef7da0ada6de"
 status = "unreviewed"
 
 [summaries.NewRequest]
@@ -50,7 +50,7 @@ status = "unreviewed"
 
 [summaries.ancestorsOf]
 text = "Returns the directory paths enclosing a canvas node `key` (`f:`-prefixed file or directory key) in `tree`, ordered from the top level down to the immediate parent, excluding `ROOT`."
-basis = "sha256:d92aa5712a12d21b"
+basis = "sha256:d32e10a049bf6851"
 status = "unreviewed"
 
 [summaries.collapseSet]
@@ -85,7 +85,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:97310fa871c42e37cc56405ec24dc6216cc64bd6911d9697afb704b4c6cf3125"
+source_hash = "sha256:8520d03c3102d69e04d49fb79857753f128f2a07dd1069b2af418a258d235eda"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -179,7 +179,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:98dc2bbe202ddee5"
+source_hash = "sha256:a4caf437b54aa209"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
@@ -310,13 +310,13 @@ name = "ancestorsOf"
 exported = false
 line = 472
 end_line = 480
-signature = "(tree: Tree, key: string): string[]"
+signature = "(tree: Tree, key: string): Array<string>"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:d1acde4bf9faa2fa"
+source_hash = "sha256:e57895d9d0e6f112"
 
 [[derived.functions.params]]
 name = "tree"
@@ -573,11 +573,11 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "ui/src/App.tsx#ancestorsOf", "ui/src/App.tsx#collapseSet", "ui/src/App.tsx#framesOf", "ui/src/App.tsx#newEdgeLabel", "ui/src/Drawer.tsx#Drawer", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#DirTestsFoot", "ui/src/cards.tsx#LinkBadges", "ui/src/cards.tsx#PurposeLine", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#TestsFoot", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/cards.tsx#stop", "ui/src/cards.tsx#useCardClass", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#subgraph", "ui/src/graph.ts#visibleNodes", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#requestColors", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutLR", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace", "ui/src/purpose.ts#purposeIndex" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:8b622fba38c708d9"
+source_hash = "sha256:3c5b43636ca1ddc6"
 
 [[derived.functions.params]]
 name = "{\n  graph,\n  act,\n  actIntent,\n  summarize,\n  intentFocus,\n  setIntentFocus,\n  active,\n  showIntent,\n  target,\n  subTarget,\n  discuss,\n  link,\n  commit,\n  builds,\n  buildActions,\n}"
-type = "{ graph: GraphPayload; commit: (id: string) => void; builds: Build[]; buildActions: BuildActions; link: (ids: string[],…"
+type = "{ graph: GraphPayload; commit: (id: string) => void; builds: Array<Build>; buildActions: BuildActions; link: (ids: Arra…"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -602,7 +602,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "link"
-type = "(ids: string[], request: string | null) => void"
+type = "(ids: Array<string>, request: string | null) => void"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -612,7 +612,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "discuss"
-type = "(nodes: string[]) => void"
+type = "(nodes: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -642,12 +642,12 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "act"
-type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+type = "(action: \"accept\" | \"revert\", ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "actIntent"
-type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+type = "(action: \"accept\" | \"revert\", ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]

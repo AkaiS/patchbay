@@ -13,37 +13,37 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `DiscussionPanel`, a draggable, resizable Discussions window listing discussions with a new-discussion form or transcript (saving its box to localStorage), and `DiscussionComposer`, the minimized chat bubble that replies to a target or starts a whole-project Discussion."
-basis = "sha256:7dfeb211817f0793"
+basis = "sha256:4018ccdad0d58f4b"
 status = "unreviewed"
 
 [summaries.About]
 text = "Renders an \"About\" row listing the discussion's subject nodes as `NodeChip` chips, or a single \"the whole project\" chip when `nodes` is empty."
-basis = "sha256:d3002b0c1f4f52b2"
+basis = "sha256:29e92b8da745f529"
 status = "unreviewed"
 
 [summaries.DiscussionComposer]
 text = "Renders the chat input bar that sends text via `say` to the `target` Discussion, or via `start` as a new whole-project Discussion. While the target is running it offers `stop`, and it shows send errors, the `running` count, `detach` and `expand` controls."
-basis = "sha256:f4e5234e96670e8b"
+basis = "sha256:90b2cdd53a5b8daa"
 status = "unreviewed"
 
 [summaries.DiscussionPanel]
 text = "Renders the draggable, resizable Discussions window listing `discussions`, showing a `NewDiscussion` form for `draft` or the open discussion's `Transcript`, with node chips that call `showContract`/`showIntent`; saves its position and size via `saveBox`."
-basis = "sha256:dc3124b225c9e405"
+basis = "sha256:a1d72ff1c8746709"
 status = "unreviewed"
 
 [summaries.NewDiscussion]
 text = "Renders a form for starting a discussion about the given `nodes` (or the whole project when empty), calling `start(nodes, text)` on send; clears the text on success and shows the error message on failure."
-basis = "sha256:09fefea87e3f985b"
+basis = "sha256:bb3ae5496fc75d1f"
 status = "unreviewed"
 
 [summaries.Touched]
 text = "Lists the graph files discussion `d` edited or read as checkable `NodeChip`s; \"Show on canvas\" calls `showSubgraph` with edited files as core, and \"Narrow to these\" passes up to `MAX_BOUND` checked files to `narrow`. Renders null when none."
-basis = "sha256:075320adb1faadf3"
+basis = "sha256:fbfa4b1acbc4aa61"
 status = "unreviewed"
 
 [summaries.Transcript]
 text = "Renders discussion `d`'s transcript, touched nodes, checks and reply box, and calls `act` with `d.id` to say, clear, resolve, resolve-issue, revert, finish, stop, narrow or toggle free mode. Input is disabled while running or checking; `act` failures show inline."
-basis = "sha256:1d425ad52907a8c3"
+basis = "sha256:fc9fc05242ab5423"
 status = "unreviewed"
 
 [summaries.clamp]
@@ -67,7 +67,7 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:f0553cc90bdfdad54f522410b515c6579bea03734a69806855c1b2060b20af7b"
+source_hash = "sha256:4d0fe1c815db233db00193d417cdeb0eb0bd74df8c6f5c77a763a8361e7a0775"
 
 [[derived.functions]]
 name = "clamp"
@@ -254,12 +254,12 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "start"
-type = "(nodes: string[], text: string) => Promise<void>"
+type = "(nodes: Array<string>, text: string) => Promise<void>"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "act"
-type = "(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: string[]) => Promise<void>"
+type = "(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: Array<string>) => Promise<void>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -274,7 +274,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "showSubgraph"
-type = "(title: string, core: string[], extra: string[]) => void"
+type = "(title: string, core: Array<string>, extra: Array<string>) => void"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -297,17 +297,17 @@ name = "About"
 exported = false
 line = 201
 end_line = 212
-signature = "({ nodes, NodeChip }: { nodes: string[]; NodeChip: Chip; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/…"
+signature = "({ nodes, NodeChip }: { nodes: Array<string>; NodeChip: Chip; }): import(\"/Users/akaisenghor/Projects/patchbay/node_mod…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript" ]
-source_hash = "sha256:c04f33fadb48152b"
+source_hash = "sha256:a507bc96cf50b0e3"
 
 [[derived.functions.params]]
 name = "{ nodes, NodeChip }"
-type = "{ nodes: string[]; NodeChip: Chip; }"
+type = "{ nodes: Array<string>; NodeChip: Chip; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -340,17 +340,17 @@ name = "DiscussionComposer"
 exported = true
 line = 219
 end_line = 296
-signature = "(props: { target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id:…"
+signature = "(props: { target: Discussion | undefined; running: number; start(nodes: Array<string>, text: string): Promise<void>; sa…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:c8be6d99d97c2122"
+source_hash = "sha256:29e27bd7630b43d6"
 
 [[derived.functions.params]]
 name = "props"
-type = "{ target: Discussion | undefined; running: number; start(nodes: string[], text: string): Promise<void>; say(id: string,…"
+type = "{ target: Discussion | undefined; running: number; start(nodes: Array<string>, text: string): Promise<void>; say(id: st…"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -365,7 +365,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "start"
-type = "(nodes: string[], text: string) => Promise<void>"
+type = "(nodes: Array<string>, text: string) => Promise<void>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -408,17 +408,17 @@ name = "NewDiscussion"
 exported = false
 line = 298
 end_line = 332
-signature = "({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }): import(\"/User…"
+signature = "({ nodes, NodeChip, start }: { nodes: Array<string>; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }): import(\"…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:1981e4f86e173e8a"
+source_hash = "sha256:d8b738e4b9c2df0c"
 
 [[derived.functions.params]]
 name = "{ nodes, NodeChip, start }"
-type = "{ nodes: string[]; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }"
+type = "{ nodes: Array<string>; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -433,7 +433,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "start"
-type = "(nodes: string[], text: string) => Promise<void>"
+type = "(nodes: Array<string>, text: string) => Promise<void>"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -462,11 +462,11 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/DiscussionPanel.tsx#Transcript" ]
-source_hash = "sha256:287ddaf0f5af1404"
+source_hash = "sha256:ccf4b6d05b0f8443"
 
 [[derived.functions.params]]
 name = "{ d, graph, running, NodeChip, narrow, showSubgraph }"
-type = "{ d: Discussion; graph: GraphPayload; running: boolean; NodeChip: Chip; narrow(nodes: string[]): void; showSubgraph: Di…"
+type = "{ d: Discussion; graph: GraphPayload; running: boolean; NodeChip: Chip; narrow(nodes: Array<string>): void; showSubgrap…"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -491,12 +491,12 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "narrow"
-type = "(nodes: string[]) => void"
+type = "(nodes: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "showSubgraph"
-type = "(title: string, core: string[], extra: string[]) => void"
+type = "(title: string, core: Array<string>, extra: Array<string>) => void"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -525,7 +525,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/DiscussionPanel.tsx#Touched", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:483ef217cc9ae2ce"
+source_hash = "sha256:ca4274cdbbe035c9"
 
 [[derived.functions.params]]
 name = "{ d, NodeChip, act, graph, showSubgraph }"
@@ -544,7 +544,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "act"
-type = "(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: string[]) => Promise<void>"
+type = "(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: Array<string>) => Promise<void>"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -554,7 +554,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "showSubgraph"
-type = "(title: string, core: string[], extra: string[]) => void"
+type = "(title: string, core: Array<string>, extra: Array<string>) => void"
 optional = false
 
 [[derived.functions.return_fields]]

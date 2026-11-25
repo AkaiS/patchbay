@@ -18,7 +18,7 @@ export type Rect = Pos & Size;
 export const FRAME_INSET = { left: 18, right: 18, top: 44, bottom: 18 };
 
 /** Left-to-right dagre layout. Returns top-left positions keyed by node key. */
-export function layoutLR(boxes: Box[], edges: { from: string; to: string }[]): Map<string, Pos> {
+export function layoutLR(boxes: Array<Box>, edges: Array<{ from: string; to: string }>): Map<string, Pos> {
   const g = new dagre.graphlib.Graph();
   g.setGraph({ rankdir: "LR", nodesep: 28, ranksep: 110, marginx: 0, marginy: 0 });
   g.setDefaultEdgeLabel(() => ({}));
@@ -35,7 +35,7 @@ export function layoutLR(boxes: Box[], edges: { from: string; to: string }[]): M
 }
 
 /** Layout normalised so the top-left of its bounding box is (0, 0). */
-function normalised(boxes: Box[], edges: { from: string; to: string }[]): { pos: Map<string, Pos>; size: Size } {
+function normalised(boxes: Array<Box>, edges: Array<{ from: string; to: string }>): { pos: Map<string, Pos>; size: Size } {
   if (boxes.length === 0) { return { pos: new Map(), size: { width: 0, height: 0 } }; }
   const pos = layoutLR(boxes, edges);
   let minX = Infinity;
@@ -56,11 +56,11 @@ function normalised(boxes: Box[], edges: { from: string; to: string }[]): { pos:
 /** One level of the folder tree, as the nested layout sees it. */
 export interface LayoutLevel {
   /** Visible cards directly at this level (files and collapsed folders). */
-  cards: Box[];
+  cards: Array<Box>;
   /** Open subfolders at this level, each laid out as its own block. */
-  blocks: { key: string; level: LayoutLevel }[];
+  blocks: Array<{ key: string; level: LayoutLevel }>;
   /** Edges between items of this level (cards and blocks), by item key. */
-  edges: { from: string; to: string }[];
+  edges: Array<{ from: string; to: string }>;
 }
 
 /**
@@ -72,7 +72,7 @@ export function layoutNested(level: LayoutLevel): Map<string, Pos> {
   const place = (lvl: LayoutLevel, ox: number, oy: number): Size => {
     const inner = new Map<string, { size: Size; lvl: LayoutLevel }>();
     for (const b of lvl.blocks) { inner.set(b.key, { size: measure(b.level), lvl: b.level }); }
-    const boxes: Box[] = [
+    const boxes: Array<Box> = [
       ...lvl.cards,
       ...[...inner].map(([key, v]) => ({
         key,
@@ -95,7 +95,7 @@ export function layoutNested(level: LayoutLevel): Map<string, Pos> {
   const measure = (lvl: LayoutLevel): Size => {
     const cached = measureCache.get(lvl);
     if (cached) { return cached; }
-    const boxes: Box[] = [
+    const boxes: Array<Box> = [
       ...lvl.cards,
       ...lvl.blocks.map((b) => {
         const s = measure(b.level);
@@ -116,8 +116,8 @@ export function layoutNested(level: LayoutLevel): Map<string, Pos> {
  * keys of its visible cards and of its open subfolders.
  */
 export function computeFrames(
-  openFolders: string[],
-  children: (folder: string) => { cards: string[]; folders: string[] },
+  openFolders: Array<string>,
+  children: (folder: string) => { cards: Array<string>; folders: Array<string> },
   positions: Map<string, Pos>,
   sizeOf: (key: string) => Size,
 ): Map<string, Rect> {
@@ -125,7 +125,7 @@ export function computeFrames(
   const frame = (folder: string): Rect | undefined => {
     if (out.has(folder)) { return out.get(folder); }
     const { cards, folders } = children(folder);
-    const rects: Rect[] = [];
+    const rects: Array<Rect> = [];
     for (const key of cards) {
       const p = positions.get(key);
       if (p) { rects.push({ ...p, ...sizeOf(key) }); }
@@ -156,7 +156,7 @@ export function computeFrames(
 function shiftAround(
   prev: Map<string, Pos>,
   sizeOf: (key: string) => Size,
-  kept: string[],
+  kept: Array<string>,
   from: Rect,
   dx: number,
   dy: number,
@@ -185,9 +185,9 @@ export function expandInPlace(
   prev: Map<string, Pos>,
   sizeOf: (key: string) => Size,
   anchor: string,
-  added: string[],
-  internalEdges: { from: string; to: string }[],
-  kept: string[],
+  added: Array<string>,
+  internalEdges: Array<{ from: string; to: string }>,
+  kept: Array<string>,
 ): Map<string, Pos> {
   const a = { ...prev.get(anchor)!, ...sizeOf(anchor) };
   const { pos, size } = normalised(
@@ -214,7 +214,7 @@ export function collapseInPlace(
   sizeOf: (key: string) => Size,
   frame: Rect,
   replacement: string,
-  kept: string[],
+  kept: Array<string>,
 ): Map<string, Pos> {
   const r = sizeOf(replacement);
   // Shift relative to where the card will sit, so `right`/`below` match expandInPlace.

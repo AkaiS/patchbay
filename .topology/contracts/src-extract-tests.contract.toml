@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `extractTestIds`, which statically reads a parsed vitest/jest file and returns one ID per test case as `<rel> > <suite titles> > <case title>`, skipping calls whose titles are not literals."
-basis = "sha256:5e978f87a2aa9d41"
+basis = "sha256:09a2dd5391a20cc0"
 status = "unreviewed"
 
 [summaries.extractTestIds]
 text = "Walks the parsed test file `sf` and returns an ID for each test case, built as `rel`, then the titles of its enclosing suites, then the case title, joined with \" > \". Only calls with a literal title are counted."
-basis = "sha256:0378c06bebfe651b"
+basis = "sha256:04ae15d42155dd21"
 status = "unreviewed"
 
 [summaries.testFunctionName]
@@ -38,7 +38,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:998ded9a267282390f0b3a681641d048fefd8f72e5d0e7446fc0a6df9fa608f0"
+source_hash = "sha256:e37b9c926e53b16d662a8413b67d862dbdec35659e0abcdce255d4a78c0a3eb3"
 
 [[derived.functions]]
 name = "testFunctionName"
@@ -311,13 +311,13 @@ name = "extractTestIds"
 exported = true
 line = 30
 end_line = 53
-signature = "(sf: ts.SourceFile, rel: string): string[]"
+signature = "(sf: ts.SourceFile, rel: string): Array<string>"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/extract/tests.ts#testFunctionName", "src/extract/tests.ts#titleOf" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:f382280badd41d45"
+source_hash = "sha256:83e573f620c2e9aa"
 
 [[derived.functions.params]]
 name = "sf"

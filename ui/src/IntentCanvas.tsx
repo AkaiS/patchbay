@@ -53,7 +53,7 @@ const nodeTypes = { intent: IntentFlowCard };
 
 export interface IntentCanvasProps {
   graph: GraphPayload;
-  diffs: StagedDiff[];
+  diffs: Array<StagedDiff>;
   colors: Map<string, string>;
   selected: string | null;
   select(id: string | null): void;
@@ -85,7 +85,7 @@ function IntentFlow({ graph, diffs, colors, selected, select }: IntentCanvasProp
   }, [graph.intent, parents]);
   const children = useMemo(() => childrenOf(graph.intent), [graph.intent]);
 
-  const nodes: IntentFlowNode[] = graph.intent.map((n) => ({
+  const nodes: Array<IntentFlowNode> = graph.intent.map((n) => ({
     id: n.id,
     type: "intent",
     position: positions.get(n.id) ?? { x: 0, y: 0 },
@@ -98,7 +98,7 @@ function IntentFlow({ graph, diffs, colors, selected, select }: IntentCanvasProp
       active: graph.activeRequest === n.id,
     },
   }));
-  const edges: Edge[] = graph.intent.flatMap((n) => {
+  const edges: Array<Edge> = graph.intent.flatMap((n) => {
     const p = parents.get(n.id);
     if (!p) { return []; }
     return [

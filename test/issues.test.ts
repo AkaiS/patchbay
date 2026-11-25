@@ -24,7 +24,7 @@ const node = (root: string, id: string) => readIntent(root).nodes.find((n) => n.
 
 type Call = { prompt: string; options: Options };
 function answering() {
-  const calls: Call[] = [];
+  const calls: Array<Call> = [];
   const run = ((params: Call) => {
     calls.push(params);
     return (async function* () {
@@ -58,7 +58,7 @@ describe("Issues (SPEC §3.2)", () => {
     const id = addIntent(root, { kind: "issue", title: "Slow extract" });
     expect(node(root, id)).toMatchObject({ kind: "issue", status: "open", staged: true });
     const kinds = (opts?: Parameters<typeof patchbayTools>[1]) =>
-      (patchbayTools(root, opts).find((t) => t.name === "add_intent")!.shape.kind as unknown as { options: string[] }).options;
+      (patchbayTools(root, opts).find((t) => t.name === "add_intent")!.shape.kind as unknown as { options: Array<string> }).options;
     expect(kinds()).toContain("issue");
     expect(kinds({ intentKinds: ["issue"] })).toEqual(["issue"]);
   });
@@ -88,7 +88,7 @@ describe("Resolve as issue (SPEC §7.3)", () => {
   it("runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", async () => {
     const root = freshRepo();
     const a = answering();
-    const deleted: string[] = [];
+    const deleted: Array<string> = [];
     const ds = new Discussions(root, { run: a.run, builds: new Builds(root), deleteSession: async (s) => void deleted.push(s) });
     // A whole-project Discussion starts in free mode, with the code tools.
     const { id, done } = ds.start([], "saves get lost sometimes");

@@ -12,14 +12,14 @@ const turnMessages = [
   { type: "user", message: { content: [{ type: "tool_result", tool_use_id: "tu-1", content: "the node", is_error: false }] } },
   { type: "assistant", message: { id: "msg-2", content: [{ type: "text", text: "Done." }], usage: { input_tokens: 20, output_tokens: 3 } } },
   { type: "result", subtype: "success", is_error: false, duration_ms: 900, duration_api_ms: 700, num_turns: 2, total_cost_usd: 0.01, usage: { input_tokens: 30, output_tokens: 8, cache_read_input_tokens: 0, cache_creation_input_tokens: 0 } },
-] as unknown as SDKMessage[];
+] as unknown as Array<SDKMessage>;
 
-async function* stream(ms: SDKMessage[]) {
+async function* stream(ms: Array<SDKMessage>) {
   for (const m of ms) { yield m; }
 }
 
 const drain = async (it: AsyncIterable<SDKMessage>) => {
-  const out: SDKMessage[] = [];
+  const out: Array<SDKMessage> = [];
   for await (const m of it) { out.push(m); }
   return out;
 };

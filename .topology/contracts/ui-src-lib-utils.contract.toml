@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `cn`, which combines class name inputs (strings, arrays, conditional objects) into one class string, resolving conflicting Tailwind classes so later ones win."
-basis = "sha256:ee2feb4c5777eab1"
+basis = "sha256:4c50763745192726"
 status = "unreviewed"
 
 [summaries.cn]
 text = "Combines class name inputs (strings, arrays, conditional objects) via `clsx` and resolves conflicting Tailwind classes with `twMerge`, returning a single class string."
-basis = "sha256:bd2aff5ffc55e20d"
+basis = "sha256:4d2c76d4e2e821d2"
 status = "unreviewed"
 
 [derived]
@@ -28,20 +28,20 @@ external_imports = [ "clsx", "tailwind-merge" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:4acbc7165a8d54738ff62b51414e772c08fe78434e524e6d8770180d3ba2925f"
+source_hash = "sha256:f19509f4b005508221b8bdb74350acc892435357527b2036f960bcf52f94e5f3"
 
 [[derived.functions]]
 name = "cn"
 exported = true
 line = 4
 end_line = 6
-signature = "(...inputs: ClassValue[]): string"
+signature = "(...inputs: Array<ClassValue>): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = []
-source_hash = "sha256:31bb2cb296b1c13b"
+source_hash = "sha256:c964e1e04e46fcd8"
 
 [[derived.functions.params]]
 name = "inputs"

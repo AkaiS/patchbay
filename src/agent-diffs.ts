@@ -14,16 +14,16 @@ import { EFFECTS } from "./types.ts";
  */
 const storeFile = (root: string) => path.join(root, TOPOLOGY_DIR, ".streams", "agent-diffs.json");
 
-export function readAgentDiffs(root: string): StagedDiff[] {
+export function readAgentDiffs(root: string): Array<StagedDiff> {
   try {
-    const v = JSON.parse(fs.readFileSync(storeFile(root), "utf8")) as { diffs?: StagedDiff[] };
+    const v = JSON.parse(fs.readFileSync(storeFile(root), "utf8")) as { diffs?: Array<StagedDiff> };
     return Array.isArray(v.diffs) ? v.diffs : [];
   } catch {
     return [];
   }
 }
 
-function writeAgentDiffs(root: string, diffs: StagedDiff[]): void {
+function writeAgentDiffs(root: string, diffs: Array<StagedDiff>): void {
   fs.mkdirSync(path.dirname(storeFile(root)), { recursive: true });
   fs.writeFileSync(storeFile(root), JSON.stringify({ diffs }, null, 2) + "\n");
 }
@@ -46,13 +46,13 @@ export interface StageDiffInput {
 export function stageAgentDiff(
   root: string,
   input: StageDiffInput,
-  contracts: ContractDoc[],
-  intent: IntentNode[],
+  contracts: Array<ContractDoc>,
+  intent: Array<IntentNode>,
   request: string | null = activeRequest(root),
 ): StagedDiff {
   const c = contracts.find((x) => x.id === input.node || x.source === input.node);
   if (!c) { throw new Error(`no Contract Node "${input.node}" (pass a contract id or source path)`); }
-  if (!(AGENT_FIELDS as readonly string[]).includes(input.field)) {
+  if (!(AGENT_FIELDS as ReadonlyArray<string>).includes(input.field)) {
     throw new Error(`field must be one of ${AGENT_FIELDS.join(", ")}; exports follow the code`);
   }
   const field = input.field as AgentField;
@@ -62,9 +62,9 @@ export function stageAgentDiff(
   const value = input.value.trim();
   if (!value) { throw new Error("value is empty"); }
   let unit: string | undefined;
-  let current: string[];
+  let current: Array<string>;
   if (field === "effects_declared") {
-    if (!(EFFECTS as readonly string[]).includes(value)) { throw new Error(`effect must be one of ${EFFECTS.join(", ")}`); }
+    if (!(EFFECTS as ReadonlyArray<string>).includes(value)) { throw new Error(`effect must be one of ${EFFECTS.join(", ")}`); }
     unit = input.unit?.trim() || FILE_UNIT;
     const units = new Set([FILE_UNIT, ...c.derived.functions.filter((f) => f.exported).map((f) => f.name)]);
     if (!units.has(unit)) { throw new Error(`unit must be an exported function of ${c.source} or "${FILE_UNIT}"`); }
@@ -130,7 +130,7 @@ export function dropAgentDiffs(root: string, ids: Set<string>): void {
 }
 
 /** Link stored agent diffs to another request (or to none). Returns the ids changed. */
-export function relinkAgentDiffs(root: string, ids: Set<string>, request: string | null): string[] {
+export function relinkAgentDiffs(root: string, ids: Set<string>, request: string | null): Array<string> {
   const all = readAgentDiffs(root);
   const changed = all.filter((d) => ids.has(d.id) && d.request !== request).map((d) => d.id);
   if (changed.length > 0) { writeAgentDiffs(root, all.map((d) => (ids.has(d.id) ? { ...d, request } : d))); }

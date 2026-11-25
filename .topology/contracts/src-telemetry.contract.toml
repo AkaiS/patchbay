@@ -17,7 +17,7 @@ traceTurn = [ "env_read", "clock" ]
 
 [summaries."(file)"]
 text = "Optional Logfire tracing of Patchbay's agent turns: `startTelemetry` configures it when a token or credential file exists, `traceTurn` and `traceSpan` record spans, `claudeCodeEnv` routes Claude Code's own telemetry under a turn, and `flushTelemetry` sends queued data."
-basis = "sha256:43704a0fa1f6b159"
+basis = "sha256:6bdb63d018d8fb69"
 status = "unreviewed"
 
 [summaries.claudeCodeEnv]
@@ -46,8 +46,8 @@ basis = "sha256:83cbae4b8a3d281c"
 status = "unreviewed"
 
 [summaries.startTelemetry]
-text = "Configures Logfire tracing for the given service `version`, once per process, and returns whether telemetry is on; it returns false without configuring when there is no `LOGFIRE_TOKEN`, no credential file and no `local` span processors. Given `local` processors, spans go only to them, not Logfire."
-basis = "sha256:e7c22304813bb989"
+text = "Configures Logfire tracing once per process for service `version` and returns whether telemetry is on. Returns false without a `LOGFIRE_TOKEN`, credential file or `local` span processors; given `local`, spans go only to those processors."
+basis = "sha256:ed3a56b0bb606660"
 status = "unreviewed"
 
 [summaries.telemetryEnabled]
@@ -77,7 +77,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "@opentelemetry/api", "@o
 side_effects = [ "fs_read", "env_read", "clock" ]
 state_types = []
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/telemetry.test.ts > Telemetry (SPEC §7.6) > passes messages through with an empty env while off", "test/telemetry.test.ts > Telemetry (SPEC §7.6) > traces a turn with model responses, tools and checks, and hands Claude Code its trace" ]
-source_hash = "sha256:c3e0090e7ae7dd9e06333ccd703638b13fca295285b72cbf4d76ddacae8793db"
+source_hash = "sha256:4830ad46660f1402c31aad9a8527f1f7f0f0f3447ee7541448c98f4048ebe088"
 
 [[derived.functions]]
 name = "telemetryEnabled"
@@ -98,12 +98,12 @@ name = "startTelemetry"
 exported = true
 line = 23
 end_line = 45
-signature = "(version: string, local?: SpanProcessor[]): boolean"
+signature = "(version: string, local?: Array<SpanProcessor>): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "env_read" ]
 calls = [ "src/telemetry.ts#hasCredentialFile" ]
 called_by = [ "src/cli.ts#serve" ]
-source_hash = "sha256:1a1b1497e23af5ad"
+source_hash = "sha256:20c998e9d3df64ff"
 
 [[derived.functions.params]]
 name = "version"

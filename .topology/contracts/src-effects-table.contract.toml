@@ -15,17 +15,17 @@ loadEffectTable = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Maps imported modules and global calls to side effects: `loadEffectTable` builds a module-to-EffectCategory lookup from DEFAULT_MODULES plus `.topology/effects.toml`, `effectsFor` turns a category and called member into concrete effects, and GLOBAL_CALLS covers globals like `fetch`."
-basis = "sha256:dd5596bad385ba59"
+basis = "sha256:63d563621474b13a"
 status = "unreviewed"
 
 [summaries.candidates]
 text = "Normalizes `moduleName` by stripping a `node:` or `@types/` prefix and returns the lookup keys for the effect table: the normalized name, followed by its package name (scope-aware) when that differs."
-basis = "sha256:2ac8d8adf0a41adf"
+basis = "sha256:7298b63d426a3180"
 status = "unreviewed"
 
 [summaries.effectsFor]
 text = "Maps an effect category plus a called module and member name to the concrete effects it causes, such as `fs_read` vs `fs_write` or `db_read`/`db_write`. Returns an empty array when the member does not count, like non-outbound `http` exports."
-basis = "sha256:50f22477b8c5822b"
+basis = "sha256:c9c5802ba2574767"
 status = "unreviewed"
 
 [summaries.loadEffectTable]
@@ -39,20 +39,20 @@ imports = [ "src/types.ts" ]
 external_imports = [ "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read" ]
 tests = []
-source_hash = "sha256:bb0b84dc65f2298b4da1e24016863f9ca52cb671827410c6f5ed50082dcc45a3"
+source_hash = "sha256:77a57ff575225f8cb00a0ea317f3889e9031ede35c245589e44232bab6074d9c"
 
 [[derived.functions]]
 name = "candidates"
 exported = false
 line = 75
 end_line = 80
-signature = "(moduleName: string): string[]"
+signature = "(moduleName: string): Array<string>"
 returns = "string[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/effects/table.ts#effectsFor", "src/effects/table.ts#loadEffectTable" ]
-source_hash = "sha256:791f3943af0076cb"
+source_hash = "sha256:9357f1eafebb90f9"
 
 [[derived.functions.params]]
 name = "moduleName"
@@ -90,13 +90,13 @@ name = "effectsFor"
 exported = true
 line = 124
 end_line = 151
-signature = "(category: EffectCategory, moduleName: string, member: string): Effect[]"
+signature = "(category: EffectCategory, moduleName: string, member: string): Array<Effect>"
 returns = "(\"db_read\" | \"db_write\" | \"net_out\" | \"fs_read\" | \"fs_write\" | \"env_read\" | \"process_spawn\" | \"clock\" | \"random\")[]"
 side_effects = []
 effect_paths = []
 calls = [ "src/effects/table.ts#candidates" ]
 called_by = [ "src/extract/effects.ts#analyzeEffects" ]
-source_hash = "sha256:4be165b84b433ddc"
+source_hash = "sha256:1c1ab95ec88d81e9"
 
 [[derived.functions.params]]
 name = "category"

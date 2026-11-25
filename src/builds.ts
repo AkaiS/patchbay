@@ -40,10 +40,10 @@ Change only what the contracts need. End with one line per file you changed and 
 type Run = typeof query;
 
 /** What Patchbay checks after the agent stops, on the changed Contract Nodes. Stands in for the real checks in tests. */
-export type Checker = (root: string, nodes: string[]) => Promise<BuildCheck[]>;
+export type Checker = (root: string, nodes: Array<string>) => Promise<Array<BuildCheck>>;
 
 /** The changed nodes of SPEC §7.5: the nodes the goal's diffs change and the Contract Nodes of edited files. */
-export const changedNodes = (goal: AcceptedDiff[], edited: string[]) => [...new Set([...goal.map((d) => d.node), ...edited.map(contractId)])].sort();
+export const changedNodes = (goal: Array<AcceptedDiff>, edited: Array<string>) => [...new Set([...goal.map((d) => d.node), ...edited.map(contractId)])].sort();
 
 export interface BuildsOptions {
   model?: string;
@@ -102,7 +102,7 @@ const lockedMessage = (rel: string, node: string, task: string) =>
     : "Then stop and tell the user: they accept the diff and press Commit contract, and you continue on their next message.");
 
 /** The next turn after failed checks. */
-export const checksFailedPrompt = (failed: BuildCheck[]) =>
+export const checksFailedPrompt = (failed: Array<BuildCheck>) =>
   `Patchbay ran the checks and these failed:\n\n${failed.map((c) => `## ${c.name}\n${c.output}`).join("\n\n")}\n\nFix the code so they pass.`;
 
 /**
@@ -115,7 +115,7 @@ export const runChecks: Checker = async (root, changed) => {
   const nodes = new Set(changed);
   const graph = readGraph(root);
   const tools = new Map(patchbayTools(root).map((t) => [t.name, t]));
-  const checks: BuildCheck[] = [];
+  const checks: Array<BuildCheck> = [];
 
   const tsc = await tools.get("typecheck")!.handler({});
   checks.push({ name: "typecheck", ok: tsc.startsWith("OK"), output: tsc });
@@ -196,8 +196,8 @@ export class Builds {
     return b;
   }
 
-  list(): Build[] {
-    let names: string[];
+  list(): Array<Build> {
+    let names: Array<string>;
     try {
       names = fs.readdirSync(buildsDir(this.root));
     } catch {
@@ -288,7 +288,7 @@ export class Builds {
   }
 
   /** Run the checks of SPEC §7.5 on these Contract Nodes, with this repo's checker. */
-  checks(nodes: string[]): Promise<BuildCheck[]> {
+  checks(nodes: Array<string>): Promise<Array<BuildCheck>> {
     return this.check(this.root, nodes);
   }
 
@@ -310,7 +310,7 @@ export class Builds {
     this.opts.onChange?.();
   }
 
-  private async firstPrompt(title: string, body: string, goal: AcceptedDiff[], tickets: IntentNode[]): Promise<string> {
+  private async firstPrompt(title: string, body: string, goal: Array<AcceptedDiff>, tickets: Array<IntentNode>): Promise<string> {
     const tools = new Map(patchbayTools(this.root).map((t) => [t.name, t]));
     const parts = [`Request: ${title}\n${body}`];
     if (goal.length > 0) {

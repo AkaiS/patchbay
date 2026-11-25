@@ -9,7 +9,7 @@ import { readGraph } from "../src/server/server.ts";
 import { writeTopology } from "../src/topology/write.ts";
 import { refresh } from "../src/watcher.ts";
 
-const contract = (source: string, fns: Record<string, string[]>): CallSource & { contract_file: string } => ({
+const contract = (source: string, fns: Record<string, Array<string>>): CallSource & { contract_file: string } => ({
   source,
   contract_file: `.topology/contracts/${source}.contract.toml`,
   derived: { functions: Object.entries(fns).map(([name, calls]) => ({ name, calls })) },
@@ -54,7 +54,7 @@ describe("effects on new calls", () => {
 });
 
 describe("new calls from git", () => {
-  const git = (root: string, ...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+  const git = (root: string, ...args: Array<string>) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
 
   it("marks a call added after the last commit, until the contract files are committed", () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "patchbay-newcalls-"));

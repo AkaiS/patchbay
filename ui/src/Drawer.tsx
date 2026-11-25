@@ -182,7 +182,7 @@ function FnLink({ id, fns, open }: { id: string; fns: Map<string, FunctionRef>; 
   );
 }
 
-function Fields({ fields }: { fields?: TypeField[] }) {
+function Fields({ fields }: { fields?: Array<TypeField> }) {
   if (!fields || fields.length === 0) { return null; }
   return (
     <ul className="fields">
@@ -319,7 +319,7 @@ function SourceLink({ source, props }: { source: string; props: DrawerProps }) {
 
 function ModuleView({ path, props }: { path: string; props: DrawerProps }) {
   const mod = props.moduleAt(path);
-  const byFile = new Map<string, FunctionRef[]>();
+  const byFile = new Map<string, Array<FunctionRef>>();
   for (const ref of mod.internal) {
     if (!byFile.has(ref.source)) { byFile.set(ref.source, []); }
     byFile.get(ref.source)!.push(ref);
@@ -488,7 +488,7 @@ export function Drawer(props: DrawerProps) {
   const source = target.kind === "file" ? target.source : target.kind === "function" ? splitId(target.id)[0] : undefined;
   const contractId = source ? props.contractIdOf(source) : undefined;
 
-  const tabs: { key: typeof tab; label: string }[] =
+  const tabs: Array<{ key: typeof tab; label: string }> =
     target.kind === "module"
       ? [{ key: "contract", label: "Module contract" }]
       : target.kind === "function"

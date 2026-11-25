@@ -134,7 +134,7 @@ export function App() {
   }, []);
   /** A subgraph to open on the Contract tab: a Discussion's touched nodes (SPEC §7.3). */
   const [subTarget, setSubTarget] = useState<SubTarget | null>(null);
-  const showSubgraph = useCallback((title: string, core: string[], extra: string[]) => {
+  const showSubgraph = useCallback((title: string, core: Array<string>, extra: Array<string>) => {
     setSubTarget((t) => ({ title, core, extra, n: (t?.n ?? 0) + 1 }));
     setLayer("contract");
   }, []);
@@ -142,13 +142,13 @@ export function App() {
   const [intentFocus, setIntentFocus] = useState<string | null>(null);
   const [status, setStatus] = useState<WatchStatus>({ state: "connecting" });
   // Discussions (SPEC §7.3): the list, the panel, and the nodes for a new one.
-  const [discussions, setDiscussions] = useState<Discussion[]>([]);
+  const [discussions, setDiscussions] = useState<Array<Discussion>>([]);
   /**
    * `window`: the floating Discussions window is open (else the composer bubble shows).
    * `open`: the Discussion shown in the window and replied to from the bubble.
    * `draft`: nodes for a new Discussion; [] is the whole project.
    */
-  const [disc, setDisc] = useState<{ window: boolean; open: string | null; draft: string[] | null }>({ window: false, open: null, draft: null });
+  const [disc, setDisc] = useState<{ window: boolean; open: string | null; draft: Array<string> | null }>({ window: false, open: null, draft: null });
   const loadDiscussions = useCallback(
     () =>
       fetch("/api/discussions")
@@ -159,7 +159,7 @@ export function App() {
   );
   useEffect(() => void loadDiscussions(), [loadDiscussions]);
   // Builds (SPEC §7.5): one per request, shown on the request in Staged and on the Intent tab.
-  const [builds, setBuilds] = useState<Build[]>([]);
+  const [builds, setBuilds] = useState<Array<Build>>([]);
   const loadBuilds = useCallback(
     () =>
       fetch("/api/builds")
@@ -169,15 +169,15 @@ export function App() {
     [],
   );
   useEffect(() => void loadBuilds(), [loadBuilds]);
-  const discuss = useCallback((nodes: string[]) => setDisc({ window: true, open: null, draft: nodes }), []);
-  const startDiscussion = (nodes: string[], text: string) =>
+  const discuss = useCallback((nodes: Array<string>) => setDisc({ window: true, open: null, draft: nodes }), []);
+  const startDiscussion = (nodes: Array<string>, text: string) =>
     fetch("/api/discussions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ nodes, text }) })
       .then((r) => r.json().then((b) => (r.ok ? b : Promise.reject(new Error(b.error)))))
       .then((b: { id: string }) => {
         setDisc((p) => ({ ...p, open: b.id, draft: null }));
         return loadDiscussions();
       });
-  const actDiscussion = (action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: string[]) =>
+  const actDiscussion = (action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: Array<string>) =>
     fetch(`/api/discussions/${action}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id, text, free, nodes }) })
       .then((r) => (r.ok ? undefined : r.json().then((b) => Promise.reject(new Error(b.error)))))
       .then(() => {
@@ -233,7 +233,7 @@ export function App() {
   }, [load, loadSoon, loadDiscussions, loadBuilds]);
 
   const act = useCallback(
-    (action: "accept" | "revert", ids: string[]) => {
+    (action: "accept" | "revert", ids: Array<string>) => {
       fetch(`/api/diffs/${action}`, {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -268,7 +268,7 @@ export function App() {
   );
   /** Accept or revert staged Intent Nodes (SPEC §3.2). */
   const actIntent = useCallback(
-    (action: "accept" | "revert", ids: string[]) => {
+    (action: "accept" | "revert", ids: Array<string>) => {
       post(`/api/intent/${action}`, { ids }).catch((e: Error) => setError(e.message));
     },
     [post],
@@ -320,7 +320,7 @@ export function App() {
         </div>
         <Tabs value={layer} onValueChange={(v) => setLayer(v as Layer)}>
           <TabsList>
-            {(["intent", "contract", "data"] as Layer[]).map((l) => (
+            {(["intent", "contract", "data"] as Array<Layer>).map((l) => (
               <TabsTrigger key={l} value={l} className="px-3">
                 {l[0].toUpperCase() + l.slice(1)}
                 <span className="text-[11px] text-muted-foreground tabular-nums">{l === "contract" ? graph.contracts.length : l === "intent" ? graph.intent.length : 0}</span>
@@ -428,7 +428,7 @@ export function App() {
 }
 
 /** A subgraph opened from outside the canvas: `core` and `extra` are contract ids. */
-type SubTarget = { title: string; core: string[]; extra: string[]; n: number };
+type SubTarget = { title: string; core: Array<string>; extra: Array<string>; n: number };
 
 /** Which folders are open, and where every visible card is. Changed together. */
 interface View {
@@ -469,9 +469,9 @@ function framesOf(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>
 }
 
 /** Open folders from the outermost down to the one holding the card `key`. */
-function ancestorsOf(tree: Tree, key: string): string[] {
+function ancestorsOf(tree: Tree, key: string): Array<string> {
   let p: string | null | undefined = key.startsWith("f:") ? tree.fileDir.get(key.slice(2)) : tree.dirs.get(key.slice(2))?.parent;
-  const out: string[] = [];
+  const out: Array<string> = [];
   while (p !== undefined && p !== null && p !== ROOT) {
     out.unshift(p);
     p = tree.dirs.get(p)?.parent;
@@ -671,13 +671,13 @@ function ContractCanvas({
   graph: GraphPayload;
   /** Commit contract for a request (SPEC §7.5). */
   commit: (id: string) => void;
-  builds: Build[];
+  builds: Array<Build>;
   buildActions: BuildActions;
   /** Link staged diffs to another request, or to none. */
-  link: (ids: string[], request: string | null) => void;
+  link: (ids: Array<string>, request: string | null) => void;
   showIntent: (id: string) => void;
   /** Open a new Discussion about the selected files (SPEC §7.3). */
-  discuss: (nodes: string[]) => void;
+  discuss: (nodes: Array<string>) => void;
   /** A contract to reveal when the tab is shown, from an Intent card's file link. */
   target: { id: string; n: number } | null;
   /** A subgraph to open when the tab is shown, from a Discussion's "Show on canvas". */
@@ -686,8 +686,8 @@ function ContractCanvas({
   setIntentFocus: (id: string | null) => void;
   /** Whether the Contract tab is showing; the canvas stays mounted while hidden. */
   active: boolean;
-  act: (action: "accept" | "revert", ids: string[]) => void;
-  actIntent: (action: "accept" | "revert", ids: string[]) => void;
+  act: (action: "accept" | "revert", ids: Array<string>) => void;
+  actIntent: (action: "accept" | "revert", ids: Array<string>) => void;
   summarize: (action: SummaryAction) => Promise<void>;
 }) {
   const tree = useMemo(() => buildTree(graph.contracts), [graph]);
@@ -844,7 +844,7 @@ function ContractCanvas({
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [drawer, setDrawer] = useState<DrawerTarget | { kind: "staged" } | null>(null);
   /** Node keys to frame after the next layout; "all" frames every visible node. */
-  const [focus, setFocus] = useState<string[] | "all" | null>("all");
+  const [focus, setFocus] = useState<Array<string> | "all" | null>("all");
 
   const visible = useMemo(() => visibleNodes(tree, view.expanded), [tree, view.expanded]);
   const edges = useMemo(() => aggregateEdges(tree, view.expanded, calls), [tree, view.expanded, calls]);
@@ -854,7 +854,7 @@ function ContractCanvas({
    * one call away), laid out on their own. The whole graph keeps its layout while it shows.
    * A subgraph exists only while it is on screen: leaving it clears it (`leaveSub`).
    */
-  const [sub, setSub] = useState<{ title: string; core: string[]; extra?: string[]; neighbors: boolean } | null>(null);
+  const [sub, setSub] = useState<{ title: string; core: Array<string>; extra?: Array<string>; neighbors: boolean } | null>(null);
   const fileEdges = useMemo(() => aggregateEdges(tree, new Set(tree.dirs.keys()), calls), [tree, calls]);
   const subView = useMemo(() => {
     if (!sub) { return null; }
@@ -868,7 +868,7 @@ function ContractCanvas({
     return { core: new Set(core), members: new Set(members), edges: s.edges, positions };
   }, [sub, fileEdges, tree, sizeOf]);
   const shownEdges = subView ? subView.edges : edges;
-  const openSubgraph = (title: string, core: string[], extra: string[] = []) => {
+  const openSubgraph = (title: string, core: Array<string>, extra: Array<string> = []) => {
     setSub({ title, core, extra, neighbors: sub?.neighbors ?? true });
     setSelected(new Set());
     setHovered(null);
@@ -894,7 +894,7 @@ function ContractCanvas({
   const frames = useMemo(() => framesOf(tree, view.expanded, view.positions, sizeOf), [view, tree, sizeOf]);
 
   /** Open one folder in `v`, laying its contents out where its card was. */
-  const expandStep = (v: View, path: string): { view: View; added: string[] } => {
+  const expandStep = (v: View, path: string): { view: View; added: Array<string> } => {
     const expanded = new Set(v.expanded).add(path);
     const before = new Set(visibleNodes(tree, v.expanded).map((n) => n.key));
     const after = visibleNodes(tree, expanded).map((n) => n.key);
@@ -914,7 +914,7 @@ function ContractCanvas({
   const changeExpanded = (expanded: Set<string>, mode: "expand" | "collapse", path: string) => {
     let next: View;
     // Expand frames the new cards; collapse leaves the camera where it is.
-    let focusKeys: string[] | null = null;
+    let focusKeys: Array<string> | null = null;
     if (mode === "expand") {
       const step = expandStep(view, path);
       next = step.view;
@@ -1040,13 +1040,13 @@ function ContractCanvas({
   };
 
   // Node objects depend only on layout and data, never on hover or selection.
-  const computedNodes = useMemo<CanvasNode[]>(() => {
+  const computedNodes = useMemo<Array<CanvasNode>>(() => {
     if (subView) {
       return [...subView.members].map(
         (key): FileNode => ({ id: key, type: "file", position: subView.positions.get(key)!, zIndex: CARD_Z, data: fileModels.get(key.slice(2))! }),
       );
     }
-    const frameNodes: FrameNode[] = [...frames].map(([path, r]: [string, Rect]) => {
+    const frameNodes: Array<FrameNode> = [...frames].map(([path, r]: [string, Rect]) => {
       const dir = tree.dirs.get(path)!;
       const mod = modules.get(path)!;
       return {
@@ -1071,7 +1071,7 @@ function ContractCanvas({
         },
       };
     });
-    const cardNodes = visible.flatMap((n): (FileNode | DirNode)[] => {
+    const cardNodes = visible.flatMap((n): Array<FileNode | DirNode> => {
       const position = view.positions.get(n.key);
       if (!position) { return []; }
       if (n.kind === "file") {
@@ -1084,7 +1084,7 @@ function ContractCanvas({
 
   // React Flow stores each node's measured size on the node object through onNodesChange.
   // Carry measurements over to the recomputed nodes so existing cards are not re-hidden.
-  const [nodes, setNodes] = useState<CanvasNode[]>(computedNodes);
+  const [nodes, setNodes] = useState<Array<CanvasNode>>(computedNodes);
   useLayoutEffect(() => {
     setNodes((prev) => {
       const measured = new Map(prev.map((n) => [n.id, n.measured]));
@@ -1092,7 +1092,7 @@ function ContractCanvas({
     });
   }, [computedNodes]);
   const onNodesChange = useCallback(
-    (changes: NodeChange<CanvasNode>[]) => setNodes((ns) => applyNodeChanges(changes, ns)),
+    (changes: Array<NodeChange<CanvasNode>>) => setNodes((ns) => applyNodeChanges(changes, ns)),
     [],
   );
 
@@ -1109,7 +1109,7 @@ function ContractCanvas({
     return lit;
   }, [selected, shownEdges, visible, subView]);
 
-  const rfEdges = useMemo<Edge[]>(
+  const rfEdges = useMemo<Array<Edge>>(
     () =>
       shownEdges.map((e) => {
         const spotEdges = ctx.spot?.edges ?? selectedEdges;

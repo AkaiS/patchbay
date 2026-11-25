@@ -15,7 +15,7 @@ ranLabel = [ "clock" ]
 
 [summaries."(file)"]
 text = "Reads the last `patchbay test` results for the UI: each test id's `Outcome` (or \"not run\") with its `OUTCOME_MARK`, per-outcome counts and failure lines via `tally`, and a clock-relative last-run label via `ranLabel`."
-basis = "sha256:865a3ff87b8f52a6"
+basis = "sha256:fcb552f0ce41b996"
 status = "unreviewed"
 
 [summaries.outcome]
@@ -30,7 +30,7 @@ status = "unreviewed"
 
 [summaries.tally]
 text = "Counts the `outcome` of each test id in `ids` against `results` (passed, failed, skipped, not run) and returns those `counts` plus a `failed` list of \"✗ id\" lines, adding the first line of any failure message."
-basis = "sha256:059a24adcd5341c1"
+basis = "sha256:ba620925a8789676"
 status = "unreviewed"
 
 [derived]
@@ -39,7 +39,7 @@ imports = [ "src/server/api.ts" ]
 external_imports = []
 side_effects = [ "clock" ]
 tests = []
-source_hash = "sha256:5d79650fb0aab1c06e91808295e125ad50d342b61e5b6949d6ee7a8688fd9260"
+source_hash = "sha256:7a113c4893fb0d96096c05b19b42e1b8b2c2fd99ffc8e44bfafea189275fa24d"
 
 [[derived.functions]]
 name = "outcome"
@@ -89,13 +89,13 @@ name = "tally"
 exported = true
 line = 13
 end_line = 22
-signature = "(results: TestResults | null, ids: string[]): { counts: Record<Outcome, number>; failed: string[]; }"
+signature = "(results: TestResults | null, ids: Array<string>): { counts: Record<Outcome, number>; failed: string[]; }"
 returns = "{ counts: Record<Outcome, number>; failed: string[]; }"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/test-status.ts#outcome" ]
 called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/cards.tsx#TestsFoot" ]
-source_hash = "sha256:39fec79b9dd07ce8"
+source_hash = "sha256:201cec3d224f991d"
 
 [[derived.functions.params]]
 name = "results"

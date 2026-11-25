@@ -15,7 +15,7 @@ IntentLayer = [ "clock" ]
 
 [summaries."(file)"]
 text = "Provides `IntentLayer`, the Intent tab component that renders the graph's Intent Nodes as a nested list by kind or as an `IntentCanvas`, with an `IntentDiffs` panel and the list/canvas choice stored in localStorage; also exports `sectionMatches`."
-basis = "sha256:24fcebbd35acf944"
+basis = "sha256:bc91f3b297371831"
 status = "unreviewed"
 
 [summaries.Branch]
@@ -40,7 +40,7 @@ status = "unreviewed"
 
 [summaries.IntentLayer]
 text = "Renders the graph's Intent Nodes as a nested list grouped by kind, or as an IntentCanvas, with an IntentDiffs panel for the selected node. It opens and scrolls to `target`, and remembers the list/canvas view in localStorage."
-basis = "sha256:8f5163a6095fbe84"
+basis = "sha256:984b13f4bfc96540"
 status = "unreviewed"
 
 [summaries.NewIssue]
@@ -54,8 +54,8 @@ basis = "sha256:7752ca760f7e9fcd"
 status = "unreviewed"
 
 [summaries.RequestCard]
-text = "Renders a request intent `node` as a card showing its status, linked staged `diffs` grouped by file, and buttons to make it active or stop, mark done or reopen, and commit, plus `BuildStatus` when `graph.git` is set."
-basis = "sha256:7a24840d74746c75"
+text = "Renders a request intent `node` as a card showing its status, linked staged `diffs` grouped by file, and buttons to make it active or stop (while open) and mark done or reopen, plus `CommitButton` and `BuildStatus` when `graph.git` is set."
+basis = "sha256:9801d699a0f083c9"
 status = "unreviewed"
 
 [summaries.byOrder]
@@ -65,7 +65,7 @@ status = "unreviewed"
 
 [summaries.countLine]
 text = "Summarizes `nodes` as a comma-separated count per `IntentKind`, in `ORDER`, using singular or `PLURAL` labels (e.g. \"2 decisions, 1 PRD\"); kinds with no nodes are omitted."
-basis = "sha256:f05614f78cf7a668"
+basis = "sha256:99ce8c8a3558c2f0"
 status = "unreviewed"
 
 [summaries.headingNumber]
@@ -80,12 +80,12 @@ status = "unreviewed"
 
 [summaries.sectionOf]
 text = "Returns the heading of the section in `doc`'s body that matches `child.section`, or undefined when the child names no section or no heading in `doc` matches it."
-basis = "sha256:dfad3d1b8e91288b"
+basis = "sha256:9ce882f84671e4e4"
 status = "unreviewed"
 
 [summaries.sections]
 text = "Splits the markdown `md` into `Section`s at headings `#` to `####` outside code fences, each with `depth`, `heading` and trimmed `text`; text before the first heading goes in a leading `title` section, which is dropped if empty."
-basis = "sha256:1a74583538dc6e74"
+basis = "sha256:11321b14fc709c5b"
 status = "unreviewed"
 
 [derived]
@@ -95,20 +95,20 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:2b3fbff896b466104d47adac243f2c2ab8fbdaba828ba956c1eee682e2b34519"
+source_hash = "sha256:1945a7f4891cccad14a974a74f826e63176591d417abf26c50d0576d338d6e7e"
 
 [[derived.functions]]
 name = "countLine"
 exported = false
 line = 69
 end_line = 75
-signature = "(nodes: IntentNode[]): string"
+signature = "(nodes: Array<IntentNode>): string"
 returns = "string"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#DocCard" ]
-source_hash = "sha256:ab1a567a331c0fb5"
+source_hash = "sha256:198c09491e201b06"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -166,7 +166,7 @@ returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentCanvas.tsx#IntentCanvas", "ui/src/IntentDiffs.tsx#IntentDiffs", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NewIssue", "ui/src/IntentLayer.tsx#byOrder", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#descendants", "ui/src/intent-tree.ts#nestingParents", "ui/src/intent-tree.ts#requestColors" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:242690b3f7ce9ef0"
+source_hash = "sha256:ed87146818e730bf"
 
 [[derived.functions.params]]
 name = "props"
@@ -215,7 +215,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "actIntent"
-type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+type = "(action: \"accept\" | \"revert\", ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -225,12 +225,12 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "unacceptIntent"
-type = "(ids: string[]) => void"
+type = "(ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]
 name = "actDiffs"
-type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+type = "(action: \"accept\" | \"revert\", ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -245,7 +245,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "discuss"
-type = "(nodes: string[]) => void"
+type = "(nodes: Array<string>) => void"
 optional = false
 
 [[derived.functions.effect_paths]]
@@ -396,7 +396,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "invariants"
-type = "{ id: string; rule: string; enforced_by: string[]; }[]"
+type = "{ id: string; rule: string; enforced_by: Array<string>; }[]"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -476,7 +476,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "invariants"
-type = "{ id: string; rule: string; enforced_by: string[]; }[]"
+type = "{ id: string; rule: string; enforced_by: Array<string>; }[]"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -603,17 +603,17 @@ name = "RequestCard"
 exported = false
 line = 419
 end_line = 478
-signature = "({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: S…"
+signature = "({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: A…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/IntentLayer.tsx#FileLink", "ui/src/StagedPanel.tsx#CommitButton" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:6d1ab62fe17928ed"
+source_hash = "sha256:6838a6fe881c86a1"
 
 [[derived.functions.params]]
 name = "{ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }"
-type = "{ node: IntentNode; diffs: StagedDiff[]; } & IntentLayerProps"
+type = "{ node: IntentNode; diffs: Array<StagedDiff>; } & IntentLayerProps"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -636,13 +636,13 @@ name = "sections"
 exported = false
 line = 487
 end_line = 497
-signature = "(md: string, title: string): Section[]"
+signature = "(md: string, title: string): Array<Section>"
 returns = "Section[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#sectionOf" ]
-source_hash = "sha256:1fdf0c4e3f9639e3"
+source_hash = "sha256:c5cd7362b7533376"
 
 [[derived.functions.params]]
 name = "md"

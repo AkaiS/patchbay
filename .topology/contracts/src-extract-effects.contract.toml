@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `analyzeEffects`, which classifies the external effects of every function, initializer and file top level in a `Project` using an `EffectTable`. It propagates them along call edges and returns an `EffectAnalysis` for per-unit, per-file and per-declaration effects and effect paths."
-basis = "sha256:d3978d0b83367d29"
+basis = "sha256:56f057c3c13550c4"
 status = "unreviewed"
 
 [summaries.analyzeEffects]
 text = "Classifies the external effects of every function, initializer and file top level in the project's source files using `table`, propagates them along call edges, and returns an `EffectAnalysis` for querying effects per unit, file or declaration and tracing an effect's path."
-basis = "sha256:600f82af69774a9f"
+basis = "sha256:93a1cddc465527ee"
 status = "unreviewed"
 
 [summaries.importSpecifierOf]
@@ -53,7 +53,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:b9fe3509ba1f7ca882e9ca7df37186a5c4e10cfc882f3d8fe35c7f81bd3cfbdd"
+source_hash = "sha256:a1acbafc82b7d3793b097078cdfdfad5810a517fbfafe80cbffc2e01050f0a66"
 
 [[derived.functions]]
 name = "isFunctionWithBody"
@@ -518,7 +518,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/effects/table.ts#effectsFor", "src/extract/effects.ts#importSpecifierOf", "src/extract/effects.ts#isDeclarationNameOf", "src/extract/effects.ts#isFunctionWithBody", "src/extract/effects.ts#originModule", "src/extract/effects.ts#rootIdentifier" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:22417507546a2c20"
+source_hash = "sha256:3b045d64144de620"
 
 [[derived.functions.params]]
 name = "project"
@@ -592,7 +592,7 @@ optional = false
 
 [[derived.functions.return_fields]]
 name = "unitsOf"
-type = "(file: string) => Unit[]"
+type = "(file: string) => Array<Unit>"
 optional = false
 
 [[derived.functions.return_fields]]
@@ -602,7 +602,7 @@ optional = false
 
 [[derived.functions.return_fields]]
 name = "effectPath"
-type = "(unit: Unit, effect: Effect) => { units: Unit[]; site: string; } | undefined"
+type = "(unit: Unit, effect: Effect) => { units: Array<Unit>; site: string; } | undefined"
 optional = false
 
 [[derived.functions]]

@@ -10,9 +10,9 @@ export function outcome(results: TestResults | null, id: string): Outcome {
 export const OUTCOME_MARK: Record<Outcome, string> = { passed: "✓", failed: "✗", skipped: "–", "not run": "·" };
 
 /** Counts of each outcome over `ids`, and the failed ids with their messages. */
-export function tally(results: TestResults | null, ids: string[]) {
+export function tally(results: TestResults | null, ids: Array<string>) {
   const counts: Record<Outcome, number> = { passed: 0, failed: 0, skipped: 0, "not run": 0 };
-  const failed: string[] = [];
+  const failed: Array<string> = [];
   for (const id of ids) {
     const o = outcome(results, id);
     counts[o]++;

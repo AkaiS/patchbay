@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `IntentCanvas`, which renders `graph.intent` as a read-only left-to-right React Flow tree of Intent Node cards with diff counts, request colors and active state; clicking a card toggles selection through `select`, clicking the pane clears it."
-basis = "sha256:bffb60e3249068b5"
+basis = "sha256:8d4b2d3cc4d06c73"
 status = "unreviewed"
 
 [summaries.IntentCanvas]
@@ -23,7 +23,7 @@ status = "unreviewed"
 
 [summaries.IntentFlow]
 text = "Renders `graph.intent` as a non-editable left-to-right ReactFlow tree of intent nodes, showing per-node diff and child counts, request colors and active state. Clicking a node toggles it through `select`; clicking the pane clears selection."
-basis = "sha256:02bd7f128b473112"
+basis = "sha256:6529cb569a6d675c"
 status = "unreviewed"
 
 [derived]
@@ -33,7 +33,7 @@ external_imports = [ "@/components", "@xyflow/react", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:1bb307379619909b8673c9239ba1ad55f729c34e9b4f7a6fbfa73c792b1cb0c4"
+source_hash = "sha256:f330a9172366406a8499793ecce75d60d0a8ed11c3d8978f0533abdf8d561bf5"
 
 [[derived.functions]]
 name = "IntentCanvas"
@@ -104,7 +104,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/intent-tree.ts#childrenOf", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/layout.ts#layoutLR" ]
 called_by = [ "ui/src/IntentCanvas.tsx#IntentCanvas" ]
-source_hash = "sha256:919967425235a9e9"
+source_hash = "sha256:8209b7a6cb7690b0"
 
 [[derived.functions.params]]
 name = "{ graph, diffs, colors, selected, select }"

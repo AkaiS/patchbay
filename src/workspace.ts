@@ -32,11 +32,11 @@ const TEST_HELPER_FILE = /^(test[-_]?utils?|test[-_]?helpers?|testing)\.(c|m)?ts
 
 export interface RepoFiles {
   /** Absolute paths of files that become Contract Nodes. */
-  sources: string[];
+  sources: Array<string>;
   /** Absolute paths of test files and test helpers. */
-  tests: string[];
+  tests: Array<string>;
   /** Absolute paths of project `.d.ts` files (ambient declarations). */
-  decls: string[];
+  decls: Array<string>;
 }
 
 export function toPosix(p: string): string {
@@ -91,22 +91,22 @@ function readJson(file: string): Record<string, unknown> | undefined {
   }
 }
 
-function workspaceGlobs(root: string): string[] {
+function workspaceGlobs(root: string): Array<string> {
   const pnpm = path.join(root, "pnpm-workspace.yaml");
   if (fs.existsSync(pnpm)) {
-    const doc = parseYaml(fs.readFileSync(pnpm, "utf8")) as { packages?: string[] } | null;
+    const doc = parseYaml(fs.readFileSync(pnpm, "utf8")) as { packages?: Array<string> } | null;
     return doc?.packages ?? [];
   }
   const manifest = readJson(path.join(root, "package.json"));
   const ws = manifest?.workspaces;
-  if (Array.isArray(ws)) { return ws as string[]; }
+  if (Array.isArray(ws)) { return ws as Array<string>; }
   if (ws && typeof ws === "object" && Array.isArray((ws as { packages?: unknown }).packages)) {
-    return (ws as { packages: string[] }).packages;
+    return (ws as { packages: Array<string> }).packages;
   }
   return [];
 }
 
-function expandGlob(root: string, glob: string): string[] {
+function expandGlob(root: string, glob: string): Array<string> {
   const clean = glob.replace(/\/+$/, "");
   const listDirs = (dir: string) =>
     fs.existsSync(dir)
@@ -116,7 +116,7 @@ function expandGlob(root: string, glob: string): string[] {
           .map((e) => path.join(dir, e.name))
       : [];
   if (clean.endsWith("/**")) {
-    const out: string[] = [];
+    const out: Array<string> = [];
     const visit = (dir: string) => {
       for (const d of listDirs(dir)) {
         out.push(d);
@@ -130,8 +130,8 @@ function expandGlob(root: string, glob: string): string[] {
   return [path.join(root, clean)];
 }
 
-export function findWorkspacePackages(root: string): WorkspacePackage[] {
-  const packages: WorkspacePackage[] = [];
+export function findWorkspacePackages(root: string): Array<WorkspacePackage> {
+  const packages: Array<WorkspacePackage> = [];
   for (const glob of workspaceGlobs(root)) {
     if (glob.startsWith("!")) { continue; }
     for (const dir of expandGlob(root, glob)) {
@@ -162,7 +162,7 @@ function pickExportTarget(target: unknown): string | undefined {
 
 const SOURCE_EXTS = [".ts", ".tsx", ".mts", ".cts", "/index.ts", "/index.tsx"];
 
-function firstExisting(dir: string, stems: string[]): string | undefined {
+function firstExisting(dir: string, stems: Array<string>): string | undefined {
   for (const stem of stems) {
     for (const ext of SOURCE_EXTS) {
       const candidate = path.join(dir, stem + ext);
@@ -178,14 +178,14 @@ function firstExisting(dir: string, stems: string[]): string | undefined {
  */
 export function resolveWorkspaceImport(
   specifier: string,
-  packages: WorkspacePackage[],
+  packages: Array<WorkspacePackage>,
 ): string | undefined {
   const pkg = packages.find((p) => specifier === p.name || specifier.startsWith(p.name + "/"));
   if (!pkg) { return undefined; }
   const sub = specifier === pkg.name ? "" : specifier.slice(pkg.name.length + 1);
   const exportKey = sub ? `./${sub}` : ".";
 
-  const stems: string[] = [];
+  const stems: Array<string> = [];
   const exportsField = pkg.manifest.exports;
   let target: string | undefined;
   if (typeof exportsField === "string" && !sub) { target = exportsField; }

@@ -13,37 +13,37 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Canvas layout for cards and open-folder frames: dagre left-to-right and nested layouts (`layoutLR`, `layoutNested`), frame rectangles (`computeFrames`), and incremental position updates (`expandInPlace`, `collapseInPlace`, `resizeInPlace`) that return new position maps without mutating input."
-basis = "sha256:f66c44989d7762c8"
+basis = "sha256:7c0ff876588c61eb"
 status = "unreviewed"
 
 [summaries.collapseInPlace]
 text = "Returns new positions after collapsing the expanded `frame` into the `replacement` card at the frame's origin, shifting `kept` cards left if right of the frame or up if below it in the same column; keys missing from `prev` are dropped."
-basis = "sha256:17543604fb8a5b2d"
+basis = "sha256:b04f505661b1dd77"
 status = "unreviewed"
 
 [summaries.computeFrames]
 text = "Computes a frame Rect for each open folder and its nested subfolders, bounding positioned cards and nested folder frames, padded by FRAME_INSET. Returns a Map from folder to Rect; folders with nothing positioned are omitted."
-basis = "sha256:add7c0c41609f76c"
+basis = "sha256:53024cc3b6aca18d"
 status = "unreviewed"
 
 [summaries.expandInPlace]
 text = "Lays out the `added` nodes inside a frame at the `anchor`'s position, shifting the `kept` nodes from `prev` aside to make room. Returns a new position map with the added nodes placed; `prev` is not modified."
-basis = "sha256:2b7b18853531df04"
+basis = "sha256:69974d716624276e"
 status = "unreviewed"
 
 [summaries.layoutLR]
 text = "Lays out `boxes` left-to-right with dagre, using `edges` between known, distinct keys as ranking links, and returns each box's top-left `Pos` keyed by its `key`."
-basis = "sha256:0784b985df42400c"
+basis = "sha256:2798994757e70c45"
 status = "unreviewed"
 
 [summaries.layoutNested]
 text = "Lays out a nested `LayoutLevel` tree, sizing each block as a frame around its laid-out contents plus `FRAME_INSET`, and returns absolute positions for every card at all depths, keyed by card key."
-basis = "sha256:67d6e052cf0436a8"
+basis = "sha256:6f42edfb63adf68f"
 status = "unreviewed"
 
 [summaries.normalised]
 text = "Lays out `boxes` left-to-right with `layoutLR` using `edges`, then shifts the positions so the top-left box corner sits at (0, 0). Returns the positions by box key and the bounding `size`; empty input gives an empty map and zero size."
-basis = "sha256:0f02835f8fa51887"
+basis = "sha256:6cbe18e28fa9dcbd"
 status = "unreviewed"
 
 [summaries.resizeInPlace]
@@ -53,7 +53,7 @@ status = "unreviewed"
 
 [summaries.shiftAround]
 text = "Returns new positions for the `kept` keys found in `prev`: items right of `from` shift by `dx`, items overlapping its column and below it shift by `dy`, others keep their position."
-basis = "sha256:fa4f215f5579fd76"
+basis = "sha256:adcd2de41e6965ce"
 status = "unreviewed"
 
 [derived]
@@ -63,20 +63,20 @@ external_imports = [ "@dagrejs/dagre" ]
 side_effects = []
 state_types = []
 tests = [ "test/layout.test.ts > collapseInPlace > restores every card's position after expanding and collapsing the same folder", "test/layout.test.ts > expandInPlace > does not move cards above the folder in its column", "test/layout.test.ts > expandInPlace > pushes cards below and to the right past the frame", "test/layout.test.ts > expandInPlace > puts the folder's frame where the folder card was", "test/layout.test.ts > layoutNested > keeps a folder's cards inside its frame and no other card inside it", "test/layout.test.ts > resizeInPlace > clears the whole x-range it is given, e.g. an enclosing frame", "test/layout.test.ts > resizeInPlace > moves cards below a taller card in its column down by the extra height" ]
-source_hash = "sha256:1d5226f6331f3b4d8dfae42a50de6ff83fa448a6fea819d4511a5194047e1624"
+source_hash = "sha256:115b30db562b7f4f70ff46cf267370b5dbb9b8317cb1b8f8723a31c7491e6175"
 
 [[derived.functions]]
 name = "layoutLR"
 exported = true
 line = 21
 end_line = 35
-signature = "(boxes: Box[], edges: { from: string; to: string; }[]): Map<string, Pos>"
+signature = "(boxes: Array<Box>, edges: Array<{ from: string; to: string; }>): Map<string, Pos>"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas", "ui/src/IntentCanvas.tsx#IntentFlow", "ui/src/layout.ts#normalised" ]
-source_hash = "sha256:61fa8e4f0ab2bf1a"
+source_hash = "sha256:da9d8187aa003f4c"
 
 [[derived.functions.params]]
 name = "boxes"
@@ -93,13 +93,13 @@ name = "normalised"
 exported = false
 line = 38
 end_line = 54
-signature = "(boxes: Box[], edges: { from: string; to: string; }[]): { pos: Map<string, Pos>; size: Size; }"
+signature = "(boxes: Array<Box>, edges: Array<{ from: string; to: string; }>): { pos: Map<string, Pos>; size: Size; }"
 returns = "{ pos: Map<string, Pos>; size: Size; }"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/layout.ts#layoutLR" ]
 called_by = [ "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested" ]
-source_hash = "sha256:6cb9d6bc3d86a071"
+source_hash = "sha256:eb1d77177d58ba0d"
 
 [[derived.functions.params]]
 name = "boxes"
@@ -132,7 +132,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/layout.ts#normalised" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:3e26c4f1decf26ff"
+source_hash = "sha256:94736e409d579339"
 
 [[derived.functions.params]]
 name = "level"
@@ -159,13 +159,13 @@ name = "computeFrames"
 exported = true
 line = 118
 end_line = 153
-signature = "(openFolders: string[], children: (folder: string) => { cards: string[]; folders: string[]; }, positions: Map<string, P…"
+signature = "(openFolders: Array<string>, children: (folder: string) => { cards: Array<string>; folders: Array<string>; }, positions…"
 returns = "Map<string, Rect>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#framesOf" ]
-source_hash = "sha256:6e21e69c01cccc5c"
+source_hash = "sha256:cbdcdf843db090ce"
 
 [[derived.functions.params]]
 name = "openFolders"
@@ -174,7 +174,7 @@ optional = false
 
 [[derived.functions.params]]
 name = "children"
-type = "(folder: string) => { cards: string[]; folders: string[]; }"
+type = "(folder: string) => { cards: Array<string>; folders: Array<string>; }"
 optional = false
 
 [[derived.functions.params]]
@@ -192,13 +192,13 @@ name = "shiftAround"
 exported = false
 line = 156
 end_line = 177
-signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, kept: string[], from: Rect, dx: number, dy: number): Map<string…"
+signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, kept: Array<string>, from: Rect, dx: number, dy: number): Map<s…"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/layout.ts#expandInPlace" ]
-source_hash = "sha256:15aa884cbcf705c8"
+source_hash = "sha256:4ddb6c8b172be850"
 
 [[derived.functions.params]]
 name = "prev"
@@ -235,13 +235,13 @@ name = "expandInPlace"
 exported = true
 line = 184
 end_line = 205
-signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: string[], internalEdges: { from: string;…"
+signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: Array<string>, internalEdges: Array<{ fr…"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/layout.ts#normalised", "ui/src/layout.ts#shiftAround" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:0f9a87d7caccc4e7"
+source_hash = "sha256:42042253f78ba002"
 
 [[derived.functions.params]]
 name = "prev"
@@ -278,13 +278,13 @@ name = "collapseInPlace"
 exported = true
 line = 212
 end_line = 239
-signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: string[]): Map<string, …"
+signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: Array<string>): Map<str…"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:095f923a4485f67a"
+source_hash = "sha256:da5ff32e40ca4735"
 
 [[derived.functions.params]]
 name = "prev"

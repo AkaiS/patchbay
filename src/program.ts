@@ -18,7 +18,7 @@ export interface Project {
   sources: Set<string>;
   /** Absolute paths of test files. */
   tests: Set<string>;
-  workspace: WorkspacePackage[];
+  workspace: Array<WorkspacePackage>;
   rel(abs: string): string;
   /** Resolve an import specifier the same way the program did. */
   resolve(specifier: string, containingFile: string): string | undefined;

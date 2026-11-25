@@ -62,7 +62,7 @@ function contractView(c: ContractDoc, fn?: string) {
 }
 
 /** The requests at or under an Intent Node, following `parent` (SPEC §4.4 intent focus). */
-function requestsUnder(nodes: IntentNode[], id: string): Set<string> {
+function requestsUnder(nodes: Array<IntentNode>, id: string): Set<string> {
   const out = new Set<string>();
   const seen = new Set<string>();
   const walk = (at: string) => {
@@ -128,7 +128,7 @@ function repoFile(root: string, rel: string): string {
   return abs;
 }
 
-function run(cmd: string, args: string[], cwd: string): Promise<{ code: number; out: string }> {
+function run(cmd: string, args: Array<string>, cwd: string): Promise<{ code: number; out: string }> {
   return new Promise((resolve, reject) => {
     const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
     let out = "";
@@ -149,10 +149,10 @@ export interface ToolOptions {
    */
   request?: string | (() => string);
   /** The kinds `add_intent` may write. Unset: every kind but request. "Resolve as issue" passes `["issue"]`. */
-  intentKinds?: Exclude<IntentKind, "request">[];
+  intentKinds?: Array<Exclude<IntentKind, "request">>;
 }
 
-export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayTool[] {
+export function patchbayTools(root: string, opts: ToolOptions = {}): Array<PatchbayTool> {
   const linkTo = () => (typeof opts.request === "function" ? opts.request() : opts.request !== undefined ? opts.request : activeRequest(root));
   const graph = () => readGraph(root);
   return [
@@ -180,7 +180,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
       async handler({ query, layer }) {
         const q = String(query).toLowerCase();
         const g = graph();
-        const out: { id: string; layer: string; title: string; match: string }[] = [];
+        const out: Array<{ id: string; layer: string; title: string; match: string }> = [];
         if (layer !== "intent") {
           for (const c of g.contracts) {
             const fns = c.derived.functions.filter((f) => f.name.toLowerCase().includes(q)).map((f) => f.name);
@@ -217,7 +217,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
       async handler({ id, edge_kind }) {
         const g = graph();
         const n = g.intent.find((x) => x.id === id);
-        const out: { kind: string; direction: string; id: string }[] = [];
+        const out: Array<{ kind: string; direction: string; id: string }> = [];
         const want = (k: string) => !edge_kind || edge_kind === k;
         if (n) {
           if (want("nesting") && n.parent) { out.push({ kind: "nesting", direction: "parent", id: n.parent }); }
@@ -316,7 +316,7 @@ export function patchbayTools(root: string, opts: ToolOptions = {}): PatchbayToo
       description:
         "Propose a new Intent Node, staged until the user accepts it, linked to the active request: a prd, an adr (a decision), a ticket (work to do), an issue (a problem, with no fix chosen) or an invariant. Use `parent` (an Intent Node id) and `section` (a heading number of the parent's doc, e.g. \"4.1\") to nest it.",
       shape: {
-        kind: z.enum((opts.intentKinds ?? INTENT_KINDS.filter((k) => k !== "request")) as [IntentKind, ...IntentKind[]]),
+        kind: z.enum((opts.intentKinds ?? INTENT_KINDS.filter((k) => k !== "request")) as [IntentKind, ...Array<IntentKind>]),
         title: z.string(),
         purpose: z.string().optional(),
         body: z.string().optional(),

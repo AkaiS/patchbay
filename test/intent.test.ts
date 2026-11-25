@@ -349,7 +349,7 @@ describe("patchbay test results", () => {
 
 describe("cross-layer links", () => {
   it("links a contract to Intent Nodes through intent, invariants and staged diffs' requests", () => {
-    const node = (id: string, kind: string, invariants: { id: string; rule: string; enforced_by: string[] }[] = []) =>
+    const node = (id: string, kind: string, invariants: Array<{ id: string; rule: string; enforced_by: Array<string> }> = []) =>
       ({ id, kind, title: id, file: "", invariants, rejected: [], body: "" }) as unknown as Parameters<typeof crossLinks>[1][number];
     const nodes = [
       node("adr-1", "adr", [{ id: "inv-a", rule: "", enforced_by: [] }]),

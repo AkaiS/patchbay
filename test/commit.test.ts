@@ -14,7 +14,7 @@ import { refresh } from "../src/watcher.ts";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures/basic");
 
-const git = (root: string, ...args: string[]) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
+const git = (root: string, ...args: Array<string>) => execFileSync("git", args, { cwd: root, encoding: "utf8" }).trim();
 
 /** The basic fixture with contracts, committed to a fresh git repo. */
 function gitRepo(): string {
@@ -144,7 +144,7 @@ describe("POST /api/requests/commit", () => {
       expect((await (await fetch(`${url}/api/graph`)).json()).git).toBe(true);
       const ok = await post({ id });
       expect(ok.status).toBe(200);
-      const body = (await ok.json()) as { hash: string; files: string[] };
+      const body = (await ok.json()) as { hash: string; files: Array<string> };
       expect(git(root, "log", "-1", "--format=%H")).toBe(body.hash);
       expect((await post({ id })).status).toBe(409);
       expect((await post({})).status).toBe(400);

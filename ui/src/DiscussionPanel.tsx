@@ -13,21 +13,21 @@ export type DiscussionAction = "say" | "resolve" | "resolve-issue" | "clear" | "
 
 export interface DiscussionPanelProps {
   graph: GraphPayload;
-  discussions: Discussion[];
+  discussions: Array<Discussion>;
   /** Nodes picked for a new Discussion: source paths or Intent Node ids. */
-  draft: string[] | null;
+  draft: Array<string> | null;
   open: string | null;
   setOpen(id: string | null): void;
   /** Minimize the window into the composer bubble. */
   onClose(): void;
   /** Start drafting a Discussion about the whole project. */
   newProject(): void;
-  start(nodes: string[], text: string): Promise<void>;
-  act(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: string[]): Promise<void>;
+  start(nodes: Array<string>, text: string): Promise<void>;
+  act(action: DiscussionAction, id: string, text?: string, free?: boolean, nodes?: Array<string>): Promise<void>;
   showContract(contractId: string): void;
   showIntent(id: string): void;
   /** Open a subgraph on the Contract tab: `core` and `extra` are contract ids. */
-  showSubgraph(title: string, core: string[], extra: string[]): void;
+  showSubgraph(title: string, core: Array<string>, extra: Array<string>): void;
 }
 
 const STATE_LABEL: Record<Discussion["state"], string> = {
@@ -198,7 +198,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
 
 type Chip = (p: { id: string }) => React.JSX.Element;
 
-function About({ nodes, NodeChip }: { nodes: string[]; NodeChip: Chip }) {
+function About({ nodes, NodeChip }: { nodes: Array<string>; NodeChip: Chip }) {
   return (
     <div className="discussion-nodes">
       <span className="muted small">About</span>
@@ -219,7 +219,7 @@ function About({ nodes, NodeChip }: { nodes: string[]; NodeChip: Chip }) {
 export function DiscussionComposer(props: {
   target: Discussion | undefined;
   running: number;
-  start(nodes: string[], text: string): Promise<void>;
+  start(nodes: Array<string>, text: string): Promise<void>;
   say(id: string, text: string): Promise<void>;
   /** Stop the running turn of `target` (SPEC §7.3). */
   stop(id: string): Promise<void>;
@@ -295,7 +295,7 @@ export function DiscussionComposer(props: {
   );
 }
 
-function NewDiscussion({ nodes, NodeChip, start }: { nodes: string[]; NodeChip: Chip; start: DiscussionPanelProps["start"] }) {
+function NewDiscussion({ nodes, NodeChip, start }: { nodes: Array<string>; NodeChip: Chip; start: DiscussionPanelProps["start"] }) {
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -344,7 +344,7 @@ function Touched({ d, graph, running, NodeChip, narrow, showSubgraph }: {
   graph: GraphPayload;
   running: boolean;
   NodeChip: Chip;
-  narrow(nodes: string[]): void;
+  narrow(nodes: Array<string>): void;
   showSubgraph: DiscussionPanelProps["showSubgraph"];
 }) {
   const bySource = new Map(graph.contracts.map((c) => [c.source, c.id]));
@@ -422,7 +422,7 @@ function Transcript({ d, NodeChip, act, graph, showSubgraph }: {
   }, [d.id]);
   const running = d.state === "running" || d.state === "checking";
   const edited = d.edited ?? [];
-  const run = (action: DiscussionAction, t?: string, free?: boolean, nodes?: string[]) => {
+  const run = (action: DiscussionAction, t?: string, free?: boolean, nodes?: Array<string>) => {
     setError(null);
     return act(action, d.id, t, free, nodes).catch((e: Error) => setError(e.message));
   };

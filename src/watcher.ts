@@ -28,7 +28,7 @@ export function isRelevant(rel: string): boolean {
 export interface RefreshResult {
   ms: number;
   /** Contract ids whose contract file changed. */
-  changed: string[];
+  changed: Array<string>;
 }
 
 /**

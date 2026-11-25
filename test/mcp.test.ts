@@ -24,7 +24,7 @@ describe("patchbay mcp over stdio", () => {
   let root: string;
   let client: Client;
   const call = async (name: string, args: Record<string, unknown> = {}) => {
-    const r = (await client.callTool({ name, arguments: args })) as { content: { text: string }[]; isError?: boolean };
+    const r = (await client.callTool({ name, arguments: args })) as { content: Array<{ text: string }>; isError?: boolean };
     return { text: r.content[0].text, error: !!r.isError };
   };
 

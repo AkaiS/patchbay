@@ -4,7 +4,7 @@ import { isLoginError, RefusalError, summaryCall, SYSTEM_PROMPT } from "../src/s
 
 /** A stand-in for the Agent SDK's `query` that records its options and yields one result message. */
 function fakeQuery(result: Record<string, unknown>) {
-  const calls: { prompt: string; options: Options }[] = [];
+  const calls: Array<{ prompt: string; options: Options }> = [];
   const run = (async function* ({ prompt, options }: { prompt: string; options: Options }) {
     calls.push({ prompt, options });
     yield { type: "system", subtype: "init" };

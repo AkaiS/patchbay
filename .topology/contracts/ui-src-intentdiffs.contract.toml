@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides the `IntentDiffs` side panel, which lists staged, reverted and accepted diffs of every request nested under an Intent Node, grouped by request and file, wiring accept, revert, discuss, close and navigation actions to `IntentDiffsProps` callbacks."
-basis = "sha256:caa9ee4c819c3bae"
+basis = "sha256:b9b1df78fd9b6967"
 status = "unreviewed"
 
 [summaries.IntentDiffs]
 text = "Renders a side panel listing the staged, reverted and accepted diffs of every request nested under the intent `node`, grouped by request and file. Accept, revert, discuss, close and navigation actions call the matching `props` callbacks."
-basis = "sha256:3094b55f909d9b81"
+basis = "sha256:653632bd7c2bcd09"
 status = "unreviewed"
 
 [derived]
@@ -28,7 +28,7 @@ external_imports = [ "@/components" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:fde58578bfb9e0dffdf8e25af402a3422eef7ba7540e057431bcb19af4f731eb"
+source_hash = "sha256:d0461fab4e2447fb7966eb862d221392bb285dee355e7c014f9cf17e9cde40ee"
 
 [[derived.functions]]
 name = "IntentDiffs"
@@ -41,7 +41,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/intent-tree.ts#requestsUnder" ]
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:e18490b2ed241903"
+source_hash = "sha256:b8398eda31a2ba49"
 
 [[derived.functions.params]]
 name = "props"
@@ -65,7 +65,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "actDiffs"
-type = "(action: \"accept\" | \"revert\", ids: string[]) => void"
+type = "(action: \"accept\" | \"revert\", ids: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]
@@ -85,7 +85,7 @@ optional = false
 
 [[derived.functions.params.fields]]
 name = "discuss"
-type = "(nodes: string[]) => void"
+type = "(nodes: Array<string>) => void"
 optional = false
 
 [[derived.functions.params.fields]]

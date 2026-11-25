@@ -11,12 +11,12 @@ import { cn } from "@/lib/utils";
 export interface StagedPanelProps {
   drift: Drift;
   /** Calls the code has that the committed contract files do not (SPEC §4.4). */
-  newCalls: NewCall[];
+  newCalls: Array<NewCall>;
   contracts: Map<string, ContractDoc>;
-  accept(ids: string[]): void;
-  revert(ids: string[]): void;
+  accept(ids: Array<string>): void;
+  revert(ids: Array<string>): void;
   /** Link staged diffs to another request, or to none (`null`). */
-  link(ids: string[], request: string | null): void;
+  link(ids: Array<string>, request: string | null): void;
   /** Expand the folders down to a contract's card, select it and frame it. */
   reveal(contractId: string): void;
   /** Switch to the Intent tab and center an Intent Node, for diffs on one (`enforced_by`). */
@@ -25,13 +25,13 @@ export interface StagedPanelProps {
   requests: Map<string, IntentNode>;
   activeRequest: string | null;
   /** Every Intent Node; the staged ones are listed under the request that wrote them. */
-  intent: IntentNode[];
-  actIntent(action: "accept" | "revert", ids: string[]): void;
+  intent: Array<IntentNode>;
+  actIntent(action: "accept" | "revert", ids: Array<string>): void;
   /** Whether the repo is a git work tree; without it there is no Commit contract. */
   git: boolean;
   /** Commit contract for a request (SPEC §7.5). */
   commit(id: string): void;
-  builds: Build[];
+  builds: Array<Build>;
   buildActions: BuildActions;
   onClose(): void;
 }
@@ -41,7 +41,7 @@ export interface StagedPanelProps {
  * Nodes that are not committed: "Commit contract" once nothing linked to it is staged,
  * "Commit now" before that.
  */
-export function CommitButton({ request, intent, staged, builds, commit }: { request: string; intent: IntentNode[]; staged: StagedDiff[]; builds: Build[]; commit(id: string): void }) {
+export function CommitButton({ request, intent, staged, builds, commit }: { request: string; intent: Array<IntentNode>; staged: Array<StagedDiff>; builds: Array<Build>; commit(id: string): void }) {
   // A finished Build's Commit code commits these files too (SPEC §7.5, step 3).
   if (builds.some((b) => b.request === request && b.state === "done")) { return null; }
   const u = uncommitted(intent, request);
@@ -62,12 +62,12 @@ export function CommitButton({ request, intent, staged, builds, commit }: { requ
 }
 
 /** "New calls" (SPEC §4.4): one row per file pair, its new function pairs under it, and Show. */
-function NewCalls({ calls, props }: { calls: NewCall[]; props: StagedPanelProps }) {
+function NewCalls({ calls, props }: { calls: Array<NewCall>; props: StagedPanelProps }) {
   if (calls.length === 0) { return null; }
   const fileOf = (id: string) => id.slice(0, id.lastIndexOf("#"));
   const nameOf = (id: string) => id.slice(id.lastIndexOf("#") + 1);
   const idBySource = new Map([...props.contracts.values()].map((c) => [c.source, c.id]));
-  const pairs = new Map<string, NewCall[]>();
+  const pairs = new Map<string, Array<NewCall>>();
   for (const c of calls) {
     const key = `${fileOf(c.from)} → ${fileOf(c.to)}`;
     pairs.set(key, [...(pairs.get(key) ?? []), c]);
@@ -115,7 +115,7 @@ function NewCalls({ calls, props }: { calls: NewCall[]; props: StagedPanelProps 
 }
 
 /** Proposed Intent Nodes from one request: accept keeps the file, revert deletes it. */
-function IntentLines({ nodes, props }: { nodes: IntentNode[]; props: StagedPanelProps }) {
+function IntentLines({ nodes, props }: { nodes: Array<IntentNode>; props: StagedPanelProps }) {
   if (nodes.length === 0) { return null; }
   const titles = new Map(props.intent.map((n) => [n.id, n.title]));
   return (
@@ -196,14 +196,14 @@ function Line({ d, broken, props }: { d: StagedDiff; broken: boolean; props: Sta
   );
 }
 
-type Group = { key: string; op: StagedDiff["op"]; effect: string; cause?: StagedDiff["cause"]; diffs: StagedDiff[] };
+type Group = { key: string; op: StagedDiff["op"]; effect: string; cause?: StagedDiff["cause"]; diffs: Array<StagedDiff> };
 
 /**
  * Effect diffs that come from one change in the code: added effects that share a new call
  * (`cause.edge`), or, when the whole path is new, a call site; and removals of the same
  * effect. Only groups of two or more are shown.
  */
-function causeGroups(staged: StagedDiff[]): Group[] {
+function causeGroups(staged: Array<StagedDiff>): Array<Group> {
   const groups = new Map<string, Group>();
   for (const d of staged) {
     if (d.field !== "effects_declared") { continue; }
@@ -245,7 +245,7 @@ function LinkSelect({ from, requests, onPick }: { from: string; requests: Map<st
 }
 
 /** Cause groups, then one section per Contract Node, for one request's diffs. */
-function DiffSections({ staged, broken, props }: { staged: StagedDiff[]; broken: StagedDiff[]; props: StagedPanelProps }) {
+function DiffSections({ staged, broken, props }: { staged: Array<StagedDiff>; broken: Array<StagedDiff>; props: StagedPanelProps }) {
   const nodes = [...new Set([...staged, ...broken].map((d) => d.node))].sort((a, b) =>
     (props.contracts.get(a)?.source ?? a).localeCompare(props.contracts.get(b)?.source ?? b),
   );

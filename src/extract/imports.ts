@@ -8,7 +8,7 @@ export interface FileImports {
   /** Absolute path of an imported project file -> true if every import of it is type-only. */
   local: Map<string, boolean>;
   /** External package names, with Node builtins written as `node:<name>`. */
-  external: string[];
+  external: Array<string>;
 }
 
 function packageName(specifier: string): string {

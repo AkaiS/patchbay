@@ -25,11 +25,11 @@ export function detectRunner(root: string): Runner | null {
 }
 
 interface RunnerJson {
-  testResults?: {
+  testResults?: Array<{
     name: string;
     message?: string;
-    assertionResults?: { ancestorTitles?: string[]; title: string; status: string; duration?: number | null; failureMessages?: string[] }[];
-  }[];
+    assertionResults?: Array<{ ancestorTitles?: Array<string>; title: string; status: string; duration?: number | null; failureMessages?: Array<string> }>;
+  }>;
 }
 
 const STATUS: Record<string, TestStatus> = { passed: "passed", failed: "failed" };
@@ -70,7 +70,7 @@ export function readTestResults(root: string): TestResults | null {
  * own output goes to this process's stderr. Resolves to the results, or rejects when the
  * runner wrote no JSON (it was not found, or crashed before reporting).
  */
-export async function runTests(root: string, runner: Runner, extraArgs: string[] = []): Promise<{ results: TestResults; exitCode: number }> {
+export async function runTests(root: string, runner: Runner, extraArgs: Array<string> = []): Promise<{ results: TestResults; exitCode: number }> {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "patchbay-test-"));
   const out = path.join(tmp, "results.json");
   const args =
