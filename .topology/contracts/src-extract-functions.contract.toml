@@ -53,13 +53,13 @@ external_imports = [ "node:crypto", "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:317ddfda49e41f6b845ddec7e141a89042b5486520a13ae62d8be49809c8262e"
+source_hash = "sha256:e6df7f38249e16f56b6c1ac93b41d60ca6d2176128b8e1e63b68517c81db9535"
 
 [[derived.functions]]
 name = "truncate"
 exported = false
-line = 11
-end_line = 14
+line = 12
+end_line = 15
 signature = "(text: string): string"
 returns = "string"
 side_effects = []
@@ -76,8 +76,8 @@ optional = false
 [[derived.functions]]
 name = "isFunctionValue"
 exported = false
-line = 28
-end_line = 30
+line = 29
+end_line = 31
 signature = "(n: ts.Node | undefined): n is ts.ArrowFunction | ts.FunctionExpression"
 returns = "boolean"
 side_effects = []
@@ -169,8 +169,8 @@ optional = false
 [[derived.functions]]
 name = "unwrapExpression"
 exported = false
-line = 33
-end_line = 36
+line = 34
+end_line = 37
 signature = "(e: ts.Expression): ts.Expression"
 returns = "ts.Expression"
 side_effects = []
@@ -337,8 +337,8 @@ optional = false
 [[derived.functions]]
 name = "namedFunctions"
 exported = false
-line = 39
-end_line = 88
+line = 40
+end_line = 89
 signature = "(sf: ts.SourceFile, effects: EffectAnalysis): Array<NamedFunction>"
 returns = "NamedFunction[]"
 side_effects = []
@@ -465,8 +465,8 @@ optional = false
 [[derived.functions]]
 name = "valueName"
 exported = false
-line = 91
-end_line = 108
+line = 92
+end_line = 109
 signature = "(unit: Unit): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -513,8 +513,8 @@ optional = false
 [[derived.functions]]
 name = "extractFunctions"
 exported = true
-line = 110
-end_line = 250
+line = 111
+end_line = 251
 signature = "(project: Project, effects: EffectAnalysis): Map<string, Array<FunctionContract>>"
 returns = "Map<string, FunctionContract[]>"
 side_effects = []

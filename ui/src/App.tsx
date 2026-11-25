@@ -1,72 +1,35 @@
-import {
-  applyNodeChanges,
-  Background,
-  BackgroundVariant,
-  Controls,
-  MarkerType,
-  MiniMap,
-  Panel,
-  ReactFlow,
-  useReactFlow,
-  type Edge,
-  type NodeChange,
-} from "@xyflow/react";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { applyNodeChanges, Background, BackgroundVariant, Controls, MarkerType, MiniMap, Panel, ReactFlow, useReactFlow } from "@xyflow/react";
+import type { Edge, NodeChange } from "@xyflow/react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import type { Drift } from "../../src/drift.ts";
 import type { Build, BuildsPayload, Discussion, DiscussionsPayload, GraphPayload, ServerEvent, SummaryAction, SummaryState } from "../../src/server/api.ts";
 import type { BuildActions } from "./BuildStatus.tsx";
-import { DiscussionComposer, DiscussionPanel, type DiscussionAction } from "./DiscussionPanel.tsx";
-import { CanvasContext, type CanvasCtx } from "./canvas-context.ts";
+import { DiscussionComposer, DiscussionPanel } from "./DiscussionPanel.tsx";
+import type { DiscussionAction } from "./DiscussionPanel.tsx";
+import { CanvasContext } from "./canvas-context.ts";
+import type { CanvasCtx } from "./canvas-context.ts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import {
-  CARD_WIDTH,
-  DirCard,
-  dirCardModel,
-  FileCard,
-  fileCardModel,
-  FrameCard,
-  type CardDrift,
-  type DirCardModel,
-  type DirNode,
-  type FileCardModel,
-  type FileNode,
-  type FrameNode,
-} from "./cards.tsx";
-import { Drawer, type DrawerTarget } from "./Drawer.tsx";
+import { CARD_WIDTH, DirCard, dirCardModel, FileCard, fileCardModel, FrameCard } from "./cards.tsx";
+import type { CardDrift, DirCardModel, DirNode, FileCardModel, FileNode, FrameNode } from "./cards.tsx";
+import { Drawer } from "./Drawer.tsx";
+import type { DrawerTarget } from "./Drawer.tsx";
 import { IntentLayer } from "./IntentLayer.tsx";
 import { crossLinks, diffsUnder, requestColors } from "./intent-tree.ts";
 import { EFFECT_LEGEND } from "./effects.tsx";
 import { StagedPanel } from "./StagedPanel.tsx";
-import {
-  buildTree,
-  callEdges,
-  dirStats,
-  filesUnder,
-  functionIndex,
-  moduleContract,
-  ROOT,
-  type ModuleContract,
-  type Tree,
-} from "../../src/modules.ts";
-import { aggregateEdges, defaultExpanded, dirKey, fileKey, newCallLine, oneHop, subgraph, visibleNodes, type AggregatedEdge } from "./graph.ts";
+import { buildTree, callEdges, dirStats, filesUnder, functionIndex, moduleContract, ROOT } from "../../src/modules.ts";
+import type { ModuleContract, Tree } from "../../src/modules.ts";
+import { aggregateEdges, defaultExpanded, dirKey, fileKey, newCallLine, oneHop, subgraph, visibleNodes } from "./graph.ts";
+import type { AggregatedEdge } from "./graph.ts";
 import { purposeIndex } from "./purpose.ts";
-import {
-  collapseInPlace,
-  computeFrames,
-  expandInPlace,
-  layoutLR,
-  layoutNested,
-  resizeInPlace,
-  type LayoutLevel,
-  type Pos,
-  type Rect,
-  type Size,
-} from "./layout.ts";
+import { collapseInPlace, computeFrames, expandInPlace, layoutLR, layoutNested, resizeInPlace } from "./layout.ts";
+import type { LayoutLevel, Pos, Rect, Size } from "./layout.ts";
 
 type Layer = "intent" | "contract" | "data";
 type CanvasNode = FileNode | DirNode | FrameNode;

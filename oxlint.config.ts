@@ -15,7 +15,6 @@ export default defineConfig({
     // Each one is re-enabled with its fixes, or kept off with a reason.
     '@nkzw/no-instanceof': 'off',
     'eqeqeq': 'off',
-    'import/consistent-type-specifier-style': 'off',
     'import/no-namespace': 'off',
     'no-console': 'off',
     'no-promise-executor-return': 'off',

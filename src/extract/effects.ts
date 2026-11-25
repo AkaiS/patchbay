@@ -1,5 +1,6 @@
 import ts from "typescript";
-import { effectsFor, GLOBAL_CALLS, type EffectTable } from "../effects/table.ts";
+import { effectsFor, GLOBAL_CALLS } from "../effects/table.ts";
+import type { EffectTable } from "../effects/table.ts";
 import type { Project } from "../program.ts";
 import type { Effect } from "../types.ts";
 

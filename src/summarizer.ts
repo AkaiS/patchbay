@@ -1,4 +1,5 @@
-import { query, type Options } from "@anthropic-ai/claude-agent-sdk";
+import { query } from "@anthropic-ai/claude-agent-sdk";
+import type { Options } from "@anthropic-ai/claude-agent-sdk";
 import type { Summarize, SummaryAbout } from "./summaries.ts";
 import { traceSpan } from "./telemetry.ts";
 import type { CallUsage } from "./usage.ts";

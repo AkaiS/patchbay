@@ -1,11 +1,13 @@
 import fs from "node:fs";
 import path from "node:path";
-import { deleteSession, query, type CanUseTool, type Options, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import { deleteSession, query } from "@anthropic-ai/claude-agent-sdk";
+import type { CanUseTool, Options, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import { buildGoal, buildTickets } from "./commit.ts";
 import { readAgentDiffs } from "./agent-diffs.ts";
 import { activeRequest, appendRequestBody, readIntent, setActiveRequest, setRequestMeta } from "./intent.ts";
 import { MCP_NAME, sdkMcpServer, sdkToolName } from "./mcp/server.ts";
-import { patchbayTools, type PatchbayTool } from "./mcp/tools.ts";
+import { patchbayTools } from "./mcp/tools.ts";
+import type { PatchbayTool } from "./mcp/tools.ts";
 import type { AcceptedDiff, Build, BuildCheck, DiscussionMessage, IntentNode } from "./server/api.ts";
 import { readGraph } from "./server/server.ts";
 import { detectRunner, runTests } from "./test-results.ts";

@@ -43,13 +43,13 @@ external_imports = [ "@/lib", "class-variance-authority", "radix-ui", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:1497ab1e6bc68c0a046579c4ccbe5fb3cb962963984f565b9d775af925541e99"
+source_hash = "sha256:df0fad8ff7d5da73d940b5cf0073d6e15c68d2d38a6d735c3cf25c0cacb8c10e"
 
 [[derived.functions]]
 name = "Tabs"
 exported = true
-line = 6
-end_line = 22
+line = 7
+end_line = 23
 signature = "({ className, orientation, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>): React.JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -81,8 +81,8 @@ optional = false
 [[derived.functions]]
 name = "TabsList"
 exported = true
-line = 39
-end_line = 53
+line = 40
+end_line = 54
 signature = "({ className, variant, ...props }: React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVarian…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -114,8 +114,8 @@ optional = false
 [[derived.functions]]
 name = "TabsTrigger"
 exported = true
-line = 55
-end_line = 72
+line = 56
+end_line = 73
 signature = "({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Trigger>): React.JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -147,8 +147,8 @@ optional = false
 [[derived.functions]]
 name = "TabsContent"
 exported = true
-line = 74
-end_line = 85
+line = 75
+end_line = 86
 signature = "({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Content>): React.JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []

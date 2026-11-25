@@ -6,15 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { extract } from "../src/extract/index.ts";
 import type { GraphPayload, Summary } from "../src/server/api.ts";
 import { createServer, listen, readGraph } from "../src/server/server.ts";
-import {
-  applySummaryAction,
-  FILE_KEY,
-  pendingTargets,
-  readModuleSummaries,
-  summaryTargets,
-  SummaryWorker,
-  type Summarize,
-} from "../src/summaries.ts";
+import { applySummaryAction, FILE_KEY, pendingTargets, readModuleSummaries, summaryTargets, SummaryWorker } from "../src/summaries.ts";
+import type { Summarize } from "../src/summaries.ts";
 import { setSummariesEnabled, summariesEnabled } from "../src/settings.ts";
 import { writeTopology } from "../src/topology/write.ts";
 import { readUsage } from "../src/usage.ts";

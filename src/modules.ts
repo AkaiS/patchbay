@@ -1,5 +1,6 @@
 import type { ContractDoc, GraphEdge, NewCall } from "./server/api.ts";
-import { EFFECTS, type Effect, type ExportKind, type FunctionContract } from "./types.ts";
+import { EFFECTS } from "./types.ts";
+import type { Effect, ExportKind, FunctionContract } from "./types.ts";
 
 // The module model: which folders are modules, what each one's interface is, and the
 // function-level call edges between files. The server (summaries) and the UI both read it.

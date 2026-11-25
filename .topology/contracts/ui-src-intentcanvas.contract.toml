@@ -33,13 +33,13 @@ external_imports = [ "@/components", "@xyflow/react", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:f330a9172366406a8499793ecce75d60d0a8ed11c3d8978f0533abdf8d561bf5"
+source_hash = "sha256:ab7bf1da9af0daf433a84c62dec83c9e9466f563eac96c9342873aefa36b1ff4"
 
 [[derived.functions]]
 name = "IntentCanvas"
 exported = true
-line = 68
-end_line = 75
+line = 69
+end_line = 76
 signature = "(props: IntentCanvasProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -96,8 +96,8 @@ optional = false
 [[derived.functions]]
 name = "IntentFlow"
 exported = false
-line = 77
-end_line = 137
+line = 78
+end_line = 138
 signature = "({ graph, diffs, colors, selected, select }: IntentCanvasProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modu…"
 returns = "React.JSX.Element"
 side_effects = []

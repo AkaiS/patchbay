@@ -1,7 +1,8 @@
 import { commitReady, needsBuild, uncommitted } from "../../src/commit.ts";
 import type { Drift, StagedDiff } from "../../src/drift.ts";
 import type { Build, ContractDoc, IntentNode, NewCall } from "../../src/server/api.ts";
-import { BuildStatus, type BuildActions } from "./BuildStatus.tsx";
+import { BuildStatus } from "./BuildStatus.tsx";
+import type { BuildActions } from "./BuildStatus.tsx";
 import { useCanvas } from "./canvas-context.ts";
 import { diffLabel, diffTitle, RequestDot } from "./cards.tsx";
 import { Button } from "@/components/ui/button";

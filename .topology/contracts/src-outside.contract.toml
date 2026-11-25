@@ -25,7 +25,7 @@ status = "unreviewed"
 
 [summaries.clearEdits]
 text = "Removes the recorded edits for request `id` from the edits store under `root`, rewriting the store via `writeEdits`; does nothing if `id` has no entry."
-basis = "sha256:a3334062eb9c258e"
+basis = "sha256:e52c88d95ff2e4cb"
 status = "unreviewed"
 
 [summaries.editsFile]
@@ -35,32 +35,32 @@ status = "unreviewed"
 
 [summaries.finishRequest]
 text = "Closes request `id`: marks it \"done\" if already built or not edited outside; otherwise checks the outside edits, returning \"failed\" on failure, or records an \"outside\" build, sets `built_at`, clears the active request and edits. Throws if unknown."
-basis = "sha256:68b9a4660afb5a6e"
+basis = "sha256:5625842d77c83e35"
 status = "unreviewed"
 
 [summaries.git]
 text = "Runs `git` synchronously with `args` in the `root` directory and returns its stdout as a UTF-8 string; spawns a child process and throws if git exits non-zero."
-basis = "sha256:4ade9c361417fac1"
+basis = "sha256:1246af984765ecb8"
 status = "unreviewed"
 
 [summaries.outsideEdited]
 text = "Returns the paths recorded for edit request `id` under `root` that `git status` reports as changed, relative to `root`. Returns an empty list when nothing was recorded or git fails."
-basis = "sha256:cd4ad89f36d00a37"
+basis = "sha256:36aeb8a53bffad8d"
 status = "unreviewed"
 
 [summaries.readEdits]
 text = "Reads the outside-edits JSON file for `root` (located by `editsFile`) and returns its entries whose values are arrays, keyed as stored. Returns an empty object if the file is missing or unparseable."
-basis = "sha256:490fc19bce6706b1"
+basis = "sha256:1787466de2481daa"
 status = "unreviewed"
 
 [summaries.recordEdit]
 text = "Adds the file path `rel` to the edit list of the active request under `root` and saves it, returning true only when newly added. Skipped paths, directories and duplicates return false; untracked deleted files are removed from the list instead."
-basis = "sha256:29919bde567dee1e"
+basis = "sha256:980b27408fab0135"
 status = "unreviewed"
 
 [summaries.runningServerPort]
 text = "Reads the server file for `root` and returns its `port` if the recorded `pid` is still a live process; returns undefined when the file is missing, malformed or the process is gone."
-basis = "sha256:d432a0dde095a1ce"
+basis = "sha256:db370cdfbf4824bd"
 status = "unreviewed"
 
 [summaries.serverFile]
@@ -70,7 +70,7 @@ status = "unreviewed"
 
 [summaries.tracked]
 text = "Returns whether the path `rel` is tracked by git in the repository at `root`, by spawning `git ls-files`; returns false if git fails."
-basis = "sha256:d40a37be64df920b"
+basis = "sha256:931b4fac64ab6288"
 status = "unreviewed"
 
 [summaries.writeEdits]
@@ -90,13 +90,13 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock", "random" ]
 state_types = []
 tests = [ "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done" ]
-source_hash = "sha256:bc127284ea999475794412f1cee7b9b5b354d66ade5eb3fbe76d6151320b3014"
+source_hash = "sha256:47c1ea95f7319aeaac66ec3fdd687863812eefc46902d47784b37529c714b4cd"
 
 [[derived.functions]]
 name = "editsFile"
 exported = true
-line = 11
-end_line = 11
+line = 12
+end_line = 12
 signature = "(root: string): string"
 returns = "string"
 side_effects = []
@@ -113,8 +113,8 @@ optional = false
 [[derived.functions]]
 name = "serverFile"
 exported = true
-line = 14
-end_line = 14
+line = 15
+end_line = 15
 signature = "(root: string): string"
 returns = "string"
 side_effects = []
@@ -131,8 +131,8 @@ optional = false
 [[derived.functions]]
 name = "git"
 exported = false
-line = 16
-end_line = 16
+line = 17
+end_line = 17
 signature = "(root: string, args: Array<string>): string"
 returns = "string"
 side_effects = [ "process_spawn" ]
@@ -152,13 +152,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+path = [ "src/outside.ts#git", "execFileSync() at src/outside.ts:17" ]
 
 [[derived.functions]]
 name = "tracked"
 exported = false
-line = 18
-end_line = 24
+line = 19
+end_line = 25
 signature = "(root: string, rel: string): boolean"
 returns = "boolean"
 side_effects = [ "process_spawn" ]
@@ -178,13 +178,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/outside.ts#tracked", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+path = [ "src/outside.ts#tracked", "src/outside.ts#git", "execFileSync() at src/outside.ts:17" ]
 
 [[derived.functions]]
 name = "readEdits"
 exported = true
-line = 26
-end_line = 33
+line = 27
+end_line = 34
 signature = "(root: string): Record<string, Array<string>>"
 returns = "Record<string, string[]>"
 side_effects = [ "fs_read" ]
@@ -199,13 +199,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/outside.ts#readEdits", "fs.readFileSync() at src/outside.ts:28" ]
+path = [ "src/outside.ts#readEdits", "fs.readFileSync() at src/outside.ts:29" ]
 
 [[derived.functions]]
 name = "writeEdits"
 exported = false
-line = 35
-end_line = 38
+line = 36
+end_line = 39
 signature = "(root: string, all: Record<string, Array<string>>): void"
 returns = "void"
 side_effects = [ "fs_write" ]
@@ -225,13 +225,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/outside.ts#writeEdits", "fs.mkdirSync() at src/outside.ts:36" ]
+path = [ "src/outside.ts#writeEdits", "fs.mkdirSync() at src/outside.ts:37" ]
 
 [[derived.functions]]
 name = "recordEdit"
 exported = true
-line = 45
-end_line = 67
+line = 46
+end_line = 68
 signature = "(root: string, rel: string): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write", "process_spawn" ]
@@ -251,21 +251,21 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/outside.ts#recordEdit", "fs.statSync() at src/outside.ts:54" ]
+path = [ "src/outside.ts#recordEdit", "fs.statSync() at src/outside.ts:55" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/outside.ts#recordEdit", "src/outside.ts#writeEdits", "fs.mkdirSync() at src/outside.ts:36" ]
+path = [ "src/outside.ts#recordEdit", "src/outside.ts#writeEdits", "fs.mkdirSync() at src/outside.ts:37" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/outside.ts#recordEdit", "src/outside.ts#tracked", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+path = [ "src/outside.ts#recordEdit", "src/outside.ts#tracked", "src/outside.ts#git", "execFileSync() at src/outside.ts:17" ]
 
 [[derived.functions]]
 name = "clearEdits"
 exported = false
-line = 69
-end_line = 74
+line = 70
+end_line = 75
 signature = "(root: string, id: string): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
@@ -285,17 +285,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/outside.ts#clearEdits", "src/outside.ts#readEdits", "fs.readFileSync() at src/outside.ts:28" ]
+path = [ "src/outside.ts#clearEdits", "src/outside.ts#readEdits", "fs.readFileSync() at src/outside.ts:29" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/outside.ts#clearEdits", "src/outside.ts#writeEdits", "fs.mkdirSync() at src/outside.ts:36" ]
+path = [ "src/outside.ts#clearEdits", "src/outside.ts#writeEdits", "fs.mkdirSync() at src/outside.ts:37" ]
 
 [[derived.functions]]
 name = "outsideEdited"
 exported = true
-line = 78
-end_line = 100
+line = 79
+end_line = 101
 signature = "(root: string, id: string): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "process_spawn" ]
@@ -315,17 +315,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/outside.ts#outsideEdited", "src/outside.ts#readEdits", "fs.readFileSync() at src/outside.ts:28" ]
+path = [ "src/outside.ts#outsideEdited", "src/outside.ts#readEdits", "fs.readFileSync() at src/outside.ts:29" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+path = [ "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:17" ]
 
 [[derived.functions]]
 name = "finishRequest"
 exported = true
-line = 109
-end_line = 125
+line = 110
+end_line = 126
 signature = "(root: string, id: string, builds: Builds): Promise<DoneResult>"
 returns = "Promise<DoneResult>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock", "random" ]
@@ -433,21 +433,21 @@ path = [ "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.w
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/outside.ts#finishRequest", "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+path = [ "src/outside.ts#finishRequest", "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:17" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/outside.ts#finishRequest", "new Date() at src/outside.ts:121" ]
+path = [ "src/outside.ts#finishRequest", "new Date() at src/outside.ts:122" ]
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/outside.ts#finishRequest", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:285" ]
+path = [ "src/outside.ts#finishRequest", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:287" ]
 
 [[derived.functions]]
 name = "runningServerPort"
 exported = true
-line = 128
-end_line = 137
+line = 129
+end_line = 138
 signature = "(root: string): number | undefined"
 returns = "number | undefined"
 side_effects = [ "fs_read" ]
@@ -462,13 +462,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/outside.ts#runningServerPort", "fs.readFileSync() at src/outside.ts:130" ]
+path = [ "src/outside.ts#runningServerPort", "fs.readFileSync() at src/outside.ts:131" ]
 
 [[derived.functions]]
 name = "writeServerFile"
 exported = true
-line = 139
-end_line = 142
+line = 140
+end_line = 143
 signature = "(root: string, port: number): void"
 returns = "void"
 side_effects = [ "fs_write" ]
@@ -488,7 +488,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/outside.ts#writeServerFile", "fs.mkdirSync() at src/outside.ts:140" ]
+path = [ "src/outside.ts#writeServerFile", "fs.mkdirSync() at src/outside.ts:141" ]
 
 [[derived.exports]]
 name = "readEdits"

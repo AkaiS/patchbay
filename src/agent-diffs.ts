@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { AGENT_FIELDS, diffId, FILE_UNIT, type AgentField, type StagedDiff } from "./drift.ts";
+import { AGENT_FIELDS, diffId, FILE_UNIT } from "./drift.ts";
+import type { AgentField, StagedDiff } from "./drift.ts";
 import { activeRequest } from "./intent.ts";
 import type { ContractDoc, IntentNode } from "./server/api.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";

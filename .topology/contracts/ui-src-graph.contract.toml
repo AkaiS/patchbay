@@ -68,13 +68,13 @@ external_imports = []
 side_effects = []
 state_types = []
 tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the new calls on the aggregated edge (SPEC §4.4)", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
-source_hash = "sha256:cb549aaa2e87e81751a3041d1e4edcf1968bbc666ee5c38fc7e2ccc4e225e506"
+source_hash = "sha256:e361b872289596c09e40f03354191cb9f62e4cfc76070e4057cfd03fe073bc50"
 
 [[derived.functions]]
 name = "fileKey"
 exported = true
-line = 11
-end_line = 11
+line = 12
+end_line = 12
 signature = "(id: string): string"
 returns = "string"
 side_effects = []
@@ -91,8 +91,8 @@ optional = false
 [[derived.functions]]
 name = "dirKey"
 exported = true
-line = 12
-end_line = 12
+line = 13
+end_line = 13
 signature = "(path: string): string"
 returns = "string"
 side_effects = []
@@ -109,8 +109,8 @@ optional = false
 [[derived.functions]]
 name = "visibleNodes"
 exported = true
-line = 15
-end_line = 27
+line = 16
+end_line = 28
 signature = "(tree: Tree, expanded: Set<string>): Array<VisibleNode>"
 returns = "VisibleNode[]"
 side_effects = []
@@ -147,8 +147,8 @@ optional = false
 [[derived.functions]]
 name = "representative"
 exported = true
-line = 30
-end_line = 37
+line = 31
+end_line = 38
 signature = "(tree: Tree, expanded: Set<string>, id: string): string"
 returns = "string"
 side_effects = []
@@ -190,8 +190,8 @@ optional = false
 [[derived.functions]]
 name = "defaultExpanded"
 exported = true
-line = 43
-end_line = 65
+line = 44
+end_line = 66
 signature = "(tree: Tree, budget?: number): Set<string>"
 returns = "Set<string>"
 side_effects = []
@@ -228,8 +228,8 @@ optional = true
 [[derived.functions]]
 name = "newCallLine"
 exported = true
-line = 82
-end_line = 84
+line = 83
+end_line = 85
 signature = "(c: NewCall): string"
 returns = "string"
 side_effects = []
@@ -261,8 +261,8 @@ optional = false
 [[derived.functions]]
 name = "aggregateEdges"
 exported = true
-line = 87
-end_line = 107
+line = 88
+end_line = 108
 signature = "(tree: Tree, expanded: Set<string>, edges: Array<GraphEdge>): Array<AggregatedEdge>"
 returns = "AggregatedEdge[]"
 side_effects = []
@@ -304,8 +304,8 @@ optional = false
 [[derived.functions]]
 name = "oneHop"
 exported = true
-line = 110
-end_line = 121
+line = 111
+end_line = 122
 signature = "(edges: Array<AggregatedEdge>, key: string): { nodes: Set<string>; edges: Set<string>; }"
 returns = "{ nodes: Set<string>; edges: Set<string>; }"
 side_effects = []
@@ -337,8 +337,8 @@ optional = false
 [[derived.functions]]
 name = "subgraph"
 exported = true
-line = 128
-end_line = 144
+line = 129
+end_line = 145
 signature = "(edges: Array<AggregatedEdge>, core: Array<string>, neighbors: boolean, extra?: Array<string>): { members: Set<string>;…"
 returns = "{ members: Set<string>; edges: Array<AggregatedEdge>; }"
 side_effects = []

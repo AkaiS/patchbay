@@ -72,13 +72,13 @@ imports = [ "src/server/api.ts", "src/types.ts" ]
 external_imports = []
 side_effects = []
 tests = [ "test/collapse.test.ts > buildTree > aggregates stats over every file under a directory", "test/collapse.test.ts > buildTree > merges directories that only wrap one subdirectory", "test/collapse.test.ts > callEdges > counts the new calls on the aggregated edge (SPEC §4.4)", "test/collapse.test.ts > callEdges > counts the pairs on the aggregated edge", "test/collapse.test.ts > callEdges > makes one edge per cross-file caller -> callee pair and skips same-file calls", "test/collapse.test.ts > collapse > expands breadth-first within the node budget", "test/collapse.test.ts > collapse > maps a file to its outermost collapsed ancestor", "test/collapse.test.ts > collapse > merges edges between collapsed nodes, counts them, and drops edges inside one node", "test/collapse.test.ts > collapse > shows collapsed directories as single nodes", "test/collapse.test.ts > moduleContract > counts exports used only inside the module as internal", "test/collapse.test.ts > moduleContract > gives the root an empty interface", "test/collapse.test.ts > moduleContract > labels each function interface, exported or private", "test/collapse.test.ts > moduleContract > puts only what outside files import in the interface", "test/collapse.test.ts > subgraph > keeps only edges among the core cards without neighbors", "test/collapse.test.ts > subgraph > keeps the core cards, the cards one edge away, and every edge between them" ]
-source_hash = "sha256:84b5cbf22235c53c094ed0fd35f563e068191dce3af0cf235483a193bd08cc30"
+source_hash = "sha256:9337d0ebe2fe314b4baf86dd7c43c507b88b18cb7b63d43ff71d0fc74d77691a"
 
 [[derived.functions]]
 name = "buildTree"
 exported = true
-line = 32
-end_line = 80
+line = 33
+end_line = 81
 signature = "(contracts: Array<ContractDoc>): Tree"
 returns = "Tree"
 side_effects = []
@@ -110,8 +110,8 @@ optional = false
 [[derived.functions]]
 name = "filesUnder"
 exported = true
-line = 91
-end_line = 94
+line = 92
+end_line = 95
 signature = "(tree: Tree, path: string): Array<string>"
 returns = "string[]"
 side_effects = []
@@ -148,8 +148,8 @@ optional = false
 [[derived.functions]]
 name = "summarizedModules"
 exported = true
-line = 100
-end_line = 102
+line = 101
+end_line = 103
 signature = "(tree: Tree): Array<string>"
 returns = "string[]"
 side_effects = []
@@ -181,8 +181,8 @@ optional = false
 [[derived.functions]]
 name = "dirStats"
 exported = true
-line = 104
-end_line = 124
+line = 105
+end_line = 125
 signature = "(tree: Tree, path: string): DirStats"
 returns = "DirStats"
 side_effects = []
@@ -244,8 +244,8 @@ optional = false
 [[derived.functions]]
 name = "splitId"
 exported = true
-line = 130
-end_line = 133
+line = 131
+end_line = 134
 signature = "(id: string): [file: string, name: string]"
 returns = "[file: string, name: string]"
 side_effects = []
@@ -337,8 +337,8 @@ optional = false
 [[derived.functions]]
 name = "isUnder"
 exported = false
-line = 135
-end_line = 137
+line = 136
+end_line = 138
 signature = "(file: string, dir: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -360,8 +360,8 @@ optional = false
 [[derived.functions]]
 name = "functionIndex"
 exported = true
-line = 147
-end_line = 156
+line = 148
+end_line = 157
 signature = "(tree: Tree): Map<string, FunctionRef>"
 returns = "Map<string, FunctionRef>"
 side_effects = []
@@ -393,8 +393,8 @@ optional = false
 [[derived.functions]]
 name = "moduleContract"
 exported = true
-line = 187
-end_line = 220
+line = 188
+end_line = 221
 signature = "(tree: Tree, fns: Map<string, FunctionRef>, path: string): ModuleContract"
 returns = "ModuleContract"
 side_effects = []
@@ -461,8 +461,8 @@ optional = false
 [[derived.functions]]
 name = "functionStatus"
 exported = true
-line = 225
-end_line = 228
+line = 226
+end_line = 229
 signature = "(contract: ModuleContract, ref: FunctionRef): FunctionStatus"
 returns = "FunctionStatus"
 side_effects = []
@@ -529,8 +529,8 @@ optional = false
 [[derived.functions]]
 name = "callEdges"
 exported = true
-line = 235
-end_line = 250
+line = 236
+end_line = 251
 signature = "(tree: Tree, newCalls?: Map<string, NewCall>): Array<GraphEdge>"
 returns = "GraphEdge[]"
 side_effects = []

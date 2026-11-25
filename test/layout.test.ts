@@ -1,14 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  collapseInPlace,
-  computeFrames,
-  expandInPlace,
-  FRAME_INSET,
-  layoutNested,
-  resizeInPlace,
-  type Pos,
-  type Rect,
-} from "../ui/src/layout.ts";
+import { collapseInPlace, computeFrames, expandInPlace, FRAME_INSET, layoutNested, resizeInPlace } from "../ui/src/layout.ts";
+import type { Pos, Rect } from "../ui/src/layout.ts";
 
 const size = () => ({ width: 100, height: 50 });
 

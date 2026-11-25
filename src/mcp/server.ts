@@ -1,7 +1,9 @@
-import { createSdkMcpServer, tool, type McpSdkServerConfigWithInstance } from "@anthropic-ai/claude-agent-sdk";
+import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
+import type { McpSdkServerConfigWithInstance } from "@anthropic-ai/claude-agent-sdk";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { patchbayTools, type PatchbayTool, type ToolOptions } from "./tools.ts";
+import { patchbayTools } from "./tools.ts";
+import type { PatchbayTool, ToolOptions } from "./tools.ts";
 
 export const MCP_NAME = "patchbay";
 

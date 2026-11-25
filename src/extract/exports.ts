@@ -1,6 +1,7 @@
 import ts from "typescript";
 import type { Project } from "../program.ts";
-import { sortEffects, type ExportInfo, type ExportKind, type StateType } from "../types.ts";
+import { sortEffects } from "../types.ts";
+import type { ExportInfo, ExportKind, StateType } from "../types.ts";
 import type { EffectAnalysis } from "./effects.ts";
 
 const MAX_TYPE_TEXT = 200;

@@ -3,11 +3,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
 import { buildTree, functionIndex, moduleContract, summarizedModules } from "./modules.ts";
-import { FILE_KEY, type ContractDoc, type Summary, type SummaryAction } from "./server/api.ts";
+import { FILE_KEY } from "./server/api.ts";
+import type { ContractDoc, Summary, SummaryAction } from "./server/api.ts";
 import { contractFile, renderContract, TOPOLOGY_DIR } from "./topology/write.ts";
 import type { FunctionContract } from "./types.ts";
 import { traceSpan } from "./telemetry.ts";
-import { appendUsage, type CallUsage } from "./usage.ts";
+import { appendUsage } from "./usage.ts";
+import type { CallUsage } from "./usage.ts";
 
 /**
  * Purposes are summarized fields (SPEC §3.1.2). Each one has a target, a basis hash of

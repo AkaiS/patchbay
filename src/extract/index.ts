@@ -1,8 +1,10 @@
 import { createHash } from "node:crypto";
 import ts from "typescript";
 import { loadEffectTable } from "../effects/table.ts";
-import { loadProject, type Project } from "../program.ts";
-import { sortEffects, type Extraction, type FileExtraction, type ImportEdge } from "../types.ts";
+import { loadProject } from "../program.ts";
+import type { Project } from "../program.ts";
+import { sortEffects } from "../types.ts";
+import type { Extraction, FileExtraction, ImportEdge } from "../types.ts";
 import { analyzeEffects } from "./effects.ts";
 import { extractExports } from "./exports.ts";
 import { extractFunctions } from "./functions.ts";

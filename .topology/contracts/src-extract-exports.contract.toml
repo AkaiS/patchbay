@@ -43,13 +43,13 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:be3e430f385b5e6e3c459cf105d77456cd219992f4341190baedf243308b4318"
+source_hash = "sha256:cdf47d7adf524c0fd32e019d51f7b02fce541ab6add5e24934d240f547325fe6"
 
 [[derived.functions]]
 name = "truncate"
 exported = false
-line = 8
-end_line = 11
+line = 9
+end_line = 12
 signature = "(text: string): string"
 returns = "string"
 side_effects = []
@@ -66,8 +66,8 @@ optional = false
 [[derived.functions]]
 name = "isFunctionValue"
 exported = false
-line = 13
-end_line = 15
+line = 14
+end_line = 16
 signature = "(node: ts.Node | undefined): boolean"
 returns = "boolean"
 side_effects = []
@@ -159,8 +159,8 @@ optional = false
 [[derived.functions]]
 name = "kindOf"
 exported = false
-line = 17
-end_line = 28
+line = 18
+end_line = 29
 signature = "(decl: ts.Declaration | undefined): ExportKind"
 returns = "ExportKind"
 side_effects = []
@@ -252,8 +252,8 @@ optional = false
 [[derived.functions]]
 name = "extractExports"
 exported = true
-line = 35
-end_line = 89
+line = 36
+end_line = 90
 signature = "(sf: ts.SourceFile, project: Project, effects: EffectAnalysis): FileExports"
 returns = "FileExports"
 side_effects = []

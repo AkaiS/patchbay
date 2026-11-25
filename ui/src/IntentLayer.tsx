@@ -9,8 +9,10 @@ import type { Build, GraphPayload, IntentKind, IntentNode } from "../../src/serv
 import { IntentCanvas } from "./IntentCanvas.tsx";
 import { IntentDiffs } from "./IntentDiffs.tsx";
 import { CommitButton } from "./StagedPanel.tsx";
-import { BuildStatus, type BuildActions } from "./BuildStatus.tsx";
-import { crossLinks, descendants, diffsUnder, nestingParents, requestColors, sectionStatus, type SectionStatus } from "./intent-tree.ts";
+import { BuildStatus } from "./BuildStatus.tsx";
+import type { BuildActions } from "./BuildStatus.tsx";
+import { crossLinks, descendants, diffsUnder, nestingParents, requestColors, sectionStatus } from "./intent-tree.ts";
+import type { SectionStatus } from "./intent-tree.ts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";

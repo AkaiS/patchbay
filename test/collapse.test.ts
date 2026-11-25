@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import type { ContractDoc, GraphEdge } from "../src/server/api.ts";
 import { buildTree, callEdges, dirStats, functionIndex, functionStatus, moduleContract } from "../src/modules.ts";
-import { aggregateEdges, defaultExpanded, dirKey, fileKey, representative, subgraph, visibleNodes, type AggregatedEdge } from "../ui/src/graph.ts";
+import { aggregateEdges, defaultExpanded, dirKey, fileKey, representative, subgraph, visibleNodes } from "../ui/src/graph.ts";
+import type { AggregatedEdge } from "../ui/src/graph.ts";
 
 function contract(source: string, extra: Partial<ContractDoc["derived"]> = {}): ContractDoc {
   const id = source.replace(/\.ts$/, "").replace(/\//g, "-");

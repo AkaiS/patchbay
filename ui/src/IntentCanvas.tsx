@@ -1,4 +1,5 @@
-import { Background, Controls, Handle, Position, ReactFlow, ReactFlowProvider, type Edge, type Node, type NodeProps } from "@xyflow/react";
+import { Background, Controls, Handle, Position, ReactFlow, ReactFlowProvider } from "@xyflow/react";
+import type { Edge, Node, NodeProps } from "@xyflow/react";
 import { memo, useMemo } from "react";
 import type { StagedDiff } from "../../src/drift.ts";
 import type { GraphPayload, IntentNode } from "../../src/server/api.ts";

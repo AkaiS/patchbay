@@ -40,13 +40,13 @@ external_imports = [ "node:fs", "node:path", "typescript" ]
 side_effects = [ "fs_read" ]
 state_types = []
 tests = []
-source_hash = "sha256:6fbbafa482e497abddab5f9e1d1f2c80e5acf468bad3a2e97bc6d46982eea3f1"
+source_hash = "sha256:275f3abd3857a1b2b389bb0171e0021b8657578788bef1459fd0e4e57c934e8f"
 
 [[derived.functions]]
 name = "extensionOf"
 exported = false
-line = 27
-end_line = 32
+line = 21
+end_line = 26
 signature = "(file: string): ts.Extension"
 returns = "ts.Extension"
 side_effects = []
@@ -63,8 +63,8 @@ optional = false
 [[derived.functions]]
 name = "compilerOptionsFor"
 exported = false
-line = 34
-end_line = 59
+line = 28
+end_line = 53
 signature = "(root: string): ts.CompilerOptions"
 returns = "ts.CompilerOptions"
 side_effects = [ "fs_read" ]
@@ -79,7 +79,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/program.ts#compilerOptionsFor", "fs.existsSync() at src/program.ts:37" ]
+path = [ "src/program.ts#compilerOptionsFor", "fs.existsSync() at src/program.ts:31" ]
 
 [[derived.functions.return_fields]]
 name = "allowImportingTsExtensions"
@@ -159,8 +159,8 @@ optional = true
 [[derived.functions]]
 name = "loadProject"
 exported = true
-line = 61
-end_line = 100
+line = 55
+end_line = 94
 signature = "(rootDir: string): Project"
 returns = "Project"
 side_effects = [ "fs_read" ]

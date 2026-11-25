@@ -21,7 +21,7 @@ status = "unreviewed"
 
 [summaries.sdkMcpServer]
 text = "Builds an in-process MCP server config exposing the Patchbay tools for `root`, filtered by `include`, with each tool marked read-only per `readOnly`. Tool calls may read and write request files, run git, and read the clock."
-basis = "sha256:442cf614d8a13a75"
+basis = "sha256:bc46f28403f94834"
 status = "unreviewed"
 
 [summaries.sdkToolName]
@@ -31,7 +31,7 @@ status = "unreviewed"
 
 [summaries.serveStdio]
 text = "Starts an MCP server over stdio that exposes every `patchbayTools(root)` tool for the given project root, flagging read-only ones; tool calls may read and write intent files and run git."
-basis = "sha256:2d753adc70e81d81"
+basis = "sha256:3800e05060d301e3"
 status = "unreviewed"
 
 [summaries.textResult]
@@ -46,13 +46,13 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "@modelcontextprotocol/sd
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:33bdd756d0fc9df338e1560b49b3235c26c304f775f6bfeaf11dc9da98319a84"
+source_hash = "sha256:abed0f5b0027cec1b0aee4acfb369ef622e9c4201c483c71909024b2af4eb177"
 
 [[derived.functions]]
 name = "textResult"
 exported = false
-line = 10
-end_line = 16
+line = 12
+end_line = 18
 signature = "(t: PatchbayTool, args: Record<string, unknown>): Promise<{ content: { type: \"text\"; text: string; }[]; isError?: undef…"
 returns = "Promise<{ content: { type: \"text\"; text: string; }[]; isError?: undefined; } | { content: { type: \"text\"; text: string;…"
 side_effects = []
@@ -99,8 +99,8 @@ optional = false
 [[derived.functions]]
 name = "sdkToolName"
 exported = true
-line = 19
-end_line = 19
+line = 21
+end_line = 21
 signature = "(name: string): string"
 returns = "string"
 side_effects = []
@@ -117,8 +117,8 @@ optional = false
 [[derived.functions]]
 name = "sdkMcpServer"
 exported = true
-line = 25
-end_line = 33
+line = 27
+end_line = 35
 signature = "(root: string, include?: (t: PatchbayTool) => boolean, opts?: ToolOptions): McpSdkServerConfigWithInstance"
 returns = "McpSdkServerConfigWithInstance"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -165,13 +165,13 @@ path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "sr
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:346" ]
+path = [ "src/mcp/server.ts#sdkMcpServer", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:347" ]
 
 [[derived.functions]]
 name = "serveStdio"
 exported = true
-line = 36
-end_line = 46
+line = 38
+end_line = 48
 signature = "(root: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -198,7 +198,7 @@ path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "src/
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:346" ]
+path = [ "src/mcp/server.ts#serveStdio", "src/mcp/tools.ts#patchbayTools", "new Date() at src/mcp/tools.ts:347" ]
 
 [[derived.exports]]
 name = "sdkMcpServer"

@@ -53,13 +53,13 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:a1acbafc82b7d3793b097078cdfdfad5810a517fbfafe80cbffc2e01050f0a66"
+source_hash = "sha256:3d4ba64fa7cd75c0914b8377a5b0749c378304be375195cce84cb7beb0309eb0"
 
 [[derived.functions]]
 name = "isFunctionWithBody"
 exported = false
-line = 44
-end_line = 55
+line = 45
+end_line = 56
 signature = "(node: ts.Node): node is FunctionLikeWithBody"
 returns = "boolean"
 side_effects = []
@@ -151,8 +151,8 @@ optional = false
 [[derived.functions]]
 name = "originModule"
 exported = false
-line = 58
-end_line = 67
+line = 59
+end_line = 68
 signature = "(decl: ts.Node): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -244,8 +244,8 @@ optional = false
 [[derived.functions]]
 name = "importSpecifierOf"
 exported = false
-line = 70
-end_line = 93
+line = 71
+end_line = 94
 signature = "(sym: ts.Symbol): { module: string; member: string; } | undefined"
 returns = "{ module: string; member: string; } | undefined"
 side_effects = []
@@ -342,8 +342,8 @@ optional = false
 [[derived.functions]]
 name = "rootIdentifier"
 exported = false
-line = 96
-end_line = 114
+line = 97
+end_line = 115
 signature = "(expr: ts.Expression): ts.Identifier | undefined"
 returns = "ts.Identifier | undefined"
 side_effects = []
@@ -510,8 +510,8 @@ optional = false
 [[derived.functions]]
 name = "analyzeEffects"
 exported = true
-line = 116
-end_line = 418
+line = 117
+end_line = 419
 signature = "(project: Project, table: EffectTable): EffectAnalysis"
 returns = "EffectAnalysis"
 side_effects = []
@@ -608,8 +608,8 @@ optional = false
 [[derived.functions]]
 name = "isDeclarationNameOf"
 exported = false
-line = 420
-end_line = 422
+line = 421
+end_line = 423
 signature = "(node: ts.Identifier, decl: ts.Declaration): boolean"
 returns = "boolean"
 side_effects = []

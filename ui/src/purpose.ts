@@ -1,5 +1,7 @@
-import { filesUnder, summarizedModules, type Tree } from "../../src/modules.ts";
-import { FILE_KEY, type Summary, type SummaryState } from "../../src/server/api.ts";
+import { filesUnder, summarizedModules } from "../../src/modules.ts";
+import type { Tree } from "../../src/modules.ts";
+import { FILE_KEY } from "../../src/server/api.ts";
+import type { Summary, SummaryState } from "../../src/server/api.ts";
 
 /** One target's purpose as the UI shows it. Target ids are the ones in `SummaryState.pending`. */
 export interface Purpose {

@@ -1,5 +1,6 @@
 import type { GraphEdge, NewCall } from "../../src/server/api.ts";
-import { ROOT, type Tree } from "../../src/modules.ts";
+import { ROOT } from "../../src/modules.ts";
+import type { Tree } from "../../src/modules.ts";
 
 // Canvas view state over the module tree in `src/modules.ts`: which nodes are visible for
 // a set of open folders, and how call edges map onto them.

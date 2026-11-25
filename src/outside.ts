@@ -1,7 +1,8 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { changedNodes, type Builds } from "./builds.ts";
+import { changedNodes } from "./builds.ts";
+import type { Builds } from "./builds.ts";
 import { activeRequest, requestExists, setActiveRequest, setRequestMeta, setRequestStatus } from "./intent.ts";
 import type { Build, BuildCheck } from "./server/api.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";

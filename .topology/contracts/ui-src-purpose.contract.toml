@@ -33,13 +33,13 @@ external_imports = []
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:828da9e606b597c9b7327d414b33401ae24cf86245e3c1256807b5d9ca50870b"
+source_hash = "sha256:7e1aee7abbefdfc8f5dd3a5ba37946dbe649c327a8b64ca36fc4f67e6de583e7"
 
 [[derived.functions]]
 name = "purposeIndex"
 exported = true
-line = 29
-end_line = 58
+line = 31
+end_line = 60
 signature = "(tree: Tree, state: SummaryState): PurposeIndex"
 returns = "PurposeIndex"
 side_effects = []
@@ -141,8 +141,8 @@ optional = false
 [[derived.functions]]
 name = "workerCanWrite"
 exported = true
-line = 61
-end_line = 61
+line = 63
+end_line = 63
 signature = "(worker: SummaryState[\"worker\"]): worker is \"running\" | \"error\" | \"idle\""
 returns = "boolean"
 side_effects = []

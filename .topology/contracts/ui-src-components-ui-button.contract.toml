@@ -28,13 +28,13 @@ external_imports = [ "@/lib", "class-variance-authority", "radix-ui", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:eff75f2b1fdf9b57e57f472f63679a411826224ab361ed221dd5ccf8152cd027"
+source_hash = "sha256:c41e46fcdf461e25e98ecfb0ac6e6f4fb1eb18dc9c22ab7d8fd92a020d9b5828"
 
 [[derived.functions]]
 name = "Button"
 exported = true
-line = 43
-end_line = 64
+line = 44
+end_line = 65
 signature = "({ className, variant, size, asChild, ...props }: React.ComponentProps<\"button\"> & VariantProps<typeof buttonVariants> …"
 returns = "React.JSX.Element"
 side_effects = []

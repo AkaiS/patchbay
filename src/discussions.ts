@@ -1,9 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { deleteSession, query, type CanUseTool, type Options, type SDKMessage } from "@anthropic-ai/claude-agent-sdk";
-import { changedNodes, checksFailedPrompt, CODE_TOOLS, inside, MAX_ATTEMPTS, pathPermission, runChecks, type Builds, type Checker } from "./builds.ts";
+import { deleteSession, query } from "@anthropic-ai/claude-agent-sdk";
+import type { CanUseTool, Options, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
+import { changedNodes, checksFailedPrompt, CODE_TOOLS, inside, MAX_ATTEMPTS, pathPermission, runChecks } from "./builds.ts";
+import type { Builds, Checker } from "./builds.ts";
 import { MCP_NAME, sdkMcpServer, sdkToolName } from "./mcp/server.ts";
-import { patchbayTools, type PatchbayTool } from "./mcp/tools.ts";
+import { patchbayTools } from "./mcp/tools.ts";
+import type { PatchbayTool } from "./mcp/tools.ts";
 import type { Discussion, DiscussionMessage } from "./server/api.ts";
 import { activeRequest, appendRequestBody, readIntent, setActiveRequest, setRequestMeta, setRequestStatus, writeRequest } from "./intent.ts";
 import { TOPOLOGY_DIR } from "./topology/write.ts";

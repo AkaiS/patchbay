@@ -105,13 +105,13 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:96bbf7bf4774f0aa40e1b9c509a3e7dd50ecde87062d426cbddc06874c9f9574"
+source_hash = "sha256:e566f00f6e6369c4cfe074b4a31699ff5415807b2d4f5a81bcf30575274976f7"
 
 [[derived.functions]]
 name = "driftHeight"
 exported = false
-line = 39
-end_line = 43
+line = 35
+end_line = 39
 signature = "(d: CardDrift): number"
 returns = "number"
 side_effects = []
@@ -138,8 +138,8 @@ optional = false
 [[derived.functions]]
 name = "rowOf"
 exported = false
-line = 105
-end_line = 115
+line = 101
+end_line = 111
 signature = "(fn: FunctionContract, id: string, status: FnRow[\"status\"], purposes?: PurposeIndex): FnRow"
 returns = "FnRow"
 side_effects = []
@@ -306,8 +306,8 @@ optional = true
 [[derived.functions]]
 name = "fileCardModel"
 exported = true
-line = 119
-end_line = 162
+line = 115
+end_line = 158
 signature = "(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, mo…"
 returns = "FileCardModel"
 side_effects = []
@@ -539,8 +539,8 @@ optional = false
 [[derived.functions]]
 name = "dirCardModel"
 exported = true
-line = 164
-end_line = 203
+line = 160
+end_line = 199
 signature = "(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: DirCardModel…"
 returns = "DirCardModel"
 side_effects = []
@@ -742,8 +742,8 @@ optional = false
 [[derived.functions]]
 name = "useCardClass"
 exported = false
-line = 205
-end_line = 218
+line = 201
+end_line = 214
 signature = "(id: string, kind: string): string"
 returns = "string"
 side_effects = []
@@ -765,8 +765,8 @@ optional = false
 [[derived.functions]]
 name = "stop"
 exported = false
-line = 220
-end_line = 225
+line = 216
+end_line = 221
 signature = "(fn: () => void): (e: MouseEvent) => void"
 returns = "(e: MouseEvent) => void"
 side_effects = []
@@ -783,8 +783,8 @@ optional = false
 [[derived.functions]]
 name = "PurposeLine"
 exported = false
-line = 242
-end_line = 252
+line = 238
+end_line = 248
 signature = "({ p }: { p?: Purpose; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -821,8 +821,8 @@ optional = false
 [[derived.functions]]
 name = "Rows"
 exported = false
-line = 254
-end_line = 276
+line = 250
+end_line = 272
 signature = "({ rows }: { rows: Array<FnRow>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -859,8 +859,8 @@ optional = false
 [[derived.functions]]
 name = "Actions"
 exported = false
-line = 278
-end_line = 307
+line = 274
+end_line = 303
 signature = "({ id, parent, expand, raw }: { id: string; parent: string | null; expand?: { path: string; files: number; }; raw?: { c…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -912,8 +912,8 @@ optional = false
 [[derived.functions]]
 name = "diffLabel"
 exported = true
-line = 313
-end_line = 318
+line = 309
+end_line = 314
 signature = "(d: StagedDiff): string"
 returns = "string"
 side_effects = []
@@ -990,8 +990,8 @@ optional = true
 [[derived.functions]]
 name = "diffTitle"
 exported = true
-line = 320
-end_line = 346
+line = 316
+end_line = 342
 signature = "(d: StagedDiff, broken: boolean): string"
 returns = "string"
 side_effects = []
@@ -1073,8 +1073,8 @@ optional = false
 [[derived.functions]]
 name = "RequestDot"
 exported = true
-line = 352
-end_line = 370
+line = 348
+end_line = 366
 signature = "({ request }: { request: string | null | undefined; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@type…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -1111,8 +1111,8 @@ optional = false
 [[derived.functions]]
 name = "DiffBlock"
 exported = false
-line = 373
-end_line = 427
+line = 369
+end_line = 423
 signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -1149,8 +1149,8 @@ optional = false
 [[derived.functions]]
 name = "LinkBadges"
 exported = false
-line = 444
-end_line = 493
+line = 440
+end_line = 489
 signature = "({ contractIds }: { contractIds: Array<string>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/re…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -1187,8 +1187,8 @@ optional = false
 [[derived.functions]]
 name = "DirTestsFoot"
 exported = false
-line = 496
-end_line = 500
+line = 492
+end_line = 496
 signature = "({ path }: { path: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -1228,8 +1228,8 @@ optional = false
 [[derived.functions]]
 name = "TestsFoot"
 exported = false
-line = 503
-end_line = 520
+line = 499
+end_line = 516
 signature = "({ tests }: { tests: Array<string>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]

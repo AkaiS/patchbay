@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { context, trace, type Span } from "@opentelemetry/api";
+import { context, trace } from "@opentelemetry/api";
+import type { Span } from "@opentelemetry/api";
 import * as logfire from "@pydantic/logfire-node";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { SpanProcessor } from "@opentelemetry/sdk-trace-base";

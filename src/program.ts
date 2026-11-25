@@ -1,14 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import ts from "typescript";
-import {
-  findWorkspacePackages,
-  relPath,
-  resolveWorkspaceImport,
-  toPosix,
-  walkRepo,
-  type WorkspacePackage,
-} from "./workspace.ts";
+import { findWorkspacePackages, relPath, resolveWorkspaceImport, toPosix, walkRepo } from "./workspace.ts";
+import type { WorkspacePackage } from "./workspace.ts";
 
 export interface Project {
   root: string;

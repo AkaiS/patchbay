@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
 import ts from "typescript";
 import type { Project } from "../program.ts";
-import { sortEffects, type FunctionContract, type ParamInfo, type TypeField } from "../types.ts";
+import { sortEffects } from "../types.ts";
+import type { FunctionContract, ParamInfo, TypeField } from "../types.ts";
 import type { EffectAnalysis, Unit } from "./effects.ts";
 
 const MAX_TYPE_TEXT = 120;

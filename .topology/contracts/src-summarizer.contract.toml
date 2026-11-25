@@ -56,13 +56,13 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk" ]
 side_effects = [ "env_read" ]
 state_types = []
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/summarizer.test.ts > summaryCall > runs one turn on the chosen model with the summarizer prompt, no tools and no settings", "test/summarizer.test.ts > summaryCall > throws RefusalError on a refusal, and the error text on a failed turn" ]
-source_hash = "sha256:7a6e717e09cbd84b07b377a517e211f35c483b88b1325daf98ebc35b18d67a5a"
+source_hash = "sha256:051b12e64a593a9041a85af29f4dcd5c2ddab73305e44e4a3658f86587b14695"
 
 [[derived.functions]]
 name = "RefusalError.constructor"
 exported = true
-line = 44
-end_line = 46
+line = 45
+end_line = 47
 signature = "(call: Omit<SummaryCall, \"text\">): RefusalError"
 returns = "RefusalError"
 side_effects = []
@@ -79,8 +79,8 @@ optional = false
 [[derived.functions]]
 name = "sum"
 exported = false
-line = 50
-end_line = 51
+line = 51
+end_line = 52
 signature = "(models: Record<string, Partial<Record<UsageKey, number>>>, key: UsageKey): number"
 returns = "number"
 side_effects = []
@@ -102,8 +102,8 @@ optional = false
 [[derived.functions]]
 name = "isLoginError"
 exported = true
-line = 54
-end_line = 56
+line = 55
+end_line = 57
 signature = "(message: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -120,8 +120,8 @@ optional = false
 [[derived.functions]]
 name = "summaryCall"
 exported = true
-line = 67
-end_line = 131
+line = 68
+end_line = 132
 signature = "(opts?: SummarizerOptions): (input: string, about?: SummaryAbout) => Promise<SummaryCall>"
 returns = "(input: string, about?: SummaryAbout) => Promise<SummaryCall>"
 side_effects = [ "env_read" ]
@@ -146,13 +146,13 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/summarizer.ts#summaryCall", "process.env at src/summarizer.ts:80" ]
+path = [ "src/summarizer.ts#summaryCall", "process.env at src/summarizer.ts:81" ]
 
 [[derived.functions]]
 name = "spanUsage"
 exported = false
-line = 134
-end_line = 143
+line = 135
+end_line = 144
 signature = "(c: Omit<SummaryCall, \"text\">): { served_model: string; stop_reason: string; input_tokens: number; output_tokens: numbe…"
 returns = "{ served_model: string; stop_reason: string; input_tokens: number; output_tokens: number; cache_read_input_tokens: numb…"
 side_effects = []
@@ -209,8 +209,8 @@ optional = false
 [[derived.functions]]
 name = "claudeSummarizer"
 exported = true
-line = 146
-end_line = 152
+line = 147
+end_line = 153
 signature = "(opts?: SummarizerOptions): Summarize"
 returns = "Summarize"
 side_effects = [ "env_read" ]
@@ -235,7 +235,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#summaryCall", "process.env at src/summarizer.ts:80" ]
+path = [ "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#summaryCall", "process.env at src/summarizer.ts:81" ]
 
 [[derived.exports]]
 name = "isLoginError"

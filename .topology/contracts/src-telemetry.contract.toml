@@ -77,13 +77,13 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "@opentelemetry/api", "@o
 side_effects = [ "fs_read", "env_read", "clock" ]
 state_types = []
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/telemetry.test.ts > Telemetry (SPEC §7.6) > passes messages through with an empty env while off", "test/telemetry.test.ts > Telemetry (SPEC §7.6) > traces a turn with model responses, tools and checks, and hands Claude Code its trace" ]
-source_hash = "sha256:4830ad46660f1402c31aad9a8527f1f7f0f0f3447ee7541448c98f4048ebe088"
+source_hash = "sha256:d9b2c6f13d365ede082bddb74d9cc17c7914cd38f947eff6d1cae8b222202c5f"
 
 [[derived.functions]]
 name = "telemetryEnabled"
 exported = true
-line = 17
-end_line = 17
+line = 18
+end_line = 18
 signature = "(): boolean"
 params = []
 returns = "boolean"
@@ -96,8 +96,8 @@ source_hash = "sha256:9732cc025c910e6e"
 [[derived.functions]]
 name = "startTelemetry"
 exported = true
-line = 23
-end_line = 45
+line = 24
+end_line = 46
 signature = "(version: string, local?: Array<SpanProcessor>): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "env_read" ]
@@ -117,17 +117,17 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/telemetry.ts#startTelemetry", "src/telemetry.ts#hasCredentialFile", "fs.existsSync() at src/telemetry.ts:48" ]
+path = [ "src/telemetry.ts#startTelemetry", "src/telemetry.ts#hasCredentialFile", "fs.existsSync() at src/telemetry.ts:49" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/telemetry.ts#startTelemetry", "process.env at src/telemetry.ts:25" ]
+path = [ "src/telemetry.ts#startTelemetry", "process.env at src/telemetry.ts:26" ]
 
 [[derived.functions]]
 name = "hasCredentialFile"
 exported = false
-line = 48
-end_line = 48
+line = 49
+end_line = 49
 signature = "(): boolean"
 params = []
 returns = "boolean"
@@ -138,17 +138,17 @@ source_hash = "sha256:7c49a1cf9b9d3700"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/telemetry.ts#hasCredentialFile", "fs.existsSync() at src/telemetry.ts:48" ]
+path = [ "src/telemetry.ts#hasCredentialFile", "fs.existsSync() at src/telemetry.ts:49" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/telemetry.ts#hasCredentialFile", "process.env at src/telemetry.ts:48" ]
+path = [ "src/telemetry.ts#hasCredentialFile", "process.env at src/telemetry.ts:49" ]
 
 [[derived.functions]]
 name = "writeToken"
 exported = false
-line = 51
-end_line = 54
+line = 52
+end_line = 55
 signature = "(): string"
 params = []
 returns = "string"
@@ -159,13 +159,13 @@ source_hash = "sha256:16bf691beb630167"
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/telemetry.ts#writeToken", "process.env at src/telemetry.ts:53" ]
+path = [ "src/telemetry.ts#writeToken", "process.env at src/telemetry.ts:54" ]
 
 [[derived.functions]]
 name = "flushTelemetry"
 exported = true
-line = 57
-end_line = 59
+line = 58
+end_line = 60
 signature = "(): Promise<void>"
 params = []
 returns = "Promise<void>"
@@ -178,8 +178,8 @@ source_hash = "sha256:4e71f8b0addd8eb2"
 [[derived.functions]]
 name = "cut"
 exported = false
-line = 62
-end_line = 62
+line = 63
+end_line = 63
 signature = "(s: string, max?: number): string"
 returns = "string"
 side_effects = []
@@ -201,8 +201,8 @@ optional = true
 [[derived.functions]]
 name = "shortTool"
 exported = false
-line = 65
-end_line = 65
+line = 66
+end_line = 66
 signature = "(name: string): string"
 returns = "string"
 side_effects = []
@@ -219,8 +219,8 @@ optional = false
 [[derived.functions]]
 name = "claudeCodeEnv"
 exported = true
-line = 84
-end_line = 106
+line = 85
+end_line = 107
 signature = "(turn: Span, info: TurnInfo): Record<string, string>"
 returns = "Record<string, string>"
 side_effects = [ "env_read" ]
@@ -310,13 +310,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/telemetry.ts#claudeCodeEnv", "process.env at src/telemetry.ts:102" ]
+path = [ "src/telemetry.ts#claudeCodeEnv", "process.env at src/telemetry.ts:103" ]
 
 [[derived.functions]]
 name = "traceTurn"
 exported = true
-line = 118
-end_line = 213
+line = 119
+end_line = 214
 signature = "(info: TurnInfo, start: (env: Record<string, string>) => AsyncIterable<SDKMessage>): AsyncGenerator<SDKMessage>"
 returns = "AsyncGenerator<SDKMessage, any, any>"
 side_effects = [ "env_read", "clock" ]
@@ -351,17 +351,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/telemetry.ts#traceTurn", "src/telemetry.ts#claudeCodeEnv", "process.env at src/telemetry.ts:102" ]
+path = [ "src/telemetry.ts#traceTurn", "src/telemetry.ts#claudeCodeEnv", "process.env at src/telemetry.ts:103" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/telemetry.ts#traceTurn", "new Date() at src/telemetry.ts:173" ]
+path = [ "src/telemetry.ts#traceTurn", "new Date() at src/telemetry.ts:174" ]
 
 [[derived.functions]]
 name = "traceSpan"
 exported = true
-line = 219
-end_line = 222
+line = 220
+end_line = 223
 signature = "<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: (span?: Span) => Promise<R>): Promise<R>"
 returns = "Promise<R>"
 side_effects = []

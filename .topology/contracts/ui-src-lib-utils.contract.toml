@@ -28,13 +28,13 @@ external_imports = [ "clsx", "tailwind-merge" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:f19509f4b005508221b8bdb74350acc892435357527b2036f960bcf52f94e5f3"
+source_hash = "sha256:c48dd44b3a0972381a16c609af809fc3c9403df748093d2b77712317d3913b7b"
 
 [[derived.functions]]
 name = "cn"
 exported = true
-line = 4
-end_line = 6
+line = 5
+end_line = 7
 signature = "(...inputs: Array<ClassValue>): string"
 returns = "string"
 side_effects = []

@@ -28,13 +28,13 @@ external_imports = [ "@/lib", "class-variance-authority", "radix-ui", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:ac24435d9954a37fd7e72815e565fc9b68ffc2170cf221a7042cb529ba041e9d"
+source_hash = "sha256:2eadd290570ef3b95a479c6fba3a700d2a367308f93dee37f82443d257da4c56"
 
 [[derived.functions]]
 name = "Badge"
 exported = true
-line = 29
-end_line = 46
+line = 30
+end_line = 47
 signature = "({ className, variant, asChild, ...props }: React.ComponentProps<\"span\"> & VariantProps<typeof badgeVariants> & { asChi…"
 returns = "React.JSX.Element"
 side_effects = []

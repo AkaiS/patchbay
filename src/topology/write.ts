@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { parse as parseToml, stringify as stringifyToml } from "smol-toml";
-import { applyDiffs, applyEffectDiffs, declaredExports, unitEffects, type StagedDiff } from "../drift.ts";
+import { applyDiffs, applyEffectDiffs, declaredExports, unitEffects } from "../drift.ts";
+import type { StagedDiff } from "../drift.ts";
 import type { Extraction } from "../types.ts";
 
 export const TOPOLOGY_DIR = ".topology";

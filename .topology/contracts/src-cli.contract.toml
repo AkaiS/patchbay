@@ -25,7 +25,7 @@ status = "unreviewed"
 
 [summaries.init]
 text = "Extracts the codebase at `dir` and writes its contract topology with `writeTopology` (seeding new nodes), then logs a summary to the console: timing, node and edge counts, test coverage, side-effect tallies, and stale contracts left in place."
-basis = "sha256:828ebefab793a2ef"
+basis = "sha256:ebace505d9fa2610"
 status = "unreviewed"
 
 [summaries.intent]
@@ -40,17 +40,17 @@ status = "unreviewed"
 
 [summaries.request]
 text = "Runs the `patchbay request` subcommands in the project directory: `start` begins a new active request, `stop` clears it, `done` finishes the active or named request via `requestDone`, and no subcommand prints the active request. Returns the exit code."
-basis = "sha256:4432e96731f80018"
+basis = "sha256:574438105a7570ed"
 status = "unreviewed"
 
 [summaries.requestDone]
 text = "Finishes request `id` in project `dir`, via the running server's `/api/requests/done` if one is up, otherwise through `finishRequest` locally; prints check results and returns exit code 0 when done or built, 1 on error or failed checks."
-basis = "sha256:980d0c3b87459e48"
+basis = "sha256:14e9a16fa945564f"
 status = "unreviewed"
 
 [summaries.serve]
 text = "Starts the Patchbay server for `dir` on `port`, initializing or refreshing the topology first, then watches the repo and pushes events. Optionally runs a `SummaryWorker` with `model` and opens the browser; sets exit code 1 if the UI isn't built."
-basis = "sha256:058db89b7d998f60"
+basis = "sha256:ac8e0fcb0dd9de5f"
 status = "unreviewed"
 
 [summaries.test]
@@ -66,13 +66,13 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "net_out", "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = []
-source_hash = "sha256:6e40fe3c91855120cf295fa4da51906b26e819a94ff4c0acdddf129b7d29eae5"
+source_hash = "sha256:7edb5110f763d1202ddcc7fb3f8c1d7cb91f4944d297cf30161fde66d9c2d3e0"
 
 [[derived.functions]]
 name = "init"
 exported = false
-line = 54
-end_line = 77
+line = 58
+end_line = 81
 signature = "(dir: string): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -87,21 +87,21 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:78" ]
+path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:79" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:71" ]
+path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:72" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:55" ]
+path = [ "src/cli.ts#init", "performance.now() at src/cli.ts:59" ]
 
 [[derived.functions]]
 name = "serve"
 exported = false
-line = 79
-end_line = 186
+line = 83
+end_line = 190
 signature = "(dir: string, port: number, open: boolean, summaries: boolean, model: string): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
@@ -136,33 +136,33 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:80" ]
+path = [ "src/cli.ts#serve", "fs.existsSync() at src/cli.ts:84" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#serve", "src/outside.ts#writeServerFile", "fs.mkdirSync() at src/outside.ts:140" ]
+path = [ "src/cli.ts#serve", "src/outside.ts#writeServerFile", "fs.mkdirSync() at src/outside.ts:141" ]
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
-path = [ "src/cli.ts#serve", "src/telemetry.ts#startTelemetry", "process.env at src/telemetry.ts:25" ]
+path = [ "src/cli.ts#serve", "src/telemetry.ts#startTelemetry", "process.env at src/telemetry.ts:26" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:184" ]
+path = [ "src/cli.ts#serve", "spawn(opener, [url], { stdio: \"ignore\", () at src/cli.ts:188" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts:55" ]
+path = [ "src/cli.ts#serve", "src/cli.ts#init", "performance.now() at src/cli.ts:59" ]
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/cli.ts#serve", "src/server/server.ts#createServer", "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:180" ]
+path = [ "src/cli.ts#serve", "src/server/server.ts#createServer", "src/discussions.ts#Discussions.start", "Math.random() at src/discussions.ts:183" ]
 
 [[derived.functions]]
 name = "intent"
 exported = false
-line = 189
-end_line = 210
+line = 193
+end_line = 214
 signature = "(rest: Array<string>, o: { dir?: string; text?: string; parent?: string; section?: string; purpose?: string; }): number"
 returns = "number"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -220,8 +220,8 @@ path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "new Date() at src/inte
 [[derived.functions]]
 name = "request"
 exported = false
-line = 216
-end_line = 254
+line = 220
+end_line = 258
 signature = "(rest: Array<string>, dirOption: string | undefined, text: string | undefined, parent: string | undefined): Promise<num…"
 returns = "Promise<number>"
 side_effects = [ "net_out", "fs_read", "fs_write", "process_spawn", "clock", "random" ]
@@ -251,7 +251,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "fetch() at src/cli.ts:265" ]
+path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "fetch() at src/cli.ts:269" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
@@ -263,21 +263,21 @@ path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync()
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:17" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#request", "new Date() at src/cli.ts:230" ]
+path = [ "src/cli.ts#request", "new Date() at src/cli.ts:234" ]
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:285" ]
+path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:287" ]
 
 [[derived.functions]]
 name = "requestDone"
 exported = false
-line = 260
-end_line = 288
+line = 264
+end_line = 292
 signature = "(dir: string, id: string): Promise<number>"
 returns = "Promise<number>"
 side_effects = [ "net_out", "fs_read", "fs_write", "process_spawn", "clock", "random" ]
@@ -297,7 +297,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "src/cli.ts#requestDone", "fetch() at src/cli.ts:265" ]
+path = [ "src/cli.ts#requestDone", "fetch() at src/cli.ts:269" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
@@ -309,21 +309,21 @@ path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.t
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
-path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:16" ]
+path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/outside.ts#outsideEdited", "src/outside.ts#git", "execFileSync() at src/outside.ts:17" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "new Date() at src/outside.ts:121" ]
+path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "new Date() at src/outside.ts:122" ]
 
 [[derived.functions.effect_paths]]
 effect = "random"
-path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:285" ]
+path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/builds.ts#Builds.record", "Math.random() at src/builds.ts:287" ]
 
 [[derived.functions]]
 name = "test"
 exported = false
-line = 290
-end_line = 311
+line = 294
+end_line = 315
 signature = "(root: string, extra: Array<string>): Promise<number>"
 returns = "Promise<number>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
@@ -360,8 +360,8 @@ path = [ "src/cli.ts#test", "src/test-results.ts#runTests", "new Date() at src/t
 [[derived.functions]]
 name = "flag"
 exported = false
-line = 314
-end_line = 319
+line = 318
+end_line = 323
 signature = "(name: string): true | undefined"
 returns = "true | undefined"
 side_effects = []
@@ -378,8 +378,8 @@ optional = false
 [[derived.functions]]
 name = "option"
 exported = false
-line = 320
-end_line = 325
+line = 324
+end_line = 329
 signature = "(name: string): string | undefined"
 returns = "string | undefined"
 side_effects = []

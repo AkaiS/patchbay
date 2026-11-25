@@ -1,5 +1,7 @@
-import { Handle, Position, type Node, type NodeProps } from "@xyflow/react";
-import { memo, useState, type MouseEvent } from "react";
+import { Handle, Position } from "@xyflow/react";
+import type { Node, NodeProps } from "@xyflow/react";
+import { memo, useState } from "react";
+import type { MouseEvent } from "react";
 import type { StagedDiff } from "../../src/drift.ts";
 import type { ContractDoc, Summary } from "../../src/server/api.ts";
 import type { Effect, FunctionContract } from "../../src/types.ts";
@@ -10,14 +12,8 @@ import { EffectChips, MiniEffects } from "./effects.tsx";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { Purpose, PurposeIndex } from "./purpose.ts";
-import {
-  functionStatus,
-  type DirStats,
-  type FunctionRef,
-  type FunctionStatus,
-  type InterfaceEntry,
-  type ModuleContract,
-} from "../../src/modules.ts";
+import { functionStatus } from "../../src/modules.ts";
+import type { DirStats, FunctionRef, FunctionStatus, InterfaceEntry, ModuleContract } from "../../src/modules.ts";
 
 export const CARD_WIDTH = 320;
 const MAX_ROWS = 6;

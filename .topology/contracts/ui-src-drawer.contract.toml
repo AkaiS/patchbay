@@ -80,13 +80,13 @@ external_imports = [ "@/components", "@/lib", "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:bdb58808c6b0defbc104747fc7e75aa5a42c6427ee189eb2e34662d2aafd3c96"
+source_hash = "sha256:619a20752fe291732798233e38d67f475b29e8cd397961bdec2cd06c22425140"
 
 [[derived.functions]]
 name = "PurposeSection"
 exported = false
-line = 53
-end_line = 159
+line = 55
+end_line = 161
 signature = "({ p, props }: { p: Purpose; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/r…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -128,8 +128,8 @@ optional = false
 [[derived.functions]]
 name = "FnLink"
 exported = false
-line = 168
-end_line = 183
+line = 170
+end_line = 185
 signature = "({ id, fns, open }: { id: string; fns: Map<string, FunctionRef>; open: DrawerProps[\"open\"]; }): import(\"/Users/akaiseng…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -176,8 +176,8 @@ optional = false
 [[derived.functions]]
 name = "Fields"
 exported = false
-line = 185
-end_line = 199
+line = 187
+end_line = 201
 signature = "({ fields }: { fields?: Array<TypeField>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/in…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -214,8 +214,8 @@ optional = false
 [[derived.functions]]
 name = "Param"
 exported = false
-line = 201
-end_line = 211
+line = 203
+end_line = 213
 signature = "({ p }: { p: ParamInfo; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
@@ -252,8 +252,8 @@ optional = false
 [[derived.functions]]
 name = "FunctionView"
 exported = false
-line = 213
-end_line = 308
+line = 215
+end_line = 310
 signature = "({ fnRef, props }: { fnRef: FunctionRef; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modu…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -295,8 +295,8 @@ optional = false
 [[derived.functions]]
 name = "SourceLink"
 exported = false
-line = 310
-end_line = 318
+line = 312
+end_line = 320
 signature = "({ source, props }: { source: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -338,8 +338,8 @@ optional = false
 [[derived.functions]]
 name = "ModuleView"
 exported = false
-line = 320
-end_line = 408
+line = 322
+end_line = 410
 signature = "({ path, props }: { path: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@ty…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -381,8 +381,8 @@ optional = false
 [[derived.functions]]
 name = "RawView"
 exported = false
-line = 410
-end_line = 442
+line = 412
+end_line = 444
 signature = "({ id, kind, line }: { id: string; kind: \"contract\" | \"source\"; line?: number; }): import(\"/Users/akaisenghor/Projects/…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -412,7 +412,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:417" ]
+path = [ "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:419" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -432,8 +432,8 @@ optional = false
 [[derived.functions]]
 name = "LockSection"
 exported = false
-line = 448
-end_line = 479
+line = 450
+end_line = 481
 signature = "({ id, locked }: { id: string; locked: boolean; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/re…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -458,7 +458,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#LockSection", "fetch() at ui/src/Drawer.tsx:454" ]
+path = [ "ui/src/Drawer.tsx#LockSection", "fetch() at ui/src/Drawer.tsx:456" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -478,8 +478,8 @@ optional = false
 [[derived.functions]]
 name = "Drawer"
 exported = true
-line = 482
-end_line = 550
+line = 484
+end_line = 552
 signature = "(props: DrawerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -544,7 +544,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#LockSection", "fetch() at ui/src/Drawer.tsx:454" ]
+path = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#LockSection", "fetch() at ui/src/Drawer.tsx:456" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -564,8 +564,8 @@ optional = false
 [[derived.functions]]
 name = "ClassOrValueView"
 exported = false
-line = 553
-end_line = 579
+line = 555
+end_line = 581
 signature = "({ id, props }: { id: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/…"
 returns = "React.JSX.Element"
 side_effects = []

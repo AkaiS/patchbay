@@ -95,13 +95,13 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:1945a7f4891cccad14a974a74f826e63176591d417abf26c50d0576d338d6e7e"
+source_hash = "sha256:0e693e3271454cedea1f257338eeb86d34109bda9289942b956d4b1c91daaa38"
 
 [[derived.functions]]
 name = "countLine"
 exported = false
-line = 69
-end_line = 75
+line = 71
+end_line = 77
 signature = "(nodes: Array<IntentNode>): string"
 returns = "string"
 side_effects = []
@@ -118,8 +118,8 @@ optional = false
 [[derived.functions]]
 name = "headingNumber"
 exported = false
-line = 78
-end_line = 78
+line = 80
+end_line = 80
 signature = "(h: string): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -136,8 +136,8 @@ optional = false
 [[derived.functions]]
 name = "sectionMatches"
 exported = true
-line = 81
-end_line = 84
+line = 83
+end_line = 86
 signature = "(heading: string, section: string): boolean"
 returns = "boolean"
 side_effects = []
@@ -159,8 +159,8 @@ optional = false
 [[derived.functions]]
 name = "IntentLayer"
 exported = true
-line = 104
-end_line = 275
+line = 106
+end_line = 277
 signature = "(props: IntentLayerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -270,8 +270,8 @@ optional = false
 [[derived.functions]]
 name = "byOrder"
 exported = false
-line = 278
-end_line = 284
+line = 280
+end_line = 286
 signature = "(active: string | null): (a: IntentNode, b: IntentNode) => number"
 returns = "(a: IntentNode, b: IntentNode) => number"
 side_effects = []
@@ -288,8 +288,8 @@ optional = false
 [[derived.functions]]
 name = "Branch"
 exported = false
-line = 287
-end_line = 343
+line = 289
+end_line = 345
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -334,8 +334,8 @@ optional = false
 [[derived.functions]]
 name = "sectionOf"
 exported = false
-line = 346
-end_line = 349
+line = 348
+end_line = 351
 signature = "(doc: IntentNode, child: IntentNode): string | undefined"
 returns = "string | undefined"
 side_effects = []
@@ -507,8 +507,8 @@ optional = true
 [[derived.functions]]
 name = "NodeCard"
 exported = false
-line = 351
-end_line = 407
+line = 353
+end_line = 409
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -553,8 +553,8 @@ optional = false
 [[derived.functions]]
 name = "FileLink"
 exported = false
-line = 410
-end_line = 417
+line = 412
+end_line = 419
 signature = "({ id, source, show }: { id: string; source?: string; show(id: string): void; }): import(\"/Users/akaisenghor/Projects/p…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -601,8 +601,8 @@ optional = false
 [[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 419
-end_line = 478
+line = 421
+end_line = 480
 signature = "({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: A…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -634,8 +634,8 @@ optional = false
 [[derived.functions]]
 name = "sections"
 exported = false
-line = 487
-end_line = 497
+line = 489
+end_line = 499
 signature = "(md: string, title: string): Array<Section>"
 returns = "Section[]"
 side_effects = []
@@ -657,8 +657,8 @@ optional = false
 [[derived.functions]]
 name = "DocCard"
 exported = false
-line = 505
-end_line = 619
+line = 507
+end_line = 621
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -703,8 +703,8 @@ optional = false
 [[derived.functions]]
 name = "NewIssue"
 exported = false
-line = 622
-end_line = 658
+line = 624
+end_line = 660
 signature = "({ write, close }: { write: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -746,8 +746,8 @@ optional = false
 [[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 660
-end_line = 794
+line = 662
+end_line = 796
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]

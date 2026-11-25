@@ -1,5 +1,6 @@
 import type { ContractDoc, IntentNode } from "./server/api.ts";
-import { EFFECTS, type ContractDerived, type ExportInfo } from "./types.ts";
+import { EFFECTS } from "./types.ts";
+import type { ContractDerived, ExportInfo } from "./types.ts";
 
 /** Authored fields the extractor checks against derived fields (SPEC §5.4). */
 export const DRIFT_FIELDS = ["effects_declared", "exports_declared", "enforced_by"] as const;
