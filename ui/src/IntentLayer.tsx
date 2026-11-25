@@ -123,7 +123,7 @@ export function IntentLayer(props: IntentLayerProps) {
     if (!props.target) { return; }
     setFlipped((f) => {
       const n = new Set(f);
-      for (const id of targetPath.slice(0, -1)) { if (openByDefault(id) === n.has(id)) { n.has(id) ? n.delete(id) : n.add(id); } }
+      for (const id of targetPath.slice(0, -1)) { if (openByDefault(id) === n.has(id)) { if (n.has(id)) { n.delete(id); } else { n.add(id); } } }
       return n;
     });
     const id = props.target.id;

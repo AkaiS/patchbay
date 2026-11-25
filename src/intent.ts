@@ -355,7 +355,10 @@ export function actOnIntent(root: string, action: "accept" | "revert", ids: Arra
   if (action === "revert") {
     for (let grew = true; grew; ) {
       grew = false;
-      for (const n of nodes) { if (n.staged && n.parent && targets.has(n.parent) && !targets.has(n.id)) { targets.add(n.id), (grew = true); } }
+      for (const n of nodes) { if (n.staged && n.parent && targets.has(n.parent) && !targets.has(n.id)) {
+        targets.add(n.id);
+        grew = true;
+      } }
     }
   }
   for (const id of targets) {
