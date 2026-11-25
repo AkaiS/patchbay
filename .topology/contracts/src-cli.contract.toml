@@ -15,7 +15,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "The `patchbay` command-line entry point: `init` writes the contract topology, the default command serves and watches the canvas, and `request`, `intent`, `test` and `mcp` manage requests, stage intents, run tests and serve MCP tools."
-basis = "sha256:e43bc02de915e0dd"
+basis = "sha256:44fb762859357c11"
 status = "unreviewed"
 
 [summaries.flag]
@@ -25,12 +25,12 @@ status = "unreviewed"
 
 [summaries.init]
 text = "Extracts the codebase at `dir` and writes its contract topology with `writeTopology` (seeding new nodes), then logs a summary to the console: timing, node and edge counts, test coverage, side-effect tallies, and stale contracts left in place."
-basis = "sha256:ebace505d9fa2610"
+basis = "sha256:15d03c4461d6d0d1"
 status = "unreviewed"
 
 [summaries.intent]
 text = "Handles `patchbay intent add <kind> <title>`: stages a new non-request intent via `addIntent` in `o.dir` (default cwd), writing intent files, and prints its id with the active request. Returns 0 on success, 2 on bad usage, 1 on error."
-basis = "sha256:54445446f0a2ddcb"
+basis = "sha256:d8ded3dc745b4354"
 status = "unreviewed"
 
 [summaries.option]
@@ -40,22 +40,22 @@ status = "unreviewed"
 
 [summaries.request]
 text = "Runs the `patchbay request` subcommands in the project directory: `start` begins a new active request, `stop` clears it, `done` finishes the active or named request via `requestDone`, and no subcommand prints the active request. Returns the exit code."
-basis = "sha256:574438105a7570ed"
+basis = "sha256:e1e5ea45d279fcb2"
 status = "unreviewed"
 
 [summaries.requestDone]
 text = "Finishes request `id` in project `dir`, via the running server's `/api/requests/done` if one is up, otherwise through `finishRequest` locally; prints check results and returns exit code 0 when done or built, 1 on error or failed checks."
-basis = "sha256:14e9a16fa945564f"
+basis = "sha256:d50aaf82d7bd918c"
 status = "unreviewed"
 
 [summaries.serve]
 text = "Starts the Patchbay server for `dir` on `port`, initializing or refreshing the topology first, then watches the repo and pushes events. Optionally runs a `SummaryWorker` with `model` and opens the browser; sets exit code 1 if the UI isn't built."
-basis = "sha256:ac8e0fcb0dd9de5f"
+basis = "sha256:f018ccd3f4acf318"
 status = "unreviewed"
 
 [summaries.test]
 text = "Runs the project's vitest or jest tests under `root` with `extra` args, writes results to `testResultsFile`, prints a pass/fail/skip summary, and returns the runner's exit code (2 if no runner, 1 on error)."
-basis = "sha256:89b12d037ff56711"
+basis = "sha256:7d9ba6d81c49b0b4"
 status = "unreviewed"
 
 [derived]
@@ -66,7 +66,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "net_out", "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = []
-source_hash = "sha256:7edb5110f763d1202ddcc7fb3f8c1d7cb91f4944d297cf30161fde66d9c2d3e0"
+source_hash = "sha256:181af38428e77a6643eba81a29c847fb6255464a279584b26a1de64392a17ea1"
 
 [[derived.functions]]
 name = "init"
@@ -87,11 +87,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:79" ]
+path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.readdirSync() at src/topology/write.ts:80" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:72" ]
+path = [ "src/cli.ts#init", "src/topology/write.ts#writeTopology", "fs.mkdirSync() at src/topology/write.ts:73" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -107,7 +107,7 @@ returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 calls = [ "src/builds.ts#Builds.constructor", "src/cli.ts#init", "src/discussions.ts#Discussions.constructor", "src/outside.ts#recordEdit", "src/outside.ts#writeServerFile", "src/server/events.ts#EventHub.send", "src/server/server.ts#createServer", "src/server/server.ts#listen", "src/server/server.ts#readGraph", "src/settings.ts#setSummariesEnabled", "src/settings.ts#summariesEnabled", "src/summaries.ts#SummaryWorker.constructor", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.setEnabled", "src/summarizer.ts#claudeSummarizer", "src/summarizer.ts#isLoginError", "src/telemetry.ts#flushTelemetry", "src/telemetry.ts#startTelemetry", "src/watcher.ts#refresh", "src/watcher.ts#watchRepo" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:0a950f986be0dd5d"
+source_hash = "sha256:222de62b1446a004"
 
 [[derived.functions.params]]
 name = "dir"
@@ -168,7 +168,7 @@ returns = "number"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/intent.ts#activeRequest", "src/intent.ts#addIntent" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:f1d07110aac10e4a"
+source_hash = "sha256:e609344dd4bcb08e"
 
 [[derived.functions.params]]
 name = "rest"
@@ -259,7 +259,7 @@ path = [ "src/cli.ts#request", "src/intent.ts#readIntent", "fs.existsSync() at s
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:419" ]
+path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:421" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -301,11 +301,11 @@ path = [ "src/cli.ts#requestDone", "fetch() at src/cli.ts:269" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:379" ]
+path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:381" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:389" ]
+path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:391" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -329,7 +329,7 @@ returns = "Promise<number>"
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 calls = [ "src/test-results.ts#detectRunner", "src/test-results.ts#runTests", "src/test-results.ts#testResultsFile" ]
 called_by = [ "src/cli.ts#(top level)" ]
-source_hash = "sha256:7233bbadd115710d"
+source_hash = "sha256:2781cc040c9332de"
 
 [[derived.functions.params]]
 name = "root"

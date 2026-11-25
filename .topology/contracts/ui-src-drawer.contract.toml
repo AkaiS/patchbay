@@ -45,7 +45,7 @@ status = "unreviewed"
 
 [summaries.LockSection]
 text = "Renders the lock badge and a Lock/Unlock button for the item `id`; clicking POSTs the toggled `locked` value to `/api/contracts/locked` and shows any server error inline."
-basis = "sha256:adbc287369858063"
+basis = "sha256:b3478adb921ba5f5"
 status = "unreviewed"
 
 [summaries.ModuleView]
@@ -60,12 +60,12 @@ status = "unreviewed"
 
 [summaries.PurposeSection]
 text = "Renders the drawer's Purpose section for purpose `p`: shows its text and status chips, and lets the user Confirm, Edit (override), or Regenerate it via `props.summarize`. Shows worker-unavailable hints and request errors."
-basis = "sha256:7fe77ca8572d5c5f"
+basis = "sha256:ef7a7dd3ee16a010"
 status = "unreviewed"
 
 [summaries.RawView]
 text = "Fetches the raw contract or source text for `id` from `/api/raw` and renders it with its path and line numbers, highlighting and scrolling to `line` if given; shows loading or error states."
-basis = "sha256:83c71c8e18c3d709"
+basis = "sha256:676a13a68a8f4619"
 status = "unreviewed"
 
 [summaries.SourceLink]
@@ -80,7 +80,7 @@ external_imports = [ "@/components", "@/lib", "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:12e12c2f91e4507bbb44a42bbc320df5259b7ef9821f2fe1b1830e705857b0ce"
+source_hash = "sha256:68fc7321a8448971eea3d054515d32748035c93faed797c6130ef9cb54b220bb"
 
 [[derived.functions]]
 name = "PurposeSection"
@@ -93,7 +93,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/purpose.ts#workerCanWrite" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#FunctionView", "ui/src/Drawer.tsx#ModuleView" ]
-source_hash = "sha256:3a789e552e65d9ba"
+source_hash = "sha256:d64b7499dbcda137"
 
 [[derived.functions.params]]
 name = "{ p, props }"
@@ -388,7 +388,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = []
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:68fdd5b79f9d5bb4"
+source_hash = "sha256:716a02940656b6ed"
 
 [[derived.functions.params]]
 name = "{ id, kind, line }"
@@ -439,7 +439,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
 calls = []
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:66c6fba271f0ad0c"
+source_hash = "sha256:a54ee9de9de545b1"
 
 [[derived.functions.params]]
 name = "{ id, locked }"

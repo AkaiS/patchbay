@@ -173,8 +173,8 @@ async function serve(dir: string, port: number, open: boolean, summaries: boolea
     onFile: (rel) => {
       try {
         recordEdit(dir, rel);
-      } catch (err) {
-        console.error(`  recording ${rel} failed: ${err}`);
+      } catch (error) {
+        console.error(`  recording ${rel} failed: ${error}`);
       }
     },
     onError: (err) => {
@@ -207,8 +207,8 @@ function intent(
     const req = activeRequest(dir);
     console.log(`staged: ${id}${req ? ` (request ${req})` : " (no active request)"}`);
     return 0;
-  } catch (err) {
-    console.error(err instanceof Error ? err.message : String(err));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
     return 1;
   }
 }
@@ -308,8 +308,8 @@ async function test(root: string, extra: Array<string>): Promise<number> {
         ` → ${path.relative(root, testResultsFile(root))}`,
     );
     return exitCode;
-  } catch (e) {
-    console.error(`patchbay test: ${(e as Error).message}`);
+  } catch (error) {
+    console.error(`patchbay test: ${(error as Error).message}`);
     return 1;
   }
 }

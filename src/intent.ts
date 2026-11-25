@@ -127,8 +127,8 @@ export function readIntent(root: string): { nodes: Array<IntentNode>; errors: Ar
       const node = parseIntent(name, fs.readFileSync(path.join(dir, name), "utf8"));
       if (node.source) { node.body = readSource(root, node.source); }
       nodes.push(node);
-    } catch (err) {
-      errors.push({ file: `${TOPOLOGY_DIR}/intent/${name}`, message: err instanceof Error ? err.message : String(err) });
+    } catch (error) {
+      errors.push({ file: `${TOPOLOGY_DIR}/intent/${name}`, message: error instanceof Error ? error.message : String(error) });
     }
   }
   const ids = new Set(nodes.map((n) => n.id));

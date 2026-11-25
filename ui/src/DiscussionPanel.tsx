@@ -238,7 +238,7 @@ export function DiscussionComposer(props: {
     setError(null);
     (target ? props.say(target.id, text) : props.start([], text))
       .then(() => setText(""))
-      .catch((e: Error) => setError(e.message))
+      .catch((error_: Error) => setError(error_.message))
       .finally(() => setBusy(false));
   };
   return (
@@ -277,7 +277,7 @@ export function DiscussionComposer(props: {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => void props.stop(target.id).catch((e: Error) => setError(e.message))}
+            onClick={() => void props.stop(target.id).catch((error_: Error) => setError(error_.message))}
             title="Stop the agent. The transcript stays; your next message continues it."
           >
             Stop
@@ -305,7 +305,7 @@ function NewDiscussion({ nodes, NodeChip, start }: { nodes: Array<string>; NodeC
     setError(null);
     start(nodes, text)
       .then(() => setText(""))
-      .catch((e: Error) => setError(e.message))
+      .catch((error_: Error) => setError(error_.message))
       .finally(() => setBusy(false));
   };
   return (
@@ -424,7 +424,7 @@ function Transcript({ d, NodeChip, act, graph, showSubgraph }: {
   const edited = d.edited ?? [];
   const run = (action: DiscussionAction, t?: string, free?: boolean, nodes?: Array<string>) => {
     setError(null);
-    return act(action, d.id, t, free, nodes).catch((e: Error) => setError(e.message));
+    return act(action, d.id, t, free, nodes).catch((error_: Error) => setError(error_.message));
   };
   const send = () => {
     if (!text.trim() || running) { return; }

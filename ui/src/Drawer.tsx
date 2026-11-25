@@ -68,7 +68,7 @@ function PurposeSection({ p, props }: { p: Purpose; props: DrawerProps }) {
     props
       .summarize({ target: p.target, action, text })
       .then(() => setEditing(false))
-      .catch((e: Error) => setError(e.message))
+      .catch((error_: Error) => setError(error_.message))
       .finally(() => setBusy(false));
   };
   const waiting =
@@ -419,7 +419,7 @@ function RawView({ id, kind, line }: { id: string; kind: "contract" | "source"; 
     fetch(`/api/raw?id=${encodeURIComponent(id)}&kind=${kind}`)
       .then((r) => (r.ok ? r.json() : r.json().then((b) => { throw new Error(b.error); })))
       .then(setRaw)
-      .catch((e: Error) => setError(e.message));
+      .catch((error_: Error) => setError(error_.message));
   }, [id, kind]);
   // A block body: scrollIntoView returns a Promise in newer Chrome, and React would call it as the cleanup.
   useEffect(() => {
@@ -459,7 +459,7 @@ function LockSection({ id, locked }: { id: string; locked: boolean }) {
       body: JSON.stringify({ id, locked: !locked }),
     })
       .then((r) => (r.ok ? undefined : r.json().then((b) => { throw new Error(b.error); })))
-      .catch((e: Error) => setError(e.message))
+      .catch((error_: Error) => setError(error_.message))
       .finally(() => setBusy(false));
   };
   return (

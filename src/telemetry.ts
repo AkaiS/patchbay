@@ -200,9 +200,9 @@ export async function* traceTurn(info: TurnInfo, start: (env: Record<string, str
       }
       yield m;
     }
-  } catch (e) {
-    logfire.reportError(`${info.kind} turn failed`, e as Error, { id: info.id }, { parentSpan: turn });
-    throw e;
+  } catch (error) {
+    logfire.reportError(`${info.kind} turn failed`, error as Error, { id: info.id }, { parentSpan: turn });
+    throw error;
   } finally {
     // A tool still open when the turn ended was cut off (abort, error, max turns).
     for (const span of tools.values()) {

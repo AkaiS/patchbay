@@ -18,7 +18,7 @@ withGitState = [ "process_spawn" ]
 
 [summaries."(file)"]
 text = "Git integration for intent requests: `isGitRepo` and `withGitState` mark which Intent Nodes are committed, and `commitContract` and `commitCode` run git to commit a request's files and stamp `committed_at`. Both throw `CommitRefused` with a 404 or 409 status."
-basis = "sha256:d6f833588e4e03b9"
+basis = "sha256:87e038b7c8f57caf"
 status = "unreviewed"
 
 [summaries."CommitRefused.constructor"]
@@ -38,7 +38,7 @@ status = "unreviewed"
 
 [summaries.commitFiles]
 text = "Writes `fields` into the request `req`'s metadata, then stages and commits only the deduplicated, sorted `files` with `message`, returning the commit hash and file list; on failure restores the request file, unstages, and throws."
-basis = "sha256:aefc56bd85985711"
+basis = "sha256:3bc835bc9111b778"
 status = "unreviewed"
 
 [summaries.git]
@@ -58,7 +58,7 @@ status = "unreviewed"
 
 [summaries.nodeFile]
 text = "Returns the root-relative path of the contract file for `node` if one exists on disk; otherwise returns the `file` of the matching entry in `nodes`, or undefined. Reads the filesystem via `contractFile`."
-basis = "sha256:16841c29f7249048"
+basis = "sha256:e755f44994697301"
 status = "unreviewed"
 
 [summaries.withGitState]
@@ -73,7 +73,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "fs_read", "fs_write", "process_spawn", "clock" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged" ]
-source_hash = "sha256:296e338b17065695775efd550af248475a80e472419ca1d1b6c7e33208ddf016"
+source_hash = "sha256:8762392fe95a58a9b7fa0d4b965323424842ac04c1a8cb8e41dfc695ef709164"
 
 [[derived.functions]]
 name = "CommitRefused.constructor"
@@ -200,7 +200,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "fs.readdirSync() at src/topology/write.ts:202" ]
+path = [ "src/git.ts#nodeFile", "src/topology/write.ts#contractFile", "fs.readdirSync() at src/topology/write.ts:204" ]
 
 [[derived.functions]]
 name = "commitFiles"
@@ -212,7 +212,7 @@ returns = "{ hash: string; files: Array<string>; }"
 side_effects = [ "fs_read", "fs_write", "process_spawn" ]
 calls = [ "src/git.ts#git", "src/intent.ts#setRequestMeta" ]
 called_by = [ "src/git.ts#commitCode", "src/git.ts#commitContract" ]
-source_hash = "sha256:850e5b0a35e1ddec"
+source_hash = "sha256:6fd6dac75c4ebe6b"
 
 [[derived.functions.params]]
 name = "root"

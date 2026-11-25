@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `DiscussionPanel`, a draggable, resizable Discussions window listing discussions with a new-discussion form or transcript (saving its box to localStorage), and `DiscussionComposer`, the minimized chat bubble that replies to a target or starts a whole-project Discussion."
-basis = "sha256:4018ccdad0d58f4b"
+basis = "sha256:f3fa3b7ef5890a2d"
 status = "unreviewed"
 
 [summaries.About]
@@ -23,7 +23,7 @@ status = "unreviewed"
 
 [summaries.DiscussionComposer]
 text = "Renders the chat input bar that sends text via `say` to the `target` Discussion, or via `start` as a new whole-project Discussion. While the target is running it offers `stop`, and it shows send errors, the `running` count, `detach` and `expand` controls."
-basis = "sha256:90b2cdd53a5b8daa"
+basis = "sha256:12caa99131c07ac2"
 status = "unreviewed"
 
 [summaries.DiscussionPanel]
@@ -33,7 +33,7 @@ status = "unreviewed"
 
 [summaries.NewDiscussion]
 text = "Renders a form for starting a discussion about the given `nodes` (or the whole project when empty), calling `start(nodes, text)` on send; clears the text on success and shows the error message on failure."
-basis = "sha256:bb3ae5496fc75d1f"
+basis = "sha256:413f85377f64ecbd"
 status = "unreviewed"
 
 [summaries.Touched]
@@ -43,7 +43,7 @@ status = "unreviewed"
 
 [summaries.Transcript]
 text = "Renders discussion `d`'s transcript, touched nodes, checks and reply box, and calls `act` with `d.id` to say, clear, resolve, resolve-issue, revert, finish, stop, narrow or toggle free mode. Input is disabled while running or checking; `act` failures show inline."
-basis = "sha256:fc9fc05242ab5423"
+basis = "sha256:e5f3edbc0224a8d5"
 status = "unreviewed"
 
 [summaries.clamp]
@@ -67,7 +67,7 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:4d0fe1c815db233db00193d417cdeb0eb0bd74df8c6f5c77a763a8361e7a0775"
+source_hash = "sha256:61b83d205f6648ffba9d8126418ce004e1cf102d9ea12e58b62d61f15ff12755"
 
 [[derived.functions]]
 name = "clamp"
@@ -346,7 +346,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:29e27bd7630b43d6"
+source_hash = "sha256:c1f71888cc5526e2"
 
 [[derived.functions.params]]
 name = "props"
@@ -414,7 +414,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:d8b738e4b9c2df0c"
+source_hash = "sha256:ecf8325993e61798"
 
 [[derived.functions.params]]
 name = "{ nodes, NodeChip, start }"
@@ -525,7 +525,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/DiscussionPanel.tsx#Touched", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:ca4274cdbbe035c9"
+source_hash = "sha256:1ea1144e15b312d3"
 
 [[derived.functions.params]]
 name = "{ d, NodeChip, act, graph, showSubgraph }"

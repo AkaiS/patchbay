@@ -181,8 +181,8 @@ export function createServer(opts: ServerOptions): http.Server {
     req.on("end", () => {
       try {
         handle(JSON.parse(body));
-      } catch (err) {
-        json(res, 500, { error: err instanceof Error ? err.message : String(err) });
+      } catch (error) {
+        json(res, 500, { error: error instanceof Error ? error.message : String(error) });
       }
     });
   };
@@ -255,9 +255,9 @@ export function createServer(opts: ServerOptions): http.Server {
                           : discussionAction === "revert"
                             ? discussions.revert(id)
                             : discussions.clear(id);
-            void Promise.resolve(work).catch((e) => console.error(`  discussion ${id}: ${e}`));
-          } catch (e) {
-            return json(res, 409, { error: (e as Error).message });
+            void Promise.resolve(work).catch((error) => console.error(`  discussion ${id}: ${error}`));
+          } catch (error) {
+            return json(res, 409, { error: (error as Error).message });
           }
           json(res, 200, { ok: true });
         });
@@ -333,8 +333,8 @@ export function createServer(opts: ServerOptions): http.Server {
             const id = writeIssue(root, title.trim(), text ?? "", new Date(), parent);
             opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
             json(res, 200, { id });
-          } catch (e) {
-            json(res, 409, { error: (e as Error).message });
+          } catch (error) {
+            json(res, 409, { error: (error as Error).message });
           }
         });
       }
@@ -397,8 +397,8 @@ export function createServer(opts: ServerOptions): http.Server {
             const { id, done } = builds.start(request);
             void done.catch(() => {});
             json(res, 200, { id });
-          } catch (err) {
-            json(res, 409, { error: (err as Error).message });
+          } catch (error) {
+            json(res, 409, { error: (error as Error).message });
           }
         });
       }
@@ -427,9 +427,9 @@ export function createServer(opts: ServerOptions): http.Server {
             void builds.remove(build.id);
             opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
             json(res, 200, done);
-          } catch (err) {
-            if (err instanceof CommitRefused) { return json(res, err.status, { error: err.message }); }
-            throw err;
+          } catch (error) {
+            if (error instanceof CommitRefused) { return json(res, error.status, { error: error.message }); }
+            throw error;
           }
         });
       }
@@ -445,7 +445,7 @@ export function createServer(opts: ServerOptions): http.Server {
               if (done.state === "failed") { return json(res, 422, { error: "checks failed", checks: done.checks }); }
               json(res, 200, done);
             },
-            (err: Error) => json(res, 500, { error: err.message }),
+            (error: Error) => json(res, 500, { error: error.message }),
           );
         });
       }
@@ -458,9 +458,9 @@ export function createServer(opts: ServerOptions): http.Server {
             const done = commitContract(root, id);
             opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
             json(res, 200, done);
-          } catch (err) {
-            if (err instanceof CommitRefused) { return json(res, err.status, { error: err.message }); }
-            throw err;
+          } catch (error) {
+            if (error instanceof CommitRefused) { return json(res, error.status, { error: error.message }); }
+            throw error;
           }
         });
       }
@@ -503,8 +503,8 @@ export function createServer(opts: ServerOptions): http.Server {
         return send(res, 500, "UI is not built. Run `npm run build:ui` in the patchbay repo.", "text/plain");
       }
       send(res, 200, fs.readFileSync(file), MIME[path.extname(file)] ?? "application/octet-stream");
-    } catch (err) {
-      json(res, 500, { error: err instanceof Error ? err.message : String(err) });
+    } catch (error) {
+      json(res, 500, { error: error instanceof Error ? error.message : String(error) });
     }
   });
 }

@@ -293,7 +293,7 @@ export class Discussions {
   /** `<node>` blocks with `read_node` of each node, for a prompt. */
   private async boundText(nodes: Array<string>): Promise<string> {
     const read = patchbayTools(this.root).find((t) => t.name === "read_node")!;
-    const blocks = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((e: Error) => e.message)}\n</node>`));
+    const blocks = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((error: Error) => error.message)}\n</node>`));
     return blocks.join("\n");
   }
 
@@ -574,11 +574,11 @@ export class Discussions {
       if (result.is_error) { throw new Error(result.result || "Claude Code returned an error"); }
       update((d) => (d.state = "awaiting_review"));
       return true;
-    } catch (e) {
+    } catch (error) {
       if (abort.signal.aborted || !this.get(id)) { return false; }
       update((d) => {
         d.state = "error";
-        d.error = (e as Error).message;
+        d.error = (error as Error).message;
       });
       return false;
     } finally {

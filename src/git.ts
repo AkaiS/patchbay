@@ -73,14 +73,14 @@ function commitFiles(root: string, req: IntentNode, files: Array<string>, messag
     git(root, ["add", "-A", "--", ...list]);
     git(root, ["commit", "-q", "--only", "-m", message, "--", ...list]);
     return { hash: git(root, ["rev-parse", "HEAD"]), files: list };
-  } catch (err) {
+  } catch (error) {
     fs.writeFileSync(reqFile, before);
     try {
       git(root, ["reset", "-q", "--", ...list]);
     } catch {
       // The index may be locked; leave it.
     }
-    const stderr = (err as { stderr?: string }).stderr?.trim();
+    const stderr = (error as { stderr?: string }).stderr?.trim();
     throw new Error(`git commit failed${stderr ? `: ${stderr}` : ""}`);
   }
 }

@@ -45,7 +45,7 @@ status = "unreviewed"
 
 [summaries.NewIssue]
 text = "Renders a form for recording a new issue: calls `write` with the trimmed title and optional Markdown text, then `close` on success, showing the error message on failure. Cancel or Escape calls `close`."
-basis = "sha256:217031899fad83ba"
+basis = "sha256:7eb5e655404d3982"
 status = "unreviewed"
 
 [summaries.NodeCard]
@@ -95,7 +95,7 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:966ee50aa4e6667763dad1cc1cd3b9028436ac4e46a8ef38cdfbe5ce867d305f"
+source_hash = "sha256:ef3c1ad4c92f715f8770f67837b90eb9ebd618bd880f830375cece23e6baae45"
 
 [[derived.functions]]
 name = "countLine"
@@ -711,7 +711,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:53ea53f871a16066"
+source_hash = "sha256:db49329e5ec439c6"
 
 [[derived.functions.params]]
 name = "{ write, close }"

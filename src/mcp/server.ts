@@ -12,8 +12,8 @@ const INSTRUCTIONS = `Patchbay shows this repo as Contract Nodes (one per source
 const textResult = async (t: PatchbayTool, args: Record<string, unknown>) => {
   try {
     return { content: [{ type: "text" as const, text: await t.handler(args) }] };
-  } catch (e) {
-    return { content: [{ type: "text" as const, text: (e as Error).message }], isError: true };
+  } catch (error) {
+    return { content: [{ type: "text" as const, text: (error as Error).message }], isError: true };
   }
 };
 

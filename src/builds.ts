@@ -318,7 +318,7 @@ export class Builds {
     if (goal.length > 0) {
       const diffs = goal.map((d) => `- ${d.node}: ${d.op === "add" ? "add" : "remove"} ${d.field}${d.unit ? ` for ${d.unit}` : ""}: ${d.value}${d.rationale ? `\n  Why: ${d.rationale}` : ""}`);
       const read = await Promise.all(
-        [...new Set(goal.map((d) => d.node))].map(async (n) => `<node id="${n}">\n${await tools.get("read_node")!.handler({ id: n }).catch((e: Error) => e.message)}\n</node>`),
+        [...new Set(goal.map((d) => d.node))].map(async (n) => `<node id="${n}">\n${await tools.get("read_node")!.handler({ id: n }).catch((error: Error) => error.message)}\n</node>`),
       );
       parts.push(`Accepted contract changes to build:\n${diffs.join("\n")}`, `The nodes as they are now:\n${read.join("\n")}`);
     }
@@ -425,10 +425,10 @@ export class Builds {
       if (result.subtype !== "success") { throw new Error(result.errors.join("; ") || result.subtype); }
       if (result.is_error) { throw new Error(result.result || "Claude Code returned an error"); }
       return true;
-    } catch (e) {
+    } catch (error) {
       if (abort.signal.aborted) { return false; }
       const b = this.get(id);
-      if (b) { this.save({ ...b, state: "error", error: (e as Error).message }); }
+      if (b) { this.save({ ...b, state: "error", error: (error as Error).message }); }
       return false;
     }
   }

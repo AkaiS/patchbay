@@ -68,8 +68,8 @@ export function watchRepo(root: string, handlers: WatchHandlers, debounceMs = 20
     handlers.onStart();
     try {
       handlers.onDone(refresh(root));
-    } catch (err) {
-      handlers.onError(err);
+    } catch (error) {
+      handlers.onError(error);
     } finally {
       running = false;
       if (pending) {

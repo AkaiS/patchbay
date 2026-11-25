@@ -93,10 +93,10 @@ export function summaryCall(opts: SummarizerOptions = {}): (input: string, about
           const r = await once(input);
           span?.setAttributes({ outcome: "ok", ...spanUsage(r), text_chars: r.text.length });
           return r;
-        } catch (e) {
-          const call = e instanceof RefusalError ? e.call : undefined;
-          span?.setAttributes({ outcome: call ? "refusal" : "error", error: e instanceof Error ? e.message : String(e), ...(call ? spanUsage(call) : {}) });
-          throw e;
+        } catch (error) {
+          const call = error instanceof RefusalError ? error.call : undefined;
+          span?.setAttributes({ outcome: call ? "refusal" : "error", error: error instanceof Error ? error.message : String(error), ...(call ? spanUsage(call) : {}) });
+          throw error;
         }
       },
     );

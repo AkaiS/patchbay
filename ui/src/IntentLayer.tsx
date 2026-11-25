@@ -636,7 +636,7 @@ function NewIssue({ write, close }: { write: (title: string, text: string) => Pr
     setError(null);
     write(title.trim(), text)
       .then(close)
-      .catch((e: Error) => setError(e.message))
+      .catch((error_: Error) => setError(error_.message))
       .finally(() => setBusy(false));
   };
   return (

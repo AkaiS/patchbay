@@ -16,7 +16,7 @@ claudeSummarizer = [ "env_read" ]
 
 [summaries."(file)"]
 text = "Provides Claude-backed purpose summarization: `claudeSummarizer` and `summaryCall` send each input to Claude Code in one tool-free turn using `SYSTEM_PROMPT`, plus `SUMMARY_MODEL`/`SUMMARY_MODELS`, `RefusalError` and `isLoginError`; reads `process.env`."
-basis = "sha256:2b5c55a21f4d6e0b"
+basis = "sha256:1ea4306e728f0fff"
 status = "unreviewed"
 
 [summaries."RefusalError.constructor"]
@@ -26,7 +26,7 @@ status = "unreviewed"
 
 [summaries.claudeSummarizer]
 text = "Builds a `Summarize` function from optional `SummarizerOptions` (`model`, `run`) that sends each input to Claude via `summaryCall` and resolves to `{ text, usage }`; reads `process.env` when making the call."
-basis = "sha256:d55db828c294a82e"
+basis = "sha256:957d390865362625"
 status = "unreviewed"
 
 [summaries.isLoginError]
@@ -46,7 +46,7 @@ status = "unreviewed"
 
 [summaries.summaryCall]
 text = "Builds a function that sends an input prompt to Claude Code in a single, tool-free turn and resolves to a SummaryCall with the trimmed text, model, usage and request. Throws RefusalError on refusal, and Error on failure or empty output."
-basis = "sha256:32cf36b3c736cc75"
+basis = "sha256:5ed65ef7df1d4ef7"
 status = "unreviewed"
 
 [derived]
@@ -56,7 +56,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk" ]
 side_effects = [ "env_read" ]
 state_types = []
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/summarizer.test.ts > summaryCall > runs one turn on the chosen model with the summarizer prompt, no tools and no settings", "test/summarizer.test.ts > summaryCall > throws RefusalError on a refusal, and the error text on a failed turn" ]
-source_hash = "sha256:051b12e64a593a9041a85af29f4dcd5c2ddab73305e44e4a3658f86587b14695"
+source_hash = "sha256:c83adfa051d67858e8bcdae01f6e2720659b0205f07787b42715a9298a8779f4"
 
 [[derived.functions]]
 name = "RefusalError.constructor"
@@ -127,7 +127,7 @@ returns = "(input: string, about?: SummaryAbout) => Promise<SummaryCall>"
 side_effects = [ "env_read" ]
 calls = [ "src/summarizer.ts#RefusalError.constructor", "src/summarizer.ts#spanUsage", "src/summarizer.ts#sum", "src/telemetry.ts#traceSpan" ]
 called_by = [ "src/summarizer.ts#claudeSummarizer" ]
-source_hash = "sha256:eae238b0f4208d9d"
+source_hash = "sha256:346442b81a7bd1b6"
 
 [[derived.functions.params]]
 name = "opts"
