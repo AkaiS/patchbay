@@ -412,7 +412,7 @@ function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
 function FileLink({ id, source, show }: { id: string; source?: string; show(id: string): void }) {
   if (!source) { return <code>{id}</code>; }
   return (
-    <button className="file-link" onClick={() => show(id)} title="Show this file on the Contract tab">
+    <button type="button" className="file-link" onClick={() => show(id)} title="Show this file on the Contract tab">
       <code>{source}</code>
     </button>
   );

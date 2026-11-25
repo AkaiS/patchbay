@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `DiscussionPanel`, a draggable, resizable Discussions window listing discussions with a new-discussion form or transcript (saving its box to localStorage), and `DiscussionComposer`, the minimized chat bubble that replies to a target or starts a whole-project Discussion."
-basis = "sha256:8496a0a5d8814f9e"
+basis = "sha256:0122798d7b4747ba"
 status = "unreviewed"
 
 [summaries.About]
@@ -28,7 +28,7 @@ status = "unreviewed"
 
 [summaries.DiscussionPanel]
 text = "Renders the draggable, resizable Discussions window listing `discussions`, showing a `NewDiscussion` form for `draft` or the open discussion's `Transcript`, with node chips that call `showContract`/`showIntent`; saves its position and size via `saveBox`."
-basis = "sha256:75e9a75d2ea280d4"
+basis = "sha256:ba5b790f33efe9a5"
 status = "unreviewed"
 
 [summaries.NewDiscussion]
@@ -67,7 +67,7 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:c5999dd05a3d80856e153c415894ede90fe737c6b0d08f92d0013918c941e57f"
+source_hash = "sha256:a13122e53db837b0f6d170d2e242f98d8e1c901a6d2efd8feee2e55a7ebe60cd"
 
 [[derived.functions]]
 name = "clamp"
@@ -210,7 +210,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript", "ui/src/DiscussionPanel.tsx#clamp", "ui/src/DiscussionPanel.tsx#initialBox", "ui/src/DiscussionPanel.tsx#saveBox" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:1002f56f15e74da7"
+source_hash = "sha256:6e2b2ec9d4ad0cb2"
 
 [[derived.functions.params]]
 name = "props"

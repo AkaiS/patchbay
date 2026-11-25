@@ -24,7 +24,6 @@ export default defineConfig({
     'quality/no-known-value-widening': 'off',
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
-    'react/button-has-type': 'off',
     'react/set-state-in-effect': 'off',
     'typescript/no-floating-promises': 'off',
     'typescript/no-misused-promises': 'off',

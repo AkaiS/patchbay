@@ -117,7 +117,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
     if (contract) {
       return (
         <Badge asChild variant="outline" className="cursor-pointer font-mono text-muted-foreground hover:border-primary hover:text-primary">
-          <button onClick={() => props.showContract(contract)} title="Show on the Contract tab">
+          <button type="button" onClick={() => props.showContract(contract)} title="Show on the Contract tab">
             {graph.contracts.find((c) => c.id === contract)!.source}
           </button>
         </Badge>
@@ -126,7 +126,7 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
     if (intentTitle.has(id)) {
       return (
         <Badge asChild variant="outline" className="cursor-pointer font-mono text-muted-foreground hover:border-primary hover:text-primary">
-          <button onClick={() => props.showIntent(id)} title={`Show ${id} on the Intent tab`}>
+          <button type="button" onClick={() => props.showIntent(id)} title={`Show ${id} on the Intent tab`}>
             {intentTitle.get(id)}
           </button>
         </Badge>
