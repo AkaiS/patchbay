@@ -22,7 +22,6 @@ export default defineConfig({
     'quality/no-unsafe-dictionary-type': 'off',
     'react/set-state-in-effect': 'off',
     'typescript/no-non-null-assertion': 'off',
-    'typescript/no-unsafe-member-access': 'off',
     'typescript/no-unsafe-return': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
     'typescript/unbound-method': 'off',
