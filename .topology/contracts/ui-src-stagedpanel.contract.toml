@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `StagedPanel`, the staged drawer listing drift diffs and staged Intent Nodes grouped by request, with accept, revert, link, highlight, commit and build controls, plus `CommitButton` for committing a request's accepted work; `StagedPanelProps` types its inputs."
-basis = "sha256:56e4a73934abdfa9"
+basis = "sha256:671c111d19c5ada3"
 status = "unreviewed"
 
 [summaries.CausePath]
@@ -53,7 +53,7 @@ status = "unreviewed"
 
 [summaries.StagedPanel]
 text = "Renders the Staged drawer listing `drift` diffs, broken contracts and staged Intent Nodes grouped by request, with accept, link, highlight, commit and build controls per group. Buttons call `accept`, `actIntent`, `link`, `commit`, `focusIntent` and `onClose`."
-basis = "sha256:833bc2f5b272785a"
+basis = "sha256:bcf098711c0cbc95"
 status = "unreviewed"
 
 [summaries.causeGroups]
@@ -78,7 +78,7 @@ external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:7abde05ad029671def89aa203f8b17d5fc684fc49edd5cd7adff3551f310ab22"
+source_hash = "sha256:414beba80d34a4788067faa548ac79eeeb4492b139fc76019a8e37a67c72b005"
 
 [[derived.functions]]
 name = "CommitButton"
@@ -471,7 +471,7 @@ side_effects = []
 effect_paths = []
 calls = [ "src/commit.ts#commitReady", "src/commit.ts#needsBuild", "ui/src/BuildStatus.tsx#BuildStatus", "ui/src/StagedPanel.tsx#CommitButton", "ui/src/StagedPanel.tsx#DiffSections", "ui/src/StagedPanel.tsx#IntentLines", "ui/src/StagedPanel.tsx#LinkSelect", "ui/src/StagedPanel.tsx#NewCalls", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#RequestDot" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:043103193b9803a9"
+source_hash = "sha256:6c95385ce54a1107"
 
 [[derived.functions.params]]
 name = "props"

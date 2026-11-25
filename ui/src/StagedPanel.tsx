@@ -366,7 +366,7 @@ export function StagedPanel(props: StagedPanelProps) {
       </div>
       <div className="drawer-body contract staged-list">
         <p className="muted small">
-          The extractor stages a diff when the code no longer matches a contract's <code>effects_declared</code> (the
+          The extractor stages a diff when the code no longer matches a contract&apos;s <code>effects_declared</code> (the
           effects each exported function may have) or <code>exports_declared</code>. Accept writes the change into the contract. Revert keeps the contract; if the code
           then breaks it, the line stays as ✕ until the code changes back or you accept it. New Intent Nodes are staged too: Accept keeps the file, Revert deletes it.
         </p>

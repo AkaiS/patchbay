@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `DiscussionPanel`, a draggable, resizable Discussions window listing discussions with a new-discussion form or transcript (saving its box to localStorage), and `DiscussionComposer`, the minimized chat bubble that replies to a target or starts a whole-project Discussion."
-basis = "sha256:f3fa3b7ef5890a2d"
+basis = "sha256:8496a0a5d8814f9e"
 status = "unreviewed"
 
 [summaries.About]
@@ -28,7 +28,7 @@ status = "unreviewed"
 
 [summaries.DiscussionPanel]
 text = "Renders the draggable, resizable Discussions window listing `discussions`, showing a `NewDiscussion` form for `draft` or the open discussion's `Transcript`, with node chips that call `showContract`/`showIntent`; saves its position and size via `saveBox`."
-basis = "sha256:a1d72ff1c8746709"
+basis = "sha256:75e9a75d2ea280d4"
 status = "unreviewed"
 
 [summaries.NewDiscussion]
@@ -43,7 +43,7 @@ status = "unreviewed"
 
 [summaries.Transcript]
 text = "Renders discussion `d`'s transcript, touched nodes, checks and reply box, and calls `act` with `d.id` to say, clear, resolve, resolve-issue, revert, finish, stop, narrow or toggle free mode. Input is disabled while running or checking; `act` failures show inline."
-basis = "sha256:e5f3edbc0224a8d5"
+basis = "sha256:5d2178b03d947447"
 status = "unreviewed"
 
 [summaries.clamp]
@@ -67,7 +67,7 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:61b83d205f6648ffba9d8126418ce004e1cf102d9ea12e58b62d61f15ff12755"
+source_hash = "sha256:c5999dd05a3d80856e153c415894ede90fe737c6b0d08f92d0013918c941e57f"
 
 [[derived.functions]]
 name = "clamp"
@@ -210,7 +210,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript", "ui/src/DiscussionPanel.tsx#clamp", "ui/src/DiscussionPanel.tsx#initialBox", "ui/src/DiscussionPanel.tsx#saveBox" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:13427d280c2351e8"
+source_hash = "sha256:1002f56f15e74da7"
 
 [[derived.functions.params]]
 name = "props"
@@ -525,7 +525,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#About", "ui/src/DiscussionPanel.tsx#Touched", "ui/src/keys.ts#onEnterSend" ]
 called_by = [ "ui/src/DiscussionPanel.tsx#DiscussionPanel" ]
-source_hash = "sha256:1ea1144e15b312d3"
+source_hash = "sha256:e15c7f0e6659e234"
 
 [[derived.functions.params]]
 name = "{ d, NodeChip, act, graph, showSubgraph }"

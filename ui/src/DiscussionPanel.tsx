@@ -187,8 +187,8 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
         <p className="muted small discussion-empty">
           Press + New to ask about the whole project, or select cards on the Contract tab, or an Intent Node, and press Discuss to
           ask about them. About the whole project, the agent changes code as you ask (free mode); press Contract first to have it only
-          read and propose. About selected nodes, it reads the repo through Patchbay's tools and cannot change files. Finish checks
-          the agent's edits so you can commit them; Resolve turns the outcome into staged diffs for you to accept; Clear deletes the
+          read and propose. About selected nodes, it reads the repo through Patchbay&apos;s tools and cannot change files. Finish checks
+          the agent&apos;s edits so you can commit them; Resolve turns the outcome into staged diffs for you to accept; Clear deletes the
           discussion.
         </p>
       )}
@@ -502,7 +502,7 @@ function Transcript({ d, NodeChip, act, graph, showSubgraph }: {
         {!running && d.waitingContract && (
           <div className="discussion-msg is-waiting" title="SPEC §7.3: a locked file changes only after a contract change on it is committed.">
             Waiting for contract: {d.waitingContract.join(", ")} {d.waitingContract.length === 1 ? "is" : "are"} locked. Accept the
-            agent's diff in Staged and press Commit contract, then reply to continue.
+            agent&apos;s diff in Staged and press Commit contract, then reply to continue.
           </div>
         )}
         <div ref={end} />
