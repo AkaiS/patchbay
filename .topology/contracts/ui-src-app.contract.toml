@@ -15,12 +15,12 @@ App = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "Exports `App`, the root Patchbay page: loads `/api/graph`, discussions and builds, reloads on `/api/events`, and renders the Intent/Contract/Data tabs and Discussions panel, POSTing diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:b17daf94f1299426"
+basis = "sha256:7f8a0c7ddf0caeb9"
 status = "unreviewed"
 
 [summaries.App]
 text = "Root Patchbay page: loads /api/graph, discussions and builds, refreshes on /api/events, and renders the Intent/Contract/Data tabs with the Discussions panel. It POSTs diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:fbe7ba3cea5ecb68"
+basis = "sha256:46f014035642612c"
 status = "unreviewed"
 
 [summaries.ContractCanvas]
@@ -85,7 +85,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:9626ff85d7d6feae8907bf2dba0ef58427898bfa9ec9bb9a8bb7e7926da21ffe"
+source_hash = "sha256:bcb45ac1f1945a867ea930e8628f393b322f164ef51f4fc4eee5221b2e3f4b7b"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -179,7 +179,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:080737c0cab7d532"
+source_hash = "sha256:469dbc8b562a2363"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
