@@ -255,6 +255,7 @@ export function createServer(opts: ServerOptions): http.Server {
                           : discussionAction === "revert"
                             ? discussions.revert(id)
                             : discussions.clear(id);
+            // oxlint-disable-next-line no-console -- the server logs to the terminal `patchbay` runs in.
             void Promise.resolve(work).catch((error: unknown) => console.error(`  discussion ${id}: ${error}`));
           } catch (error) {
             return json(res, 409, { error: (error as Error).message });

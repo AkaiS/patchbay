@@ -13,7 +13,6 @@ export default defineConfig({
   rules: {
     // Migration baseline: rules that failed when the preset was adopted.
     // Each one is re-enabled with its fixes, or kept off with a reason.
-    'no-console': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-chained-type-assertions': 'off',
     'quality/no-conditional-empty-object-spread': 'off',
@@ -26,6 +25,11 @@ export default defineConfig({
     'unicorn/consistent-function-scoping': 'off',
   },
   overrides: [
+    {
+      // The CLI prints its output and the server's log to the terminal.
+      files: ['src/cli.ts'],
+      rules: { 'no-console': 'off' },
+    },
     {
       // shadcn generates these files with `import * as React`; `shadcn add` would write it back.
       files: ['ui/src/components/ui/**'],
