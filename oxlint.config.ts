@@ -14,6 +14,8 @@ export default defineConfig({
     // Migration baseline: rules that failed when the preset was adopted.
     // Each one is re-enabled with its fixes, or kept off with a reason.
     'quality/no-chained-type-assertions': 'off',
+    // Kept off: `...(x !== undefined ? { x } : {})` is how this repo leaves keys out of TOML and
+    // JSON output (TOML has no undefined); 33 sites would become mutable builder statements.
     'quality/no-conditional-empty-object-spread': 'off',
     'quality/no-known-value-widening': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
