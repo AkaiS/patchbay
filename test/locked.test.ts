@@ -106,7 +106,7 @@ describe("Locked contracts (SPEC §3.1)", () => {
 
     // The agent stages a contract change; the user accepts it and commits the contract.
     const g = readGraph(root);
-    const diff = stageAgentDiff(root, { node: "src-store", field: "effects_declared", op: "add", value: "fs_write", rationale: "save writes", unit: "(file)" }, g.contracts, g.intent, d.request!);
+    const diff = stageAgentDiff(root, { node: "src-store", field: "effects_declared", op: "add", value: "fs_write", rationale: "save writes", unit: "(file)" }, g.contracts, g.intent, d.request);
     recordAccepted(root, [diff], new Date("2026-01-01T00:00:00Z"));
     setRequestMeta(root, d.request!, { committed_at: "2026-01-01T00:00:01Z" });
     expect(readIntent(root).nodes.find((n) => n.id === d.request)!.committedAt).toBeDefined();

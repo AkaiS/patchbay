@@ -418,7 +418,7 @@ export function createServer(opts: ServerOptions): http.Server {
           const build = builds.list().find((b) => b.request === id && b.state === "done");
           if (!build) { return json(res, 409, { error: "no finished build for this request" }); }
           if (readGraph(root).drift.staged.some((d) => d.request === id)) { return json(res, 409, { error: "accept or revert this request's staged diffs first" }); }
-          const chosen = (files as Array<string> | undefined) ?? build.edited;
+          const chosen = (files) ?? build.edited;
           const unknown = chosen.filter((f) => !build.edited.includes(f));
           if (unknown.length > 0) { return json(res, 400, { error: `not edited by the build: ${unknown.join(", ")}` }); }
           if (chosen.length === 0) { return json(res, 400, { error: "choose at least one file" }); }

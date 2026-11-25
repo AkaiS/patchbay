@@ -76,7 +76,7 @@ export function extractExports(sf: ts.SourceFile, project: Project, effects: Eff
           if (type.isUnion() && type.types.length > 1 && type.types.every((t) => t.isStringLiteral())) {
             stateTypes.push({
               name: sym.name,
-              values: type.types.map((t) => (t as ts.StringLiteralType).value),
+              values: type.types.map((t) => (t).value),
             });
           }
         } else if (ts.isEnumDeclaration(decl)) {

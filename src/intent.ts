@@ -39,7 +39,7 @@ export function parseIntent(name: string, text: string): IntentNode {
     : [];
   // An invariant node states its own rule and tests at the top level.
   if (kind === "invariant" && (meta.rule !== undefined || meta.enforced_by !== undefined)) {
-    invariants.unshift({ id: id!, rule: str(meta.rule) ?? "", enforced_by: strings(meta.enforced_by) });
+    invariants.unshift({ id, rule: str(meta.rule) ?? "", enforced_by: strings(meta.enforced_by) });
   }
   return {
     id,

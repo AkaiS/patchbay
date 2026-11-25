@@ -16,7 +16,7 @@ export function tally(results: TestResults | null, ids: Array<string>) {
   for (const id of ids) {
     const o = outcome(results, id);
     counts[o]++;
-    if (o === "failed") { failed.push(`✗ ${id}${results!.results[id].message ? `\n  ${results!.results[id].message!.split("\n")[0]}` : ""}`); }
+    if (o === "failed") { failed.push(`✗ ${id}${results!.results[id].message ? `\n  ${results!.results[id].message.split("\n")[0]}` : ""}`); }
   }
   return { counts, failed };
 }

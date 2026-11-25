@@ -15,7 +15,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "Provides the React Flow cards FileCard, DirCard and FrameCard; fileCardModel and dirCardModel, which build card data (rows, purpose, drift, height) from contracts; and diffLabel, diffTitle and RequestDot for showing staged diffs. Card buttons call canvas context handlers."
-basis = "sha256:bb885c626687e950"
+basis = "sha256:02e3ee80774a56fb"
 status = "unreviewed"
 
 [summaries.Actions]
@@ -70,7 +70,7 @@ status = "unreviewed"
 
 [summaries.dirCardModel]
 text = "Builds the DirCardModel for a directory card from its ModuleContract: function rows from interface entries (or entry exports when none), capped at MAX_ROWS with a hiddenRows count, plus counts, module purpose, driftCount and computed card height."
-basis = "sha256:6e7483926dabcbf0"
+basis = "sha256:f0784d1b1d58ed15"
 status = "unreviewed"
 
 [summaries.driftHeight]
@@ -105,7 +105,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:e566f00f6e6369c4cfe074b4a31699ff5415807b2d4f5a81bcf30575274976f7"
+source_hash = "sha256:a251f3d825dc951c7a86bd825df11a6cf38da7574954f38aa82ccae3df7314d5"
 
 [[derived.functions]]
 name = "driftHeight"
@@ -547,7 +547,7 @@ side_effects = []
 effect_paths = []
 calls = [ "ui/src/cards.tsx#rowOf" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:93b63ccc8a453de8"
+source_hash = "sha256:cc08efee313ab679"
 
 [[derived.functions.params]]
 name = "label"

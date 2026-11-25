@@ -168,10 +168,10 @@ export function dirCardModel(
 ): DirCardModel {
   const all =
     module.interface.length > 0
-      ? module.interface.map((e: InterfaceEntry) =>
+      ? module.interface.map((e: InterfaceEntry): FnRow =>
           e.fn
             ? rowOf(e.fn, e.id, "interface", purposes)
-            : { id: e.id, name: e.name, params: "", returns: e.kind, effects: [], status: (e.kind === "class" ? "class" : "value") as FnRow["status"] },
+            : { id: e.id, name: e.name, params: "", returns: e.kind, effects: [], status: (e.kind === "class" ? "class" : "value") },
         )
       : module.entryExports.map((r) => rowOf(r.fn, r.id, "exported", purposes));
   const rows = all.slice(0, MAX_ROWS);

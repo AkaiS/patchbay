@@ -589,8 +589,8 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
                   {p.heading.replace(/^(\d+)\.(\s)/, String.raw`$1\.$2`)}
                 </Markdown>
                 {statuses[i] && (
-                  <span className={`section-status is-${statuses[i]!.status}`} title={statuses[i]!.note || undefined}>
-                    {STATUS_LABEL[statuses[i]!.status]}
+                  <span className={`section-status is-${statuses[i].status}`} title={statuses[i].note || undefined}>
+                    {STATUS_LABEL[statuses[i].status]}
                   </span>
                 )}
                 {here.length > 0 && (
