@@ -81,7 +81,7 @@ function commitFiles(root: string, req: IntentNode, files: Array<string>, messag
       // The index may be locked; leave it.
     }
     const stderr = (error as { stderr?: string }).stderr?.trim();
-    throw new Error(`git commit failed${stderr ? `: ${stderr}` : ""}`);
+    throw new Error(`git commit failed${stderr ? `: ${stderr}` : ""}`, { cause: error });
   }
 }
 

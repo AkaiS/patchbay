@@ -17,7 +17,6 @@ export default defineConfig({
     'import/no-namespace': 'off',
     'no-console': 'off',
     'no-promise-executor-return': 'off',
-    'preserve-caught-error': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-chained-type-assertions': 'off',
     'quality/no-conditional-empty-object-spread': 'off',
