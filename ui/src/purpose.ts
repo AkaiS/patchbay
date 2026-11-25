@@ -50,7 +50,9 @@ export function purposeIndex(tree: Tree, state: SummaryState): PurposeIndex {
     module(path) {
       if (modules.has(path)) { return make(`mod:${path}`, state.modules[path]); }
       const [only] = filesUnder(tree, path);
-      return this.file(tree.contracts.get(only)!.source);
+      const contract = only === undefined ? undefined : tree.contracts.get(only);
+      if (!contract) { throw new Error(`expected a contract under module ${path}`); }
+      return this.file(contract.source);
     },
     worker: state.worker,
     error: state.error,

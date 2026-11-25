@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Canvas layout for cards and open-folder frames: dagre left-to-right and nested layouts (`layoutLR`, `layoutNested`), frame rectangles (`computeFrames`), and incremental position updates (`expandInPlace`, `collapseInPlace`, `resizeInPlace`) that return new position maps without mutating input."
-basis = "sha256:7c0ff876588c61eb"
+basis = "sha256:2e0abc05350cd6fa"
 status = "unreviewed"
 
 [summaries.collapseInPlace]
@@ -28,7 +28,7 @@ status = "unreviewed"
 
 [summaries.expandInPlace]
 text = "Lays out the `added` nodes inside a frame at the `anchor`'s position, shifting the `kept` nodes from `prev` aside to make room. Returns a new position map with the added nodes placed; `prev` is not modified."
-basis = "sha256:69974d716624276e"
+basis = "sha256:0fad701ee4037e49"
 status = "unreviewed"
 
 [summaries.layoutLR]
@@ -38,17 +38,22 @@ status = "unreviewed"
 
 [summaries.layoutNested]
 text = "Lays out a nested `LayoutLevel` tree, sizing each block as a frame around its laid-out contents plus `FRAME_INSET`, and returns absolute positions for every card at all depths, keyed by card key."
-basis = "sha256:6f42edfb63adf68f"
+basis = "sha256:0e36e6ac3b8fb3d4"
 status = "unreviewed"
 
 [summaries.normalised]
 text = "Lays out `boxes` left-to-right with `layoutLR` using `edges`, then shifts the positions so the top-left box corner sits at (0, 0). Returns the positions by box key and the bounding `size`; empty input gives an empty map and zero size."
-basis = "sha256:6cbe18e28fa9dcbd"
+basis = "sha256:5c6feed97cc3ffdf"
+status = "unreviewed"
+
+[summaries.posAt]
+text = "Returns the `Pos` stored under `key` in the `pos` map, throwing an `Error` if no position exists for that key."
+basis = "sha256:a93a8b75b9d1b79a"
 status = "unreviewed"
 
 [summaries.resizeInPlace]
 text = "Returns a copy of `prev` where, for each item whose height changed (from `oldHeight` to `sizeOf`), every other item in its column (`columnOf`) at or below its old bottom is shifted vertically by the height difference."
-basis = "sha256:620a4162777ce940"
+basis = "sha256:c930d18d1c242803"
 status = "unreviewed"
 
 [summaries.shiftAround]
@@ -63,7 +68,7 @@ external_imports = [ "@dagrejs/dagre" ]
 side_effects = []
 state_types = []
 tests = [ "test/layout.test.ts > collapseInPlace > restores every card's position after expanding and collapsing the same folder", "test/layout.test.ts > expandInPlace > does not move cards above the folder in its column", "test/layout.test.ts > expandInPlace > pushes cards below and to the right past the frame", "test/layout.test.ts > expandInPlace > puts the folder's frame where the folder card was", "test/layout.test.ts > layoutNested > keeps a folder's cards inside its frame and no other card inside it", "test/layout.test.ts > resizeInPlace > clears the whole x-range it is given, e.g. an enclosing frame", "test/layout.test.ts > resizeInPlace > moves cards below a taller card in its column down by the extra height" ]
-source_hash = "sha256:115b30db562b7f4f70ff46cf267370b5dbb9b8317cb1b8f8723a31c7491e6175"
+source_hash = "sha256:36f227660d4ba67ebec8a277703fd85d8fd168b5aa4f46bab0bd69879bdd86c2"
 
 [[derived.functions]]
 name = "layoutLR"
@@ -89,17 +94,50 @@ type = "{ from: string; to: string; }[]"
 optional = false
 
 [[derived.functions]]
-name = "normalised"
+name = "posAt"
 exported = false
 line = 38
-end_line = 54
+end_line = 42
+signature = "(pos: Map<string, Pos>, key: string): Pos"
+returns = "Pos"
+side_effects = []
+effect_paths = []
+calls = []
+called_by = [ "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#normalised", "ui/src/layout.ts#resizeInPlace" ]
+source_hash = "sha256:dece2560ce354ced"
+
+[[derived.functions.params]]
+name = "pos"
+type = "Map<string, Pos>"
+optional = false
+
+[[derived.functions.params]]
+name = "key"
+type = "string"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "x"
+type = "number"
+optional = false
+
+[[derived.functions.return_fields]]
+name = "y"
+type = "number"
+optional = false
+
+[[derived.functions]]
+name = "normalised"
+exported = false
+line = 45
+end_line = 61
 signature = "(boxes: Array<Box>, edges: Array<{ from: string; to: string; }>): { pos: Map<string, Pos>; size: Size; }"
 returns = "{ pos: Map<string, Pos>; size: Size; }"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/layout.ts#layoutLR" ]
+calls = [ "ui/src/layout.ts#layoutLR", "ui/src/layout.ts#posAt" ]
 called_by = [ "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutNested" ]
-source_hash = "sha256:eb1d77177d58ba0d"
+source_hash = "sha256:ddc71f82207dd00e"
 
 [[derived.functions.params]]
 name = "boxes"
@@ -124,15 +162,15 @@ optional = false
 [[derived.functions]]
 name = "layoutNested"
 exported = true
-line = 70
-end_line = 111
+line = 77
+end_line = 118
 signature = "(level: LayoutLevel): Map<string, Pos>"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/layout.ts#normalised" ]
+calls = [ "ui/src/layout.ts#normalised", "ui/src/layout.ts#posAt" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:94736e409d579339"
+source_hash = "sha256:2368432779962920"
 
 [[derived.functions.params]]
 name = "level"
@@ -157,8 +195,8 @@ optional = false
 [[derived.functions]]
 name = "computeFrames"
 exported = true
-line = 118
-end_line = 153
+line = 125
+end_line = 160
 signature = "(openFolders: Array<string>, children: (folder: string) => { cards: Array<string>; folders: Array<string>; }, positions…"
 returns = "Map<string, Rect>"
 side_effects = []
@@ -190,8 +228,8 @@ optional = false
 [[derived.functions]]
 name = "shiftAround"
 exported = false
-line = 156
-end_line = 177
+line = 163
+end_line = 184
 signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, kept: Array<string>, from: Rect, dx: number, dy: number): Map<s…"
 returns = "Map<string, Pos>"
 side_effects = []
@@ -233,15 +271,15 @@ optional = false
 [[derived.functions]]
 name = "expandInPlace"
 exported = true
-line = 184
-end_line = 205
+line = 191
+end_line = 212
 signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, anchor: string, added: Array<string>, internalEdges: Array<{ fr…"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
-calls = [ "ui/src/layout.ts#normalised", "ui/src/layout.ts#shiftAround" ]
+calls = [ "ui/src/layout.ts#normalised", "ui/src/layout.ts#posAt", "ui/src/layout.ts#shiftAround" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:42042253f78ba002"
+source_hash = "sha256:6977aed86c54fca5"
 
 [[derived.functions.params]]
 name = "prev"
@@ -276,8 +314,8 @@ optional = false
 [[derived.functions]]
 name = "collapseInPlace"
 exported = true
-line = 212
-end_line = 239
+line = 219
+end_line = 246
 signature = "(prev: Map<string, Pos>, sizeOf: (key: string) => Size, frame: Rect, replacement: string, kept: Array<string>): Map<str…"
 returns = "Map<string, Pos>"
 side_effects = []
@@ -314,15 +352,15 @@ optional = false
 [[derived.functions]]
 name = "resizeInPlace"
 exported = true
-line = 248
-end_line = 271
+line = 255
+end_line = 279
 signature = "(prev: Map<string, Pos>, oldHeight: (key: string) => number, sizeOf: (key: string) => Size, columnOf: (key: string) => …"
 returns = "Map<string, Pos>"
 side_effects = []
 effect_paths = []
-calls = []
+calls = [ "ui/src/layout.ts#posAt" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:0631018b965ff32f"
+source_hash = "sha256:8afd51fc78f14177"
 
 [[derived.functions.params]]
 name = "prev"

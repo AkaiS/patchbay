@@ -152,8 +152,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
     const out = new Set<string>();
     const seen = new Set<Unit>([unit]);
     const stack = [...unit.calls];
-    while (stack.length > 0) {
-      const u = stack.pop()!;
+    for (let u = stack.pop(); u !== undefined; u = stack.pop()) {
       if (seen.has(u)) { continue; }
       seen.add(u);
       const id = idOf.get(u);
@@ -166,14 +165,23 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
   const calls = new Map<Unit, Array<string>>();
   const calledBy = new Map<string, Set<string>>();
   const addCaller = (callee: string, caller: string) => {
-    if (!calledBy.has(callee)) { calledBy.set(callee, new Set()); }
-    calledBy.get(callee)!.add(caller);
+    let callers = calledBy.get(callee);
+    if (!callers) {
+      callers = new Set();
+      calledBy.set(callee, callers);
+    }
+    callers.add(caller);
+  };
+  const idFor = (unit: Unit): string => {
+    const id = idOf.get(unit);
+    if (!id) { throw new Error("expected every named function to have an id"); }
+    return id;
   };
   for (const [file, fns] of perFile) {
     for (const f of fns) {
       const targets = [...reached(f.unit)].sort();
       calls.set(f.unit, targets);
-      for (const t of targets) { addCaller(t, idOf.get(f.unit)!); }
+      for (const t of targets) { addCaller(t, idFor(f.unit)); }
     }
     const top = effects.unitsOf(file)[0];
     if (top) { for (const t of reached(top)) { addCaller(t, `${project.rel(file)}#${TOP_LEVEL}`); } }
@@ -188,7 +196,8 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
 
   const out = new Map<string, Array<FunctionContract>>();
   for (const [file, fns] of perFile) {
-    const sf = program.getSourceFile(file)!;
+    const sf = program.getSourceFile(file);
+    if (!sf) { throw new Error(`expected a source file for ${file}`); }
     const exportedDecls = new Set<ts.Node>();
     const moduleSymbol = checker.getSymbolAtLocation(sf);
     if (moduleSymbol) {
@@ -237,7 +246,7 @@ export function extractFunctions(project: Project, effects: EffectAnalysis): Map
             return [{ effect, path }];
           }),
           calls: calls.get(f.unit) ?? [],
-          called_by: [...(calledBy.get(idOf.get(f.unit)!) ?? [])].sort(),
+          called_by: [...(calledBy.get(idFor(f.unit)) ?? [])].sort(),
           source_hash: "sha256:" + createHash("sha256").update(f.node.getText(sf)).digest("hex").slice(0, 16),
         };
         const returnFields =

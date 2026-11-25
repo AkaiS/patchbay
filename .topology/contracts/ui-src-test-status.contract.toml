@@ -15,7 +15,7 @@ ranLabel = [ "clock" ]
 
 [summaries."(file)"]
 text = "Reads the last `patchbay test` results for the UI: each test id's `Outcome` (or \"not run\") with its `OUTCOME_MARK`, per-outcome counts and failure lines via `tally`, and a clock-relative last-run label via `ranLabel`."
-basis = "sha256:e7917605f9371976"
+basis = "sha256:2f7508a9d72232da"
 status = "unreviewed"
 
 [summaries.outcome]
@@ -25,12 +25,12 @@ status = "unreviewed"
 
 [summaries.ranLabel]
 text = "Returns a label saying how long ago `results.ranAt` was relative to the current clock (just now, minutes, hours or days) and which runner ran, or \"patchbay test has not run\" when `results` is null."
-basis = "sha256:c7a95500f16b72f7"
+basis = "sha256:96f53e7daed6fafc"
 status = "unreviewed"
 
 [summaries.tally]
 text = "Counts the `outcome` of each test id in `ids` against `results` (passed, failed, skipped, not run) and returns those `counts` plus a `failed` list of \"✗ id\" lines, adding the first line of any failure message."
-basis = "sha256:a714b63aa6af4d16"
+basis = "sha256:58ded7be401eda0b"
 status = "unreviewed"
 
 [derived]
@@ -39,7 +39,7 @@ imports = [ "src/server/api.ts" ]
 external_imports = []
 side_effects = [ "clock" ]
 tests = []
-source_hash = "sha256:3579b2e4cf42760e5407dec2246374ff8cd4527ab03cb7c0f4a7bfe8d96c5174"
+source_hash = "sha256:6900de362763e8bc8be97fa6aeb065cdafada9ce3084315c58f9175283f5015b"
 
 [[derived.functions]]
 name = "outcome"
@@ -88,14 +88,14 @@ optional = false
 name = "tally"
 exported = true
 line = 13
-end_line = 22
+end_line = 25
 signature = "(results: TestResults | null, ids: Array<string>): { counts: Record<Outcome, number>; failed: string[]; }"
 returns = "{ counts: Record<Outcome, number>; failed: string[]; }"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/test-status.ts#outcome" ]
 called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/cards.tsx#TestsFoot" ]
-source_hash = "sha256:61967ff24f21c452"
+source_hash = "sha256:dccf90c67a66c627"
 
 [[derived.functions.params]]
 name = "results"
@@ -140,8 +140,8 @@ optional = false
 [[derived.functions]]
 name = "ranLabel"
 exported = true
-line = 25
-end_line = 30
+line = 28
+end_line = 33
 signature = "(results: TestResults | null): string"
 returns = "string"
 side_effects = [ "clock" ]
@@ -176,7 +176,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+path = [ "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:30" ]
 
 [[derived.exports]]
 name = "outcome"

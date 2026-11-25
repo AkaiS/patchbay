@@ -100,7 +100,10 @@ export function claudeCodeEnv(turn: Span, info: TurnInfo): Record<string, string
     OTEL_TRACES_EXPORT_INTERVAL: "2000",
     OTEL_METRICS_INCLUDE_ENTRYPOINT: "1",
   };
-  for (const k of Object.keys(env)) { if (process.env[k] !== undefined) { env[k] = process.env[k]!; } }
+  for (const k of Object.keys(env)) {
+    const value = process.env[k];
+    if (value !== undefined) { env[k] = value; }
+  }
   env.OTEL_RESOURCE_ATTRIBUTES = [process.env.OTEL_RESOURCE_ATTRIBUTES, `patchbay.kind=${info.kind}`, `patchbay.id=${info.id}`].filter(Boolean).join(",");
   env.TRACEPARENT = `00-${traceId}-${spanId}-01`;
   return env;

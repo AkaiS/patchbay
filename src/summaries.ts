@@ -199,10 +199,12 @@ export function summaryTargets(root: string, contracts: Array<ContractDoc>): Arr
         return `- ${fn ? fnSignature(fn) : name} (in ${id.slice(0, i)})${purpose ? `: ${purpose}` : ""}`;
       },
     );
+    const dir = tree.dirs.get(p);
+    if (!dir) { throw new Error(`expected module ${p} in the tree`); }
     out.push({
       id: `mod:${p}`,
       kind: "module",
-      order: 2 + (100 - tree.dirs.get(p)!.depth),
+      order: 2 + (100 - dir.depth),
       owner: p,
       key: "",
       current,

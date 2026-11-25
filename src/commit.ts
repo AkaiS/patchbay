@@ -36,8 +36,9 @@ const CODE_FIELDS = new Set(["effects_declared", "invariants"]);
 export function buildGoal(nodes: Array<IntentNode>, request: string): Array<AcceptedDiff> {
   const req = nodes.find((n) => n.id === request && n.kind === "request");
   if (!req?.committedAt) { return []; }
+  const committedAt = req.committedAt;
   const built = req.builtAt ?? "";
-  return (req.acceptedDiffs ?? []).filter((d) => d.source === "agent" && CODE_FIELDS.has(d.field) && d.at <= req.committedAt! && d.at > built);
+  return (req.acceptedDiffs ?? []).filter((d) => d.source === "agent" && CODE_FIELDS.has(d.field) && d.at <= committedAt && d.at > built);
 }
 
 /**
@@ -47,8 +48,9 @@ export function buildGoal(nodes: Array<IntentNode>, request: string): Array<Acce
 export function buildTickets(nodes: Array<IntentNode>, request: string): Array<IntentNode> {
   const req = nodes.find((n) => n.id === request && n.kind === "request");
   if (!req?.committedAt) { return []; }
+  const committedAt = req.committedAt;
   const built = req.builtAt ?? "";
-  return nodes.filter((n) => n.kind === "ticket" && n.request === request && !n.staged && n.accepted !== undefined && n.accepted <= req.committedAt! && n.accepted > built);
+  return nodes.filter((n) => n.kind === "ticket" && n.request === request && !n.staged && n.accepted !== undefined && n.accepted <= committedAt && n.accepted > built);
 }
 
 /** True when the request has committed agent diffs or tickets that no Build has finished. */

@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `purposeIndex`, which turns a `Tree` and `SummaryState` into `Purpose` lookups by function id, file source or module path, plus worker status and pending/stale counts; and `workerCanWrite`, which tells whether the worker can write purposes."
-basis = "sha256:6afe48b2ee713629"
+basis = "sha256:8e47794b95cc8e30"
 status = "unreviewed"
 
 [summaries.purposeIndex]
-text = "Builds lookups from `tree` and `state` that return the `Purpose` (text, status, queued, stale) for a function id, file source or module path, falling back to the sole file's purpose for unsummarized modules; also exposes worker status, error, and pending/stale counts."
-basis = "sha256:a07be921a0333382"
+text = "Builds lookups returning the `Purpose` (text, status, queued, stale) for a function id, file source or module path; unsummarized modules use their sole file's purpose, throwing if none. Also exposes worker status, error and pending/stale counts."
+basis = "sha256:929d973f7fce213a"
 status = "unreviewed"
 
 [summaries.workerCanWrite]
@@ -33,20 +33,20 @@ external_imports = []
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:7e1aee7abbefdfc8f5dd3a5ba37946dbe649c327a8b64ca36fc4f67e6de583e7"
+source_hash = "sha256:cae46e639d25dcb3f09bfc7e8e031749aff7b28007def006f604ce07fedd6649"
 
 [[derived.functions]]
 name = "purposeIndex"
 exported = true
 line = 31
-end_line = 60
+end_line = 62
 signature = "(tree: Tree, state: SummaryState): PurposeIndex"
 returns = "PurposeIndex"
 side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#filesUnder", "src/modules.ts#summarizedModules" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:8ef647d6e29ae78d"
+source_hash = "sha256:f86c65c919724559"
 
 [[derived.functions.params]]
 name = "tree"
@@ -141,8 +141,8 @@ optional = false
 [[derived.functions]]
 name = "workerCanWrite"
 exported = true
-line = 63
-end_line = 63
+line = 65
+end_line = 65
 signature = "(worker: SummaryState[\"worker\"]): worker is \"running\" | \"error\" | \"idle\""
 returns = "boolean"
 side_effects = []

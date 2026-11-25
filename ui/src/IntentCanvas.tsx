@@ -78,7 +78,10 @@ export function IntentCanvas(props: IntentCanvasProps) {
 function IntentFlow({ graph, diffs, colors, selected, select }: IntentCanvasProps) {
   const parents = useMemo(() => nestingParents(graph.intent), [graph.intent]);
   const positions = useMemo(() => {
-    const edges = graph.intent.flatMap((n) => (parents.get(n.id) ? [{ from: parents.get(n.id)!, to: n.id }] : []));
+    const edges = graph.intent.flatMap((n) => {
+      const parent = parents.get(n.id);
+      return parent ? [{ from: parent, to: n.id }] : [];
+    });
     return layoutLR(
       graph.intent.map((n) => ({ key: n.id, width: W, height: H })),
       edges,

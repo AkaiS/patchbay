@@ -125,7 +125,9 @@ export function fileCardModel(
   const all = contract.derived.functions
     .map((fn) => {
       const id = `${contract.source}#${fn.name}`;
-      return rowOf(fn, id, functionStatus(module, fns.get(id)!), purposes);
+      const ref = fns.get(id);
+      if (!ref) { throw new Error(`expected ${id} in the function index`); }
+      return rowOf(fn, id, functionStatus(module, ref), purposes);
     })
     .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
   const privateCount = all.filter((r) => r.status === "private").length;
@@ -239,7 +241,7 @@ function PurposeLine({ p }: { p?: Purpose }) {
   if (!p?.text) {
     return <div className="purpose is-empty">{p?.queued ? "purpose queued…" : "no purpose"}</div>;
   }
-  const note = p.stale ? "Your text; the code changed since you wrote it" : PURPOSE_CHIP[p.status!];
+  const note = p.stale ? "Your text; the code changed since you wrote it" : p.status === null ? undefined : PURPOSE_CHIP[p.status];
   return (
     <div className={`purpose is-${p.status}${p.stale ? " is-stale" : ""}${p.queued ? " is-queued" : ""}`} title={`${p.text}\n\n${note}${p.queued ? " · update queued" : ""}`}>
       {p.text}

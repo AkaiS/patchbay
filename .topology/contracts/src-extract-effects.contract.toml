@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `analyzeEffects`, which classifies the external effects of every function, initializer and file top level in a `Project` using an `EffectTable`. It propagates them along call edges and returns an `EffectAnalysis` for per-unit, per-file and per-declaration effects and effect paths."
-basis = "sha256:3453ac5769f65f6a"
+basis = "sha256:4ba6a55a601c36c6"
 status = "unreviewed"
 
 [summaries.analyzeEffects]
 text = "Classifies the external effects of every function, initializer and file top level in the project's source files using `table`, propagates them along call edges, and returns an `EffectAnalysis` for querying effects per unit, file or declaration and tracing an effect's path."
-basis = "sha256:8b37626f59c890cd"
+basis = "sha256:4c324debdcd8e115"
 status = "unreviewed"
 
 [summaries.calleeText]
@@ -58,7 +58,7 @@ external_imports = [ "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:a341430dbb4b9fcbb7245a2885f6a2e7d92cb1544f72b429e079394d0444d0cb"
+source_hash = "sha256:e18697ea6897492c2c6c04c191cc32998bb1152a1dfa026be15bbab9112835d7"
 
 [[derived.functions]]
 name = "isFunctionWithBody"
@@ -609,14 +609,14 @@ optional = false
 name = "analyzeEffects"
 exported = true
 line = 125
-end_line = 419
+end_line = 430
 signature = "(project: Project, table: EffectTable): EffectAnalysis"
 returns = "EffectAnalysis"
 side_effects = []
 effect_paths = []
 calls = [ "src/effects/table.ts#effectsFor", "src/extract/effects.ts#calleeText", "src/extract/effects.ts#importSpecifierOf", "src/extract/effects.ts#isDeclarationNameOf", "src/extract/effects.ts#isFunctionWithBody", "src/extract/effects.ts#originModule", "src/extract/effects.ts#rootIdentifier" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:8c04235af4094b8f"
+source_hash = "sha256:97968012770f03ed"
 
 [[derived.functions.params]]
 name = "project"
@@ -706,8 +706,8 @@ optional = false
 [[derived.functions]]
 name = "isDeclarationNameOf"
 exported = false
-line = 421
-end_line = 423
+line = 432
+end_line = 434
 signature = "(node: ts.Identifier, decl: ts.Declaration): boolean"
 returns = "boolean"
 side_effects = []

@@ -15,7 +15,7 @@ Drawer = [ "net_out" ]
 
 [summaries."(file)"]
 text = "Provides the `Drawer` slide-over and its `DrawerTarget`/`DrawerProps` types, showing a module, function or file contract with editable purposes via `summarize`, raw TOML and source from `/api/raw`, and a file lock toggle that POSTs `/api/contracts/locked`."
-basis = "sha256:5522e3d0eb7ac36d"
+basis = "sha256:68919e0f63811a39"
 status = "unreviewed"
 
 [summaries.ClassOrValueView]
@@ -25,7 +25,7 @@ status = "unreviewed"
 
 [summaries.Drawer]
 text = "Renders the contract details drawer for a `DrawerTarget` (module, function or file), with tabs for the contract view, raw TOML and source; file targets show their purpose and a lock control that writes over the network. Close calls `onClose`."
-basis = "sha256:8f7c5aad8a63d889"
+basis = "sha256:974f8aee1efb07e9"
 status = "unreviewed"
 
 [summaries.Fields]
@@ -45,12 +45,12 @@ status = "unreviewed"
 
 [summaries.LockSection]
 text = "Renders the lock badge and a Lock/Unlock button for the item `id`; clicking POSTs the toggled `locked` value to `/api/contracts/locked` and shows any server error inline."
-basis = "sha256:966df1cd14150965"
+basis = "sha256:3c4b01a867f4a289"
 status = "unreviewed"
 
 [summaries.ModuleView]
 text = "Renders the drawer's module contract for the folder at `path`: its purpose, its interface (imports from outside, or index exports if none) with side-effect chips, and internal functions grouped by file, each linking to `props.open`."
-basis = "sha256:67a240365796b17e"
+basis = "sha256:cf02171075f4c5f1"
 status = "unreviewed"
 
 [summaries.Param]
@@ -65,7 +65,7 @@ status = "unreviewed"
 
 [summaries.RawView]
 text = "Fetches the raw contract or source text for `id` from `/api/raw` and renders it with its path and line numbers, highlighting and scrolling to `line` if given; shows loading or error states."
-basis = "sha256:8de26bde3edf5bee"
+basis = "sha256:7de8bb8b6eae6881"
 status = "unreviewed"
 
 [summaries.SourceLink]
@@ -80,7 +80,7 @@ external_imports = [ "@/components", "@/lib", "react" ]
 side_effects = [ "net_out" ]
 state_types = []
 tests = []
-source_hash = "sha256:b1e339bfdc6fec385b07d5f4afca695607cf9c4f3492db12ed07a62e665e1274"
+source_hash = "sha256:27eb7dff6740f38b727ee5c0947aa71ae865c14a43fb54cd1523536c4ebde0ba"
 
 [[derived.functions]]
 name = "PurposeSection"
@@ -339,14 +339,14 @@ optional = false
 name = "ModuleView"
 exported = false
 line = 322
-end_line = 410
+end_line = 414
 signature = "({ path, props }: { path: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@ty…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/Drawer.tsx#PurposeSection", "ui/src/effects.tsx#EffectChips" ]
 called_by = [ "ui/src/Drawer.tsx#Drawer" ]
-source_hash = "sha256:f3fa931dce113e36"
+source_hash = "sha256:502b33ee75d2b4be"
 
 [[derived.functions.params]]
 name = "{ path, props }"
@@ -381,8 +381,8 @@ optional = false
 [[derived.functions]]
 name = "RawView"
 exported = false
-line = 412
-end_line = 444
+line = 416
+end_line = 448
 signature = "({ id, kind, line }: { id: string; kind: \"contract\" | \"source\"; line?: number; }): import(\"/Users/akaisenghor/Projects/…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -412,7 +412,7 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:419" ]
+path = [ "ui/src/Drawer.tsx#RawView", "fetch() at ui/src/Drawer.tsx:423" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -432,8 +432,8 @@ optional = false
 [[derived.functions]]
 name = "LockSection"
 exported = false
-line = 450
-end_line = 481
+line = 454
+end_line = 485
 signature = "({ id, locked }: { id: string; locked: boolean; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/re…"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -458,7 +458,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#LockSection", "fetch() at ui/src/Drawer.tsx:456" ]
+path = [ "ui/src/Drawer.tsx#LockSection", "fetch() at ui/src/Drawer.tsx:460" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -478,8 +478,8 @@ optional = false
 [[derived.functions]]
 name = "Drawer"
 exported = true
-line = 484
-end_line = 552
+line = 488
+end_line = 556
 signature = "(props: DrawerProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = [ "net_out" ]
@@ -544,7 +544,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
-path = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#LockSection", "fetch() at ui/src/Drawer.tsx:456" ]
+path = [ "ui/src/Drawer.tsx#Drawer", "ui/src/Drawer.tsx#LockSection", "fetch() at ui/src/Drawer.tsx:460" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -564,8 +564,8 @@ optional = false
 [[derived.functions]]
 name = "ClassOrValueView"
 exported = false
-line = 555
-end_line = 581
+line = 559
+end_line = 585
 signature = "({ id, props }: { id: string; props: DrawerProps; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/…"
 returns = "React.JSX.Element"
 side_effects = []

@@ -34,6 +34,13 @@ export function layoutLR(boxes: Array<Box>, edges: Array<{ from: string; to: str
   return out;
 }
 
+/** The position of `key`, which the caller knows was laid out. */
+function posAt(pos: Map<string, Pos>, key: string): Pos {
+  const p = pos.get(key);
+  if (!p) { throw new Error(`expected a position for ${key}`); }
+  return p;
+}
+
 /** Layout normalised so the top-left of its bounding box is (0, 0). */
 function normalised(boxes: Array<Box>, edges: Array<{ from: string; to: string }>): { pos: Map<string, Pos>; size: Size } {
   if (boxes.length === 0) { return { pos: new Map(), size: { width: 0, height: 0 } }; }
@@ -43,7 +50,7 @@ function normalised(boxes: Array<Box>, edges: Array<{ from: string; to: string }
   let maxX = -Infinity;
   let maxY = -Infinity;
   for (const b of boxes) {
-    const p = pos.get(b.key)!;
+    const p = posAt(pos, b.key);
     minX = Math.min(minX, p.x);
     minY = Math.min(minY, p.y);
     maxX = Math.max(maxX, p.x + b.width);
@@ -82,11 +89,11 @@ export function layoutNested(level: LayoutLevel): Map<string, Pos> {
     ];
     const { pos, size } = normalised(boxes, lvl.edges);
     for (const c of lvl.cards) {
-      const p = pos.get(c.key)!;
+      const p = posAt(pos, c.key);
       out.set(c.key, { x: ox + p.x, y: oy + p.y });
     }
     for (const [key, v] of inner) {
-      const p = pos.get(key)!;
+      const p = posAt(pos, key);
       place(v.lvl, ox + p.x + FRAME_INSET.left, oy + p.y + FRAME_INSET.top);
     }
     return size;
@@ -189,7 +196,7 @@ export function expandInPlace(
   internalEdges: Array<{ from: string; to: string }>,
   kept: Array<string>,
 ): Map<string, Pos> {
-  const a = { ...prev.get(anchor)!, ...sizeOf(anchor) };
+  const a = { ...posAt(prev, anchor), ...sizeOf(anchor) };
   const { pos, size } = normalised(
     added.map((key) => ({ key, ...sizeOf(key) })),
     internalEdges,
@@ -198,7 +205,7 @@ export function expandInPlace(
   const frameH = size.height + FRAME_INSET.top + FRAME_INSET.bottom;
   const out = shiftAround(prev, sizeOf, kept, a, Math.max(0, frameW - a.width), Math.max(0, frameH - a.height));
   for (const key of added) {
-    const p = pos.get(key)!;
+    const p = posAt(pos, key);
     out.set(key, { x: a.x + FRAME_INSET.left + p.x, y: a.y + FRAME_INSET.top + p.y });
   }
   return out;
@@ -252,11 +259,12 @@ export function resizeInPlace(
   columnOf: (key: string) => { x: number; width: number },
 ): Map<string, Pos> {
   const out = new Map(prev);
-  const changed = [...prev.keys()]
-    .filter((k) => sizeOf(k).height !== oldHeight(k))
-    .sort((a, b) => prev.get(a)!.y - prev.get(b)!.y);
+  const changed = [...prev]
+    .filter(([k]) => sizeOf(k).height !== oldHeight(k))
+    .sort(([, a], [, b]) => a.y - b.y)
+    .map(([k]) => k);
   for (const key of changed) {
-    const p = out.get(key)!;
+    const p = posAt(out, key);
     const dy = sizeOf(key).height - oldHeight(key);
     const oldBottom = p.y + oldHeight(key);
     const col = columnOf(key);

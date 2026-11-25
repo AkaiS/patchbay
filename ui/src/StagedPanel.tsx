@@ -198,7 +198,8 @@ function Line({ d, broken, props }: { d: StagedDiff; broken: boolean; props: Sta
   );
 }
 
-type Group = { key: string; op: StagedDiff["op"]; effect: string; cause?: StagedDiff["cause"]; diffs: Array<StagedDiff> };
+type Cause = NonNullable<StagedDiff["cause"]>;
+type Group = { key: string; effect: string; diffs: Array<StagedDiff> } & ({ op: "add"; cause: Cause } | { op: "remove"; cause?: Cause });
 
 /**
  * Effect diffs that come from one change in the code: added effects that share a new call
@@ -209,11 +210,24 @@ function causeGroups(staged: Array<StagedDiff>): Array<Group> {
   const groups = new Map<string, Group>();
   for (const d of staged) {
     if (d.field !== "effects_declared") { continue; }
-    if (d.op === "add" && !d.cause) { continue; }
-    const edge = d.cause?.edge;
-    const key = d.op === "add" ? `+|${d.value}|${edge ? `${edge.from}>${edge.to}` : d.cause!.site}` : `-|${d.value}`;
-    if (!groups.has(key)) { groups.set(key, { key, op: d.op, effect: d.value, cause: d.cause, diffs: [] }); }
-    groups.get(key)!.diffs.push(d);
+    const cause = d.cause;
+    let key: string;
+    let fresh: Group;
+    if (d.op === "add") {
+      if (!cause) { continue; }
+      const edge = cause.edge;
+      key = `+|${d.value}|${edge ? `${edge.from}>${edge.to}` : cause.site}`;
+      fresh = { key, op: "add", effect: d.value, cause, diffs: [] };
+    } else {
+      key = `-|${d.value}`;
+      fresh = { key, op: "remove", effect: d.value, cause, diffs: [] };
+    }
+    let group = groups.get(key);
+    if (!group) {
+      group = fresh;
+      groups.set(key, group);
+    }
+    group.diffs.push(d);
   }
   return [...groups.values()].filter((g) => g.diffs.length > 1).sort((a, b) => b.diffs.length - a.diffs.length);
 }
@@ -259,16 +273,16 @@ function DiffSections({ staged, broken, props }: { staged: Array<StagedDiff>; br
             {g.op === "add" ? (
               <span className="grow">
                 <span className="diff-sign is-add">+</span> <strong>{g.effect}</strong> in {g.diffs.length} places,{" "}
-                {g.cause!.edge ? (
+                {g.cause.edge ? (
                   <>
-                    because <code title={g.cause!.edge.from}>{shortName(g.cause!.edge.from)}</code> now calls{" "}
-                    <code title={g.cause!.edge.to}>{shortName(g.cause!.edge.to)}</code>
-                    {fileOf(g.cause!.edge.to) !== fileOf(g.cause!.edge.from) && <span className="muted"> ({fileOf(g.cause!.edge.to)})</span>}, which
+                    because <code title={g.cause.edge.from}>{shortName(g.cause.edge.from)}</code> now calls{" "}
+                    <code title={g.cause.edge.to}>{shortName(g.cause.edge.to)}</code>
+                    {fileOf(g.cause.edge.to) !== fileOf(g.cause.edge.from) && <span className="muted"> ({fileOf(g.cause.edge.to)})</span>}, which
                     already has it
                   </>
                 ) : (
                   <>
-                    caused by <code title={g.cause!.site}>{g.cause!.site}</code>
+                    caused by <code title={g.cause.site}>{g.cause.site}</code>
                   </>
                 )}
               </span>

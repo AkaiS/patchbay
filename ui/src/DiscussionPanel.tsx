@@ -113,12 +113,13 @@ export function DiscussionPanel(props: DiscussionPanelProps) {
   const intentTitle = new Map(graph.intent.map((n) => [n.id, n.title]));
 
   const NodeChip = ({ id }: { id: string }) => {
-    const contract = contractBySource.get(id) ?? (graph.contracts.some((c) => c.id === id) ? id : undefined);
+    const contractId = contractBySource.get(id) ?? (graph.contracts.some((c) => c.id === id) ? id : undefined);
+    const contract = contractId ? graph.contracts.find((c) => c.id === contractId) : undefined;
     if (contract) {
       return (
         <Badge asChild variant="outline" className="cursor-pointer font-mono text-muted-foreground hover:border-primary hover:text-primary">
-          <button type="button" onClick={() => props.showContract(contract)} title="Show on the Contract tab">
-            {graph.contracts.find((c) => c.id === contract)!.source}
+          <button type="button" onClick={() => props.showContract(contract.id)} title="Show on the Contract tab">
+            {contract.source}
           </button>
         </Badge>
       );

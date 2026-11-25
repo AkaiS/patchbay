@@ -32,22 +32,44 @@ export const ROOT = "";
 
 const baseName = (p: string) => p.slice(p.lastIndexOf("/") + 1);
 
+const dirAt = (tree: Tree, path: string): Dir => {
+  const dir = tree.dirs.get(path);
+  if (!dir) { throw new Error(`expected a directory ${JSON.stringify(path)} in the tree`); }
+  return dir;
+};
+
+const contractAt = (tree: Tree, id: string): ContractDoc => {
+  const contract = tree.contracts.get(id);
+  if (!contract) { throw new Error(`expected contract ${id} in the tree`); }
+  return contract;
+};
+
 export function buildTree(contracts: Array<ContractDoc>): Tree {
   // Raw tree: every directory segment.
   const rawChildren = new Map<string, Set<string>>([[ROOT, new Set()]]);
   const rawFiles = new Map<string, Array<string>>([[ROOT, []]]);
+  const childrenOf = (dir: string): Set<string> => {
+    const children = rawChildren.get(dir);
+    if (!children) { throw new Error(`expected raw directory ${JSON.stringify(dir)}`); }
+    return children;
+  };
+  const filesOf = (dir: string): Array<string> => {
+    const files = rawFiles.get(dir);
+    if (!files) { throw new Error(`expected raw directory ${JSON.stringify(dir)}`); }
+    return files;
+  };
   const ensure = (dir: string) => {
     if (rawChildren.has(dir)) { return; }
     rawChildren.set(dir, new Set());
     rawFiles.set(dir, []);
     const parent = dir.includes("/") ? dir.slice(0, dir.lastIndexOf("/")) : ROOT;
     ensure(parent);
-    rawChildren.get(parent)!.add(dir);
+    childrenOf(parent).add(dir);
   };
   for (const c of contracts) {
     const dir = c.source.includes("/") ? c.source.slice(0, c.source.lastIndexOf("/")) : ROOT;
     ensure(dir);
-    rawFiles.get(dir)!.push(c.id);
+    filesOf(dir).push(c.id);
   }
 
   const dirs = new Map<string, Dir>();
@@ -57,8 +79,8 @@ export function buildTree(contracts: Array<ContractDoc>): Tree {
     let path = rawPath;
     let label = labelPrefix + (rawPath === ROOT ? "" : baseName(rawPath));
     // Merge pass-through chains (no files, one child directory). Root is never merged.
-    while (path !== ROOT && rawFiles.get(path)!.length === 0 && rawChildren.get(path)!.size === 1) {
-      path = [...rawChildren.get(path)!][0];
+    while (path !== ROOT && filesOf(path).length === 0 && childrenOf(path).size === 1) {
+      path = [...childrenOf(path)][0];
       label += "/" + baseName(path);
     }
     const dir: Dir = {
@@ -66,12 +88,12 @@ export function buildTree(contracts: Array<ContractDoc>): Tree {
       label,
       parent,
       childDirs: [],
-      files: [...rawFiles.get(path)!].sort(),
+      files: [...filesOf(path)].sort(),
       depth,
     };
     dirs.set(path, dir);
     for (const id of dir.files) { fileDir.set(id, path); }
-    for (const child of [...rawChildren.get(path)!].sort()) {
+    for (const child of [...childrenOf(path)].sort()) {
       dir.childDirs.push(add(child, path, "", depth + 1));
     }
     return path;
@@ -91,7 +113,7 @@ export interface DirStats {
 
 /** Contract ids anywhere under a directory. */
 export function filesUnder(tree: Tree, path: string): Array<string> {
-  const dir = tree.dirs.get(path)!;
+  const dir = dirAt(tree, path);
   return [...dir.files, ...dir.childDirs.flatMap((c) => filesUnder(tree, c))];
 }
 
@@ -110,7 +132,7 @@ export function dirStats(tree: Tree, path: string): DirStats {
   let exports = 0;
   let untested = 0;
   for (const id of ids) {
-    const d = tree.contracts.get(id)!.derived;
+    const d = contractAt(tree, id).derived;
     d.side_effects.forEach((e) => effects.add(e));
     d.tests.forEach((t) => tests.add(t));
     exports += d.exports.length;
@@ -194,8 +216,12 @@ export function moduleContract(tree: Tree, fns: Map<string, FunctionRef>, path: 
     for (const use of c.derived.uses) {
       const [file] = splitId(use);
       if (!isUnder(file, path)) { continue; }
-      if (!users.has(use)) { users.set(use, new Set()); }
-      users.get(use)!.add(c.source);
+      let by = users.get(use);
+      if (!by) {
+        by = new Set();
+        users.set(use, by);
+      }
+      by.add(c.source);
     }
   }
   const entries: Array<InterfaceEntry> = [...users].map(([id, by]) => {

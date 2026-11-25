@@ -25,7 +25,6 @@ export default defineConfig({
     // Kept off for now: 10 effects in ui/src reset state when a prop changes. Fixing them means
     // restructuring with `key` resets or derived state, which needs checking in the browser.
     'react/set-state-in-effect': 'off',
-    'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
   },
   overrides: [

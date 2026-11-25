@@ -15,7 +15,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "Provides the React Flow cards FileCard, DirCard and FrameCard; fileCardModel and dirCardModel, which build card data (rows, purpose, drift, height) from contracts; and diffLabel, diffTitle and RequestDot for showing staged diffs. Card buttons call canvas context handlers."
-basis = "sha256:02e3ee80774a56fb"
+basis = "sha256:72151a85497cf951"
 status = "unreviewed"
 
 [summaries.Actions]
@@ -30,7 +30,7 @@ status = "unreviewed"
 
 [summaries.DirTestsFoot]
 text = "Renders a TestsFoot for the directory at `path`, listing the deduplicated tests derived from the contracts of every file under it via `useCanvas`. The footer's last-ran label reads the current time."
-basis = "sha256:410633b50428b0cb"
+basis = "sha256:5444ff1f96a81755"
 status = "unreviewed"
 
 [summaries.LinkBadges]
@@ -40,7 +40,7 @@ status = "unreviewed"
 
 [summaries.PurposeLine]
 text = "Renders a Purpose's text as a div styled by its status, stale and queued flags, with a tooltip explaining its status; shows \"purpose queued…\" or \"no purpose\" when `p` has no text."
-basis = "sha256:94b30ebe3c119982"
+basis = "sha256:e475c311d60f721f"
 status = "unreviewed"
 
 [summaries.RequestDot]
@@ -55,7 +55,7 @@ status = "unreviewed"
 
 [summaries.TestsFoot]
 text = "Renders a card footer summarising the given `tests` against the canvas's `testResults`: test count plus failed, all-passed or not-run counts, with a tooltip listing the last-run time and failed test names; shows \"no tests\" when empty."
-basis = "sha256:fe25d4f1548d2f38"
+basis = "sha256:50479e1166131d1d"
 status = "unreviewed"
 
 [summaries.diffLabel]
@@ -79,8 +79,8 @@ basis = "sha256:6d124a31344c14b0"
 status = "unreviewed"
 
 [summaries.fileCardModel]
-text = "Builds the FileCardModel for a file's card from its ContractDoc: function rows sorted by status and capped at MAX_ROWS, hidden and private counts, own type names, file purpose, drift, and computed card height."
-basis = "sha256:ba215903e5cefe68"
+text = "Builds the FileCardModel for a file's card from its ContractDoc: function rows sorted by status and capped at MAX_ROWS, hidden and private counts, own type names, purpose, drift and height. Throws if a function is missing from fns."
+basis = "sha256:411f55d837c5b6b8"
 status = "unreviewed"
 
 [summaries.rowOf]
@@ -105,7 +105,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:a251f3d825dc951c7a86bd825df11a6cf38da7574954f38aa82ccae3df7314d5"
+source_hash = "sha256:be217079d00611ea8a15e25ddc890a69b2d69d02c05986ddf8e932c1fa393de3"
 
 [[derived.functions]]
 name = "driftHeight"
@@ -307,14 +307,14 @@ optional = true
 name = "fileCardModel"
 exported = true
 line = 115
-end_line = 158
+end_line = 160
 signature = "(contract: ContractDoc, dirLabel: string, folderLabel: string, parent: string | null, fns: Map<string, FunctionRef>, mo…"
 returns = "FileCardModel"
 side_effects = []
 effect_paths = []
 calls = [ "src/modules.ts#functionStatus", "ui/src/cards.tsx#driftHeight", "ui/src/cards.tsx#rowOf" ]
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:ae74fe4a4a18e5d0"
+source_hash = "sha256:b45d95187e68f0ac"
 
 [[derived.functions.params]]
 name = "contract"
@@ -539,8 +539,8 @@ optional = false
 [[derived.functions]]
 name = "dirCardModel"
 exported = true
-line = 160
-end_line = 199
+line = 162
+end_line = 201
 signature = "(label: string, path: string, parent: string | null, stats: DirStats, module: ModuleContract, driftCount?: DirCardModel…"
 returns = "DirCardModel"
 side_effects = []
@@ -742,8 +742,8 @@ optional = false
 [[derived.functions]]
 name = "useCardClass"
 exported = false
-line = 201
-end_line = 214
+line = 203
+end_line = 216
 signature = "(id: string, kind: string): string"
 returns = "string"
 side_effects = []
@@ -765,8 +765,8 @@ optional = false
 [[derived.functions]]
 name = "stop"
 exported = false
-line = 216
-end_line = 221
+line = 218
+end_line = 223
 signature = "(fn: () => void): (e: MouseEvent) => void"
 returns = "(e: MouseEvent) => void"
 side_effects = []
@@ -783,15 +783,15 @@ optional = false
 [[derived.functions]]
 name = "PurposeLine"
 exported = false
-line = 238
-end_line = 248
+line = 240
+end_line = 250
 signature = "({ p }: { p?: Purpose; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#ContractCanvas" ]
-source_hash = "sha256:33f22524f2e701f2"
+source_hash = "sha256:2f6b7cefa009bd37"
 
 [[derived.functions.params]]
 name = "{ p }"
@@ -821,8 +821,8 @@ optional = false
 [[derived.functions]]
 name = "Rows"
 exported = false
-line = 250
-end_line = 272
+line = 252
+end_line = 274
 signature = "({ rows }: { rows: Array<FnRow>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -859,8 +859,8 @@ optional = false
 [[derived.functions]]
 name = "Actions"
 exported = false
-line = 274
-end_line = 303
+line = 276
+end_line = 305
 signature = "({ id, parent, expand, raw }: { id: string; parent: string | null; expand?: { path: string; files: number; }; raw?: { c…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -912,8 +912,8 @@ optional = false
 [[derived.functions]]
 name = "diffLabel"
 exported = true
-line = 309
-end_line = 314
+line = 311
+end_line = 316
 signature = "(d: StagedDiff): string"
 returns = "string"
 side_effects = []
@@ -990,8 +990,8 @@ optional = true
 [[derived.functions]]
 name = "diffTitle"
 exported = true
-line = 316
-end_line = 342
+line = 318
+end_line = 344
 signature = "(d: StagedDiff, broken: boolean): string"
 returns = "string"
 side_effects = []
@@ -1073,8 +1073,8 @@ optional = false
 [[derived.functions]]
 name = "RequestDot"
 exported = true
-line = 348
-end_line = 366
+line = 350
+end_line = 368
 signature = "({ request }: { request: string | null | undefined; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@type…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -1111,8 +1111,8 @@ optional = false
 [[derived.functions]]
 name = "DiffBlock"
 exported = false
-line = 369
-end_line = 423
+line = 371
+end_line = 425
 signature = "({ drift }: { drift: CardDrift; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -1149,8 +1149,8 @@ optional = false
 [[derived.functions]]
 name = "LinkBadges"
 exported = false
-line = 440
-end_line = 489
+line = 442
+end_line = 491
 signature = "({ contractIds }: { contractIds: Array<string>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/re…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -1187,8 +1187,8 @@ optional = false
 [[derived.functions]]
 name = "DirTestsFoot"
 exported = false
-line = 492
-end_line = 496
+line = 494
+end_line = 498
 signature = "({ path }: { path: string; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -1208,7 +1208,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/cards.tsx#DirTestsFoot", "ui/src/cards.tsx#TestsFoot", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+path = [ "ui/src/cards.tsx#DirTestsFoot", "ui/src/cards.tsx#TestsFoot", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -1228,8 +1228,8 @@ optional = false
 [[derived.functions]]
 name = "TestsFoot"
 exported = false
-line = 499
-end_line = 516
+line = 501
+end_line = 518
 signature = "({ tests }: { tests: Array<string>; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -1249,7 +1249,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/cards.tsx#TestsFoot", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+path = [ "ui/src/cards.tsx#TestsFoot", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "type"

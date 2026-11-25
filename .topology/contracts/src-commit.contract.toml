@@ -13,17 +13,17 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Pure Commit contract and Build checks for a request: `uncommitted` and `commitReady` find accepted diffs and Intent Nodes not yet committed, while `buildGoal`, `buildTickets` and `needsBuild` find committed agent code diffs and tickets awaiting a Build."
-basis = "sha256:e421474bbb9db6ce"
+basis = "sha256:dfe8c7c12c8a768d"
 status = "unreviewed"
 
 [summaries.buildGoal]
 text = "Returns the agent-sourced accepted diffs on code fields for the committed request `request` that were accepted after its last build (`builtAt`) and no later than `committedAt`; returns an empty array if the request is missing or uncommitted."
-basis = "sha256:e9f7e3f2ea89dde4"
+basis = "sha256:18d10982453ae563"
 status = "unreviewed"
 
 [summaries.buildTickets]
 text = "Returns the unstaged tickets of the committed request `request` whose `accepted` time falls after its `builtAt` and no later than its `committedAt`. Returns an empty array if the request is missing or uncommitted."
-basis = "sha256:de0577484da3ea0f"
+basis = "sha256:d3a95d2eea3f6416"
 status = "unreviewed"
 
 [summaries.commitReady]
@@ -48,7 +48,7 @@ external_imports = []
 side_effects = []
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged" ]
-source_hash = "sha256:e9b6d6ea94d9a8f07e4b7e1d57ebdcf7c78fc45554eb5f13ec6283b02b5c85d1"
+source_hash = "sha256:fd7f64e25bd3a9a52e6b39a3330d9d7b28039383ced3c821ddeaa3d2f8627e4d"
 
 [[derived.functions]]
 name = "uncommitted"
@@ -115,14 +115,14 @@ optional = false
 name = "buildGoal"
 exported = true
 line = 36
-end_line = 41
+end_line = 42
 signature = "(nodes: Array<IntentNode>, request: string): Array<AcceptedDiff>"
 returns = "AcceptedDiff[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/builds.ts#Builds.start", "src/commit.ts#needsBuild", "src/discussions.ts#Discussions.contractChanges", "src/discussions.ts#Discussions.get", "ui/src/BuildStatus.tsx#BuildStatus" ]
-source_hash = "sha256:257dbc26c9010e97"
+source_hash = "sha256:33d02ae0c37ed029"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -137,15 +137,15 @@ optional = false
 [[derived.functions]]
 name = "buildTickets"
 exported = true
-line = 47
-end_line = 52
+line = 48
+end_line = 54
 signature = "(nodes: Array<IntentNode>, request: string): Array<IntentNode>"
 returns = "IntentNode[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/builds.ts#Builds.start", "src/commit.ts#needsBuild", "ui/src/BuildStatus.tsx#BuildStatus" ]
-source_hash = "sha256:816d309d36833b61"
+source_hash = "sha256:41f1a59ab75db722"
 
 [[derived.functions.params]]
 name = "nodes"
@@ -160,8 +160,8 @@ optional = false
 [[derived.functions]]
 name = "needsBuild"
 exported = true
-line = 55
-end_line = 57
+line = 57
+end_line = 59
 signature = "(nodes: Array<IntentNode>, request: string): boolean"
 returns = "boolean"
 side_effects = []

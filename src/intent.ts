@@ -23,6 +23,13 @@ const strings = (v: unknown): Array<string> => (Array.isArray(v) ? v.filter((x):
 // oxlint-disable-next-line @nkzw/no-instanceof -- smol-toml parses TOML datetimes into Date objects.
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : v instanceof Date ? v.toISOString() : undefined);
 
+/** The frontmatter match of an Intent Node file that `readIntent` already parsed. */
+function readFrontmatter(file: string): RegExpMatchArray {
+  const m = fs.readFileSync(file, "utf8").match(FRONTMATTER);
+  if (!m) { throw new Error(`expected YAML frontmatter in ${file}`); }
+  return m;
+}
+
 /** Parse one Intent Node file. `name` is its file name, which gives the id and kind when the frontmatter does not. */
 export function parseIntent(name: string, text: string): IntentNode {
   const m = text.match(FRONTMATTER);
@@ -96,7 +103,7 @@ export function recordAccepted(root: string, diffs: Array<StagedDiff>, now = new
     const node = nodes.find((n) => n.id === req && n.kind === "request");
     if (!node) { continue; }
     const file = path.join(root, node.file);
-    const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
+    const m = readFrontmatter(file);
     const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
     const list = Array.isArray(meta.accepted_diffs) ? (meta.accepted_diffs as Array<unknown>) : [];
     for (const d of diffs.filter((x) => x.request === req)) {
@@ -295,8 +302,10 @@ export function unacceptIntent(root: string, ids: Array<string>, linked: Set<str
       refused.push({ id, reason });
       continue;
     }
-    const file = path.join(root, nodes.find((n) => n.id === id)!.file);
-    const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
+    const node = nodes.find((n) => n.id === id);
+    if (!node) { throw new Error(`expected Intent Node ${id}: unacceptBlocker passed it`); }
+    const file = path.join(root, node.file);
+    const m = readFrontmatter(file);
     const meta: Record<string, unknown> = { ...((parseYaml(m[1]) ?? {}) as Record<string, unknown>), staged: true };
     delete meta.accepted;
     fs.writeFileSync(file, `---\n${stringifyYaml(meta)}---\n${m[2]}`);
@@ -319,7 +328,7 @@ export function acceptEnforcedBy(root: string, diffs: Array<StagedDiff>): Array<
     const drop = (inv: string, tests: unknown) =>
       strings(tests).filter((t) => !diffs.some((d) => d.node === id && d.unit === inv && d.value === t));
     const file = path.join(root, node.file);
-    const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
+    const m = readFrontmatter(file);
     const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
     if (Array.isArray(meta.invariants)) {
       for (const inv of meta.invariants as Array<Record<string, unknown>>) { if (inv && typeof inv.id === "string") { inv.enforced_by = drop(inv.id, inv.enforced_by); } }
@@ -363,12 +372,13 @@ export function actOnIntent(root: string, action: "accept" | "revert", ids: Arra
     }
   }
   for (const id of targets) {
-    const file = stagedFile(root, id)!;
+    const file = stagedFile(root, id);
+    if (!file) { throw new Error(`expected Intent Node ${id} to be staged`); }
     if (action === "revert") {
       fs.rmSync(file);
       continue;
     }
-    const m = fs.readFileSync(file, "utf8").match(FRONTMATTER)!;
+    const m = readFrontmatter(file);
     const meta = (parseYaml(m[1]) ?? {}) as Record<string, unknown>;
     delete meta.staged;
     meta.accepted = new Date().toISOString();

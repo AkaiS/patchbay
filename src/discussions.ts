@@ -292,7 +292,8 @@ export class Discussions {
 
   /** `<node>` blocks with `read_node` of each node, for a prompt. */
   private async boundText(nodes: Array<string>): Promise<string> {
-    const read = patchbayTools(this.root).find((t) => t.name === "read_node")!;
+    const read = patchbayTools(this.root).find((t) => t.name === "read_node");
+    if (!read) { throw new Error("expected patchbayTools to include read_node"); }
     const blocks = await Promise.all(nodes.map(async (n) => `<node id="${n}">\n${await read.handler({ id: n }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))}\n</node>`));
     return blocks.join("\n");
   }
@@ -334,6 +335,7 @@ export class Discussions {
     const d = this.need(id);
     const builds = this.opts.builds;
     if (!builds || !d.free || !d.edited?.length || !d.request) { throw new Error("only a free-mode discussion that changed code can finish"); }
+    const request = d.request;
     d.messages.push({ role: "user", text: "Finish", at: now() });
     delete d.error;
     this.save({ ...d, state: "checking" });
@@ -353,10 +355,10 @@ export class Discussions {
         if (!cur || abort.signal.aborted) { return { ok: false, error: "stopped" }; }
         const failed = checks.filter((c) => !c.ok);
         if (failed.length === 0) {
-          builds.record({ request: cur.request!, edited: cur.edited ?? [], checks, attempts, messages: cur.messages });
-          setRequestMeta(this.root, cur.request!, { built_at: now() });
+          builds.record({ request, edited: cur.edited ?? [], checks, attempts, messages: cur.messages });
+          setRequestMeta(this.root, request, { built_at: now() });
           const summary = [...cur.messages].reverse().find((m) => m.role === "assistant")?.text;
-          if (summary) { appendRequestBody(this.root, cur.request!, `Built:\n\n${summary}`); }
+          if (summary) { appendRequestBody(this.root, request, `Built:\n\n${summary}`); }
           this.running.delete(id);
           await this.remove(cur);
           return { ok: true };
@@ -384,6 +386,7 @@ export class Discussions {
     // Proposals are linked to a request of the Discussion's own, not to whichever request
     // is active, and the active request is left as it is. A retried Resolve reuses it.
     d.request ??= this.writeRequest(d);
+    const request = d.request;
     d.messages.push({ role: "user", text: issue ? "Resolve as issue" : "Resolve", at: now() });
     d.state = "running";
     delete d.error;
@@ -394,8 +397,8 @@ export class Discussions {
       if (!completed || !after) { return { ok: false, error: after?.error ?? "stopped" }; }
       // The transcript is deleted, so the request keeps the agent's summary of what it proposed.
       const summary = [...after.messages].reverse().find((m) => m.role === "assistant")?.text;
-      if (summary) { appendRequestBody(this.root, after.request!, `Resolved:\n\n${summary}`); }
-      setRequestStatus(this.root, after.request!, "done");
+      if (summary) { appendRequestBody(this.root, request, `Resolved:\n\n${summary}`); }
+      setRequestStatus(this.root, request, "done");
       await this.remove(after);
       return { ok: true };
     })();
@@ -403,7 +406,8 @@ export class Discussions {
 
   /** The Discussion's request, written on first use. */
   private ensureRequest(id: string): string {
-    const d = this.get(id)!;
+    const d = this.get(id);
+    if (!d) { throw new Error(`no discussion ${id}`); }
     if (d.request) { return d.request; }
     const request = this.writeRequest(d);
     this.save({ ...d, request });
@@ -434,7 +438,8 @@ export class Discussions {
       if (p.edit) {
         if (!this.opts.builds?.hold(id)) { return { behavior: "deny", message: "A Build is changing code in this repo. Wait for it to finish, then try again." }; }
         const request = this.ensureRequest(id);
-        const d = this.get(id)!;
+        const d = this.get(id);
+        if (!d) { throw new Error(`no discussion ${id}`); }
         if (d.previousActive === undefined) {
           d.previousActive = activeRequest(this.root);
           setActiveRequest(this.root, request);
@@ -454,7 +459,10 @@ export class Discussions {
   /** `Discussion: <title>`, nested under the first bound Intent Node that is not a request. */
   private writeRequest(d: Discussion): string {
     const intent = new Map(readIntent(this.root).nodes.map((n) => [n.id, n]));
-    const parent = d.nodes.find((n) => intent.has(n) && intent.get(n)!.kind !== "request");
+    const parent = d.nodes.find((n) => {
+      const node = intent.get(n);
+      return node !== undefined && node.kind !== "request";
+    });
     const first = d.messages.find((m) => m.role === "user")?.text ?? "";
     return writeRequest(this.root, `Discussion: ${d.title}`, `${first}\n\nBound nodes: ${d.nodes.length > 0 ? d.nodes.join(", ") : "none (the whole project)"}`, new Date(), parent);
   }
@@ -541,13 +549,18 @@ export class Discussions {
       f(d);
       this.save(d);
     };
+    const current = (): Discussion => {
+      const d = this.get(id);
+      if (!d) { throw new Error(`no discussion ${id}`); }
+      return d;
+    };
     try {
       let result: Extract<SDKMessage, { type: "result" }> | undefined;
-      let sessionId = this.get(id)!.sessionId;
+      let sessionId = current().sessionId;
       // Source path → contract id, read on the first tool call of the turn.
       let bySource: Map<string, string> | undefined;
-      const info = { kind: "discussion" as const, id, model: this.model, free: this.get(id)!.free === true, resolving: resolving !== false };
-      for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(this.get(id)!, resolving, abort, env) }))) {
+      const info = { kind: "discussion" as const, id, model: this.model, free: current().free === true, resolving: resolving !== false };
+      for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(current(), resolving, abort, env) }))) {
         if (abort.signal.aborted) { return false; }
         if (!sessionId && "session_id" in m && m.session_id) {
           sessionId = m.session_id;

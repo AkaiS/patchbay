@@ -24,7 +24,7 @@ import { crossLinks, diffsUnder, requestColors } from "./intent-tree.ts";
 import { EFFECT_LEGEND } from "./effects.tsx";
 import { StagedPanel } from "./StagedPanel.tsx";
 import { buildTree, callEdges, dirStats, filesUnder, functionIndex, moduleContract, ROOT } from "../../src/modules.ts";
-import type { ModuleContract, Tree } from "../../src/modules.ts";
+import type { Dir, ModuleContract, Tree } from "../../src/modules.ts";
 import { aggregateEdges, defaultExpanded, dirKey, fileKey, newCallLine, oneHop, subgraph, visibleNodes } from "./graph.ts";
 import type { AggregatedEdge } from "./graph.ts";
 import { purposeIndex } from "./purpose.ts";
@@ -68,12 +68,21 @@ function WatchBadge({ status }: { status: WatchStatus }) {
   }
 }
 
+/** `map.get(key)` for a key the caller knows is in the map. */
+function present<K, V>(map: Map<K, V>, key: K, what: string): V {
+  const value = map.get(key);
+  if (value === undefined) { throw new Error(`expected ${what}`); }
+  return value;
+}
+
+const dirAt = (tree: Tree, path: string): Dir => present(tree.dirs, path, `a directory ${JSON.stringify(path)} in the tree`);
+
 /** Remove a directory and everything below it from the expanded set. */
 function collapseSet(tree: Tree, expanded: Set<string>, path: string): Set<string> {
   const next = new Set(expanded);
   const drop = (p: string) => {
     next.delete(p);
-    tree.dirs.get(p)!.childDirs.forEach(drop);
+    dirAt(tree, p).childDirs.forEach(drop);
   };
   if (path !== ROOT) { drop(path); }
   return next;
@@ -422,7 +431,7 @@ function newEdgeLabel(e: AggregatedEdge): ReactNode {
 function framesOf(tree: Tree, expanded: Set<string>, positions: Map<string, Pos>, sizeOf: (key: string) => Size) {
   const open = [...expanded].filter((p) => p !== ROOT && tree.dirs.has(p));
   const children = (path: string) => {
-    const dir = tree.dirs.get(path)!;
+    const dir = dirAt(tree, path);
     return {
       cards: [...dir.files.map(fileKey), ...dir.childDirs.filter((c) => !expanded.has(c)).map(dirKey)],
       folders: dir.childDirs.filter((c) => expanded.has(c)),
@@ -663,8 +672,12 @@ function ContractCanvas({
   const driftByNode = useMemo(() => {
     const m = new Map<string, CardDrift>();
     const add = (d: Drift["staged"][number], kind: keyof CardDrift) => {
-      if (!m.has(d.node)) { m.set(d.node, { staged: [], broken: [] }); }
-      m.get(d.node)![kind].push(d);
+      let drift = m.get(d.node);
+      if (!drift) {
+        drift = { staged: [], broken: [] };
+        m.set(d.node, drift);
+      }
+      drift[kind].push(d);
     };
     graph.drift.staged.forEach((d) => add(d, "staged"));
     graph.drift.broken.forEach((d) => add(d, "broken"));
@@ -685,16 +698,16 @@ function ContractCanvas({
   const fileModels = useMemo(() => {
     const m = new Map<string, FileCardModel>();
     for (const c of tree.contracts.values()) {
-      const dirPath = tree.fileDir.get(c.id)!;
+      const dirPath = present(tree.fileDir, c.id, `a directory for contract ${c.id}`);
       m.set(
         c.id,
         fileCardModel(
           c,
           dirPath === ROOT ? "/" : dirPath,
-          tree.dirs.get(dirPath)!.label,
+          dirAt(tree, dirPath).label,
           dirPath === ROOT ? null : dirPath,
           fns,
-          modules.get(dirPath)!,
+          present(modules, dirPath, `a module contract for ${dirPath}`),
           driftByNode.get(c.id),
           purposes,
         ),
@@ -721,7 +734,7 @@ function ContractCanvas({
           dir.path,
           dir.parent === ROOT ? null : dir.parent,
           dirStats(tree, dir.path),
-          modules.get(dir.path)!,
+          present(modules, dir.path, `a module contract for ${dir.path}`),
           count,
           purposes,
         ),
@@ -733,7 +746,9 @@ function ContractCanvas({
   const sizeOf = useCallback(
     (key: string): Size => ({
       width: CARD_WIDTH,
-      height: key.startsWith("f:") ? fileModels.get(key.slice(2))!.height : dirModels.get(key.slice(2))!.height,
+      height: key.startsWith("f:")
+        ? present(fileModels, key.slice(2), `a file card for ${key}`).height
+        : present(dirModels, key.slice(2), `a folder card for ${key}`).height,
     }),
     [fileModels, dirModels],
   );
@@ -752,14 +767,15 @@ function ContractCanvas({
   const fullLayout = useCallback(
     (expanded: Set<string>): View => {
       const level = (path: string): LayoutLevel => {
-        const dir = tree.dirs.get(path)!;
+        const dir = dirAt(tree, path);
         const itemOf = (contractId: string): string | undefined => {
-          let p = tree.fileDir.get(contractId)!;
+          let p = present(tree.fileDir, contractId, `a directory for contract ${contractId}`);
           if (p === path) { return fileKey(contractId); }
           while (p !== ROOT) {
-            const d = tree.dirs.get(p)!;
+            const d = dirAt(tree, p);
             if (d.parent === path) { return dirKey(p); }
-            p = d.parent!;
+            if (d.parent === null) { throw new Error(`expected directory ${JSON.stringify(p)} to have a parent`); }
+            p = d.parent;
           }
           return undefined;
         };
@@ -791,13 +807,20 @@ function ContractCanvas({
     if (rawView.tree === tree) { return rawView; }
     const expanded = new Set([...rawView.expanded].filter((p) => p === ROOT || tree.dirs.has(p)));
     const keys = visibleNodes(tree, expanded).map((n) => n.key);
-    if (!keys.every((k) => rawView.positions.has(k))) { return fullLayout(expanded); }
-    const positions = new Map(keys.map((k) => [k, rawView.positions.get(k)!]));
+    const positions = new Map<string, Pos>();
+    for (const k of keys) {
+      const p = rawView.positions.get(k);
+      if (!p) { return fullLayout(expanded); }
+      positions.set(k, p);
+    }
     const oldSize = (k: string): Size => ({ width: CARD_WIDTH, height: rawView.heights.get(k) ?? sizeOf(k).height });
     const oldFrames = framesOf(rawView.tree, rawView.expanded, rawView.positions, oldSize);
     const columnOf = (k: string) => {
-      const outer = ancestorsOf(rawView.tree, k).find((p) => oldFrames.has(p));
-      return outer ? oldFrames.get(outer)! : { x: positions.get(k)!.x, width: CARD_WIDTH };
+      for (const p of ancestorsOf(rawView.tree, k)) {
+        const frame = oldFrames.get(p);
+        if (frame) { return frame; }
+      }
+      return { x: present(positions, k, `a position for ${k}`).x, width: CARD_WIDTH };
     };
     return makeView(expanded, resizeInPlace(positions, (k) => oldSize(k).height, sizeOf, columnOf));
   }, [rawView, tree, fullLayout, makeView, sizeOf]);
@@ -887,9 +910,8 @@ function ContractCanvas({
       const after = visibleNodes(tree, expanded).map((n) => n.key);
       const before = new Set(visible.map((n) => n.key));
       const kept = after.filter((k) => before.has(k));
-      const positions = frames.has(path)
-        ? collapseInPlace(view.positions, sizeOf, frames.get(path)!, dirKey(path), kept)
-        : undefined;
+      const frame = frames.get(path);
+      const positions = frame ? collapseInPlace(view.positions, sizeOf, frame, dirKey(path), kept) : undefined;
       next = positions && after.every((k) => positions.has(k)) ? makeView(expanded, positions) : fullLayout(expanded);
     }
     setHovered(null);
@@ -980,7 +1002,8 @@ function ContractCanvas({
     focusIntent: setIntentFocus,
     requestOf: (id) => {
       const n = id ? graph.intent.find((x) => x.id === id) : undefined;
-      return n && colors.has(n.id) ? { color: colors.get(n.id)!, title: n.title } : undefined;
+      const color = n ? colors.get(n.id) : undefined;
+      return n && color !== undefined ? { color, title: n.title } : undefined;
     },
     spot:
       hovered && (subView ? subView.members.has(hovered) : visible.some((n) => n.key === hovered))
@@ -1007,12 +1030,18 @@ function ContractCanvas({
   const computedNodes = useMemo<Array<CanvasNode>>(() => {
     if (subView) {
       return [...subView.members].map(
-        (key): FileNode => ({ id: key, type: "file", position: subView.positions.get(key)!, zIndex: CARD_Z, data: fileModels.get(key.slice(2))! }),
+        (key): FileNode => ({
+          id: key,
+          type: "file",
+          position: present(subView.positions, key, `a subgraph position for ${key}`),
+          zIndex: CARD_Z,
+          data: present(fileModels, key.slice(2), `a file card for ${key}`),
+        }),
       );
     }
     const frameNodes: Array<FrameNode> = [...frames].map(([path, r]: [string, Rect]) => {
-      const dir = tree.dirs.get(path)!;
-      const mod = modules.get(path)!;
+      const dir = dirAt(tree, path);
+      const mod = present(modules, path, `a module contract for ${path}`);
       return {
         id: `frame:${path}`,
         type: "frame",
@@ -1039,9 +1068,9 @@ function ContractCanvas({
       const position = view.positions.get(n.key);
       if (!position) { return []; }
       if (n.kind === "file") {
-        return [{ id: n.key, type: "file", position, zIndex: CARD_Z, data: fileModels.get(n.id)! }];
+        return [{ id: n.key, type: "file", position, zIndex: CARD_Z, data: present(fileModels, n.id, `a file card for ${n.id}`) }];
       }
-      return [{ id: n.key, type: "dir", position, zIndex: CARD_Z, data: dirModels.get(n.path)! }];
+      return [{ id: n.key, type: "dir", position, zIndex: CARD_Z, data: present(dirModels, n.path, `a folder card for ${n.path}`) }];
     });
     return [...frameNodes, ...cardNodes];
   }, [frames, visible, view.positions, tree, modules, fileModels, dirModels, purposes, subView]);
@@ -1227,22 +1256,22 @@ function ContractCanvas({
             </span>
           </Panel>
           <Panel position="top-left" className="toolbar">
-            {subView ? (
+            {subView && sub ? (
               <>
                 <Button variant="outline" size="sm" onClick={leaveSub} title="Back to every file, in its folders, with these files selected (Esc)">
                   ← Whole graph
                 </Button>
-                <span className="subgraph-title" title={sub!.title}>
+                <span className="subgraph-title" title={sub.title}>
                   <span className="muted">Subgraph:</span> 
-                  {sub!.title}
+                  {sub.title}
                 </span>
                 <label className="subgraph-option" title="Also show every file that calls into or is called by these files">
                   <input
                     type="checkbox"
                     className="accent-primary"
-                    checked={sub!.neighbors}
+                    checked={sub.neighbors}
                     onChange={(e) => {
-                      setSub({ ...sub!, neighbors: e.target.checked });
+                      setSub({ ...sub, neighbors: e.target.checked });
                       setFocus("all");
                     }}
                   />
@@ -1286,8 +1315,8 @@ function ContractCanvas({
               {graph.drift.broken.length > 0 && <span className="diff-broken-label"> · {graph.drift.broken.length} ✕</span>}
             </Button>
             <span className="muted">
-              {subView
-                ? `${subView.core.size} files${sub!.neighbors ? ` + ${subView.members.size - subView.core.size} connected` : ""} · ${shownEdges.length} edges`
+              {subView && sub
+                ? `${subView.core.size} files${sub.neighbors ? ` + ${subView.members.size - subView.core.size} connected` : ""} · ${shownEdges.length} edges`
                 : `${visible.length} cards · ${edges.length} edges`}
             </span>
           </Panel>
@@ -1347,7 +1376,7 @@ function ContractCanvas({
                 size="sm"
                 onClick={() => {
                   const ids = [...new Set(selectedFiles)];
-                  const title = ids.length === 1 ? tree.contracts.get(ids[0])!.source : `${ids.length} selected files`;
+                  const title = ids.length === 1 ? present(tree.contracts, ids[0], `contract ${ids[0]}`).source : `${ids.length} selected files`;
                   setSelected(new Set());
                   openSubgraph(title, ids.map(fileKey));
                 }}
@@ -1385,7 +1414,11 @@ function ContractCanvas({
             target={drawer}
             fns={fns}
             moduleAt={(p) => modules.get(p) ?? moduleContract(tree, fns, p)}
-            moduleOfFile={(source) => modules.get(tree.fileDir.get(contractIdBySource.get(source)!)!)!}
+            moduleOfFile={(source) => {
+              const id = present(contractIdBySource, source, `a contract for ${source}`);
+              const dirPath = present(tree.fileDir, id, `a directory for contract ${id}`);
+              return present(modules, dirPath, `a module contract for ${dirPath}`);
+            }}
             contractIdOf={(source) => contractIdBySource.get(source)}
             contract={(id) => tree.contracts.get(id)}
             open={setDrawer}

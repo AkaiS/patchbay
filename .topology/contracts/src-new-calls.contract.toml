@@ -16,7 +16,7 @@ readNewCalls = [ "process_spawn" ]
 
 [summaries."(file)"]
 text = "Finds new calls: cross-file call pairs in the current contracts that the HEAD copies of changed contract files lack, each carrying the callee's `side_effects`. `readNewCalls` and `committedContracts` spawn `git` in `root`."
-basis = "sha256:4ae32186cb8ca261"
+basis = "sha256:e0c33c1b8e28fde3"
 status = "unreviewed"
 
 [summaries.callPairs]
@@ -25,8 +25,8 @@ basis = "sha256:29d260dfdf59f56b"
 status = "unreviewed"
 
 [summaries.committedContracts]
-text = "Runs git in `root` to find contract files under `TOPOLOGY_DIR/contracts` that are changed or untracked since HEAD. Maps each file to its committed `CallSource` at HEAD, or `null` when there is no commit yet; returns an empty map outside a git work tree or on git failure."
-basis = "sha256:78157635e7544d5b"
+text = "Runs git in `root` to list contract files under `TOPOLOGY_DIR/contracts` that are changed or untracked since HEAD, or every file if there is no commit, mapped to their committed `CallSource` or `null`. Returns an empty map outside a work tree or on git failure."
+basis = "sha256:bf209b6905073c68"
 status = "unreviewed"
 
 [summaries.git]
@@ -61,7 +61,7 @@ external_imports = [ "node:child_process", "smol-toml" ]
 side_effects = [ "process_spawn" ]
 state_types = []
 tests = [ "test/new-calls.test.ts > effects on new calls > carries the callee's side effects, even when the caller already declares them", "test/new-calls.test.ts > new calls from git > finds none outside a git repo", "test/new-calls.test.ts > new calls from git > marks a call added after the last commit, until the contract files are committed", "test/new-calls.test.ts > newCalls > counts a renamed caller's pairs as new", "test/new-calls.test.ts > newCalls > lists cross-file call pairs the committed copy does not have", "test/new-calls.test.ts > newCalls > treats every pair of a contract file missing from HEAD as new, and an unchanged file as having none" ]
-source_hash = "sha256:e056befff1e1aee91bd51967fb2eb8312a0700c85ed7fad70b747ec571b2bb5d"
+source_hash = "sha256:0e46edd178e5e5918925ad266fd27a541c94160d5df25183babebc46a4e2a79c"
 
 [[derived.functions]]
 name = "pairKey"
@@ -172,13 +172,13 @@ path = [ "src/new-calls.ts#git", "execFileSync() at src/new-calls.ts:55" ]
 name = "committedContracts"
 exported = true
 line = 64
-end_line = 95
+end_line = 99
 signature = "(root: string): Map<string, CallSource | null>"
 returns = "Map<string, CallSource | null>"
 side_effects = [ "process_spawn" ]
 calls = [ "src/new-calls.ts#git", "src/new-calls.ts#readAt" ]
 called_by = [ "src/new-calls.ts#readNewCalls" ]
-source_hash = "sha256:4ca11a155e325059"
+source_hash = "sha256:dba77556968469f7"
 
 [[derived.functions.params]]
 name = "root"
@@ -192,8 +192,8 @@ path = [ "src/new-calls.ts#committedContracts", "src/new-calls.ts#git", "execFil
 [[derived.functions]]
 name = "readAt"
 exported = false
-line = 97
-end_line = 108
+line = 101
+end_line = 112
 signature = "(root: string, spec: string): CallSource | null"
 returns = "CallSource | null"
 side_effects = [ "process_spawn" ]
@@ -228,8 +228,8 @@ optional = false
 [[derived.functions]]
 name = "readNewCalls"
 exported = true
-line = 111
-end_line = 114
+line = 115
+end_line = 118
 signature = "(root: string, contracts: Array<ContractDoc>): Array<NewCall>"
 returns = "NewCall[]"
 side_effects = [ "process_spawn" ]

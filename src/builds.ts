@@ -119,7 +119,9 @@ export const runChecks: Checker = async (root, changed) => {
   const tools = new Map(patchbayTools(root).map((t) => [t.name, t]));
   const checks: Array<BuildCheck> = [];
 
-  const tsc = await tools.get("typecheck")!.handler({});
+  const typecheck = tools.get("typecheck");
+  if (!typecheck) { throw new Error("expected patchbayTools to include typecheck"); }
+  const tsc = await typecheck.handler({});
   checks.push({ name: "typecheck", ok: tsc.startsWith("OK"), output: tsc });
 
   const files = [...new Set(graph.contracts.filter((c) => nodes.has(c.id)).flatMap((c) => c.derived.tests.map((t) => t.split(" > ")[0])))];
@@ -316,9 +318,11 @@ export class Builds {
     const tools = new Map(patchbayTools(this.root).map((t) => [t.name, t]));
     const parts = [`Request: ${title}\n${body}`];
     if (goal.length > 0) {
+      const readNode = tools.get("read_node");
+      if (!readNode) { throw new Error("expected patchbayTools to include read_node"); }
       const diffs = goal.map((d) => `- ${d.node}: ${d.op === "add" ? "add" : "remove"} ${d.field}${d.unit ? ` for ${d.unit}` : ""}: ${d.value}${d.rationale ? `\n  Why: ${d.rationale}` : ""}`);
       const read = await Promise.all(
-        [...new Set(goal.map((d) => d.node))].map(async (n) => `<node id="${n}">\n${await tools.get("read_node")!.handler({ id: n }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))}\n</node>`),
+        [...new Set(goal.map((d) => d.node))].map(async (n) => `<node id="${n}">\n${await readNode.handler({ id: n }).catch((error: unknown) => (error instanceof Error ? error.message : String(error)))}\n</node>`),
       );
       parts.push(`Accepted contract changes to build:\n${diffs.join("\n")}`, `The nodes as they are now:\n${read.join("\n")}`);
     }
@@ -331,10 +335,15 @@ export class Builds {
 
   /** Agent turns and checks until the checks pass, the agent proposes a contract change, or attempts run out. */
   private async loop(id: string, prompt: string, abort: AbortController): Promise<void> {
+    const current = (): Build => {
+      const b = this.get(id);
+      if (!b) { throw new Error(`no build ${id}`); }
+      return b;
+    };
     for (let next: string | null = prompt; next; ) {
       const stagedBefore = new Set(readAgentDiffs(this.root).map((d) => d.id));
       if (!(await this.turn(id, next, abort))) { return; }
-      let b = this.get(id)!;
+      let b = current();
       // A contract change the agent proposed stops the build: the developer decides.
       const proposed = readAgentDiffs(this.root).filter((d) => d.request === b.request && !stagedBefore.has(d.id));
       if (proposed.length > 0) {
@@ -345,7 +354,7 @@ export class Builds {
       const nodes = changedNodes(b.goal, b.edited);
       const checks = await traceSpan("build checks {id}", { id, nodes: nodes.join(",") }, () => this.check(this.root, nodes));
       if (abort.signal.aborted) { return; }
-      b = { ...this.get(id)!, checks, attempts: b.attempts + 1 };
+      b = { ...current(), checks, attempts: b.attempts + 1 };
       const failed = checks.filter((c) => !c.ok);
       if (failed.length === 0) {
         b.state = "done";
@@ -401,17 +410,22 @@ export class Builds {
 
   /** One agent turn. False when it failed or was stopped (the Build then says why). */
   private async turn(id: string, prompt: string, abort: AbortController): Promise<boolean> {
+    const current = (): Build => {
+      const b = this.get(id);
+      if (!b) { throw new Error(`no build ${id}`); }
+      return b;
+    };
     const push = (m: Omit<DiscussionMessage, "at">) => {
-      const b = this.get(id)!;
+      const b = current();
       b.messages.push({ ...m, at: now() });
       this.save(b);
     };
     try {
       let result: Extract<SDKMessage, { type: "result" }> | undefined;
-      const info = { kind: "build" as const, id, model: this.model, attempt: this.get(id)!.attempts ?? 0 };
-      for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(this.get(id)!, abort, env) }))) {
+      const info = { kind: "build" as const, id, model: this.model, attempt: current().attempts ?? 0 };
+      for await (const m of traceTurn(info, (env) => this.run({ prompt, options: this.options(current(), abort, env) }))) {
         if (abort.signal.aborted) { return false; }
-        const b = this.get(id)!;
+        const b = current();
         if (!b.sessionId && "session_id" in m && m.session_id) { this.save({ ...b, sessionId: m.session_id }); }
         if (m.type === "assistant") {
           for (const block of m.message.content) {

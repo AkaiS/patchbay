@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides the `IntentDiffs` side panel, which lists staged, reverted and accepted diffs of every request nested under an Intent Node, grouped by request and file, wiring accept, revert, discuss, close and navigation actions to `IntentDiffsProps` callbacks."
-basis = "sha256:a002bd1550c1250c"
+basis = "sha256:bb16127a7887be36"
 status = "unreviewed"
 
 [summaries.IntentDiffs]
 text = "Renders a side panel listing the staged, reverted and accepted diffs of every request nested under the intent `node`, grouped by request and file. Accept, revert, discuss, close and navigation actions call the matching `props` callbacks."
-basis = "sha256:653632bd7c2bcd09"
+basis = "sha256:33c0d661e3291f28"
 status = "unreviewed"
 
 [derived]
@@ -28,20 +28,20 @@ external_imports = [ "@/components" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:055f35c7f8ac87747cceaf9a869458f08d8224adb78e8d7490952e58360a0f43"
+source_hash = "sha256:985df58ae264b123db87b93e836a39d25a3d648efde7842391941e0489aab522"
 
 [[derived.functions]]
 name = "IntentDiffs"
 exported = true
 line = 27
-end_line = 138
+end_line = 141
 signature = "(props: IntentDiffsProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/cards.tsx#diffLabel", "ui/src/cards.tsx#diffTitle", "ui/src/intent-tree.ts#requestsUnder" ]
 called_by = [ "ui/src/IntentLayer.tsx#IntentLayer" ]
-source_hash = "sha256:b8398eda31a2ba49"
+source_hash = "sha256:dc95452fe445bd14"
 
 [[derived.functions.params]]
 name = "props"

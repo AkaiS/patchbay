@@ -15,17 +15,17 @@ IntentLayer = [ "clock" ]
 
 [summaries."(file)"]
 text = "Provides `IntentLayer`, the Intent tab component that renders the graph's Intent Nodes as a nested list by kind or as an `IntentCanvas`, with an `IntentDiffs` panel and the list/canvas choice stored in localStorage; also exports `sectionMatches`."
-basis = "sha256:cbf0b2cecaa92282"
+basis = "sha256:54800d7351e5f0ae"
 status = "unreviewed"
 
 [summaries.Branch]
 text = "Renders an intent `node` as a selectable `NodeCard` with toggle and \"Show staged diffs on Contract\" buttons, recursively nesting its loose children when open; clicks call `ctx.select`, `ctx.toggle` or `ctx.showOnCanvas`."
-basis = "sha256:1788e2d7f0f28558"
+basis = "sha256:6f09ecc1f26a6cd0"
 status = "unreviewed"
 
 [summaries.DocCard]
 text = "Renders a doc `IntentNode` as a card with its source, section count and built/partly/not-built tally, plus a collapsible outline of `sections`; opening a section shows its text and child intents as `Branch`es, auto-opening the one containing `ctx.target`."
-basis = "sha256:d57e64d2f2ef31ee"
+basis = "sha256:698053c72cfe634c"
 status = "unreviewed"
 
 [summaries.FileLink]
@@ -35,12 +35,12 @@ status = "unreviewed"
 
 [summaries.IntentCard]
 text = "Renders an intent node as a card with its title, kind, purpose, decisions, invariants with enforced_by test status, and linked Contract Node files; buttons call ctx.setIssueStatus to close or reopen issues and ctx.actDiffs to accept or revert missing-test diffs."
-basis = "sha256:8d005cde63c0fd1e"
+basis = "sha256:71ce7e5fe557a356"
 status = "unreviewed"
 
 [summaries.IntentLayer]
 text = "Renders the graph's Intent Nodes as a nested list grouped by kind, or as an IntentCanvas, with an IntentDiffs panel for the selected node. It opens and scrolls to `target`, and remembers the list/canvas view in localStorage."
-basis = "sha256:1af075b818d2003d"
+basis = "sha256:528397db73e85113"
 status = "unreviewed"
 
 [summaries.NewIssue]
@@ -50,7 +50,7 @@ status = "unreviewed"
 
 [summaries.NodeCard]
 text = "Renders an IntentNode as a RequestCard, DocCard or IntentCard; staged nodes get Accept/Revert buttons calling ctx.actIntent, and accepted ones get an Undo accept button calling ctx.unacceptIntent, disabled once children or Contract Nodes build on it."
-basis = "sha256:7752ca760f7e9fcd"
+basis = "sha256:1a208f96ddbd0ee7"
 status = "unreviewed"
 
 [summaries.RequestCard]
@@ -80,7 +80,7 @@ status = "unreviewed"
 
 [summaries.sectionOf]
 text = "Returns the heading of the section in `doc`'s body that matches `child.section`, or undefined when the child names no section or no heading in `doc` matches it."
-basis = "sha256:9ce882f84671e4e4"
+basis = "sha256:6bef1f44833fa717"
 status = "unreviewed"
 
 [summaries.sections]
@@ -95,7 +95,7 @@ external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark
 side_effects = [ "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:d07489929e1d792b3bcce37658ef38c4c1ce7840e1583d717d499b78ad8a12a5"
+source_hash = "sha256:d8b6997e8e18d5f2a01c9f0fe2dae88359ee8dfc39bc4842683ec622095f5112"
 
 [[derived.functions]]
 name = "countLine"
@@ -250,7 +250,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+path = [ "ui/src/IntentLayer.tsx#IntentLayer", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -314,7 +314,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+path = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -335,14 +335,14 @@ optional = false
 name = "sectionOf"
 exported = false
 line = 349
-end_line = 352
+end_line = 353
 signature = "(doc: IntentNode, child: IntentNode): string | undefined"
 returns = "string | undefined"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections" ]
 called_by = [ "ui/src/IntentLayer.tsx#Branch" ]
-source_hash = "sha256:56fe6763ee6c10e0"
+source_hash = "sha256:434c595c45cb927f"
 
 [[derived.functions.params]]
 name = "doc"
@@ -507,8 +507,8 @@ optional = true
 [[derived.functions]]
 name = "NodeCard"
 exported = false
-line = 354
-end_line = 410
+line = 355
+end_line = 411
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
@@ -533,7 +533,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+path = [ "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -553,8 +553,8 @@ optional = false
 [[derived.functions]]
 name = "FileLink"
 exported = false
-line = 413
-end_line = 420
+line = 414
+end_line = 421
 signature = "({ id, source, show }: { id: string; source?: string; show: (id: string) => void; }): import(\"/Users/akaisenghor/Projec…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -601,8 +601,8 @@ optional = false
 [[derived.functions]]
 name = "RequestCard"
 exported = false
-line = 422
-end_line = 481
+line = 423
+end_line = 482
 signature = "({ node, diffs, graph, setActive, setStatus, showContract, commit, builds, buildActions }: { node: IntentNode; diffs: A…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -634,8 +634,8 @@ optional = false
 [[derived.functions]]
 name = "sections"
 exported = false
-line = 490
-end_line = 504
+line = 491
+end_line = 505
 signature = "(md: string, title: string): Array<Section>"
 returns = "Section[]"
 side_effects = []
@@ -657,14 +657,14 @@ optional = false
 [[derived.functions]]
 name = "DocCard"
 exported = false
-line = 512
-end_line = 626
+line = 513
+end_line = 627
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#countLine", "ui/src/IntentLayer.tsx#sectionMatches", "ui/src/IntentLayer.tsx#sections", "ui/src/intent-tree.ts#sectionStatus" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:4cadf2ee51fdaeec"
+source_hash = "sha256:413fc3f848c7939a"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -683,7 +683,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+path = [ "ui/src/IntentLayer.tsx#DocCard", "ui/src/IntentLayer.tsx#Branch", "ui/src/IntentLayer.tsx#NodeCard", "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "type"
@@ -703,8 +703,8 @@ optional = false
 [[derived.functions]]
 name = "NewIssue"
 exported = false
-line = 629
-end_line = 665
+line = 630
+end_line = 666
 signature = "({ write, close }: { write: (title: string, text: string) => Promise<void>; close: () => void; }): import(\"/Users/akais…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -746,14 +746,14 @@ optional = false
 [[derived.functions]]
 name = "IntentCard"
 exported = false
-line = 667
-end_line = 801
+line = 668
+end_line = 806
 signature = "({ node, ctx }: { node: IntentNode; ctx: Ctx; }): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/reac…"
 returns = "React.JSX.Element"
 side_effects = [ "clock" ]
 calls = [ "ui/src/IntentLayer.tsx#FileLink", "ui/src/test-status.ts#outcome", "ui/src/test-status.ts#ranLabel", "ui/src/test-status.ts#tally" ]
 called_by = [ "ui/src/IntentLayer.tsx#NodeCard" ]
-source_hash = "sha256:a00e80f80417a72d"
+source_hash = "sha256:b8aee3247e49d42f"
 
 [[derived.functions.params]]
 name = "{ node, ctx }"
@@ -772,7 +772,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:27" ]
+path = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/test-status.ts#ranLabel", "Date.now() at ui/src/test-status.ts:30" ]
 
 [[derived.functions.return_fields]]
 name = "type"

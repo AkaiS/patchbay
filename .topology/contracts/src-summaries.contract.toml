@@ -20,7 +20,7 @@ writeSummary = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Computes summary targets for functions, files and modules with basis hashes and model prompts, reports pending and stale-override targets, stores summaries in contract and module TOML files, applies user summary actions, and provides SummaryWorker to write pending summaries concurrently."
-basis = "sha256:df8d8bd9f60f45d4"
+basis = "sha256:5bf2e49acc9278dc"
 status = "unreviewed"
 
 [summaries."SummaryWorker.busy"]
@@ -35,22 +35,22 @@ status = "unreviewed"
 
 [summaries."SummaryWorker.kick"]
 text = "Starts a summary pass via `run`, which reads and writes summary files. Resolves immediately without work when disabled; if a pass is already running, it sets `again` so another pass follows, and resolves immediately."
-basis = "sha256:e835f780121fa58b"
+basis = "sha256:73a41dd7270c8635"
 status = "unreviewed"
 
 [summaries."SummaryWorker.run"]
 text = "Summarizes pending targets level by level in concurrent batches, writing each with `writeSummary`, recording usage with `appendUsage`, and reporting progress and errors through `events`; restarts on `again`, pauses when disabled, stops if a whole batch fails."
-basis = "sha256:701f59c518dd4201"
+basis = "sha256:865e858ed107b1a9"
 status = "unreviewed"
 
 [summaries."SummaryWorker.setEnabled"]
 text = "Turns summary generation on or off; enabling starts a run via `kick` (which writes summary files), while disabling resolves immediately and, if no run is active, reports the pending target count with status \"paused\" through `onProgress`."
-basis = "sha256:b33fcb1fb20c1fb7"
+basis = "sha256:bda0ca597e86ab4d"
 status = "unreviewed"
 
 [summaries.applySummaryAction]
 text = "Applies a confirm, override or regenerate `SummaryAction` to the summary target with id `action.target`, rewriting or deleting its stored summary via `writeSummary`. Returns false if the target, current summary or override text is missing."
-basis = "sha256:e11f8f95549dd3d4"
+basis = "sha256:e9b90ad3ddbfffea"
 status = "unreviewed"
 
 [summaries.describeFunction]
@@ -105,7 +105,7 @@ status = "unreviewed"
 
 [summaries.summaryTargets]
 text = "Builds the list of SummaryTarget entries (one per function, file, and summarized module) from the given contracts, each with its id, inputs, basis hash, and prompt input. Reads each contract's source file under root."
-basis = "sha256:a7dea848cabf2fa8"
+basis = "sha256:cdde92d1d34e47c8"
 status = "unreviewed"
 
 [summaries.withCurrent]
@@ -115,7 +115,7 @@ status = "unreviewed"
 
 [summaries.writeSummary]
 text = "Persists or clears a Summary for target: for a module, writes or deletes its module-purpose TOML file; otherwise sets or removes the target.key entry in the owner's contract file's [summaries] table. Does nothing if no contract file exists."
-basis = "sha256:d8b9017aa727ccf9"
+basis = "sha256:95c3aedb4ebcbce7"
 status = "unreviewed"
 
 [derived]
@@ -124,7 +124,7 @@ imports = [ "src/modules.ts", "src/server/api.ts", "src/telemetry.ts", "src/topo
 external_imports = [ "node:crypto", "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on" ]
-source_hash = "sha256:3ca78415faf961adb8f00b8ae6c3c43d1f5dd7154a4a53df7b865b1ac1569e75"
+source_hash = "sha256:24d8c3b0aed8b348a9d30efb177237f4ed452ce34409a4fadef73ee5633bce0d"
 
 [[derived.functions]]
 name = "hash"
@@ -445,13 +445,13 @@ path = [ "src/summaries.ts#readModuleSummaries", "fs.existsSync() at src/summari
 name = "summaryTargets"
 exported = true
 line = 113
-end_line = 235
+end_line = 237
 signature = "(root: string, contracts: Array<ContractDoc>): Array<SummaryTarget>"
 returns = "SummaryTarget[]"
 side_effects = [ "fs_read" ]
 calls = [ "src/modules.ts#buildTree", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "src/modules.ts#summarizedModules", "src/summaries.ts#describeFunction", "src/summaries.ts#fnSignature", "src/summaries.ts#hash", "src/summaries.ts#intentText", "src/summaries.ts#readModuleSummaries", "src/summaries.ts#section", "src/summaries.ts#withCurrent" ]
 called_by = [ "src/server/server.ts#readSummaries", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#applySummaryAction" ]
-source_hash = "sha256:c548e0e8b918e46d"
+source_hash = "sha256:ad496e97de214295"
 
 [[derived.functions.params]]
 name = "root"
@@ -470,8 +470,8 @@ path = [ "src/summaries.ts#summaryTargets", "fs.readFileSync() at src/summaries.
 [[derived.functions]]
 name = "pendingTargets"
 exported = true
-line = 238
-end_line = 242
+line = 240
+end_line = 244
 signature = "(targets: Array<SummaryTarget>): Array<SummaryTarget>"
 returns = "SummaryTarget[]"
 side_effects = []
@@ -488,8 +488,8 @@ optional = false
 [[derived.functions]]
 name = "staleOverrides"
 exported = true
-line = 245
-end_line = 247
+line = 247
+end_line = 249
 signature = "(targets: Array<SummaryTarget>): Array<string>"
 returns = "string[]"
 side_effects = []
@@ -506,8 +506,8 @@ optional = false
 [[derived.functions]]
 name = "writeSummary"
 exported = true
-line = 250
-end_line = 280
+line = 252
+end_line = 282
 signature = "(root: string, target: Pick<SummaryTarget, \"kind\" | \"owner\" | \"key\">, summary: Summary | null): void"
 returns = "void"
 side_effects = [ "fs_read", "fs_write" ]
@@ -547,17 +547,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:268" ]
+path = [ "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:270" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:254" ]
+path = [ "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:256" ]
 
 [[derived.functions]]
 name = "nextSummary"
 exported = true
-line = 283
-end_line = 287
+line = 285
+end_line = 289
 signature = "(target: SummaryTarget, text: string): Summary"
 returns = "Summary"
 side_effects = []
@@ -639,8 +639,8 @@ optional = false
 [[derived.functions]]
 name = "applySummaryAction"
 exported = true
-line = 298
-end_line = 317
+line = 300
+end_line = 319
 signature = "(root: string, contracts: Array<ContractDoc>, action: SummaryAction): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
@@ -680,17 +680,17 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:268" ]
+path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:270" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:254" ]
+path = [ "src/summaries.ts#applySummaryAction", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:256" ]
 
 [[derived.functions]]
 name = "SummaryWorker.constructor"
 exported = true
-line = 340
-end_line = 346
+line = 342
+end_line = 348
 signature = "(root: string, readContracts: () => Array<ContractDoc>, summarize: Summarize, events: WorkerEvents, concurrency?: numbe…"
 returns = "SummaryWorker"
 side_effects = []
@@ -737,8 +737,8 @@ optional = true
 [[derived.functions]]
 name = "SummaryWorker.busy"
 exported = true
-line = 348
-end_line = 350
+line = 350
+end_line = 352
 signature = "(): boolean"
 params = []
 returns = "boolean"
@@ -751,8 +751,8 @@ source_hash = "sha256:f36cbe5e8bfb3d1d"
 [[derived.functions]]
 name = "SummaryWorker.setEnabled"
 exported = true
-line = 356
-end_line = 363
+line = 358
+end_line = 365
 signature = "(on: boolean): Promise<void>"
 returns = "Promise<void>"
 side_effects = [ "fs_read", "fs_write", "clock" ]
@@ -771,17 +771,17 @@ path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#summaryT
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:254" ]
+path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:256" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:404" ]
+path = [ "src/summaries.ts#SummaryWorker.setEnabled", "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:406" ]
 
 [[derived.functions]]
 name = "SummaryWorker.kick"
 exported = true
-line = 365
-end_line = 372
+line = 367
+end_line = 374
 signature = "(): Promise<void>"
 params = []
 returns = "Promise<void>"
@@ -792,21 +792,21 @@ source_hash = "sha256:9b10faed63d8a924"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:268" ]
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:270" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:254" ]
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:256" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:404" ]
+path = [ "src/summaries.ts#SummaryWorker.kick", "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:406" ]
 
 [[derived.functions]]
 name = "SummaryWorker.run"
 exported = false
-line = 374
-end_line = 429
+line = 376
+end_line = 431
 signature = "(): Promise<void>"
 params = []
 returns = "Promise<void>"
@@ -817,15 +817,15 @@ source_hash = "sha256:6041215daa5eb884"
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:268" ]
+path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.readFileSync() at src/summaries.ts:270" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:254" ]
+path = [ "src/summaries.ts#SummaryWorker.run", "src/summaries.ts#writeSummary", "fs.rmSync() at src/summaries.ts:256" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:404" ]
+path = [ "src/summaries.ts#SummaryWorker.run", "new Date() at src/summaries.ts:406" ]
 
 [[derived.exports]]
 name = "readModuleSummaries"

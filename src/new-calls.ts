@@ -85,8 +85,12 @@ export function committedContracts(root: string): Map<string, CallSource | null>
         continue;
       }
       const key = `${head}:./${file}`;
-      if (!headCache.has(key)) { headCache.set(key, readAt(root, key)); }
-      out.set(file, headCache.get(key)!);
+      let cached = headCache.get(key);
+      if (cached === undefined) {
+        cached = readAt(root, key);
+        headCache.set(key, cached);
+      }
+      out.set(file, cached);
     }
   } catch {
     return new Map();

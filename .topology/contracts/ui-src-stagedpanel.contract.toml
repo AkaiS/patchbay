@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `StagedPanel`, the Staged drawer listing new calls, drift diffs, broken contracts and staged Intent Nodes grouped by request, with accept, revert, link, highlight, commit and build controls; `CommitButton` commits a request's accepted work; `StagedPanelProps` types its inputs."
-basis = "sha256:1b9fec2cc74ad4d7"
+basis = "sha256:521eb733f5311321"
 status = "unreviewed"
 
 [summaries.CausePath]
@@ -28,7 +28,7 @@ status = "unreviewed"
 
 [summaries.DiffSections]
 text = "Renders the staged and broken diffs as sections: cause groups with Accept all/Revert all buttons, then one section per node, sorted by source, with Show/Show on Intent buttons and its diff Lines. Buttons call props.accept, revert, reveal and showIntent."
-basis = "sha256:3d28dc2671a6921c"
+basis = "sha256:c5a5a51b412f14c8"
 status = "unreviewed"
 
 [summaries.IntentLines]
@@ -58,7 +58,7 @@ status = "unreviewed"
 
 [summaries.causeGroups]
 text = "Groups staged `effects_declared` diffs that share a cause: additions by effect value and cause edge (`from>to`) or site, skipping adds without a cause; removals by effect value alone. Returns only groups with more than one diff, largest first."
-basis = "sha256:c2f2ea11c9fa32d1"
+basis = "sha256:452b2107431db00e"
 status = "unreviewed"
 
 [summaries.fileOf]
@@ -88,7 +88,7 @@ external_imports = [ "@/components", "@/lib" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:ac8ad1c3d666ab7b4926634a4563f861f632cd6c9c1832d81862dabb8ffb4238"
+source_hash = "sha256:80a53217d02e265c09e8ddec94550a160235920d1cf83333bc854f61510aa8b7"
 
 [[derived.functions]]
 name = "CommitButton"
@@ -377,15 +377,15 @@ optional = false
 [[derived.functions]]
 name = "causeGroups"
 exported = false
-line = 208
-end_line = 219
+line = 209
+end_line = 233
 signature = "(staged: Array<StagedDiff>): Array<Group>"
 returns = "Group[]"
 side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/StagedPanel.tsx#DiffSections" ]
-source_hash = "sha256:951c9537b6db410e"
+source_hash = "sha256:bbed62ec191a14e1"
 
 [[derived.functions.params]]
 name = "staged"
@@ -395,8 +395,8 @@ optional = false
 [[derived.functions]]
 name = "LinkSelect"
 exported = false
-line = 225
-end_line = 247
+line = 239
+end_line = 261
 signature = "({ from, requests, onPick }: { from: string; requests: Map<string, IntentNode>; onPick: (request: string | null) => voi…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -443,15 +443,15 @@ optional = false
 [[derived.functions]]
 name = "DiffSections"
 exported = false
-line = 250
-end_line = 334
+line = 264
+end_line = 348
 signature = "({ staged, broken, props }: { staged: Array<StagedDiff>; broken: Array<StagedDiff>; props: StagedPanelProps; }): import…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/StagedPanel.tsx#Line", "ui/src/StagedPanel.tsx#causeGroups", "ui/src/StagedPanel.tsx#fileOf", "ui/src/StagedPanel.tsx#shortName" ]
 called_by = [ "ui/src/StagedPanel.tsx#StagedPanel" ]
-source_hash = "sha256:6d2bfe418d13c726"
+source_hash = "sha256:1d200f2ce3e23040"
 
 [[derived.functions.params]]
 name = "{ staged, broken, props }"
@@ -491,8 +491,8 @@ optional = false
 [[derived.functions]]
 name = "keyOf"
 exported = false
-line = 336
-end_line = 336
+line = 350
+end_line = 350
 signature = "(d: StagedDiff): string"
 returns = "string"
 side_effects = []
@@ -569,8 +569,8 @@ optional = true
 [[derived.functions]]
 name = "StagedPanel"
 exported = true
-line = 342
-end_line = 446
+line = 356
+end_line = 460
 signature = "(props: StagedPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Element"
 returns = "React.JSX.Element"
 side_effects = []

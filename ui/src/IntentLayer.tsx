@@ -347,8 +347,9 @@ function Branch({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
 
 /** The heading of `doc` that `child.section` names, if any. */
 function sectionOf(doc: IntentNode, child: IntentNode): string | undefined {
-  if (!child.section) { return undefined; }
-  return sections(doc.body, doc.title).find((p) => sectionMatches(p.heading, child.section!))?.heading;
+  const section = child.section;
+  if (!section) { return undefined; }
+  return sections(doc.body, doc.title).find((p) => sectionMatches(p.heading, section))?.heading;
 }
 
 function NodeCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
@@ -517,8 +518,8 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
     const n = statuses.filter((x) => x?.status === st).length;
     return n > 0 ? [[st, n] as const] : [];
   });
-  const kids = (ctx.children.get(node.id) ?? []).filter((c) => c.section);
-  const under = (heading: string) => kids.filter((c) => sectionMatches(heading, c.section!));
+  const kids = (ctx.children.get(node.id) ?? []).filter((c): c is IntentNode & { section: string } => !!c.section);
+  const under = (heading: string) => kids.filter((c) => sectionMatches(heading, c.section));
   const toggle = (i: number) =>
     setOpen((o) => {
       const n = new Set(o);
@@ -530,7 +531,7 @@ function DocCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const targetKid = kids.find((c) => ctx.targetPath.includes(c.id));
   useEffect(() => {
     if (!targetKid) { return; }
-    const i = parts.findIndex((p) => sectionMatches(p.heading, targetKid.section!));
+    const i = parts.findIndex((p) => sectionMatches(p.heading, targetKid.section));
     if (i >= 0) { setOpen((o) => new Set(o).add(i)); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ctx.target?.n]);
@@ -669,8 +670,12 @@ function IntentCard({ node, ctx }: { node: IntentNode; ctx: Ctx }) {
   const sources = new Map(graph.contracts.map((c) => [c.id, c.source]));
   // Requests list their files under their staged diffs; this card is for other kinds.
   const linked = [...(ctx.linkedContracts.get(node.id) ?? [])]
-    .filter((id) => sources.has(id))
-    .sort((a, b) => sources.get(a)!.localeCompare(sources.get(b)!));
+    .flatMap((id) => {
+      const source = sources.get(id);
+      return source === undefined ? [] : [{ id, source }];
+    })
+    .sort((a, b) => a.source.localeCompare(b.source))
+    .map((l) => l.id);
   const tests = new Set(graph.tests);
   const missing = (inv: string, test: string) =>
     ctx.diffs.find((d) => d.field === "enforced_by" && d.node === node.id && d.unit === inv && d.value === test);

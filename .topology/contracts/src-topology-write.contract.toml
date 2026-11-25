@@ -19,12 +19,12 @@ writeTopology = [ "fs_read", "fs_write" ]
 
 [summaries."(file)"]
 text = "Writes and updates the `.topology` directory: one `.contract.toml` per extracted source plus `graph.json`, preserving authored fields, ids and layout. Also finds contract files by id, sets or lists `locked` contracts, and applies accepted staged diffs."
-basis = "sha256:91881cf5ada6ac09"
+basis = "sha256:70035c924645e502"
 status = "unreviewed"
 
 [summaries.acceptDiffs]
 text = "Applies staged diffs to each node's contract TOML file under `root`, rewriting files whose rendered contract changed; nodes without a contract file are skipped. Returns the sorted node IDs whose contracts were written."
-basis = "sha256:609aa5acd0c03684"
+basis = "sha256:8a97df3d5a9c395e"
 status = "unreviewed"
 
 [summaries.clean]
@@ -34,7 +34,7 @@ status = "unreviewed"
 
 [summaries.contractFile]
 text = "Finds the contract file for `id` by reading each `CONTRACT_SUFFIX` TOML file in `root`'s topology `contracts` directory, returning the path whose `id` matches or `undefined` if none does; throws if the directory is missing."
-basis = "sha256:dae04434a53920c5"
+basis = "sha256:87eba0bab2fde32d"
 status = "unreviewed"
 
 [summaries.contractId]
@@ -44,7 +44,7 @@ status = "unreviewed"
 
 [summaries.lockedSources]
 text = "Reads the contract files under the topology `contracts` directory in `root` and returns a Map from each locked contract's `source` to its `id`; returns an empty Map if the directory does not exist."
-basis = "sha256:fb4602531d8ebc4a"
+basis = "sha256:d839dffc50cd79e4"
 status = "unreviewed"
 
 [summaries.renderContract]
@@ -54,7 +54,7 @@ status = "unreviewed"
 
 [summaries.setLocked]
 text = "Sets or clears the `locked` flag in the contract file for item `id` under `root`, rewriting the file only if it changed. Returns false when no contract file exists, otherwise true."
-basis = "sha256:2575268d3acab2b6"
+basis = "sha256:2cbb2d151944309f"
 status = "unreviewed"
 
 [summaries.writeIfChanged]
@@ -64,7 +64,7 @@ status = "unreviewed"
 
 [summaries.writeTopology]
 text = "Writes one contract file per extracted source and graph.json under the topology directory, keeping authored fields, existing ids and graph layout, and seeding declared side effects and exports when opts.seed. Returns counts plus stale and changed contract lists."
-basis = "sha256:bc1aa651e1115e58"
+basis = "sha256:cc8ef1da9755e049"
 status = "unreviewed"
 
 [derived]
@@ -74,7 +74,7 @@ external_imports = [ "node:fs", "node:path", "smol-toml" ]
 side_effects = [ "fs_read", "fs_write" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged", "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > discusses the whole project when no nodes are bound", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/drift.test.ts > diff endpoints > accepts diffs over HTTP", "test/drift.test.ts > diff endpoints > rejects cross-origin and non-JSON requests", "test/drift.test.ts > drift > a file created after init has every effect and export staged", "test/drift.test.ts > drift > accept writes only the authored field and clears the diff", "test/drift.test.ts > drift > declares effects of top-level code and exported values under (file)", "test/drift.test.ts > drift > does not list a reverted removal of an effect as broken", "test/drift.test.ts > drift > drops contracts whose source was deleted and reports them as stale", "test/drift.test.ts > drift > init seeds authored fields from derived fields, so a fresh repo has no drift", "test/drift.test.ts > drift > moves a file-level side_effects_declared onto its functions, keeping undeclared effects staged", "test/drift.test.ts > drift > names the new call when the effect comes through a function that already declares it", "test/drift.test.ts > drift > re-reads a contract whose export signature holds an escaped backslash before an escaped quote", "test/drift.test.ts > drift > revert keeps the authored value and lists a contract-breaking diff as broken", "test/drift.test.ts > drift > stages a + diff for a new effect and a − / + pair for a changed signature", "test/drift.test.ts > drift > stages a new effect on the function that gained it, not on the barrel that re-exports it", "test/drift.test.ts > drift > stages an effect a second function picks up, even when another function in the file declares it", "test/drift.test.ts > drift helpers > formats export lines", "test/drift.test.ts > drift helpers > keeps declared effects in vocabulary order and drops a function left with none", "test/drift.test.ts > drift helpers > watches only files that change the extraction", "test/drift.test.ts > watcher > re-extracts after a source file changes", "test/extract.test.ts > extract: basic fixture > creates one contract per source file and excludes tests, test helpers and .d.ts files", "test/extract.test.ts > extract: basic fixture > credits a barrel that no test imports with the tests of the files it re-exports from", "test/extract.test.ts > extract: basic fixture > credits a test that imports through a barrel to both the barrel and the declaring file", "test/extract.test.ts > extract: basic fixture > detects direct fs effects, including renamed named imports", "test/extract.test.ts > extract: basic fixture > detects global fetch and process.env", "test/extract.test.ts > extract: basic fixture > extracts signatures and state types", "test/extract.test.ts > extract: basic fixture > follows a function passed into a module-level constructed value", "test/extract.test.ts > extract: basic fixture > links test IDs to the source files their test file imports", "test/extract.test.ts > extract: basic fixture > matches methods on typed client instances by the declaring module", "test/extract.test.ts > extract: basic fixture > propagates effects through calls, callbacks passed by reference, and this-methods", "test/extract.test.ts > extract: basic fixture > records re-exports and import edges, marking type-only imports", "test/extract.test.ts > extract: basic fixture > reports pure functions as having no effects", "test/extract.test.ts > extract: basic fixture > traces a client built from an uninstalled module through a local default export", "test/extract.test.ts > extract: function contracts > expands the fields of an awaited object return type", "test/extract.test.ts > extract: function contracts > lists exported and internal functions, including class methods", "test/extract.test.ts > extract: function contracts > records callers and callees, but not imports or re-exports", "test/extract.test.ts > extract: function contracts > records inputs and output", "test/extract.test.ts > extract: function contracts > records the call path that causes each effect, through module-level values", "test/extract.test.ts > extract: function contracts > records the project symbols a file uses, resolved through barrels", "test/extract.test.ts > extract: monorepo fixture > detects effects from an import whose package is not installed", "test/extract.test.ts > extract: monorepo fixture > resolves workspace package imports to source and propagates effects across packages", "test/extract.test.ts > extract: test crediting (SPEC §6.2) > credits a barrel only with the tests that import the symbol it re-exports", "test/extract.test.ts > extract: test crediting (SPEC §6.2) > credits a barrel that re-exports only types with no tests, even through `import * as`", "test/extract.test.ts > extract: test crediting (SPEC §6.2) > credits a barrel that renames a re-export with the tests that import the declared name", "test/extract.test.ts > extract: test crediting (SPEC §6.2) > credits a test that imports through a barrel to both the barrel and the declaring file", "test/extract.test.ts > extract: test crediting (SPEC §6.2) > credits no file for an `import type`, nor for an interface imported without `type`", "test/extract.test.ts > extract: test crediting (SPEC §6.2) > keeps type imports in derived.uses and edges", "test/extract.test.ts > extract: test crediting (SPEC §6.2) > lists every discovered test, including ones that credit no file", "test/extract.test.ts > extract: test crediting (SPEC §6.2) > stages no enforced_by diff for a test that credits no file", "test/extract.test.ts > writeTopology > writes contract files and graph.json, and keeps authored fields on re-run", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > finds a status on every section SPEC.md marks", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > ignores a status line that is not first, and sections without one", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > reads the status line that starts a section", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it", "test/mcp.test.ts > read_node of an Intent Node > lists the staged diffs of the requests under it (SPEC §7.2)", "test/new-calls.test.ts > effects on new calls > carries the callee's side effects, even when the caller already declares them", "test/new-calls.test.ts > new calls from git > finds none outside a git repo", "test/new-calls.test.ts > new calls from git > marks a call added after the last commit, until the contract files are committed", "test/new-calls.test.ts > newCalls > counts a renamed caller's pairs as new", "test/new-calls.test.ts > newCalls > lists cross-file call pairs the committed copy does not have", "test/new-calls.test.ts > newCalls > treats every pair of a contract file missing from HEAD as new, and an unchanged file as having none", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done", "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/server.test.ts > server > falls back to index.html for paths outside the UI directory", "test/server.test.ts > server > refuses unknown contract ids instead of reading arbitrary paths", "test/server.test.ts > server > serves a contract's TOML and its source file", "test/server.test.ts > server > serves every contract and edge from .topology/", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > POST /api/discussions/stop and /revert", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Revert puts back the edited files as they were before the Discussion's first edit", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop during Resolve keeps the Discussion", "test/stop-revert.test.ts > Stop and Revert (SPEC §7.3) > Stop ends the running turn, keeps the transcript, and the next message resumes the session", "test/summaries.test.ts > summary endpoint > rejects cross-origin and malformed requests", "test/summaries.test.ts > summary endpoint > reports the queue and worker state in /api/graph", "test/summaries.test.ts > summary endpoint > stores an override and tells the worker", "test/summaries.test.ts > summary endpoint > turns generation on and off, and rejects anything but a boolean", "test/summaries.test.ts > summary queue > a changed file purpose queues its module, and a changed function purpose queues its file", "test/summaries.test.ts > summary queue > a file's input lists its functions' purposes, so functions are written first", "test/summaries.test.ts > summary queue > a module waits for its files' purposes: a failed file call leaves the module unwritten", "test/summaries.test.ts > summary queue > a refresh keeps [summaries] in the contract", "test/summaries.test.ts > summary queue > changing one function queues it, its file and its module, and nothing else", "test/summaries.test.ts > summary queue > keeps a confirmed purpose confirmed when the model returns the same text", "test/summaries.test.ts > summary queue > marks a purpose unreviewed again when the model changes its text", "test/summaries.test.ts > summary queue > never rewrites an overridden purpose; it is reported stale when its basis changes, and confirm clears that", "test/summaries.test.ts > summary queue > queues every function, file and module of a fresh repo, functions first", "test/summaries.test.ts > summary queue > records each call's token usage and reports totals by kind in /api/graph", "test/summaries.test.ts > summary queue > regenerate drops the purpose so it is queued again", "test/summaries.test.ts > summary queue > stops after a batch in which every call fails, and leaves the targets queued", "test/summaries.test.ts > summary queue > the worker writes every pending purpose; contracts hold function and file purposes, modules their own file", "test/summaries.test.ts > turning purpose generation off > is saved per repo in a settings file outside the repo, and on by default", "test/summaries.test.ts > turning purpose generation off > stops the worker after the calls in flight, ignores kicks while off, and resumes when turned on", "test/touched.test.ts > Touched nodes (SPEC §7.3) > Narrow to these binds the Discussion and the next prompt carries their read_node, once", "test/touched.test.ts > Touched nodes (SPEC §7.3) > POST /api/discussions/narrow", "test/touched.test.ts > Touched nodes (SPEC §7.3) > a Discussion records the Contract Nodes it read, once each", "test/touched.test.ts > Touched nodes (SPEC §7.3) > readTarget maps read_node, read_source and Read to a Contract Node" ]
-source_hash = "sha256:c198e75d2af92a1ab89d9b5448b5ac6f4ab81445c31fbf2fbb6c3e28c863a37f"
+source_hash = "sha256:b1fb5d9140652dd484f89a2ff2f8e57f7e272cc167631732cd6c03dd112a7e3e"
 
 [[derived.functions]]
 name = "contractId"
@@ -164,13 +164,13 @@ optional = false
 name = "writeTopology"
 exported = true
 line = 70
-end_line = 172
+end_line = 177
 signature = "(extraction: Extraction, opts?: WriteOptions): WriteSummary"
 returns = "WriteSummary"
 side_effects = [ "fs_read", "fs_write" ]
 calls = [ "src/drift.ts#declaredExports", "src/drift.ts#unitEffects", "src/topology/write.ts#contractId", "src/topology/write.ts#renderContract", "src/topology/write.ts#writeIfChanged" ]
 called_by = [ "src/cli.ts#init", "src/watcher.ts#refresh" ]
-source_hash = "sha256:b4411c974682a656"
+source_hash = "sha256:f1867530c3589460"
 
 [[derived.functions.params]]
 name = "extraction"
@@ -248,8 +248,8 @@ optional = false
 [[derived.functions]]
 name = "setLocked"
 exported = true
-line = 178
-end_line = 186
+line = 183
+end_line = 191
 signature = "(root: string, id: string, locked: boolean): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
@@ -274,7 +274,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/topology/write.ts#setLocked", "fs.readFileSync() at src/topology/write.ts:181" ]
+path = [ "src/topology/write.ts#setLocked", "fs.readFileSync() at src/topology/write.ts:186" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
@@ -283,8 +283,8 @@ path = [ "src/topology/write.ts#setLocked", "src/topology/write.ts#writeIfChange
 [[derived.functions]]
 name = "lockedSources"
 exported = true
-line = 189
-end_line = 199
+line = 194
+end_line = 204
 signature = "(root: string): Map<string, string>"
 returns = "Map<string, string>"
 side_effects = [ "fs_read" ]
@@ -299,13 +299,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/topology/write.ts#lockedSources", "fs.existsSync() at src/topology/write.ts:192" ]
+path = [ "src/topology/write.ts#lockedSources", "fs.existsSync() at src/topology/write.ts:197" ]
 
 [[derived.functions]]
 name = "contractFile"
 exported = true
-line = 202
-end_line = 211
+line = 207
+end_line = 216
 signature = "(root: string, id: string): string | undefined"
 returns = "string | undefined"
 side_effects = [ "fs_read" ]
@@ -325,13 +325,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/topology/write.ts#contractFile", "fs.readdirSync() at src/topology/write.ts:204" ]
+path = [ "src/topology/write.ts#contractFile", "fs.readdirSync() at src/topology/write.ts:209" ]
 
 [[derived.functions]]
 name = "acceptDiffs"
 exported = true
-line = 217
-end_line = 246
+line = 222
+end_line = 251
 signature = "(root: string, diffs: Array<StagedDiff>): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write" ]
@@ -351,7 +351,7 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/topology/write.ts#acceptDiffs", "fs.readFileSync() at src/topology/write.ts:224" ]
+path = [ "src/topology/write.ts#acceptDiffs", "fs.readFileSync() at src/topology/write.ts:229" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"

@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `DiscussionPanel`, a draggable, resizable Discussions window listing discussions with a new-discussion form or transcript (saving its box to localStorage), and `DiscussionComposer`, the minimized chat bubble that replies to a target or starts a whole-project Discussion."
-basis = "sha256:a725ed5ea31f2ecf"
+basis = "sha256:ddf48eed3557fc63"
 status = "unreviewed"
 
 [summaries.About]
@@ -28,7 +28,7 @@ status = "unreviewed"
 
 [summaries.DiscussionPanel]
 text = "Renders the draggable, resizable Discussions window listing `discussions`, showing a `NewDiscussion` form for `draft` or the open discussion's `Transcript`, with node chips that call `showContract`/`showIntent`; saves its position and size via `saveBox`."
-basis = "sha256:ba5b790f33efe9a5"
+basis = "sha256:4d333537ef2a61aa"
 status = "unreviewed"
 
 [summaries.NewDiscussion]
@@ -67,7 +67,7 @@ imports = [ "src/server/api.ts", "ui/src/keys.ts" ]
 external_imports = [ "@/components", "@/lib", "react", "react-markdown", "remark-gfm" ]
 side_effects = []
 tests = []
-source_hash = "sha256:33e5362c88fbcbcbfa998d6e66e0af70423cddcb3c661693cca1c6239d84d117"
+source_hash = "sha256:bcd2e788ac480b2bfcafc582ec54374350b9f056ebb32013229aa87d610bbc70"
 
 [[derived.functions]]
 name = "clamp"
@@ -203,14 +203,14 @@ optional = false
 name = "DiscussionPanel"
 exported = true
 line = 75
-end_line = 197
+end_line = 198
 signature = "(props: DiscussionPanelProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modules/@types/react/index\").JSX.Eleme…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/DiscussionPanel.tsx#NewDiscussion", "ui/src/DiscussionPanel.tsx#Transcript", "ui/src/DiscussionPanel.tsx#clamp", "ui/src/DiscussionPanel.tsx#initialBox", "ui/src/DiscussionPanel.tsx#saveBox" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:6e2b2ec9d4ad0cb2"
+source_hash = "sha256:4eb9c363958f5ab8"
 
 [[derived.functions.params]]
 name = "props"
@@ -295,8 +295,8 @@ optional = false
 [[derived.functions]]
 name = "About"
 exported = false
-line = 201
-end_line = 212
+line = 202
+end_line = 213
 signature = "({ nodes, NodeChip }: { nodes: Array<string>; NodeChip: Chip; }): import(\"/Users/akaisenghor/Projects/patchbay/node_mod…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -338,8 +338,8 @@ optional = false
 [[derived.functions]]
 name = "DiscussionComposer"
 exported = true
-line = 219
-end_line = 296
+line = 220
+end_line = 297
 signature = "(props: { target: Discussion | undefined; running: number; start(nodes: Array<string>, text: string): Promise<void>; sa…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -406,8 +406,8 @@ optional = false
 [[derived.functions]]
 name = "NewDiscussion"
 exported = false
-line = 298
-end_line = 332
+line = 299
+end_line = 333
 signature = "({ nodes, NodeChip, start }: { nodes: Array<string>; NodeChip: Chip; start: DiscussionPanelProps[\"start\"]; }): import(\"…"
 returns = "React.JSX.Element"
 side_effects = []
@@ -454,8 +454,8 @@ optional = false
 [[derived.functions]]
 name = "Touched"
 exported = false
-line = 342
-end_line = 405
+line = 343
+end_line = 406
 signature = "({ d, graph, running, NodeChip, narrow, showSubgraph }: { d: Discussion; graph: GraphPayload; running: boolean; NodeChi…"
 returns = "React.JSX.Element | null"
 side_effects = []
@@ -517,8 +517,8 @@ optional = false
 [[derived.functions]]
 name = "Transcript"
 exported = false
-line = 407
-end_line = 588
+line = 408
+end_line = 589
 signature = "({ d, NodeChip, act, graph, showSubgraph }: { d: Discussion; NodeChip: Chip; act: DiscussionPanelProps[\"act\"]; graph: G…"
 returns = "React.JSX.Element"
 side_effects = []

@@ -77,7 +77,7 @@ export function IntentDiffs(props: IntentDiffsProps) {
         ];
         const byFile = new Map<string, Array<Line>>();
         for (const l of lines) { byFile.set(l.node, [...(byFile.get(l.node) ?? []), l]); }
-        const files = [...byFile.keys()].sort((a, b) => fileName(a).localeCompare(fileName(b)));
+        const files = [...byFile.entries()].sort(([a], [b]) => fileName(a).localeCompare(fileName(b)));
         return (
           <section key={r.id} className="intent-diffs-request">
             <h3>
@@ -92,7 +92,7 @@ export function IntentDiffs(props: IntentDiffsProps) {
               <span className="muted"> · {r.status}</span>
             </h3>
             {lines.length === 0 && <p className="muted small">No diffs.</p>}
-            {files.map((f) => (
+            {files.map(([f, fileLines]) => (
               <div key={f} className="intent-diffs-file">
                 {sources.has(f) ? (
                   <Button variant="link" className="h-auto p-0 [font:inherit] text-inherit hover:no-underline [&:hover_code]:text-primary [&:hover_code]:underline" onClick={() => props.showContract(f)} title="Show this file on the Contract tab">
@@ -102,31 +102,34 @@ export function IntentDiffs(props: IntentDiffsProps) {
                   <code>{fileName(f)}</code>
                 )}
                 <div className="diffs">
-                  {byFile.get(f)!.map((l) => (
-                    <div
-                      key={l.key}
-                      className={`diff-line ${l.broken ? "is-broken" : `is-${l.d.op}`}${l.staged ? "" : " is-accepted"}`}
-                      title={"at" in l.d ? `Accepted ${l.d.at.slice(0, 16).replace("T", " ")}` : diffTitle(l.d, !!l.broken)}
-                    >
-                      <span className="diff-sign">{l.d.op === "add" ? "+" : "−"}</span>
-                      <span className="diff-field">{diffLabel(l.d as StagedDiff)}</span>
-                      <span className="diff-value">{l.d.value}</span>
-                      {l.staged ? (
-                        <>
-                          <Button variant="outline" size="icon-xs" className="h-[18px] w-5 flex-none text-[11px] text-muted-foreground" onClick={() => props.actDiffs("accept", [l.staged!.id])} title="Accept: write this change into the contract">
-                            ✓
-                          </Button>
-                          {!l.broken && (
-                            <Button variant="outline" size="icon-xs" className="h-[18px] w-5 flex-none text-[11px] text-muted-foreground" onClick={() => props.actDiffs("revert", [l.staged!.id])} title="Revert: keep the contract as it is">
-                              ↺
+                  {fileLines.map((l) => {
+                    const staged = l.staged;
+                    return (
+                      <div
+                        key={l.key}
+                        className={`diff-line ${l.broken ? "is-broken" : `is-${l.d.op}`}${staged ? "" : " is-accepted"}`}
+                        title={"at" in l.d ? `Accepted ${l.d.at.slice(0, 16).replace("T", " ")}` : diffTitle(l.d, !!l.broken)}
+                      >
+                        <span className="diff-sign">{l.d.op === "add" ? "+" : "−"}</span>
+                        <span className="diff-field">{diffLabel(l.d as StagedDiff)}</span>
+                        <span className="diff-value">{l.d.value}</span>
+                        {staged ? (
+                          <>
+                            <Button variant="outline" size="icon-xs" className="h-[18px] w-5 flex-none text-[11px] text-muted-foreground" onClick={() => props.actDiffs("accept", [staged.id])} title="Accept: write this change into the contract">
+                              ✓
                             </Button>
-                          )}
-                        </>
-                      ) : (
-                        <span className="muted diff-state">accepted</span>
-                      )}
-                    </div>
-                  ))}
+                            {!l.broken && (
+                              <Button variant="outline" size="icon-xs" className="h-[18px] w-5 flex-none text-[11px] text-muted-foreground" onClick={() => props.actDiffs("revert", [staged.id])} title="Revert: keep the contract as it is">
+                                ↺
+                              </Button>
+                            )}
+                          </>
+                        ) : (
+                          <span className="muted diff-state">accepted</span>
+                        )}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             ))}

@@ -179,12 +179,13 @@ export function contractDrift(
   const derived = unitEffects(c.derived, reexported);
   const effects: Array<StagedDiff> = [];
   for (const unit of [...new Set([...Object.keys(derived), ...Object.keys(declared)])].sort()) {
-    effects.push(...setDiff(c.id, "effects_declared", declared[unit] ?? [], derived[unit] ?? [], false, unit));
-  }
-  for (const d of effects) {
-    if (d.op !== "add") { continue; }
-    const cause = causeOf(c, d.value, d.unit!, declares);
-    if (cause) { d.cause = cause; }
+    const diffs = setDiff(c.id, "effects_declared", declared[unit] ?? [], derived[unit] ?? [], false, unit);
+    for (const d of diffs) {
+      if (d.op !== "add") { continue; }
+      const cause = causeOf(c, d.value, unit, declares);
+      if (cause) { d.cause = cause; }
+    }
+    effects.push(...diffs);
   }
   return [...effects, ...setDiff(c.id, "exports_declared", c.exports_declared ?? [], declaredExports(c.derived.exports), true)];
 }

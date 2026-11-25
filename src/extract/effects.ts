@@ -346,7 +346,8 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
 
       ts.forEachChild(node, (child) => visit(child, current));
     };
-    const top = unitOf.get(sf)!;
+    const top = unitOf.get(sf);
+    if (!top) { throw new Error(`expected a top-level unit for ${sf.fileName}`); }
     ts.forEachChild(sf, (child) => visit(child, top));
   }
 
@@ -358,16 +359,26 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
     total.set(u, new Set(u.direct));
     via.set(u, new Map());
   }
+  const totalOf = (u: Unit): Set<Effect> => {
+    const effects = total.get(u);
+    if (!effects) { throw new Error("expected every unit to have an effect set"); }
+    return effects;
+  };
+  const viaOf = (u: Unit): Map<Effect, Unit> => {
+    const inherited = via.get(u);
+    if (!inherited) { throw new Error("expected every unit to have a via map"); }
+    return inherited;
+  };
   let changed = true;
   while (changed) {
     changed = false;
     for (const u of unitOf.values()) {
-      const mine = total.get(u)!;
+      const mine = totalOf(u);
       for (const callee of u.calls) {
-        for (const e of total.get(callee)!) {
+        for (const e of totalOf(callee)) {
           if (!mine.has(e)) {
             mine.add(e);
-            via.get(u)!.set(e, callee);
+            viaOf(u).set(e, callee);
             changed = true;
           }
         }
@@ -378,7 +389,7 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
   const effectPath = (unit: Unit, effect: Effect) => {
     const units: Array<Unit> = [];
     const seen = new Set<Unit>();
-    for (let u: Unit | undefined = unit; u && !seen.has(u); u = via.get(u)!.get(effect)) {
+    for (let u: Unit | undefined = unit; u && !seen.has(u); u = viaOf(u).get(effect)) {
       seen.add(u);
       units.push(u);
       const site = u.sites.get(effect);
@@ -389,14 +400,14 @@ export function analyzeEffects(project: Project, table: EffectTable): EffectAnal
 
   const union = (units: Iterable<Unit>) => {
     const out = new Set<Effect>();
-    for (const u of units) { for (const e of total.get(u)!) { out.add(e); } }
+    for (const u of units) { for (const e of totalOf(u)) { out.add(e); } }
     return out;
   };
 
   return {
     unitOf: (node) => unitOf.get(node),
     unitsOf: (file) => fileUnits.get(file) ?? [],
-    effectsOf: (unit) => total.get(unit)!,
+    effectsOf: totalOf,
     effectPath,
     fileEffects: (file) => {
       const units = fileUnits.get(file) ?? [];

@@ -13,12 +13,12 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `extractFunctions`, which builds a FunctionContract for every named function, method and function-valued member in the project's source files, keyed by file path. Also exports `TOP_LEVEL`, the caller name used for module top-level code in `called_by`."
-basis = "sha256:cdcfd7cefdc2a6e8"
+basis = "sha256:c21ef8e98bd1c755"
 status = "unreviewed"
 
 [summaries.extractFunctions]
 text = "Builds a FunctionContract for every named function in the project's source files, keyed by file path. Each contract carries its signature, params and return fields, side effects with effect paths, calls and called-by ids, and a source hash."
-basis = "sha256:9b3d95d96a2c042d"
+basis = "sha256:462b1ad615b82964"
 status = "unreviewed"
 
 [summaries.isFunctionValue]
@@ -53,7 +53,7 @@ external_imports = [ "node:crypto", "typescript" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:4f490b7883caa1acc3fc62a5498883ff7b8c4128d524252c8bc261ef76c59fd9"
+source_hash = "sha256:dbaeb02a7c0e80fd00eb787511d187501cf34a9365f7641d03029dd2ac7897cb"
 
 [[derived.functions]]
 name = "truncate"
@@ -514,14 +514,14 @@ optional = false
 name = "extractFunctions"
 exported = true
 line = 111
-end_line = 251
+end_line = 260
 signature = "(project: Project, effects: EffectAnalysis): Map<string, Array<FunctionContract>>"
 returns = "Map<string, FunctionContract[]>"
 side_effects = []
 effect_paths = []
 calls = [ "src/extract/functions.ts#namedFunctions", "src/extract/functions.ts#truncate", "src/extract/functions.ts#valueName", "src/types.ts#sortEffects" ]
 called_by = [ "src/extract/index.ts#extract" ]
-source_hash = "sha256:9cc1b56633d6299c"
+source_hash = "sha256:4b95e509599db9b1"
 
 [[derived.functions.params]]
 name = "project"

@@ -101,6 +101,11 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
     usedIds.add(id);
     idFor.set(f.source, id);
   }
+  const idOf = (source: string): string => {
+    const id = idFor.get(source);
+    if (id === undefined) { throw new Error(`expected a contract id for ${source}`); }
+    return id;
+  };
 
   const derivedBySource = new Map(extraction.files.map((f) => [f.source, f.derived]));
   const reexported = (src: string) => derivedBySource.get(src)?.side_effects;
@@ -108,7 +113,7 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
   let created = 0;
   const changed: Array<string> = [];
   for (const f of extraction.files) {
-    const id = idFor.get(f.source)!;
+    const id = idOf(f.source);
     const prior = existing.get(f.source);
     const authored: Record<string, unknown> = { ...AUTHORED_DEFAULTS };
     if (prior) {
@@ -156,11 +161,11 @@ export function writeTopology(extraction: Extraction, opts: WriteOptions = { see
   }
   const graph = {
     version: 1,
-    nodes: extraction.files.map((f) => ({ id: idFor.get(f.source)!, layer: "contract", source: f.source })),
+    nodes: extraction.files.map((f) => ({ id: idOf(f.source), layer: "contract", source: f.source })),
     edges: extraction.edges.map((e) => ({
       kind: "imports",
-      from: idFor.get(e.from)!,
-      to: idFor.get(e.to)!,
+      from: idOf(e.from),
+      to: idOf(e.to),
       type_only: e.type_only,
     })),
     tests: extraction.testIds,

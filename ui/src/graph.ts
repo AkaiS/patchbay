@@ -1,6 +1,6 @@
 import type { GraphEdge, NewCall } from "../../src/server/api.ts";
 import { ROOT } from "../../src/modules.ts";
-import type { Tree } from "../../src/modules.ts";
+import type { Dir, Tree } from "../../src/modules.ts";
 
 // Canvas view state over the module tree in `src/modules.ts`: which nodes are visible for
 // a set of open folders, and how call edges map onto them.
@@ -9,6 +9,12 @@ export type VisibleNode =
   | { kind: "file"; key: string; id: string }
   | { kind: "dir"; key: string; path: string };
 
+const dirAt = (tree: Tree, path: string): Dir => {
+  const dir = tree.dirs.get(path);
+  if (!dir) { throw new Error(`expected a directory ${JSON.stringify(path)} in the tree`); }
+  return dir;
+};
+
 export const fileKey = (id: string) => `f:${id}`;
 export const dirKey = (path: string) => `d:${path}`;
 
@@ -16,7 +22,7 @@ export const dirKey = (path: string) => `d:${path}`;
 export function visibleNodes(tree: Tree, expanded: Set<string>): Array<VisibleNode> {
   const out: Array<VisibleNode> = [];
   const walk = (path: string) => {
-    const dir = tree.dirs.get(path)!;
+    const dir = dirAt(tree, path);
     for (const id of dir.files) { out.push({ kind: "file", key: fileKey(id), id }); }
     for (const child of dir.childDirs) {
       if (expanded.has(child)) { walk(child); }
@@ -30,7 +36,9 @@ export function visibleNodes(tree: Tree, expanded: Set<string>): Array<VisibleNo
 /** Key of the visible node that represents a contract: itself, or its outermost collapsed ancestor. */
 export function representative(tree: Tree, expanded: Set<string>, id: string): string {
   const chain: Array<string> = [];
-  for (let p: string | null = tree.fileDir.get(id)!; p !== null && p !== ROOT; p = tree.dirs.get(p)!.parent) {
+  const start = tree.fileDir.get(id);
+  if (start === undefined) { throw new Error(`expected contract ${id} in the tree`); }
+  for (let p: string | null = start; p !== null && p !== ROOT; p = dirAt(tree, p).parent) {
     chain.unshift(p);
   }
   for (const p of chain) { if (!expanded.has(p)) { return dirKey(p); } }
@@ -49,7 +57,7 @@ export function defaultExpanded(tree: Tree, budget = 30): Set<string> {
     changed = false;
     const candidates = visibleNodes(tree, expanded)
       .filter((n): n is Extract<VisibleNode, { kind: "dir" }> => n.kind === "dir")
-      .map((n) => tree.dirs.get(n.path)!)
+      .map((n) => dirAt(tree, n.path))
       .sort((a, b) => a.depth - b.depth || a.path.localeCompare(b.path));
     for (const dir of candidates) {
       // Opening a folder with a single item adds a frame around one card and shows nothing new.

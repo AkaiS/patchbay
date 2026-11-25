@@ -323,8 +323,12 @@ function ModuleView({ path, props }: { path: string; props: DrawerProps }) {
   const mod = props.moduleAt(path);
   const byFile = new Map<string, Array<FunctionRef>>();
   for (const ref of mod.internal) {
-    if (!byFile.has(ref.source)) { byFile.set(ref.source, []); }
-    byFile.get(ref.source)!.push(ref);
+    let refs = byFile.get(ref.source);
+    if (!refs) {
+      refs = [];
+      byFile.set(ref.source, refs);
+    }
+    refs.push(ref);
   }
   return (
     <div className="contract">

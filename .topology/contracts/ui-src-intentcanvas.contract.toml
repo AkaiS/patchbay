@@ -13,7 +13,7 @@ invariants = []
 [effects_declared]
 [summaries."(file)"]
 text = "Provides `IntentCanvas`, which renders `graph.intent` as a read-only left-to-right React Flow tree of Intent Node cards with diff counts, request colors and active state; clicking a card toggles selection through `select`, clicking the pane clears it."
-basis = "sha256:957ab2d79b4beef0"
+basis = "sha256:9c18d070b1351d3b"
 status = "unreviewed"
 
 [summaries.IntentCanvas]
@@ -23,7 +23,7 @@ status = "unreviewed"
 
 [summaries.IntentFlow]
 text = "Renders `graph.intent` as a non-editable left-to-right ReactFlow tree of intent nodes, showing per-node diff and child counts, request colors and active state. Clicking a node toggles it through `select`; clicking the pane clears selection."
-basis = "sha256:6529cb569a6d675c"
+basis = "sha256:6a1751339a3063c7"
 status = "unreviewed"
 
 [derived]
@@ -33,7 +33,7 @@ external_imports = [ "@/components", "@xyflow/react", "react" ]
 side_effects = []
 state_types = []
 tests = []
-source_hash = "sha256:358e570199988cad725f940ad4229e408114156c2b86b493af8dfab9cac1e143"
+source_hash = "sha256:3d2f8f0d997d4ef8913640309a63d241bb1dba6cff746e28daa5840e54b7351b"
 
 [[derived.functions]]
 name = "IntentCanvas"
@@ -97,14 +97,14 @@ optional = false
 name = "IntentFlow"
 exported = false
 line = 78
-end_line = 138
+end_line = 141
 signature = "({ graph, diffs, colors, selected, select }: IntentCanvasProps): import(\"/Users/akaisenghor/Projects/patchbay/node_modu…"
 returns = "React.JSX.Element"
 side_effects = []
 effect_paths = []
 calls = [ "ui/src/intent-tree.ts#childrenOf", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#nestingParents", "ui/src/layout.ts#layoutLR" ]
 called_by = [ "ui/src/IntentCanvas.tsx#IntentCanvas" ]
-source_hash = "sha256:8209b7a6cb7690b0"
+source_hash = "sha256:4b0d8210b7c45bf7"
 
 [[derived.functions.params]]
 name = "{ graph, diffs, colors, selected, select }"
