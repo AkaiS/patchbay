@@ -20,6 +20,7 @@ const streamsFile = (root: string, name: string) => path.join(root, TOPOLOGY_DIR
 const FRONTMATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
 const strings = (v: unknown): Array<string> => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+// oxlint-disable-next-line @nkzw/no-instanceof -- smol-toml parses TOML datetimes into Date objects.
 const str = (v: unknown): string | undefined => (typeof v === "string" ? v : v instanceof Date ? v.toISOString() : undefined);
 
 /** Parse one Intent Node file. `name` is its file name, which gives the id and kind when the frontmatter does not. */

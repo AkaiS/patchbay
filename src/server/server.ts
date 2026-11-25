@@ -428,6 +428,7 @@ export function createServer(opts: ServerOptions): http.Server {
             opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
             json(res, 200, done);
           } catch (error) {
+            // oxlint-disable-next-line @nkzw/no-instanceof -- CommitRefused extends Error; renaming it CommitRefusedError changes an export of src/git.ts.
             if (error instanceof CommitRefused) { return json(res, error.status, { error: error.message }); }
             throw error;
           }
@@ -459,6 +460,7 @@ export function createServer(opts: ServerOptions): http.Server {
             opts.events?.send({ type: "updated", at: new Date().toISOString(), ms: 0, changed: [] });
             json(res, 200, done);
           } catch (error) {
+            // oxlint-disable-next-line @nkzw/no-instanceof -- CommitRefused extends Error; renaming it CommitRefusedError changes an export of src/git.ts.
             if (error instanceof CommitRefused) { return json(res, error.status, { error: error.message }); }
             throw error;
           }

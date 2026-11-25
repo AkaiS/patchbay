@@ -13,7 +13,6 @@ export default defineConfig({
   rules: {
     // Migration baseline: rules that failed when the preset was adopted.
     // Each one is re-enabled with its fixes, or kept off with a reason.
-    '@nkzw/no-instanceof': 'off',
     'import/no-namespace': 'off',
     'no-console': 'off',
     'quality/no-array-filter-map': 'off',
