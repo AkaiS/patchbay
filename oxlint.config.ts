@@ -21,7 +21,6 @@ export default defineConfig({
     'quality/no-unknown-returns': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
     'react/set-state-in-effect': 'off',
-    'typescript/no-floating-promises': 'off',
     'typescript/no-misused-promises': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-argument': 'off',
@@ -38,12 +37,6 @@ export default defineConfig({
       // shadcn generates these files with `import * as React`; `shadcn add` would write it back.
       files: ['ui/src/components/ui/**'],
       rules: { 'import/no-namespace': 'off' },
-    },
-    {
-      // The preset's TypeScript override re-enables this rule under its
-      // @typescript-eslint alias, so the baseline disables it here too.
-      files: ['**/*.{ts,tsx,mts,cts}'],
-      rules: { '@typescript-eslint/no-floating-promises': 'off' },
     },
   ],
 });

@@ -15,12 +15,12 @@ App = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "Exports `App`, the root Patchbay page: loads `/api/graph`, discussions and builds, reloads on `/api/events`, and renders the Intent/Contract/Data tabs and Discussions panel, POSTing diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:c5386c9a68b2e349"
+basis = "sha256:928ab009d0eb8d17"
 status = "unreviewed"
 
 [summaries.App]
 text = "Root Patchbay page: loads /api/graph, discussions and builds, refreshes on /api/events, and renders the Intent/Contract/Data tabs with the Discussions panel. It POSTs diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:8cc545964dd9dcfc"
+basis = "sha256:c2f4f76a388e62b3"
 status = "unreviewed"
 
 [summaries.ContractCanvas]
@@ -30,7 +30,7 @@ status = "unreviewed"
 
 [summaries.NewRequest]
 text = "Form for starting a new request: takes a required title and optional text, calls `start` with the trimmed title and text, then clears the fields and calls `close` on success. Escape also calls `close`."
-basis = "sha256:0ccf5ff86028f2c3"
+basis = "sha256:a99b73c769daa862"
 status = "unreviewed"
 
 [summaries.PurposeBadge]
@@ -85,7 +85,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:a5cc55c4dc1782ecd6a61fd149e516c149e6a388afbd37bf6f165bc7543e1873"
+source_hash = "sha256:d9dbb2387ddea6ef9a0993f507dff88b523350058f532db792009e573a990f61"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -179,7 +179,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:31f12c3ce195d88d"
+source_hash = "sha256:3ed4f024fe26e807"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
@@ -407,7 +407,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "ui/src/App.tsx#RequestChip" ]
-source_hash = "sha256:85eefdf9d95ea476"
+source_hash = "sha256:b03c2e0effc40b66"
 
 [[derived.functions.params]]
 name = "{ start, close }"

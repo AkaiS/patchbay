@@ -186,7 +186,7 @@ export function App() {
       else if (ev.type === "error") { setStatus({ state: "error", message: ev.message }); }
       else if (ev.type === "updated") {
         setStatus({ state: "idle", at: ev.at, ms: ev.ms || undefined });
-        load();
+        void load();
       } else if (ev.type === "summaries") { loadSoon(); }
       else if (ev.type === "discussions") { void loadDiscussions(); }
       else if (ev.type === "builds") { void loadBuilds(); }
@@ -216,7 +216,7 @@ export function App() {
         .then(load),
     [load],
   );
-  const startRequest = useCallback((title: string, text: string) => post("/api/requests", { title, text }), [post]);
+  const startRequest = useCallback((title: string, text: string) => post("/api/requests", { title, text }).catch((error_: unknown) => setError(error_ instanceof Error ? error_.message : String(error_))), [post]);
   const setActiveRequest = useCallback((id: string | null) => post("/api/requests/active", { id }), [post]);
   const setRequestStatus = useCallback((id: string, status: "open" | "done") => post("/api/requests/status", { id, status }), [post]);
   /** Commit contract (SPEC §7.5): commit a request's accepted contract files and its request file. */
@@ -494,7 +494,7 @@ function NewRequest({ start, close }: { start: (title: string, text: string) => 
   const submit = () => {
     if (!title.trim()) { return; }
     setBusy(true);
-    start(title.trim(), text)
+    void start(title.trim(), text)
       .then(() => {
         setTitle("");
         setText("");
