@@ -16,6 +16,8 @@ export default defineConfig({
     // Kept off: `...(x !== undefined ? { x } : {})` is how this repo leaves keys out of TOML and
     // JSON output (TOML has no undefined); 33 sites would become mutable builder statements.
     'quality/no-conditional-empty-object-spread': 'off',
+    // Kept off: it flags `Record<string, T>` tables that are indexed by any string (MIME, TONE) and
+    // annotated returns of exported functions, which are part of each file's exports_declared.
     'quality/no-known-value-widening': 'off',
     'quality/no-unsafe-dictionary-type': 'off',
     'react/set-state-in-effect': 'off',
