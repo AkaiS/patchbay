@@ -17,12 +17,12 @@ traceTurn = [ "env_read", "clock" ]
 
 [summaries."(file)"]
 text = "Optional Logfire tracing of Patchbay's agent turns: `startTelemetry` configures it when a token or credential file exists, `traceTurn` and `traceSpan` record spans, `claudeCodeEnv` routes Claude Code's own telemetry under a turn, and `flushTelemetry` sends queued data."
-basis = "sha256:eb9e70ea2115dffc"
+basis = "sha256:c241ae018c8166aa"
 status = "unreviewed"
 
 [summaries.claudeCodeEnv]
 text = "Builds the environment variables that make a Claude Code run export OTLP telemetry to Logfire under the `turn` span, tagged with `info.kind` and `info.id`; existing `process.env` values override the defaults, and it calls `writeToken`."
-basis = "sha256:8697ea14a3f4dd58"
+basis = "sha256:46bc5c6a90758a87"
 status = "unreviewed"
 
 [summaries.cut]
@@ -32,7 +32,7 @@ status = "unreviewed"
 
 [summaries.flushTelemetry]
 text = "When telemetry is enabled, forces logfire to send any buffered telemetry and waits for it to finish; does nothing otherwise. Flush errors are swallowed, so the returned promise always resolves."
-basis = "sha256:ef536c9fdbd99f1e"
+basis = "sha256:f09f836d28b0459f"
 status = "unreviewed"
 
 [summaries.hasCredentialFile]
@@ -47,7 +47,7 @@ status = "unreviewed"
 
 [summaries.startTelemetry]
 text = "Configures Logfire tracing once per process for service `version` and returns whether telemetry is on. Returns false without a `LOGFIRE_TOKEN`, credential file or `local` span processors; given `local`, spans go only to those processors."
-basis = "sha256:a1b397b8bf1715f9"
+basis = "sha256:d82c773fdf8e276d"
 status = "unreviewed"
 
 [summaries.telemetryEnabled]
@@ -57,17 +57,17 @@ status = "unreviewed"
 
 [summaries.traceSpan]
 text = "Runs `fn` inside a Logfire span named `msg` with `attrs` as attributes and returns its result; when telemetry is disabled, calls `fn` with no span and no tracing."
-basis = "sha256:1dadc86f1bbb45ea"
+basis = "sha256:33397e04e4be1d78"
 status = "unreviewed"
 
 [summaries.traceTurn]
 text = "Runs a discussion or build turn via `start`, passing it Claude Code telemetry env (empty when disabled), and re-yields every SDK message; when enabled, records a Logfire turn span with model-response and tool child spans, reporting errors before rethrowing."
-basis = "sha256:0eba7aade280b9f0"
+basis = "sha256:6637b047edb0e4bc"
 status = "unreviewed"
 
 [summaries.writeToken]
-text = "Returns the Logfire write token: `logfire.logfireConfig.token` when it is a non-empty string, otherwise the `LOGFIRE_TOKEN` environment variable, or an empty string if neither is set."
-basis = "sha256:7d7f460ccb8112a2"
+text = "Returns the Logfire write token: `logfireConfig.token` when it is a non-empty string, otherwise the `LOGFIRE_TOKEN` environment variable, or an empty string if neither is set."
+basis = "sha256:b5636a7055ebde1e"
 status = "unreviewed"
 
 [derived]
@@ -77,7 +77,7 @@ external_imports = [ "@anthropic-ai/claude-agent-sdk", "@opentelemetry/api", "@o
 side_effects = [ "fs_read", "env_read", "clock" ]
 state_types = []
 tests = [ "test/purpose-telemetry.test.ts > Purpose traces (SPEC §7.6) > makes a span per summary call, with the target, model, outcome and usage, under a span per batch", "test/telemetry.test.ts > Telemetry (SPEC §7.6) > passes messages through with an empty env while off", "test/telemetry.test.ts > Telemetry (SPEC §7.6) > traces a turn with model responses, tools and checks, and hands Claude Code its trace" ]
-source_hash = "sha256:cb8053896ec7703bc66f19f4a004e54b2836ea4258ffe35bd3b6ed72190f9712"
+source_hash = "sha256:9c8f51b620da33d41bba8a8b12de4cce85f79b9d833974e13097bfe6abf25720"
 
 [[derived.functions]]
 name = "telemetryEnabled"
@@ -103,7 +103,7 @@ returns = "boolean"
 side_effects = [ "fs_read", "env_read" ]
 calls = [ "src/telemetry.ts#hasCredentialFile" ]
 called_by = [ "src/cli.ts#serve" ]
-source_hash = "sha256:20c998e9d3df64ff"
+source_hash = "sha256:8c4243f23e15863b"
 
 [[derived.functions.params]]
 name = "version"
@@ -155,7 +155,7 @@ returns = "string"
 side_effects = [ "env_read" ]
 calls = []
 called_by = [ "src/telemetry.ts#claudeCodeEnv" ]
-source_hash = "sha256:16bf691beb630167"
+source_hash = "sha256:533fcd554f8e6205"
 
 [[derived.functions.effect_paths]]
 effect = "env_read"
@@ -173,7 +173,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/cli.ts#serve" ]
-source_hash = "sha256:4e71f8b0addd8eb2"
+source_hash = "sha256:ddde3a6bcc12fdc2"
 
 [[derived.functions]]
 name = "cut"
@@ -226,7 +226,7 @@ returns = "Record<string, string>"
 side_effects = [ "env_read" ]
 calls = [ "src/telemetry.ts#writeToken" ]
 called_by = [ "src/telemetry.ts#traceTurn" ]
-source_hash = "sha256:b174a6e850c17d7e"
+source_hash = "sha256:e2a35f032258a68f"
 
 [[derived.functions.params]]
 name = "turn"
@@ -322,7 +322,7 @@ returns = "AsyncGenerator<SDKMessage, any, any>"
 side_effects = [ "env_read", "clock" ]
 calls = [ "src/telemetry.ts#claudeCodeEnv", "src/telemetry.ts#cut", "src/telemetry.ts#shortTool" ]
 called_by = [ "src/builds.ts#Builds.turn", "src/discussions.ts#Discussions.turn" ]
-source_hash = "sha256:e2398d2669197eaa"
+source_hash = "sha256:576a0b86e74152e5"
 
 [[derived.functions.params]]
 name = "info"
@@ -368,7 +368,7 @@ side_effects = []
 effect_paths = []
 calls = []
 called_by = [ "src/builds.ts#Builds.loop", "src/discussions.ts#Discussions.finish", "src/summaries.ts#SummaryWorker.run", "src/summarizer.ts#summaryCall" ]
-source_hash = "sha256:97ecaaa5f9329802"
+source_hash = "sha256:cf7593efde4e5f78"
 
 [[derived.functions.params]]
 name = "msg"

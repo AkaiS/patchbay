@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { context, trace } from "@opentelemetry/api";
 import type { Span } from "@opentelemetry/api";
-import * as logfire from "@pydantic/logfire-node";
+import { configure, forceFlush, logfireConfig, reportError, resolveBaseUrl, span as logfireSpan, startPendingSpan } from "@pydantic/logfire-node";
 import type { SDKMessage } from "@anthropic-ai/claude-agent-sdk";
 import type { SpanProcessor } from "@opentelemetry/sdk-trace-base";
 
@@ -24,7 +24,7 @@ export const telemetryEnabled = () => enabled;
 export function startTelemetry(version: string, local?: Array<SpanProcessor>): boolean {
   if (enabled) { return true; }
   if (!process.env.LOGFIRE_TOKEN && !hasCredentialFile() && !local) { return false; }
-  logfire.configure({
+  configure({
     ...(local ? { additionalSpanProcessors: local, sendToLogfire: false, console: false } : {}),
     serviceName: process.env.LOGFIRE_SERVICE_NAME ?? "patchbay",
     serviceVersion: version,
@@ -50,13 +50,13 @@ const hasCredentialFile = () => fs.existsSync(path.join(process.env.LOGFIRE_CRED
 
 /** The write token the SDK resolved, from `LOGFIRE_TOKEN` or the credential file. */
 const writeToken = () => {
-  const t = logfire.logfireConfig.token;
+  const t = logfireConfig.token;
   return typeof t === "string" && t ? t : (process.env.LOGFIRE_TOKEN ?? "");
 };
 
 /** Send what is queued, e.g. before the process exits. */
 export async function flushTelemetry(): Promise<void> {
-  if (enabled) { await logfire.forceFlush().catch(() => {}); }
+  if (enabled) { await forceFlush().catch(() => {}); }
 }
 
 /** Text cut to `max` characters, for span attributes. */
@@ -93,7 +93,7 @@ export function claudeCodeEnv(turn: Span, info: TurnInfo): Record<string, string
     OTEL_METRICS_EXPORTER: "otlp",
     OTEL_EXPORTER_OTLP_PROTOCOL: "http/protobuf",
     // The token's region decides the URL, as it does for Patchbay's own spans.
-    OTEL_EXPORTER_OTLP_ENDPOINT: logfire.logfireConfig.baseUrl || logfire.resolveBaseUrl(process.env, undefined, token),
+    OTEL_EXPORTER_OTLP_ENDPOINT: logfireConfig.baseUrl || resolveBaseUrl(process.env, undefined, token),
     OTEL_EXPORTER_OTLP_HEADERS: `Authorization=${token}`,
     OTEL_LOG_TOOL_DETAILS: "1",
     OTEL_LOGS_EXPORT_INTERVAL: "2000",
@@ -121,7 +121,7 @@ export async function* traceTurn(info: TurnInfo, start: (env: Record<string, str
     yield* start({});
     return;
   }
-  const turn = logfire.startPendingSpan(`${info.kind} turn {id}`, { ...info });
+  const turn = startPendingSpan(`${info.kind} turn {id}`, { ...info });
   const messages = start(claudeCodeEnv(turn, info));
   const parent = trace.setSpan(context.active(), turn);
   const tracer = trace.getTracer("patchbay");
@@ -201,7 +201,7 @@ export async function* traceTurn(info: TurnInfo, start: (env: Record<string, str
       yield m;
     }
   } catch (error) {
-    logfire.reportError(`${info.kind} turn failed`, error, { id: info.id }, { parentSpan: turn });
+    reportError(`${info.kind} turn failed`, error, { id: info.id }, { parentSpan: turn });
     throw error;
   } finally {
     // A tool still open when the turn ended was cut off (abort, error, max turns).
@@ -219,5 +219,5 @@ export async function* traceTurn(info: TurnInfo, start: (env: Record<string, str
  */
 export function traceSpan<R>(msg: string, attrs: Record<string, string | number | boolean>, fn: (span?: Span) => Promise<R>): Promise<R> {
   if (!enabled) { return fn(); }
-  return logfire.span(msg, { attributes: attrs, callback: fn });
+  return logfireSpan(msg, { attributes: attrs, callback: fn });
 }

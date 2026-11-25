@@ -13,7 +13,6 @@ export default defineConfig({
   rules: {
     // Migration baseline: rules that failed when the preset was adopted.
     // Each one is re-enabled with its fixes, or kept off with a reason.
-    'import/no-namespace': 'off',
     'no-console': 'off',
     'quality/no-array-filter-map': 'off',
     'quality/no-chained-type-assertions': 'off',
@@ -35,6 +34,11 @@ export default defineConfig({
     'unicorn/consistent-function-scoping': 'off',
   },
   overrides: [
+    {
+      // shadcn generates these files with `import * as React`; `shadcn add` would write it back.
+      files: ['ui/src/components/ui/**'],
+      rules: { 'import/no-namespace': 'off' },
+    },
     {
       // The preset's TypeScript override re-enables this rule under its
       // @typescript-eslint alias, so the baseline disables it here too.
