@@ -73,7 +73,7 @@ export function walkRepo(root: string): RepoFiles {
     }
   };
   visit(root);
-  for (const list of Object.values(files)) { list.sort(); }
+  for (const list of [files.sources, files.tests, files.decls]) { list.sort(); }
   return files;
 }
 

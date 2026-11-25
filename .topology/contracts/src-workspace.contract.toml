@@ -17,7 +17,7 @@ resolveWorkspaceImport = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Provides repo filesystem discovery: `walkRepo` collects sorted TypeScript `sources`, `tests` and `decls`, `isTestPath` and POSIX path helpers classify paths, and `findWorkspacePackages`/`resolveWorkspaceImport` map workspace package imports to source files. Reads from disk."
-basis = "sha256:f53558fc5d351e88"
+basis = "sha256:5e7a1af534b1724a"
 status = "unreviewed"
 
 [summaries.expandGlob]
@@ -67,7 +67,7 @@ status = "unreviewed"
 
 [summaries.walkRepo]
 text = "Recursively reads the directory tree under `root`, skipping dot-entries and `SKIP_DIRS`, and returns sorted absolute POSIX paths of TypeScript files split into `sources`, `tests` and `decls`; config files are excluded."
-basis = "sha256:05a2b754e1b5e2e2"
+basis = "sha256:bafb8604493d79f7"
 status = "unreviewed"
 
 [summaries.workspaceGlobs]
@@ -82,7 +82,7 @@ external_imports = [ "node:fs", "node:path", "yaml" ]
 side_effects = [ "fs_read" ]
 state_types = []
 tests = []
-source_hash = "sha256:b37ca8678d9cab385f690cb087f7bfb68c63d2e908f94a94b3342ed8404134d7"
+source_hash = "sha256:11f6dc7a1027c0a7dd6e9897c58ea0d50f11553fd2499b3277254b3b900572ff"
 
 [[derived.functions]]
 name = "toPosix"
@@ -153,7 +153,7 @@ returns = "RepoFiles"
 side_effects = [ "fs_read" ]
 calls = [ "src/workspace.ts#isTestPath", "src/workspace.ts#relPath", "src/workspace.ts#toPosix" ]
 called_by = [ "src/program.ts#loadProject" ]
-source_hash = "sha256:3f2271e1b5484e80"
+source_hash = "sha256:8f0ec15396b5b466"
 
 [[derived.functions.params]]
 name = "root"

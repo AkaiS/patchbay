@@ -46,13 +46,13 @@ describe("patchbay mcp over stdio", () => {
   });
 
   it("reads, searches and lists neighbors of Contract Nodes", async () => {
-    const node = JSON.parse((await call("read_node", { id: "src/store.ts" })).text);
+    const node = JSON.parse((await call("read_node", { id: "src/store.ts" })).text) as { id: string; derived: { functions: Array<{ name: string }> } };
     expect(node).toMatchObject({ layer: "contract", source: "src/store.ts" });
-    expect(node.derived.functions.map((f: { name: string }) => f.name)).toContain("save");
+    expect(node.derived.functions.map((f) => f.name)).toContain("save");
     const fn = JSON.parse((await call("read_node", { id: "src/store.ts#save" })).text);
     expect(fn.function.name).toBe("save");
-    const hits = JSON.parse((await call("search_nodes", { query: "save" })).text);
-    expect(hits.some((h: { id: string }) => h.id === node.id)).toBe(true);
+    const hits = JSON.parse((await call("search_nodes", { query: "save" })).text) as Array<{ id: string }>;
+    expect(hits.some((h) => h.id === node.id)).toBe(true);
     const neighbors = JSON.parse((await call("list_neighbors", { id: node.id, edge_kind: "imports" })).text);
     expect(neighbors.length).toBeGreaterThan(0);
     expect(await call("read_node", { id: "nope" })).toMatchObject({ error: true });
