@@ -304,7 +304,7 @@ export function App() {
               {graph.stale.length} stale
             </span>
           )}
-          <Button variant="outline" size="sm" onClick={load} title="Re-read .topology/ from disk">
+          <Button variant="outline" size="sm" onClick={() => void load()} title="Re-read .topology/ from disk">
             Reload
           </Button>
         </div>
@@ -1119,7 +1119,7 @@ function ContractCanvas({
       width: Math.max(...boxes.map((b) => b.x1)) - x,
       height: Math.max(...boxes.map((b) => b.y1)) - y,
     };
-    requestAnimationFrame(() => flow.fitBounds(rect, { duration: focus === "all" ? 0 : 400, padding: 0.1 }));
+    requestAnimationFrame(() => void flow.fitBounds(rect, { duration: focus === "all" ? 0 : 400, padding: 0.1 }));
   }, [focus, view.positions, subView, sizeOf, flow]);
 
   useEffect(() => {

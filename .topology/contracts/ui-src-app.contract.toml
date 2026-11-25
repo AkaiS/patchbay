@@ -15,17 +15,17 @@ App = [ "net_out", "clock" ]
 
 [summaries."(file)"]
 text = "Exports `App`, the root Patchbay page: loads `/api/graph`, discussions and builds, reloads on `/api/events`, and renders the Intent/Contract/Data tabs and Discussions panel, POSTing diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:928ab009d0eb8d17"
+basis = "sha256:b17daf94f1299426"
 status = "unreviewed"
 
 [summaries.App]
 text = "Root Patchbay page: loads /api/graph, discussions and builds, refreshes on /api/events, and renders the Intent/Contract/Data tabs with the Discussions panel. It POSTs diff, intent, request, build, commit, discussion and summary actions."
-basis = "sha256:c2f4f76a388e62b3"
+basis = "sha256:fbe7ba3cea5ecb68"
 status = "unreviewed"
 
 [summaries.ContractCanvas]
 text = "Renders the React Flow canvas of folder and file cards with call-edge arrows from `graph`, supporting expand/collapse, selection, subgraphs, intent focus and drawers. Reveals `target` and opens `subTarget` when `active`; its Drawer makes network requests."
-basis = "sha256:56de44c98aba4610"
+basis = "sha256:f89983f04b325175"
 status = "unreviewed"
 
 [summaries.NewRequest]
@@ -85,7 +85,7 @@ external_imports = [ "@/components", "@/lib", "@xyflow/react", "react" ]
 side_effects = [ "net_out", "clock" ]
 state_types = []
 tests = []
-source_hash = "sha256:d9dbb2387ddea6ef9a0993f507dff88b523350058f532db792009e573a990f61"
+source_hash = "sha256:9626ff85d7d6feae8907bf2dba0ef58427898bfa9ec9bb9a8bb7e7926da21ffe"
 
 [[derived.functions]]
 name = "WatchBadge"
@@ -179,7 +179,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "ui/src/App.tsx#ContractCanvas", "ui/src/App.tsx#PurposeBadge", "ui/src/App.tsx#RequestChip", "ui/src/App.tsx#WatchBadge", "ui/src/DiscussionPanel.tsx#DiscussionComposer", "ui/src/DiscussionPanel.tsx#DiscussionPanel", "ui/src/IntentLayer.tsx#IntentLayer" ]
 called_by = [ "ui/src/main.tsx#(top level)" ]
-source_hash = "sha256:3ed4f024fe26e807"
+source_hash = "sha256:080737c0cab7d532"
 
 [[derived.functions.effect_paths]]
 effect = "net_out"
@@ -573,7 +573,7 @@ returns = "React.JSX.Element"
 side_effects = [ "net_out", "clock" ]
 calls = [ "src/modules.ts#buildTree", "src/modules.ts#callEdges", "src/modules.ts#dirStats", "src/modules.ts#filesUnder", "src/modules.ts#functionIndex", "src/modules.ts#moduleContract", "ui/src/App.tsx#ancestorsOf", "ui/src/App.tsx#collapseSet", "ui/src/App.tsx#framesOf", "ui/src/App.tsx#newEdgeLabel", "ui/src/Drawer.tsx#Drawer", "ui/src/StagedPanel.tsx#StagedPanel", "ui/src/canvas-context.ts#useCanvas", "ui/src/cards.tsx#Actions", "ui/src/cards.tsx#DiffBlock", "ui/src/cards.tsx#DirTestsFoot", "ui/src/cards.tsx#LinkBadges", "ui/src/cards.tsx#PurposeLine", "ui/src/cards.tsx#Rows", "ui/src/cards.tsx#TestsFoot", "ui/src/cards.tsx#dirCardModel", "ui/src/cards.tsx#fileCardModel", "ui/src/cards.tsx#stop", "ui/src/cards.tsx#useCardClass", "ui/src/effects.tsx#EffectChips", "ui/src/graph.ts#aggregateEdges", "ui/src/graph.ts#defaultExpanded", "ui/src/graph.ts#dirKey", "ui/src/graph.ts#fileKey", "ui/src/graph.ts#oneHop", "ui/src/graph.ts#subgraph", "ui/src/graph.ts#visibleNodes", "ui/src/intent-tree.ts#crossLinks", "ui/src/intent-tree.ts#diffsUnder", "ui/src/intent-tree.ts#requestColors", "ui/src/layout.ts#collapseInPlace", "ui/src/layout.ts#expandInPlace", "ui/src/layout.ts#layoutLR", "ui/src/layout.ts#layoutNested", "ui/src/layout.ts#resizeInPlace", "ui/src/purpose.ts#purposeIndex" ]
 called_by = [ "ui/src/App.tsx#App" ]
-source_hash = "sha256:564e1c576a72b9a1"
+source_hash = "sha256:a610136e7c132626"
 
 [[derived.functions.params]]
 name = "{\n  graph,\n  act,\n  actIntent,\n  summarize,\n  intentFocus,\n  setIntentFocus,\n  active,\n  showIntent,\n  target,\n  subTarget,\n  discuss,\n  link,\n  commit,\n  builds,\n  buildActions,\n}"
