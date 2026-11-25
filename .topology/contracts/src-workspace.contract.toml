@@ -17,7 +17,7 @@ resolveWorkspaceImport = [ "fs_read" ]
 
 [summaries."(file)"]
 text = "Provides repo filesystem discovery: `walkRepo` collects sorted TypeScript `sources`, `tests` and `decls`, `isTestPath` and POSIX path helpers classify paths, and `findWorkspacePackages`/`resolveWorkspaceImport` map workspace package imports to source files. Reads from disk."
-basis = "sha256:5e7a1af534b1724a"
+basis = "sha256:2330a494596788c4"
 status = "unreviewed"
 
 [summaries.expandGlob]
@@ -47,7 +47,7 @@ status = "unreviewed"
 
 [summaries.readJson]
 text = "Synchronously reads `file` as UTF-8 and returns its parsed JSON object, or `undefined` if the file cannot be read or does not contain valid JSON."
-basis = "sha256:c026cd8698057970"
+basis = "sha256:01cd64eaf812803b"
 status = "unreviewed"
 
 [summaries.relPath]
@@ -82,7 +82,7 @@ external_imports = [ "node:fs", "node:path", "yaml" ]
 side_effects = [ "fs_read" ]
 state_types = []
 tests = []
-source_hash = "sha256:11f6dc7a1027c0a7dd6e9897c58ea0d50f11553fd2499b3277254b3b900572ff"
+source_hash = "sha256:004664c10bf213a058a9a627275b46074e37f93a138f21094e5bd9eb0313e027"
 
 [[derived.functions]]
 name = "toPosix"
@@ -189,7 +189,7 @@ returns = "Record<string, unknown> | undefined"
 side_effects = [ "fs_read" ]
 calls = []
 called_by = [ "src/workspace.ts#findWorkspacePackages", "src/workspace.ts#workspaceGlobs" ]
-source_hash = "sha256:b9a4b9776d9883cb"
+source_hash = "sha256:2d1dab3a64b395a3"
 
 [[derived.functions.params]]
 name = "file"

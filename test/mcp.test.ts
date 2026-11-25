@@ -115,7 +115,7 @@ describe("read_node of an Intent Node", () => {
   it("lists the staged diffs of the requests under it (SPEC §7.2)", async () => {
     const root = freshRepo();
     const tools = new Map(patchbayTools(root).map((t) => [t.name, t]));
-    const read = async (id: string) => JSON.parse(await tools.get("read_node")!.handler({ id }));
+    const read = async (id: string) => JSON.parse(await tools.get("read_node")!.handler({ id })) as { diffs?: Array<unknown> };
     await tools.get("start_request")!.handler({ title: "Store writes", text: "store.save writes" });
     const req = activeRequest(root)!;
     expect((await read(req)).diffs).toBeUndefined();

@@ -34,7 +34,7 @@ export function contractId(source: string): string {
 /** Remove `undefined` values, which TOML cannot represent. */
 function clean<T>(value: T): T {
   // oxlint-disable-next-line unicorn/prefer-structured-clone -- structuredClone keeps `undefined`; the JSON round-trip drops it.
-  return JSON.parse(JSON.stringify(value));
+  return JSON.parse(JSON.stringify(value)) as T;
 }
 
 export interface WriteSummary {
