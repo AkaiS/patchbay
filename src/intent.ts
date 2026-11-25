@@ -348,7 +348,9 @@ export function actOnIntent(root: string, action: "accept" | "revert", ids: Arra
   if (action === "accept") {
     // Accepting a node accepts its staged parents too, so no accepted node hangs off a staged one.
     const byId = new Map(nodes.map((n) => [n.id, n]));
-    for (const id of [...targets]) { for (let p = byId.get(id)?.parent; p && byId.get(p)?.staged && !targets.has(p); p = byId.get(p)?.parent) { targets.add(p); } }
+    // The ids asked for, copied: the loop adds parents to `targets`.
+    const asked = [...targets];
+    for (const id of asked) { for (let p = byId.get(id)?.parent; p && byId.get(p)?.staged && !targets.has(p); p = byId.get(p)?.parent) { targets.add(p); } }
   }
   if (action === "revert") {
     for (let grew = true; grew; ) {

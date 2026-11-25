@@ -32,7 +32,7 @@ writeRequest = [ "fs_read", "fs_write", "clock" ]
 
 [summaries."(file)"]
 text = "Reads, writes, stages, accepts and reverts Intent Nodes in `.topology/intent/` under a project root, manages requests and the active request, and links staged diffs to requests via `.streams/` files."
-basis = "sha256:5045fa6b0ca1192c"
+basis = "sha256:b7e6d64d763b01c0"
 status = "unreviewed"
 
 [summaries.acceptEnforcedBy]
@@ -47,12 +47,12 @@ status = "unreviewed"
 
 [summaries.actOnIntent]
 text = "Accepts or reverts the staged intent nodes in `ids` under `root`, ignoring unstaged ids: accept adds staged parents and stamps each file `accepted`, revert adds staged descendants and deletes each file. Returns the sorted ids acted on."
-basis = "sha256:a6e4e729b89952dc"
+basis = "sha256:c3d6b3d9d2d5b5dd"
 status = "unreviewed"
 
 [summaries.activeRequest]
 text = "Returns the id of the active request for the project at `root`, read from the streams file `active-request.json`. Returns null if that file is missing or unreadable, or if the id has no matching request file."
-basis = "sha256:c31803d682c9fb2e"
+basis = "sha256:917102035e8d8847"
 status = "unreviewed"
 
 [summaries.addIntent]
@@ -102,27 +102,27 @@ status = "unreviewed"
 
 [summaries.recordOrigins]
 text = "Maps each diff id to the request it originated from, keeping origins stored in diff-origins.json and assigning activeRequest(root) to new ids; drops ids not in `ids` and rewrites the file when the mapping changes."
-basis = "sha256:d8dfe09cf0698d16"
+basis = "sha256:851281022000549d"
 status = "unreviewed"
 
 [summaries.relinkOrigins]
 text = "Reassigns the origin of the given diff ids already listed in `diff-origins.json` under `root` to `request`, rewriting the file if any changed. Returns the ids that changed, or an empty array if the file is missing or unreadable."
-basis = "sha256:d617c4a173ea319b"
+basis = "sha256:46513e88f251cf49"
 status = "unreviewed"
 
 [summaries.requestExists]
 text = "Returns true when a request file for `id` exists under the project at `root`, as located by `requestFile`; reads the filesystem to check."
-basis = "sha256:96c710e581ed1120"
+basis = "sha256:b46953880415d987"
 status = "unreviewed"
 
 [summaries.requestFile]
 text = "Returns the path of the request file `<id>.request.md` in the project's intent directory under `root`, or `undefined` if that file does not exist on disk."
-basis = "sha256:907c26b411ec65ba"
+basis = "sha256:73797cb4439051a5"
 status = "unreviewed"
 
 [summaries.setActiveRequest]
 text = "Sets the active request by writing `{ id }` to the streams file `active-request.json`, or clears it when `id` is null. Returns false without writing if `id` names no existing request file."
-basis = "sha256:b91f663ffd556cf8"
+basis = "sha256:38ed8ee7a534a67d"
 status = "unreviewed"
 
 [summaries.setIssueStatus]
@@ -132,12 +132,12 @@ status = "unreviewed"
 
 [summaries.setRequestMeta]
 text = "Merges `fields` into the YAML frontmatter of request `id`'s file under `root` and writes the file back, keeping the body. Returns false if the request file or its frontmatter is missing."
-basis = "sha256:7c37f79d4f9d38e0"
+basis = "sha256:8640b3bb000db551"
 status = "unreviewed"
 
 [summaries.setRequestStatus]
 text = "Sets the `status` field in the frontmatter of request `id`'s file under `root` and rewrites the file; when marking `done` the active request, clears the active request. Returns false if the file or frontmatter is missing."
-basis = "sha256:c6547d8908a85db2"
+basis = "sha256:6ea40279331a460b"
 status = "unreviewed"
 
 [summaries.slug]
@@ -152,7 +152,7 @@ status = "unreviewed"
 
 [summaries.startRequest]
 text = "Creates a new request under `root` with the given `title`, optional `text`, timestamp `now` and optional `parent` via `writeRequest`, then marks it as the active request on disk. Returns the new request id."
-basis = "sha256:a54eebf9f8f322a5"
+basis = "sha256:fa5311f43b01459d"
 status = "unreviewed"
 
 [summaries.str]
@@ -202,7 +202,7 @@ external_imports = [ "node:fs", "node:path", "yaml" ]
 side_effects = [ "fs_read", "fs_write", "clock" ]
 state_types = []
 tests = [ "test/builds.test.ts > Build endpoints > starts a build, lists it, and commits its code", "test/builds.test.ts > Build from a ticket > leaves out a ticket that is not committed yet", "test/builds.test.ts > Build from a ticket > lists a committed ticket accepted under the request until a Build finishes", "test/builds.test.ts > Builds > refuses a request with nothing to build, and a second build while one runs", "test/builds.test.ts > Builds > refuses edits outside the repo, in .topology/, and tools it was not given", "test/builds.test.ts > Builds > runs the agent with edit tools limited to the repo, checks, and records the build on its request", "test/builds.test.ts > Builds > sends failed checks back to the agent on the same session, and gives up after 4 runs", "test/builds.test.ts > Builds > stops as proposed when the agent stages a contract change", "test/builds.test.ts > buildGoal > lists committed agent diffs that need code, until a Build finishes", "test/builds.test.ts > changedNodes > joins the goal's nodes and the Contract Nodes of edited files", "test/builds.test.ts > commitCode > commits the edited files, their contracts and the request, and marks the request done", "test/commit.test.ts > POST /api/requests/commit > commits a request's contract, and answers 409 when there is nothing to commit", "test/commit.test.ts > a request committed by hand > has nothing uncommitted once git has its file, though it has no committed_at", "test/commit.test.ts > commitContract > commits the accepted contract and the request file, and leaves code out", "test/commit.test.ts > commitContract > includes Intent Nodes accepted under the request", "test/commit.test.ts > commitContract > keeps the request file as it was when the commit fails", "test/commit.test.ts > commitContract > refuses a request with nothing uncommitted, and a folder that is not a git repo", "test/commit.test.ts > uncommitted > counts diffs and Intent Nodes accepted after the request's last commit", "test/commit.test.ts > uncommitted > is ready once nothing linked to the request is staged", "test/discussions.test.ts > Discussions > a failed Resolve keeps the discussion", "test/discussions.test.ts > Discussions > binds nodes, keeps a multi-turn transcript with read-only tools, and resumes the SDK session", "test/discussions.test.ts > Discussions > discusses the whole project when no nodes are bound", "test/discussions.test.ts > Discussions > keeps a failed turn's error, refuses a message while a turn runs, and Clear stages nothing", "test/discussions.test.ts > discussion endpoints > start, list, say, refuse while running, and clear over HTTP", "test/free-mode.test.ts > Free mode (SPEC §7.3) > Clear keeps the edits and the request, and gives back the active request and the code-change task", "test/free-mode.test.ts > Free mode (SPEC §7.3) > POST /api/discussions/free and /finish", "test/free-mode.test.ts > Free mode (SPEC §7.3) > edits as it talks, makes its request active, and Finish records a done Build after the checks pass", "test/free-mode.test.ts > Free mode (SPEC §7.3) > starts off for bound nodes and without Builds; Contract first turns it off", "test/free-mode.test.ts > Free mode (SPEC §7.3) > stops after 4 check runs and keeps the Discussion with the error", "test/intent.test.ts > Intent Nodes > parses the SPEC §3.2 ADR example", "test/intent.test.ts > Intent Nodes > reads the body of a node with `source` from that doc, and rejects a missing or outside one", "test/intent.test.ts > Intent Nodes > takes id and kind from the file name when the frontmatter leaves them out, and reports unreadable files", "test/intent.test.ts > accepted diffs on their request > records an accepted diff on its request, where a ticket above it still lists it", "test/intent.test.ts > cross-layer links > links a contract to Intent Nodes through intent, invariants and staged diffs' requests", "test/intent.test.ts > enforced_by drift > edits an ADR's invariants list", "test/intent.test.ts > enforced_by drift > stages a listed test the extractor no longer finds, with same-file candidates; accept removes it", "test/intent.test.ts > nesting and staged Intent Nodes > accepting a node also accepts its staged parents; reverting deletes it and the staged nodes under it", "test/intent.test.ts > nesting and staged Intent Nodes > reports a missing or cyclic parent and nests the node at the top level", "test/intent.test.ts > nesting and staged Intent Nodes > starts a request under a ticket", "test/intent.test.ts > nesting and staged Intent Nodes > undoes accepting a proposed node until something is built on it", "test/intent.test.ts > nesting and staged Intent Nodes > writes a proposed node as staged, linked to the active request, under a parent and section", "test/intent.test.ts > patchbay test results > detects the runner from package.json and refreshes the canvas when results are written", "test/intent.test.ts > patchbay test results > keys vitest/jest JSON results by the extractor's test id; a file that failed to load keeps its error", "test/intent.test.ts > request endpoints > accepts and reverts staged Intent Nodes", "test/intent.test.ts > request endpoints > starts, stops and finishes a request; /api/graph reports it", "test/intent.test.ts > requests > forgets a diff once it is gone, so a recurrence is linked to the request active then", "test/intent.test.ts > requests > links a diff to the request active when it is first seen, and never moves it", "test/intent.test.ts > requests > refreshes the canvas when an Intent Node or the active request changes", "test/intent.test.ts > requests > start writes an open request with the user's words and makes it active; done stops it", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > finds a status on every section SPEC.md marks", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > ignores a status line that is not first, and sections without one", "test/intent.test.ts > sectionStatus (SPEC §3.2 Status lines) > reads the status line that starts a section", "test/issues.test.ts > Issues (SPEC §3.2) > POST /api/issues and /api/issues/status", "test/issues.test.ts > Issues (SPEC §3.2) > add_intent proposes a staged issue; Resolve as issue may only write issues", "test/issues.test.ts > Issues (SPEC §3.2) > writeIssue writes an open issue that is not staged; setIssueStatus closes and reopens it", "test/issues.test.ts > Resolve as issue (SPEC §7.3) > runs ISSUE_PROMPT with add_intent and no stage_diff or code tools, then ends like Resolve", "test/locked.test.ts > Locked contracts (SPEC §3.1) > Lock and Unlock write the field directly, and a re-extract keeps it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > POST /api/contracts/locked", "test/locked.test.ts > Locked contracts (SPEC §3.1) > a Build may edit a locked file its goal changes", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an agent proposes it with stage_diff(field: locked); Accept writes it", "test/locked.test.ts > Locked contracts (SPEC §3.1) > an edit to a locked file is refused unless the task has a contract change on its node", "test/locked.test.ts > Locked contracts (SPEC §3.1) > free mode: a refused locked edit shows Waiting for contract until the commit, then the edit is allowed", "test/mcp.test.ts > agent diffs > stage_diff proposes an intent link; Accept writes it, Revert deletes the proposal", "test/mcp.test.ts > linking staged diffs to a request > relinks extractor and agent diffs, and leaves other ids alone", "test/mcp.test.ts > patchbay mcp over stdio > lists the SPEC §7.2 tools and says how to use them", "test/mcp.test.ts > patchbay mcp over stdio > reads source with numbered lines, and refuses paths outside the repo and .env files", "test/mcp.test.ts > patchbay mcp over stdio > reads, searches and lists neighbors of Contract Nodes", "test/mcp.test.ts > patchbay mcp over stdio > starts a request, stages a diff linked to it, and finishes it", "test/mcp.test.ts > read_node of an Intent Node > lists the staged diffs of the requests under it (SPEC §7.2)", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done answers 422 with the failing checks", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > POST /api/requests/done, then Commit code with a subset of the files", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > outsideEdited keeps the recorded files that still differ from HEAD", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > recordEdit records files changed under the active request, and skips the rest", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done checks outside edits: a failure records nothing, a pass records an outside Build", "test/outside.test.ts > Outside edits (SPEC §3.2.1) > request done without outside edits marks the request done" ]
-source_hash = "sha256:dd9ff2ff70f081d1ac7b9f1681855da9a49c71ac1e1020edab1c4330f64340b9"
+source_hash = "sha256:1c0d7f8f8c5ee5f3ac25b06bfdbbcb1ef453db06040c20dd0c5ebcf538580c01"
 
 [[derived.functions]]
 name = "intentDir"
@@ -746,11 +746,11 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#startRequest", "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:379" ]
+path = [ "src/intent.ts#startRequest", "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:381" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#startRequest", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:419" ]
+path = [ "src/intent.ts#startRequest", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:421" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
@@ -1171,13 +1171,13 @@ path = [ "src/intent.ts#stagedFile", "src/intent.ts#readIntent", "fs.existsSync(
 name = "actOnIntent"
 exported = true
 line = 345
-end_line = 372
+end_line = 374
 signature = "(root: string, action: \"accept\" | \"revert\", ids: Array<string>): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write", "clock" ]
 calls = [ "src/intent.ts#readIntent", "src/intent.ts#stagedFile" ]
 called_by = [ "src/server/server.ts#createServer" ]
-source_hash = "sha256:c22a64e37ee2cac5"
+source_hash = "sha256:fc69529471f70949"
 
 [[derived.functions.params]]
 name = "root"
@@ -1196,21 +1196,21 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#actOnIntent", "fs.readFileSync() at src/intent.ts:365" ]
+path = [ "src/intent.ts#actOnIntent", "fs.readFileSync() at src/intent.ts:367" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#actOnIntent", "fs.rmSync() at src/intent.ts:362" ]
+path = [ "src/intent.ts#actOnIntent", "fs.rmSync() at src/intent.ts:364" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/intent.ts#actOnIntent", "new Date() at src/intent.ts:368" ]
+path = [ "src/intent.ts#actOnIntent", "new Date() at src/intent.ts:370" ]
 
 [[derived.functions]]
 name = "requestExists"
 exported = true
-line = 375
-end_line = 375
+line = 377
+end_line = 377
 signature = "(root: string, id: string): boolean"
 returns = "boolean"
 side_effects = [ "fs_read" ]
@@ -1230,13 +1230,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:379" ]
+path = [ "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:381" ]
 
 [[derived.functions]]
 name = "requestFile"
 exported = false
-line = 377
-end_line = 380
+line = 379
+end_line = 382
 signature = "(root: string, id: string): string | undefined"
 returns = "string | undefined"
 side_effects = [ "fs_read" ]
@@ -1256,13 +1256,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:379" ]
+path = [ "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:381" ]
 
 [[derived.functions]]
 name = "setRequestStatus"
 exported = true
-line = 383
-end_line = 392
+line = 385
+end_line = 394
 signature = "(root: string, id: string, status: \"open\" | \"done\"): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
@@ -1287,17 +1287,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#setRequestStatus", "fs.readFileSync() at src/intent.ts:386" ]
+path = [ "src/intent.ts#setRequestStatus", "fs.readFileSync() at src/intent.ts:388" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:389" ]
+path = [ "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:391" ]
 
 [[derived.functions]]
 name = "setRequestMeta"
 exported = true
-line = 395
-end_line = 403
+line = 397
+end_line = 405
 signature = "(root: string, id: string, fields: Record<string, unknown>): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
@@ -1322,17 +1322,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#setRequestMeta", "fs.readFileSync() at src/intent.ts:398" ]
+path = [ "src/intent.ts#setRequestMeta", "fs.readFileSync() at src/intent.ts:400" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#setRequestMeta", "fs.writeFileSync() at src/intent.ts:401" ]
+path = [ "src/intent.ts#setRequestMeta", "fs.writeFileSync() at src/intent.ts:403" ]
 
 [[derived.functions]]
 name = "activeRequest"
 exported = true
-line = 406
-end_line = 413
+line = 408
+end_line = 415
 signature = "(root: string): string | null"
 returns = "string | null"
 side_effects = [ "fs_read" ]
@@ -1347,13 +1347,13 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:408" ]
+path = [ "src/intent.ts#activeRequest", "fs.readFileSync() at src/intent.ts:410" ]
 
 [[derived.functions]]
 name = "setActiveRequest"
 exported = true
-line = 416
-end_line = 422
+line = 418
+end_line = 424
 signature = "(root: string, id: string | null): boolean"
 returns = "boolean"
 side_effects = [ "fs_read", "fs_write" ]
@@ -1373,17 +1373,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:379" ]
+path = [ "src/intent.ts#setActiveRequest", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:381" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:419" ]
+path = [ "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:421" ]
 
 [[derived.functions]]
 name = "relinkOrigins"
 exported = true
-line = 429
-end_line = 443
+line = 431
+end_line = 445
 signature = "(root: string, ids: Set<string>, request: string | null): Array<string>"
 returns = "string[]"
 side_effects = [ "fs_read", "fs_write" ]
@@ -1408,17 +1408,17 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#relinkOrigins", "fs.readFileSync() at src/intent.ts:433" ]
+path = [ "src/intent.ts#relinkOrigins", "fs.readFileSync() at src/intent.ts:435" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#relinkOrigins", "fs.writeFileSync() at src/intent.ts:440" ]
+path = [ "src/intent.ts#relinkOrigins", "fs.writeFileSync() at src/intent.ts:442" ]
 
 [[derived.functions]]
 name = "recordOrigins"
 exported = true
-line = 452
-end_line = 470
+line = 454
+end_line = 472
 signature = "(root: string, ids: Array<string>): Map<string, string | null>"
 returns = "Map<string, string | null>"
 side_effects = [ "fs_read", "fs_write" ]
@@ -1438,11 +1438,11 @@ optional = false
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/intent.ts#recordOrigins", "fs.readFileSync() at src/intent.ts:456" ]
+path = [ "src/intent.ts#recordOrigins", "fs.readFileSync() at src/intent.ts:458" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/intent.ts#recordOrigins", "fs.mkdirSync() at src/intent.ts:465" ]
+path = [ "src/intent.ts#recordOrigins", "fs.mkdirSync() at src/intent.ts:467" ]
 
 [[derived.exports]]
 name = "parseIntent"
