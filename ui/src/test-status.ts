@@ -24,7 +24,7 @@ export function tally(results: TestResults | null, ids: Array<string>) {
 /** "Last run 3 min ago (vitest)", for tooltips. */
 export function ranLabel(results: TestResults | null): string {
   if (!results) { return "patchbay test has not run"; }
-  const min = Math.round((Date.now() - Date.parse(results.ranAt)) / 60000);
+  const min = Math.round((Date.now() - Date.parse(results.ranAt)) / 60_000);
   const ago = min < 1 ? "just now" : min < 60 ? `${min} min ago` : min < 1440 ? `${Math.round(min / 60)} h ago` : `${Math.round(min / 1440)} d ago`;
   return `Last patchbay test run: ${ago} (${results.runner})`;
 }

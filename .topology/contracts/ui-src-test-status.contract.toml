@@ -15,7 +15,7 @@ ranLabel = [ "clock" ]
 
 [summaries."(file)"]
 text = "Reads the last `patchbay test` results for the UI: each test id's `Outcome` (or \"not run\") with its `OUTCOME_MARK`, per-outcome counts and failure lines via `tally`, and a clock-relative last-run label via `ranLabel`."
-basis = "sha256:fcb552f0ce41b996"
+basis = "sha256:3f774894dd7a2a80"
 status = "unreviewed"
 
 [summaries.outcome]
@@ -25,7 +25,7 @@ status = "unreviewed"
 
 [summaries.ranLabel]
 text = "Returns a label saying how long ago `results.ranAt` was relative to the current clock (just now, minutes, hours or days) and which runner ran, or \"patchbay test has not run\" when `results` is null."
-basis = "sha256:f2882de3184a665d"
+basis = "sha256:c7a95500f16b72f7"
 status = "unreviewed"
 
 [summaries.tally]
@@ -39,7 +39,7 @@ imports = [ "src/server/api.ts" ]
 external_imports = []
 side_effects = [ "clock" ]
 tests = []
-source_hash = "sha256:7a113c4893fb0d96096c05b19b42e1b8b2c2fd99ffc8e44bfafea189275fa24d"
+source_hash = "sha256:b91617fa35640106a829db23addb4004e5188d8331e78e1dee67ea5992822437"
 
 [[derived.functions]]
 name = "outcome"
@@ -147,7 +147,7 @@ returns = "string"
 side_effects = [ "clock" ]
 calls = []
 called_by = [ "ui/src/IntentLayer.tsx#IntentCard", "ui/src/cards.tsx#TestsFoot" ]
-source_hash = "sha256:cb9ed73cb1164c48"
+source_hash = "sha256:ccbc3d99cd0aefbf"
 
 [[derived.functions.params]]
 name = "results"
