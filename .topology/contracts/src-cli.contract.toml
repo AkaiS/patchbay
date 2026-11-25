@@ -15,7 +15,7 @@ invariants = []
 
 [summaries."(file)"]
 text = "The `patchbay` command-line entry point: `init` writes the contract topology, the default command serves and watches the canvas, and `request`, `intent`, `test` and `mcp` manage requests, stage intents, run tests and serve MCP tools."
-basis = "sha256:44fb762859357c11"
+basis = "sha256:52d09693e8d6c616"
 status = "unreviewed"
 
 [summaries.flag]
@@ -30,7 +30,7 @@ status = "unreviewed"
 
 [summaries.intent]
 text = "Handles `patchbay intent add <kind> <title>`: stages a new non-request intent via `addIntent` in `o.dir` (default cwd), writing intent files, and prints its id with the active request. Returns 0 on success, 2 on bad usage, 1 on error."
-basis = "sha256:d8ded3dc745b4354"
+basis = "sha256:b02e96880f1db384"
 status = "unreviewed"
 
 [summaries.option]
@@ -40,12 +40,12 @@ status = "unreviewed"
 
 [summaries.request]
 text = "Runs the `patchbay request` subcommands in the project directory: `start` begins a new active request, `stop` clears it, `done` finishes the active or named request via `requestDone`, and no subcommand prints the active request. Returns the exit code."
-basis = "sha256:e1e5ea45d279fcb2"
+basis = "sha256:b67f59015c89a985"
 status = "unreviewed"
 
 [summaries.requestDone]
 text = "Finishes request `id` in project `dir`, via the running server's `/api/requests/done` if one is up, otherwise through `finishRequest` locally; prints check results and returns exit code 0 when done or built, 1 on error or failed checks."
-basis = "sha256:d50aaf82d7bd918c"
+basis = "sha256:26ef63498eca52e6"
 status = "unreviewed"
 
 [summaries.serve]
@@ -66,7 +66,7 @@ external_imports = [ "node:child_process", "node:fs", "node:path" ]
 side_effects = [ "net_out", "fs_read", "fs_write", "env_read", "process_spawn", "clock", "random" ]
 state_types = []
 tests = []
-source_hash = "sha256:181af38428e77a6643eba81a29c847fb6255464a279584b26a1de64392a17ea1"
+source_hash = "sha256:a2a1d4439fdb4e6b2393dbd6ff3788f29e94e16b0120b62c62a95fee30109cd1"
 
 [[derived.functions]]
 name = "init"
@@ -207,15 +207,15 @@ optional = true
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:230" ]
+path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.existsSync() at src/intent.ts:231" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:228" ]
+path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "src/intent.ts#writeNode", "fs.mkdirSync() at src/intent.ts:229" ]
 
 [[derived.functions.effect_paths]]
 effect = "clock"
-path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "new Date() at src/intent.ts:258" ]
+path = [ "src/cli.ts#intent", "src/intent.ts#addIntent", "new Date() at src/intent.ts:259" ]
 
 [[derived.functions]]
 name = "request"
@@ -255,11 +255,11 @@ path = [ "src/cli.ts#request", "src/cli.ts#requestDone", "fetch() at src/cli.ts:
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#request", "src/intent.ts#readIntent", "fs.existsSync() at src/intent.ts:123" ]
+path = [ "src/cli.ts#request", "src/intent.ts#readIntent", "fs.existsSync() at src/intent.ts:124" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:421" ]
+path = [ "src/cli.ts#request", "src/intent.ts#setActiveRequest", "fs.mkdirSync() at src/intent.ts:425" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"
@@ -301,11 +301,11 @@ path = [ "src/cli.ts#requestDone", "fetch() at src/cli.ts:269" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_read"
-path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:381" ]
+path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#requestExists", "src/intent.ts#requestFile", "fs.existsSync() at src/intent.ts:385" ]
 
 [[derived.functions.effect_paths]]
 effect = "fs_write"
-path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:391" ]
+path = [ "src/cli.ts#requestDone", "src/outside.ts#finishRequest", "src/intent.ts#setRequestStatus", "fs.writeFileSync() at src/intent.ts:395" ]
 
 [[derived.functions.effect_paths]]
 effect = "process_spawn"

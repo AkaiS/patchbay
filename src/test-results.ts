@@ -14,7 +14,7 @@ export type Runner = "vitest" | "jest";
 export function detectRunner(root: string): Runner | null {
   let pkg: Record<string, Record<string, string> | undefined>;
   try {
-    pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+    pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")) as typeof pkg;
   } catch {
     return null;
   }

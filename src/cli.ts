@@ -24,7 +24,7 @@ import { refresh, watchRepo } from "./watcher.ts";
 import { flushTelemetry, startTelemetry } from "./telemetry.ts";
 
 const UI_DIR = path.resolve(import.meta.dirname, "../dist/ui");
-const PACKAGE_VERSION: string = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8")).version;
+const PACKAGE_VERSION = (JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../package.json"), "utf8")) as { version: string }).version;
 const DEFAULT_PORT = 4870;
 
 const USAGE = `Usage:
