@@ -22,6 +22,8 @@ export default defineConfig({
     // Kept off: `Record<string, unknown>` holds parsed TOML and JSON before it is narrowed; a schema
     // per document (zod is already a dependency) is a redesign, not a lint fix.
     'quality/no-unsafe-dictionary-type': 'off',
+    // Kept off for now: 10 effects in ui/src reset state when a prop changes. Fixing them means
+    // restructuring with `key` resets or derived state, which needs checking in the browser.
     'react/set-state-in-effect': 'off',
     'typescript/no-non-null-assertion': 'off',
     'typescript/no-unsafe-type-assertion': 'off',
