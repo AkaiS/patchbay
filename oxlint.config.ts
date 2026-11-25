@@ -19,6 +19,8 @@ export default defineConfig({
     // Kept off: it flags `Record<string, T>` tables that are indexed by any string (MIME, TONE) and
     // annotated returns of exported functions, which are part of each file's exports_declared.
     'quality/no-known-value-widening': 'off',
+    // Kept off: `Record<string, unknown>` holds parsed TOML and JSON before it is narrowed; a schema
+    // per document (zod is already a dependency) is a redesign, not a lint fix.
     'quality/no-unsafe-dictionary-type': 'off',
     'react/set-state-in-effect': 'off',
     'typescript/no-non-null-assertion': 'off',
