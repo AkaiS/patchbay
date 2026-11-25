@@ -36,6 +36,7 @@ export function readGraph(root: string, worker: WorkerStatus = { worker: "off" }
   const stale: Array<string> = [];
   for (const name of fs.readdirSync(contractsDir).sort()) {
     if (!name.endsWith(".contract.toml")) { continue; }
+    // oxlint-disable-next-line quality/no-chained-type-assertions -- contract files are written by writeTopology; no ContractDoc schema to validate against.
     const doc = parseToml(fs.readFileSync(path.join(contractsDir, name), "utf8")) as unknown as ContractDoc;
     if (!fs.existsSync(path.join(root, doc.source))) {
       stale.push(doc.source);

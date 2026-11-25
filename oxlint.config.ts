@@ -13,7 +13,6 @@ export default defineConfig({
   rules: {
     // Migration baseline: rules that failed when the preset was adopted.
     // Each one is re-enabled with its fixes, or kept off with a reason.
-    'quality/no-chained-type-assertions': 'off',
     // Kept off: `...(x !== undefined ? { x } : {})` is how this repo leaves keys out of TOML and
     // JSON output (TOML has no undefined); 33 sites would become mutable builder statements.
     'quality/no-conditional-empty-object-spread': 'off',
@@ -25,6 +24,11 @@ export default defineConfig({
     'unicorn/consistent-function-scoping': 'off',
   },
   overrides: [
+    {
+      // Tests build fakes by casting through `unknown` into SDK internals.
+      files: ['test/**'],
+      rules: { 'quality/no-chained-type-assertions': 'off' },
+    },
     {
       // The CLI prints its output and the server's log to the terminal.
       files: ['src/cli.ts'],

@@ -101,6 +101,7 @@ function readAt(root: string, spec: string): CallSource | null {
   } catch {
     return null; // Not in HEAD.
   }
+  // oxlint-disable-next-line quality/no-chained-type-assertions -- contract files are written by writeTopology; no ContractDoc schema to validate against.
   const doc = parseToml(text) as unknown as Partial<ContractDoc>;
   if (typeof doc.source !== "string" || !doc.derived) { return null; }
   return { source: doc.source, derived: { functions: doc.derived.functions ?? [] } };
